@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you reference this port, please also credit Gameplay Group / GoPlayGames as the creators of the original Football Club Manager 26 game."
+title: "FCM26 Linux Port"
+abstract: "Reimplementação comunitária independente e não oficial de Football Club Manager 26 para Linux."
+type: software
+version: 0.1.0
+date-released: 2026-12-04
+license: MIT
+repository-code: "https://github.com/eduardoaugustolb/fcm26-linux"
+keywords:
+  - football
+  - game
+  - linux
+  - reverse-engineering
+  - interoperability
+authors:
+  - family-names: Augusto
+    given-names: Eduardo

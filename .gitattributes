@@ -1,0 +1,23 @@
+* text=auto eol=lf
+
+*.cpp text
+*.hpp text
+*.py text
+*.md text
+*.txt text
+*.json text
+*.yml text
+*.yaml text
+
+*.xapk binary
+*.apk binary
+*.so binary
+*.o binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.wav binary
+*.mp3 binary
+*.ttf binary
+*.otf binary

@@ -1,0 +1,171 @@
+// Tela SAVE/LOAD recriada a partir do prefab "LoadSaveGamePopup" observado.
+// A versão do port usa somente o save local, sem conta, VIP ou nuvem.
+
+#include "ui.hpp"
+
+#include <algorithm>
+#include <cmath>
+#include <string>
+
+namespace fcm::ui {
+
+namespace {
+
+constexpr int kReferenceWidth = 524;
+constexpr int kReferenceHeight = 1136;
+
+Color originalColor(const char* hex) {
+    Color color{};
+    parseHexColor(hex, color);
+    return color;
+}
+
+const Color kOriginalBackground = originalColor("#0B0B0B");
+const Color kOriginalWhite = originalColor("#FFFFFF");
+const Color kOriginalGrey = originalColor("#808080");
+const Color kOriginalBlue = originalColor("#1C5ECA");
+const Color kOriginalDarkBlue = originalColor("#182359");
+
+class ReferenceCanvas {
+public:
+    explicit ReferenceCanvas(const SDL_Rect& area) {
+        scale_ = std::min(static_cast<float>(area.w) / kReferenceWidth,
+                          static_cast<float>(area.h) / kReferenceHeight);
+        originX_ = area.x + (area.w - static_cast<int>(kReferenceWidth * scale_)) / 2;
+        originY_ = area.y + (area.h - static_cast<int>(kReferenceHeight * scale_)) / 2;
+    }
+
+    int x(int value) const { return originX_ + static_cast<int>(std::lround(value * scale_)); }
+    int y(int value) const { return originY_ + static_cast<int>(std::lround(value * scale_)); }
+    int length(int value) const { return static_cast<int>(std::lround(value * scale_)); }
+    int font(int size) const { return std::max(8, static_cast<int>(std::lround(size * scale_))); }
+
+    SDL_Rect rect(int x, int y, int w, int h) const {
+        return SDL_Rect{this->x(x), this->y(y), length(w), length(h)};
+    }
+
+    void text(UiContext& ctx, const std::string& value, int x, int y, Color color,
+              int size) const {
+        ctx.text(value, this->x(x), this->y(y), color, font(size));
+    }
+
+    void textBold(UiContext& ctx, const std::string& value, int x, int y, Color color,
+                  int size) const {
+        ctx.textBold(value, this->x(x), this->y(y), color, font(size));
+    }
+
+    void textCenter(UiContext& ctx, const std::string& value, int center, int y, Color color,
+                    int size) const {
+        ctx.text(value, this->x(center) - ctx.textWidth(value, font(size)) / 2, this->y(y), color,
+                 font(size));
+    }
+
+    void textRight(UiContext& ctx, const std::string& value, int right, int y, Color color,
+                   int size) const {
+        ctx.textRight(value, this->x(right), this->y(y), color, font(size));
+    }
+
+    void sprite(UiContext& ctx, const std::string& path, int x, int y, int w, int h) const {
+        if (ctx.spriteReady(path)) ctx.sprite(path, this->x(x), this->y(y), length(w), length(h));
+    }
+
+private:
+    float scale_{1.0F};
+    int originX_{};
+    int originY_{};
+};
+
+bool hoveredRect(int mouseX, int mouseY, const SDL_Rect& rect) {
+    return mouseX >= rect.x && mouseX < rect.x + rect.w && mouseY >= rect.y &&
+           mouseY < rect.y + rect.h;
+}
+
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, bool hovered) {
+    UiButton button;
+    button.rect = rect;
+    button.label = label;
+    button.action = action;
+    button.hovered = hovered;
+    ctx.addButton(button);
+}
+
+void drawInfoRow(UiContext& ctx, const ReferenceCanvas& canvas, const std::string& label,
+                 const std::string& value, int x, int y, int width) {
+    canvas.text(ctx, label, x, y, kOriginalGrey, 14);
+    canvas.textRight(ctx, value, x + width, y, kOriginalWhite, 15);
+}
+
+} // namespace
+
+void drawSaveLoadScreen(UiContext& ctx, const SDL_Rect& area) {
+    SDL_SetRenderDrawColor(ctx.renderer, kOriginalBackground.r, kOriginalBackground.g,
+                           kOriginalBackground.b, 255);
+    SDL_RenderFillRect(ctx.renderer, &area);
+
+    const ReferenceCanvas canvas(area);
+    const fcm::Game& game = *ctx.game;
+    const auto& league = game.league();
+    const int clubIndex = game.userClub();
+    const std::string clubName = league.empty() || clubIndex < 0 ||
+                                         clubIndex >= static_cast<int>(league.size())
+                                     ? std::string()
+                                     : league[static_cast<std::size_t>(clubIndex)].name;
+    const std::string coach = game.coachName(clubIndex);
+    const std::string round = game.nextRoundLabel();
+
+    int mouseX = 0;
+    int mouseY = 0;
+    SDL_GetMouseState(&mouseX, &mouseY);
+
+    // Fundo e cabeçalho observados no prefab.
+    canvas.sprite(ctx, "sprites/WhiteCard_Transparent70_.png", 0, 0, kReferenceWidth,
+                  kReferenceHeight - 40);
+    canvas.sprite(ctx, "sprites/FCM26logo.png", 0, 0, kReferenceWidth, 121);
+    canvas.sprite(ctx, "sprites/WhiteCard_Transparent20_.png", 0, 78, kReferenceWidth, 47);
+    canvas.textCenter(ctx, "Choose File To Load", 262, 88, kOriginalWhite, 18);
+
+    // Identificação do jogador no canto superior direito.
+    canvas.sprite(ctx, "sprites/NewSquad.png", 270, 9, 12, 12);
+    canvas.text(ctx, "0000000", 284, 5, kOriginalWhite, 14);
+
+    // As duas entradas de arquivo observadas no prefab local.
+    const SDL_Rect deviceSave = canvas.rect(0, 300, kReferenceWidth, 140);
+    const SDL_Rect localLoad = canvas.rect(0, 460, kReferenceWidth, 140);
+    ctx.sprite("sprites/Square_8_.png", deviceSave.x, deviceSave.y, deviceSave.w, deviceSave.h);
+    SDL_SetRenderDrawColor(ctx.renderer, kOriginalDarkBlue.r, kOriginalDarkBlue.g,
+                           kOriginalDarkBlue.b, 255);
+    SDL_RenderFillRect(ctx.renderer, &localLoad);
+    canvas.sprite(ctx, "sprites/WhiteCard_Transparent20_.png", 0, 460, kReferenceWidth, 140);
+
+    canvas.textBold(ctx, "Season " + std::to_string(game.seasonNumber()), 18, 320,
+                    kOriginalWhite, 20);
+    canvas.text(ctx, clubName, 18, 350, kOriginalWhite, 15);
+    canvas.text(ctx, "Squad: " + std::to_string(game.squad().size()), 18, 376, kOriginalGrey, 14);
+    canvas.text(ctx, "Coach: " + coach, 18, 402, kOriginalGrey, 14);
+
+    canvas.textBold(ctx, "Local save", 18, 480, kOriginalWhite, 20);
+    canvas.text(ctx, clubName, 18, 510, kOriginalWhite, 15);
+    canvas.text(ctx, "Next: " + round, 18, 536, kOriginalGrey, 14);
+    canvas.text(ctx, "Squad: " + std::to_string(game.squad().size()), 18, 562, kOriginalGrey, 14);
+
+    // SAVE e LOAD controlam o arquivo local "fcm26-save.txt".
+    const int controlsY = 680;
+    const int controlsHeight = 56;
+    const int controlsWidth = 244;
+    const SDL_Rect saveRect = canvas.rect(18, controlsY, controlsWidth, controlsHeight);
+    const SDL_Rect loadRect = canvas.rect(262, controlsY, controlsWidth, controlsHeight);
+    const bool saveHovered = hoveredRect(mouseX, mouseY, saveRect);
+    const bool loadHovered = hoveredRect(mouseX, mouseY, loadRect);
+    ctx.button(saveRect, "SAVE", saveHovered);
+    ctx.button(loadRect, "LOAD", loadHovered);
+    addButton(ctx, saveRect, "SAVE", "save", saveHovered);
+    addButton(ctx, loadRect, "LOAD", "load", loadHovered);
+
+    // Rodapé local observado; nenhuma ação de serviço externo é registrada.
+    canvas.sprite(ctx, "sprites/Square_9_.png", 0, 950, kReferenceWidth, 60);
+    canvas.sprite(ctx, "sprites/England.png", 20, 970, 30, 20);
+    canvas.sprite(ctx, "sprites/settings.png", 476, 967, 30, 30);
+}
+
+} // namespace fcm::ui

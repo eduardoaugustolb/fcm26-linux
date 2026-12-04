@@ -1,0 +1,53 @@
+name: Relato de erro
+description: Reporta um problema reproduzível no port Linux.
+title: "[Bug] "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Não inclua saves, credenciais, tokens ou arquivos do jogo original.
+  - type: input
+    id: version
+    attributes:
+      label: Versão ou commit
+      description: Informe a tag ou o commit usado.
+    validations:
+      required: true
+  - type: dropdown
+    id: interface
+    attributes:
+      label: Interface
+      options: [Terminal, SDL2, Apenas ferramentas]
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Sistema e ambiente
+      description: Distribuição, kernel, compilador e dependências relevantes.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reprodução
+      description: Passos curtos e determinísticos.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado observado
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Saída ou mensagens relevantes
+      description: Remova dados pessoais e segredos.

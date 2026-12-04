@@ -1,0 +1,30 @@
+name: Sugestão de funcionalidade
+description: Propõe uma melhoria para o port Linux.
+title: "[Feature] "
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Que dificuldade o recurso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta
+      description: Descreva o comportamento esperado sem arquivos protegidos do jogo.
+    validations:
+      required: true
+  - type: dropdown
+    id: scope
+    attributes:
+      label: Escopo
+      options: [Motor de simulação, Interface terminal, Interface SDL2, Dados locais, Ferramentas, Documentação]
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas consideradas

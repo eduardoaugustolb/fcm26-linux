@@ -1,0 +1,211 @@
+// Settings/Options recriados a partir do prefab "Settings Panel" observado.
+
+#include <algorithm>
+#include <array>
+#include <string>
+
+#include "screens.hpp"
+
+namespace fcm::ui {
+
+namespace {
+
+struct CountryEntry {
+    const char* label;
+    const char* sprite;
+};
+
+constexpr std::array<CountryEntry, 14> kCountries{{
+    {"England", "sprites/England.png"},
+    {"France", "sprites/France.png"},
+    {"Germany", "sprites/Germany.png"},
+    {"Italy", "sprites/Italy.png"},
+    {"Spain", "sprites/Spain.png"},
+    {"Portugal", "sprites/Portugal.png"},
+    {"Holland", "sprites/Holland.png"},
+    {"Turkey", "sprites/Turkey.png"},
+    {"Russia", "sprites/Russia.png"},
+    {"Scotland", "sprites/Scotland.png"},
+    {"Brazil", "sprites/Brazil.png"},
+    {"Argentina", "sprites/Agrentina.png"},
+    {"Mexico", "sprites/Mexico.png"},
+    {"America", "sprites/USA.png"},
+}};
+
+constexpr std::array<const char*, 12> kLanguages{
+    "English (UK)", "English (US)", "French",   "German",
+    "Italian",      "Spanish",     "Portuguese", "Dutch",
+    "Turkish",      "Russian",     "Chinese",  "Korean",
+};
+
+void centeredText(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                  int size) {
+    ctx.text(value, rect.x + std::max(0, (rect.w - ctx.textWidth(value, size)) / 2),
+             rect.y + std::max(0, (rect.h - size) / 2), color, size);
+}
+
+UiButton makeButton(const SDL_Rect& rect, const std::string& label, const std::string& action,
+                    const std::string& argument) {
+    UiButton button;
+    button.rect = rect;
+    button.label = label;
+    button.action = action;
+    button.argument = argument;
+    return button;
+}
+
+void addSettingsButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+                       const std::string& action = "tab",
+                       const std::string& argument = "settings") {
+    const UiButton button = makeButton(rect, label, action, argument);
+    ctx.button(rect, label, false);
+    ctx.addButton(button);
+}
+
+void addSpriteButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+                     const std::string& sprite, const std::string& action = "tab",
+                     const std::string& argument = "settings") {
+    const UiButton button = makeButton(rect, label, action, argument);
+    ctx.button(rect, label, false);
+    ctx.sprite(sprite, rect.x, rect.y, rect.w, rect.h);
+    centeredText(ctx, label, rect, kText, 13);
+    ctx.addButton(button);
+}
+
+void drawSection(UiContext& ctx, const SDL_Rect& rect, const std::string& title) {
+    ctx.panel(rect, kPanel, kPanelBorder);
+    ctx.sprite("sprites/Square_9_.png", rect.x, rect.y, rect.w, rect.h);
+    ctx.textBold(title, rect.x + 14, rect.y + 10, kAccent, 18);
+}
+
+} // namespace
+
+void drawSettingsScreen(UiContext& ctx, const SDL_Rect& area) {
+    ctx.sprite("sprites/gradsquaretop-bot.png", area.x, area.y, area.w, area.h);
+
+    ctx.textBold("Settings", area.x + 22, area.y + 10, kText, 26);
+    ctx.sprite("sprites/settings.png", area.x + 18, area.y + 7, 34, 34);
+
+    const int gap = 14;
+    const int columnWidth = (area.w - gap * 3) / 3;
+    const int leftX = area.x + gap;
+    const int middleX = leftX + columnWidth + gap;
+    const int rightX = middleX + columnWidth + gap;
+    const int contentY = area.y + 58;
+    const int contentH = area.h - 70;
+
+    // Account Details: avatar original e id observado sob o texto "Player".
+    SDL_Rect account{leftX, contentY, columnWidth, 92};
+    drawSection(ctx, account, "Player");
+    ctx.sprite("sprites/NewSquad.png", account.x + 14, account.y + 39, 24, 32);
+    ctx.text("......................", account.x + 48, account.y + 44, kTextDim, 14);
+
+    // Preferred Country: 14 bandeiras e o tick original, em duas fileiras.
+    SDL_Rect preferred{leftX, account.y + account.h + gap, columnWidth, 190};
+    drawSection(ctx, preferred, "Preferred Country");
+    const int countryCellW = (preferred.w - 24) / 7;
+    const int countryCellH = 66;
+    const int selectedCountry = std::clamp(ctx.selected("settings.country"), 0,
+                                           static_cast<int>(kCountries.size()) - 1);
+    for (std::size_t i = 0; i < kCountries.size(); ++i) {
+        const int column = static_cast<int>(i) % 7;
+        const int row = static_cast<int>(i) / 7;
+        const int x = preferred.x + 12 + column * countryCellW;
+        const int y = preferred.y + 40 + row * countryCellH;
+        const SDL_Rect flagRect{x, y, countryCellW - 4, 34};
+        const UiButton button = makeButton(flagRect, kCountries[i].label, "tab", "settings");
+        ctx.button(flagRect, kCountries[i].label, false);
+        ctx.sprite(kCountries[i].sprite, x + 3, y, 30, 30);
+        if (static_cast<int>(i) == selectedCountry) {
+            ctx.sprite("sprites/tick.png", x + 28, y - 1, 17, 17);
+        }
+        centeredText(ctx, kCountries[i].label, SDL_Rect{x, y + 32, countryCellW - 4, 18}, kText,
+                     11);
+        ctx.addButton(button);
+    }
+
+    // Language: os 12 rótulos observados, em duas colunas.
+    SDL_Rect language{leftX, preferred.y + preferred.h + gap, columnWidth,
+                      std::max(190, area.y + area.h - (preferred.y + preferred.h + gap) - 14)};
+    drawSection(ctx, language, "Language");
+    const int languageCellW = (language.w - 24) / 2;
+    const int selectedLanguage = std::clamp(ctx.selected("settings.language"), 0,
+                                            static_cast<int>(kLanguages.size()) - 1);
+    for (std::size_t i = 0; i < kLanguages.size(); ++i) {
+        const int column = static_cast<int>(i) % 2;
+        const int row = static_cast<int>(i) / 2;
+        const int x = language.x + 12 + column * languageCellW;
+        const int y = language.y + 42 + row * 29;
+        const SDL_Rect languageRect{x, y, languageCellW - 6, 26};
+        const UiButton button = makeButton(languageRect, kLanguages[i], "tab", "settings");
+        ctx.button(languageRect, kLanguages[i], false);
+        if (static_cast<int>(i) == selectedLanguage) {
+            ctx.sprite("sprites/tick.png", languageRect.x + languageRect.w - 19,
+                       languageRect.y + 4, 17, 17);
+        }
+        ctx.text(kLanguages[i], languageRect.x + 8, languageRect.y + 5, kText, 12);
+        ctx.addButton(button);
+    }
+
+    // Select Game Data: as duas opções reais da spec e os ícones de seleção.
+    SDL_Rect gameData{middleX, contentY, columnWidth, 176};
+    drawSection(ctx, gameData, "Select Game Data");
+    const int dataWidth = (gameData.w - 30) / 2;
+    const SDL_Rect launch{gameData.x + 12, gameData.y + 42, dataWidth, 86};
+    const SDL_Rect latest{gameData.x + 18 + dataWidth, gameData.y + 42, dataWidth, 86};
+    addSpriteButton(ctx, launch, "Launch Data", "sprites/Square_6_.png", "dataset", "first");
+    ctx.text("31/12/2025", launch.x + 8, launch.y + 58, kTextDim, 12);
+    addSpriteButton(ctx, latest, "Latest Transfer Data", "sprites/Square_6_.png", "dataset",
+                    "second");
+    ctx.text("31/1/2026", latest.x + 8, latest.y + 58, kTextDim, 12);
+    if (ctx.game->dataset() == fcm::DataSetChoice::First) {
+        ctx.sprite("sprites/tick.png", launch.x + launch.w - 22, launch.y + 6, 18, 18);
+    } else {
+        ctx.sprite("sprites/tick.png", latest.x + latest.w - 22, latest.y + 6, 18, 18);
+    }
+
+    // Options: botões observados, incluindo o toggle de áudio.
+    SDL_Rect options{middleX, gameData.y + gameData.h + gap, columnWidth, 164};
+    drawSection(ctx, options, "Options");
+    const int optionWidth = (options.w - 24) / 2;
+    const SDL_Rect highlights{options.x + 12, options.y + 42, optionWidth, 36};
+    const SDL_Rect gameSpeed{options.x + 18 + optionWidth, options.y + 42, optionWidth, 36};
+    const SDL_Rect audio{options.x + 12, options.y + 86, options.w - 24, 36};
+    addSpriteButton(ctx, highlights, "Highlights", "sprites/Square_3_.png");
+    addSpriteButton(ctx, gameSpeed, "Game Speed", "sprites/Square_3_.png");
+    addSpriteButton(ctx, audio, "Audio", "sprites/Square_3_.png");
+    ctx.sprite("sprites/audiooff.png", audio.x + audio.w - 34, audio.y + 4, 28, 28);
+
+    // Options (1): Back e Save & Exit Game, observados abaixo das opções.
+    SDL_Rect optionsFooter{middleX, options.y + options.h + gap, columnWidth,
+                           std::max(92, area.y + area.h - (options.y + options.h + gap) - 14)};
+    drawSection(ctx, optionsFooter, "Options");
+    const int footerButtonWidth = (optionsFooter.w - 34) / 2;
+    const SDL_Rect back{optionsFooter.x + 12, optionsFooter.y + 42, footerButtonWidth, 40};
+    const SDL_Rect save{optionsFooter.x + 22 + footerButtonWidth, optionsFooter.y + 42,
+                        footerButtonWidth, 40};
+    addSettingsButton(ctx, back, "Back", "tab", "main");
+    addSettingsButton(ctx, save, "Save & Exit Game", "save");
+
+    // Help: rótulos e ícones observados. Legal/contato são apenas listados.
+    SDL_Rect help{rightX, contentY, columnWidth, contentH};
+    drawSection(ctx, help, "Need Help? - Get in touch!");
+    const int helpButtonWidth = (help.w - 34) / 2;
+    const SDL_Rect contact{help.x + 12, help.y + 48, helpButtonWidth, 42};
+    const SDL_Rect privacy{help.x + 22 + helpButtonWidth, help.y + 48, helpButtonWidth, 42};
+    ctx.sprite("sprites/messages-icon---active.png", contact.x + 6, contact.y + 3, 36, 36);
+    ctx.text("Contact Support", contact.x + 48, contact.y + 13, kText, 13);
+    ctx.text("Privacy Policy", privacy.x + 10, privacy.y + 13, kText, 13);
+
+    const int socialSize = 40;
+    const int socialY = help.y + 108;
+    const int socialX = help.x + 18;
+    ctx.sprite("sprites/Btn_Twitter.png", socialX, socialY, socialSize, socialSize);
+    ctx.sprite("sprites/Btn_Facebook.png", socialX + 92, socialY, 28, socialSize);
+    ctx.sprite("sprites/FCMAppIcon512.png", socialX + 180, socialY, socialSize, socialSize);
+    ctx.text("@clubsoccergame", socialX, socialY + 48, kTextDim, 11);
+    ctx.text("Facebook", socialX + 92, socialY + 48, kTextDim, 11);
+    ctx.text("Forums", socialX + 180, socialY + 48, kTextDim, 11);
+}
+
+} // namespace fcm::ui

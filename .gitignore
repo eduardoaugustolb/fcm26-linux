@@ -1,0 +1,49 @@
+# Builds
+/fcm26
+/fcm26-sdl
+*.o
+*.a
+*.so
+*.d
+
+# Local tools and Python caches
+/tools/apkAnalyzer/
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Editors and operating systems
+/.agents/
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# Original game package and extracted game content
+*.xapk
+*.apk
+/extracted/
+/assets/extracted/
+/assets/bin/
+
+# Generated reverse-engineering evidence and inventories
+/evidence-bundle*.json
+/analysis/evidence-bundle*.json
+/analysis/rebuilt-consolidated-input.json
+/analysis/*.json
+/analysis/*.txt
+/analysis/rosters/
+/analysis/ui/
+/assets/ui/*.json
+
+# Local saves, sessions, and private working notes
+/fcm26-save.txt
+/last_chat.md
+/vault/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.cache/
