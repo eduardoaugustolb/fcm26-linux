@@ -109,6 +109,14 @@ def main():
     pt, en = (next(item for item in results if item["case"] == name) for name in ("pt-main", "en-main"))
     if pt.get("sha256") == en.get("sha256"):
         en.update(state="falhou", error="a Home não mudou com o idioma")
+    rejected = capture(run, "invalid-route-control", "nonexistent-screen",
+                       FCM26_SHOT_SCREEN="nonexistent-screen")
+    if rejected.get("error", "").startswith("rota observada:"):
+        rejected["observed_failure"] = rejected.pop("error")
+        rejected["state"] = "verificado"
+    elif rejected["state"] == "verificado":
+        rejected.update(state="falhou", error="uma rota inexistente foi aceita")
+    results.append(rejected)
     results.append(capture(run, "startup", "create-account"))
     results.append(capture(run, "career", "main", FCM26_SHOT_KEYS="+"))
     results.append(capture(run, "collect", "vault", FCM26_SHOT_KEYS="+", FCM26_SHOT_CLICK="875,198"))

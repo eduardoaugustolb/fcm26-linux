@@ -45,8 +45,8 @@ def main():
     options = parser.parse_args()
 
     def justified(message):
-        return any(line.startswith("Quality-Exception: ") and line[19:].strip()
-                   for line in message.splitlines())
+        return any(line.startswith("Quality-Exception: ") and
+                   line.removeprefix("Quality-Exception: ").strip() for line in message.splitlines())
 
     if options.range:
         commits = git("rev-list", "--reverse", "--no-merges", options.range).decode().split()

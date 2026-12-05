@@ -54,4 +54,7 @@ jobs:
           path: |
             .quality/**/report.json
             .quality/**/*.log
+            .quality/**/pt-main.bmp
+            .quality/**/en-main.bmp
+            .quality/**/startup.bmp
           include-hidden-files: true
