@@ -3,6 +3,7 @@
 
 from pathlib import Path
 import struct
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 
@@ -34,6 +35,18 @@ class CaptureTest(unittest.TestCase):
             path.write_bytes(header + pixels[:-1])
             with self.assertRaises(ValueError):
                 bitmap(path)
+
+
+class CommitBudgetTest(unittest.TestCase):
+    def test_rejects_oversized_staged_change(self):
+        script = Path(__file__).with_name("check_changes.py").resolve()
+        with TemporaryDirectory() as directory:
+            subprocess.run(["git", "init", "-q", directory], check=True)
+            (Path(directory) / "large.txt").write_text("one line\n" * 401)
+            subprocess.run(["git", "add", "large.txt"], cwd=directory, check=True)
+            result = subprocess.run(["python3", script], cwd=directory, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("401/400", result.stderr)
 
 
 if __name__ == "__main__":

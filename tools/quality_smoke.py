@@ -113,6 +113,18 @@ def main():
     results.append(capture(run, "career", "main", FCM26_SHOT_KEYS="+"))
     results.append(capture(run, "collect", "vault", FCM26_SHOT_KEYS="+", FCM26_SHOT_CLICK="875,198"))
 
+    for selector, click, expected_language, expected_home in (
+        ("settings-hub", "720,342", "en", en),
+        ("settings", "80,519", "pt", pt),
+    ):
+        result = capture(run, f"choose-{expected_language}", selector,
+                         FCM26_SHOT_SCREEN=selector, FCM26_SHOT_CLICK=click)
+        results.append(result)
+        persisted = capture(run, f"persisted-{expected_language}", "main", FCM26_SHOT_SCREEN="main")
+        results.append(persisted)
+        if persisted["state"] == "verificado" and persisted["sha256"] != expected_home.get("sha256"):
+            persisted.update(state="falhou", error="a próxima sessão não renderizou o idioma escolhido")
+
     cli = [str(ROOT / "fcm26"), str(data)]
     commands = "0\nj\ng\nj\nl\nq\n"
     log = run / "round-and-save.log"
