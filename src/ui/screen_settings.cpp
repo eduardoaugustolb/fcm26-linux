@@ -7,6 +7,23 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 
 namespace {
 
@@ -32,11 +49,8 @@ constexpr std::array<CountryEntry, 14> kCountries{{
     {"America", "sprites/USA.png"},
 }};
 
-constexpr std::array<const char*, 12> kLanguages{
-    "English (UK)", "English (US)", "French",   "German",
-    "Italian",      "Spanish",     "Portuguese", "Dutch",
-    "Turkish",      "Russian",     "Chinese",  "Korean",
-};
+constexpr std::array<const char*, 2> kLanguages{"Português (Brasil)", "English (US)"};
+constexpr std::array<const char*, 2> kLanguageCodes{"pt", "en"};
 
 void centeredText(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
                   int size) {
@@ -58,7 +72,7 @@ void addSettingsButton(UiContext& ctx, const SDL_Rect& rect, const std::string& 
                        const std::string& action = "tab",
                        const std::string& argument = "settings") {
     const UiButton button = makeButton(rect, label, action, argument);
-    ctx.button(rect, label, false);
+    shellvis::drawButton(ctx, rect, label, shellvis::isHovered(rect));
     ctx.addButton(button);
 }
 
@@ -66,8 +80,8 @@ void addSpriteButton(UiContext& ctx, const SDL_Rect& rect, const std::string& la
                      const std::string& sprite, const std::string& action = "tab",
                      const std::string& argument = "settings") {
     const UiButton button = makeButton(rect, label, action, argument);
-    ctx.button(rect, label, false);
-    ctx.sprite(sprite, rect.x, rect.y, rect.w, rect.h);
+    if (ctx.spriteReady(sprite)) ctx.sprite(sprite, rect.x, rect.y, rect.w, rect.h);
+    else ctx.panel(rect, kPanelAlt, kPanelBorder);
     centeredText(ctx, label, rect, kText, 13);
     ctx.addButton(button);
 }
@@ -75,7 +89,7 @@ void addSpriteButton(UiContext& ctx, const SDL_Rect& rect, const std::string& la
 void drawSection(UiContext& ctx, const SDL_Rect& rect, const std::string& title) {
     ctx.panel(rect, kPanel, kPanelBorder);
     ctx.sprite("sprites/Square_9_.png", rect.x, rect.y, rect.w, rect.h);
-    ctx.textBold(title, rect.x + 14, rect.y + 10, kAccent, 18);
+    shellvis::drawTitle(ctx, title, rect.x + 14, rect.y + 10, kAccent, 18);
 }
 
 } // namespace
@@ -83,7 +97,7 @@ void drawSection(UiContext& ctx, const SDL_Rect& rect, const std::string& title)
 void drawSettingsScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.sprite("sprites/gradsquaretop-bot.png", area.x, area.y, area.w, area.h);
 
-    ctx.textBold("Settings", area.x + 22, area.y + 10, kText, 26);
+    shellvis::drawTitle(ctx, "Settings", area.x + 22, area.y + 10, kText, 26);
     ctx.sprite("sprites/settings.png", area.x + 18, area.y + 7, 34, 34);
 
     const int gap = 14;
@@ -127,17 +141,16 @@ void drawSettingsScreen(UiContext& ctx, const SDL_Rect& area) {
     // Language: os 12 rótulos observados, em duas colunas.
     SDL_Rect language{leftX, preferred.y + preferred.h + gap, columnWidth,
                       std::max(190, area.y + area.h - (preferred.y + preferred.h + gap) - 14)};
-    drawSection(ctx, language, "Language");
+    drawSection(ctx, language, ctx.game->language() == "pt" ? "Idioma" : "Language");
     const int languageCellW = (language.w - 24) / 2;
-    const int selectedLanguage = std::clamp(ctx.selected("settings.language"), 0,
-                                            static_cast<int>(kLanguages.size()) - 1);
+    const int selectedLanguage = ctx.game->language() == "pt" ? 0 : 1;
     for (std::size_t i = 0; i < kLanguages.size(); ++i) {
         const int column = static_cast<int>(i) % 2;
         const int row = static_cast<int>(i) / 2;
         const int x = language.x + 12 + column * languageCellW;
         const int y = language.y + 42 + row * 29;
         const SDL_Rect languageRect{x, y, languageCellW - 6, 26};
-        const UiButton button = makeButton(languageRect, kLanguages[i], "tab", "settings");
+        const UiButton button = makeButton(languageRect, kLanguages[i], "select-language", kLanguageCodes[i]);
         ctx.button(languageRect, kLanguages[i], false);
         if (static_cast<int>(i) == selectedLanguage) {
             ctx.sprite("sprites/tick.png", languageRect.x + languageRect.w - 19,
@@ -164,27 +177,67 @@ void drawSettingsScreen(UiContext& ctx, const SDL_Rect& area) {
         ctx.sprite("sprites/tick.png", latest.x + latest.w - 22, latest.y + 6, 18, 18);
     }
 
-    // Options: botões observados, incluindo o toggle de áudio.
-    SDL_Rect options{middleX, gameData.y + gameData.h + gap, columnWidth, 164};
+    // Options: botões observados, incluindo o toggle de áudio e o botão
+    // "Game Settings" do grupo de debug do prefab.
+    SDL_Rect options{middleX, gameData.y + gameData.h + gap, columnWidth, 214};
     drawSection(ctx, options, "Options");
     const int optionWidth = (options.w - 24) / 2;
     const SDL_Rect highlights{options.x + 12, options.y + 42, optionWidth, 36};
     const SDL_Rect gameSpeed{options.x + 18 + optionWidth, options.y + 42, optionWidth, 36};
     const SDL_Rect audio{options.x + 12, options.y + 86, options.w - 24, 36};
+    const SDL_Rect gameSettings{options.x + 12, options.y + 130, options.w - 24, 36};
     addSpriteButton(ctx, highlights, "Highlights", "sprites/Square_3_.png");
     addSpriteButton(ctx, gameSpeed, "Game Speed", "sprites/Square_3_.png");
     addSpriteButton(ctx, audio, "Audio", "sprites/Square_3_.png");
+    addSpriteButton(ctx, gameSettings, "Game Settings", "sprites/Square_3_.png");
     ctx.sprite("sprites/audiooff.png", audio.x + audio.w - 34, audio.y + 4, 28, 28);
 
+    // Delete Data: botão e aviso observados no prefab ("Button - Delete Data").
+    SDL_Rect deleteData{middleX, options.y + options.h + gap, columnWidth, 118};
+    drawSection(ctx, deleteData, "Delete Data");
+    const SDL_Rect deleteButton{deleteData.x + 12, deleteData.y + 40, deleteData.w - 24, 36};
+    addSettingsButton(ctx, deleteButton, "Delete Data", "delete-data");
+    const std::string warning =
+        "Deleting your data can take up to 30 days and will permanetly delete your account and "
+        "all data including purchases and cannot be undone.";
+    int warningY = deleteButton.y + deleteButton.h + 6;
+    {
+        const int maxWidth = deleteData.w - 24;
+        std::size_t start = 0;
+        while (start < warning.size() && warningY < deleteData.y + deleteData.h - 4) {
+            std::size_t end = warning.find(' ', start);
+            std::size_t lineEnd = end == std::string::npos ? warning.size() : end;
+            while (lineEnd < warning.size() &&
+                   ctx.textWidth(warning.substr(start, lineEnd - start), 10) < maxWidth) {
+                const std::size_t next = warning.find(' ', lineEnd + 1);
+                lineEnd = next == std::string::npos ? warning.size() : next;
+            }
+            ctx.text(warning.substr(start, lineEnd - start), deleteData.x + 12, warningY, kTextDim,
+                     10);
+            warningY += 13;
+            start = lineEnd + 1;
+        }
+    }
+
+    // Permissions: botão full-width observado no "Button Group (3)".
+    SDL_Rect permissions{middleX, deleteData.y + deleteData.h + gap, columnWidth, 92};
+    drawSection(ctx, permissions, "Permissions");
+    const SDL_Rect permissionsButton{permissions.x + 12, permissions.y + 40, permissions.w - 24,
+                                     36};
+    addSettingsButton(ctx, permissionsButton, "Permissions");
+
     // Options (1): Back e Save & Exit Game, observados abaixo das opções.
-    SDL_Rect optionsFooter{middleX, options.y + options.h + gap, columnWidth,
-                           std::max(92, area.y + area.h - (options.y + options.h + gap) - 14)};
+    SDL_Rect optionsFooter{middleX, permissions.y + permissions.h + gap, columnWidth,
+                           std::max(92, area.y + area.h - (permissions.y + permissions.h + gap) - 14)};
     drawSection(ctx, optionsFooter, "Options");
     const int footerButtonWidth = (optionsFooter.w - 34) / 2;
     const SDL_Rect back{optionsFooter.x + 12, optionsFooter.y + 42, footerButtonWidth, 40};
     const SDL_Rect save{optionsFooter.x + 22 + footerButtonWidth, optionsFooter.y + 42,
                         footerButtonWidth, 40};
     addSettingsButton(ctx, back, "Back", "tab", "main");
+    if (ctx.spriteReady("sprites/backarrow-normal.png")) {
+        ctx.sprite("sprites/backarrow-normal.png", back.x + 6, back.y + 6, 28, 28);
+    }
     addSettingsButton(ctx, save, "Save & Exit Game", "save");
 
     // Help: rótulos e ícones observados. Legal/contato são apenas listados.

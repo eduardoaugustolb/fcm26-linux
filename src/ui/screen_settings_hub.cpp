@@ -10,6 +10,23 @@
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 
 namespace {
 
@@ -78,14 +95,16 @@ int textWidth(UiContext& ctx, const HubLayout& layout, const std::string& value,
 
 void drawCentered(UiContext& ctx, const HubLayout& layout, const std::string& value,
                   float centerX, float y, Color color, int size, bool bold = false) {
-    const int x = layout.x(centerX) - textWidth(ctx, layout, value, size) / 2;
-    if (bold) ctx.textBold(value, x, layout.y(y), color, layout.font(size));
+    const int x = layout.x(centerX) -
+                  (bold ? shellvis::titleWidth(ctx, value, layout.font(size))
+                        : textWidth(ctx, layout, value, size)) / 2;
+    if (bold) shellvis::drawTitle(ctx, value, x, layout.y(y), color, layout.font(size));
     else ctx.text(value, x, layout.y(y), color, layout.font(size));
 }
 
 void drawText(UiContext& ctx, const HubLayout& layout, const std::string& value, float x,
               float y, Color color, int size, bool bold = false) {
-    if (bold) ctx.textBold(value, layout.x(x), layout.y(y), color, layout.font(size));
+    if (bold) shellvis::drawTitle(ctx, value, layout.x(x), layout.y(y), color, layout.font(size));
     else ctx.text(value, layout.x(x), layout.y(y), color, layout.font(size));
 }
 
@@ -126,7 +145,7 @@ constexpr std::array<CountryEntry, 14> kCountries{{
     {"Italy", "sprites/Italy.png"},
     {"Spain", "sprites/Spain.png"},
     {"Portugal", "sprites/Portugal.png"},
-    {"Holland", "sprites/Holland.png"},
+    {"Netherlands", "sprites/Holland.png"},
     {"Turkey", "sprites/Turkey.png"},
     {"Russia", "sprites/Russia.png"},
     {"Scotland", "sprites/Scotland.png"},
@@ -136,10 +155,8 @@ constexpr std::array<CountryEntry, 14> kCountries{{
     {"America", "sprites/USA.png"},
 }};
 
-constexpr std::array<const char*, 12> kLanguages{
-    "ENG-GB", "ENG-US", "French",  "German", "Italian", "Spanish",
-    "Portuguese", "Dutch", "Turkish", "Russian", "Chinese", "Korean",
-};
+constexpr std::array<const char*, 2> kLanguages{"Português (Brasil)", "English (US)"};
+constexpr std::array<const char*, 2> kLanguageCodes{"pt", "en"};
 
 std::vector<std::string> wrapText(UiContext& ctx, const HubLayout& layout,
                                   const std::string& value, int size, int maxWidth) {
@@ -172,16 +189,19 @@ void drawSettingsHubScreen(UiContext& ctx, const SDL_Rect& area) {
     const int userClub = std::clamp(game.userClub(), 0, std::max(0, leagueSize - 1));
 
     // Image raiz do prefab: gradiente azul de tela cheia.
-    fillRect(ctx, layout, 0, 0, kLogicalWidth, kLogicalHeight, kHubBlue);
-    drawSprite(ctx, "sprites/gradsquaretop-bot.png", layout, 0, 0, kLogicalWidth, kLogicalHeight);
+    shellvis::drawBackground(ctx, area);
 
     // "Text - but": título "Settings" (Uni Sans Heavy 40, MiddleCenter).
     drawCentered(ctx, layout, "Settings", kLogicalWidth / 2.0f, 58, kText, 40, true);
+    // Seção de configurações de jogo (rótulo do original).
+    drawText(ctx, layout, "Game Settings", 14.8f, 100.0f, kTextDim, 14, false);
 
     // "Account Details": avatar + identificação real do técnico do usuário.
     constexpr float kCardX = 10.8f;
     constexpr float kCardW = 502.4f;
     drawCard(ctx, layout, kCardX, 112.4f, kCardW, 83.0f, "Player", 22);
+    drawSprite(ctx, "sprites/home_icon__1_.png", layout, kCardX + kCardW - 52.0f, 124.0f, 44.0f,
+               44.0f);
     drawSprite(ctx, "sprites/NewSquad.png", layout, 62.0f, 158.0f, 30.0f, 30.0f);
     drawText(ctx, layout, game.coachName(userClub), 100.0f, 163.0f, kText, 22, true);
 
@@ -205,17 +225,15 @@ void drawSettingsHubScreen(UiContext& ctx, const SDL_Rect& area) {
     }
 
     // "Language": 12 opções observadas em duas colunas, com tick na selecionada.
-    drawCard(ctx, layout, kCardX, 407.2f, kCardW, 161.6f, "Language", 20);
-    const int selectedLanguage =
-        std::clamp(ctx.selected("settings.hub.language"), 0,
-                   static_cast<int>(kLanguages.size()) - 1);
+    drawCard(ctx, layout, kCardX, 407.2f, kCardW, 161.6f, ctx.game->language() == "pt" ? "Idioma" : "Language", 20);
+    const int selectedLanguage = ctx.game->language() == "pt" ? 0 : 1;
     for (std::size_t i = 0; i < kLanguages.size(); ++i) {
         const int column = static_cast<int>(i) % 2;
         const int row = static_cast<int>(i) / 2;
         const float x = 40.0f + column * 240.0f;
         const float y = 452.0f + row * 19.0f;
         const std::string label = kLanguages[i];
-        addButton(ctx, layout, x - 20.0f, y, 200.0f, 18.0f, label, "select-language", label);
+        addButton(ctx, layout, x - 20.0f, y, 200.0f, 18.0f, label, "select-language", kLanguageCodes[i]);
         drawSprite(ctx, "sprites/Badge7b.png", layout, x, y, 18.0f, 18.0f);
         drawText(ctx, layout, label, x + 24.0f, y + 2.0f, kText, 12);
         if (static_cast<int>(i) == selectedLanguage) {
@@ -271,10 +289,10 @@ void drawSettingsHubScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // "Button - Delete Data": aviso original, sem qualquer serviço de conta/IAP.
     constexpr float kDeleteY = 876.7f;
-    fillRect(ctx, layout, kCardX, kDeleteY, kCardW, 102.4f, kDeleteOrange);
     drawSprite(ctx, "sprites/button-small-square.png", layout, kCardX, kDeleteY, kCardW, 102.4f);
     drawSprite(ctx, "sprites/construction_warning.png", layout, 36.0f, 893.0f, 70.0f, 70.0f);
-    drawCentered(ctx, layout, "Delete Data", kLogicalWidth / 2.0f, 893.0f, kText, 26, true);
+    drawCentered(ctx, layout, "Delete Data", kLogicalWidth / 2.0f, 893.0f, kHubBlack, 26, true);
+    drawCentered(ctx, layout, "Permissions", kLogicalWidth / 2.0f, 872.0f, kHubBlack, 14, false);
     const std::string warning =
         "Deleting your data can take up to 30 days and will permanetly delete your account and all "
         "data including purchases and cannot be undone.";
@@ -289,14 +307,13 @@ void drawSettingsHubScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // "Options (1)": Back e Save & Exit Game, ancorados na base do painel.
     constexpr float kFooterY = 1047.2f;
-    fillRect(ctx, layout, 0.8f, kFooterY, 261.0f, 60.0f, kPanelAlt);
-    drawSprite(ctx, "sprites/Square.png", layout, 0.8f, kFooterY, 261.0f, 60.0f);
-    drawCentered(ctx, layout, "Back", 131.0f, kFooterY + 10.0f, kHubBlack, 22, true);
+    const SDL_Rect backRect = layout.rect(0.8f, kFooterY, 261.0f, 60.0f);
+    shellvis::drawButton(ctx, backRect, "Back", shellvis::isHovered(backRect));
+    drawSprite(ctx, "sprites/backarrow-normal.png", layout, 18.0f, kFooterY + 8.0f, 42.0f, 42.0f);
     addButton(ctx, layout, 0.8f, kFooterY, 261.0f, 60.0f, "Back", "tab", "main");
 
-    fillRect(ctx, layout, 264.8f, kFooterY, 258.2f, 60.0f, kPanelAlt);
-    drawSprite(ctx, "sprites/Square.png", layout, 264.8f, kFooterY, 258.2f, 60.0f);
-    drawCentered(ctx, layout, "Save & Exit Game", 393.9f, kFooterY + 10.0f, kHubBlack, 20, true);
+    const SDL_Rect saveRect = layout.rect(264.8f, kFooterY, 258.2f, 60.0f);
+    shellvis::drawButton(ctx, saveRect, "Save & Exit Game", shellvis::isHovered(saveRect));
     addButton(ctx, layout, 264.8f, kFooterY, 258.2f, 60.0f, "Save & Exit Game", "save", "");
 }
 

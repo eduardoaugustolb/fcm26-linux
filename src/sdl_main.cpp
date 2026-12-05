@@ -15,6 +15,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
+#include <fstream>
 #include <memory>
 #include <string>
 #include <vector>
@@ -151,6 +152,16 @@ public:
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 
         game.load(dataDir);
+        if (char* folder = SDL_GetPrefPath("fcm26", "port")) {
+            languagePath_ = std::filesystem::path(folder) / "language";
+            SDL_free(folder);
+        }
+        std::string language;
+        std::ifstream(languagePath_) >> language;
+        if (std::getenv("FCM26_SCREENSHOT")) {
+            if (const char* requested = std::getenv("FCM26_SHOT_LANGUAGE")) language = requested;
+        }
+        game.setLanguage(language == "en" ? "en" : "pt");
         if (game.selectableClubs().empty()) {
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "FCM26",
                                      "Nenhum clube disponível. Confira os dados do jogo.", window);
@@ -252,6 +263,7 @@ private:
     std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window_{nullptr, SDL_DestroyWindow};
     std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> renderer_{nullptr, SDL_DestroyRenderer};
     bool choosingClub_{true};
+    std::filesystem::path languagePath_;
     ui::Font font_;
     ui::Font fontBold_;
     ui::SoundPlayer sound_;
@@ -714,10 +726,19 @@ private:
             return;
         }
         if (action == "select-language") {
-            const int index = ui::settingsHubLanguageIndex(argument);
-            if (index >= 0) {
-                ctx_.setSelected("settings.hub.language", index);
-                ctx_.status = "Idioma: " + argument;
+            if (argument == "pt" || argument == "en") {
+                game.setLanguage(argument);
+                if (!languagePath_.empty()) {
+                    std::ofstream preference(languagePath_);
+                    preference << argument << '\n';
+                    preference.close();
+                    if (!preference) {
+                        ctx_.status = argument == "pt" ? "Falha ao salvar o idioma."
+                                                       : "Could not save language preference.";
+                        return;
+                    }
+                }
+                ctx_.status.clear();
             }
             return;
         }
