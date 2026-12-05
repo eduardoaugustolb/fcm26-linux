@@ -9,7 +9,7 @@ Use `make check-fast` antes do commit e `make -j2 check` para validar a revisão
 | Não executado | Cenário pendente e motivo registrado |
 | Exploratório | Medição que não comprova o requisito de produto |
 
-Os resultados de execução ficam em `.quality/smoke-*/report.json`, com rota, captura, duração, revisão, estado do diretório e hash do binário. Associe a evidência a uma revisão limpa antes de usar o relatório como critério de entrega. Rota válida e imagem gravada comprovam que a tela renderizou. Para validar o conteúdo, acompanhe com testes de interação e revisão visual.
+Os resultados de execução ficam em `.quality/smoke-*/report.json`, com rota, captura, duração, revisão, estado do diretório e hash do binário. Associe a evidência a uma revisão limpa antes de usar o relatório como critério de entrega. Retemos imagens de referência e de falhas. O hash das demais imagens fica no relatório. Rota válida e imagem gravada comprovam que a tela renderizou. Para validar o conteúdo, acompanhe com testes de interação e revisão visual.
 
 ## Desempenho
 

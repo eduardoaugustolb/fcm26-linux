@@ -157,6 +157,16 @@ def main():
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
 
+    # Keep representative captures and failure artifacts. Hashes cover the full matrix.
+    keep = {"pt-main", "en-main", "startup", "choose-en", "choose-pt"}
+    for result in results:
+        path = run / f"{result['case']}.bmp"
+        if result["case"] in keep or result["state"] == "falhou":
+            if path.is_file():
+                result["bitmap"] = path.name
+        else:
+            path.unlink(missing_ok=True)
+
     report = {"revision": git("rev-parse", "HEAD"), "worktree": git("status", "--porcelain"),
               "binary_sha256": hashlib.sha256((ROOT / "fcm26-sdl").read_bytes()).hexdigest(),
               "environment": {"video": "dummy", "audio": "dummy", "renderer": "software",
