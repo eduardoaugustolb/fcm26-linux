@@ -5,6 +5,7 @@ set -euo pipefail
 destination=${1:-/tmp/fcm26-shots}
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 mkdir -p -- "$destination"
+destination=$(cd -- "$destination" && pwd)
 destination=$(mktemp -d "$destination/run.XXXXXX")
 cd "$root"
 python3 - "$destination" <<'PY'
