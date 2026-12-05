@@ -51,3 +51,13 @@ clean:
 	rm -f fcm26 fcm26-sdl
 
 .PHONY: clean
+
+check-fast:
+	python3 tools/check_changes.py $(CHECK_ARGS)
+	python3 tools/test_quality.py
+
+check: fcm26 fcm26-sdl
+	python3 tools/test_quality.py
+	python3 tools/quality_smoke.py
+
+.PHONY: check-fast check

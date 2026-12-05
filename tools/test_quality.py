@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Negative controls for the quality harness."""
+
+from pathlib import Path
+import struct
+from tempfile import TemporaryDirectory
+import unittest
+
+from quality_smoke import bitmap
+
+
+class CaptureTest(unittest.TestCase):
+    def test_rejects_missing_bogus_and_truncated_bitmap(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "capture.bmp"
+            with self.assertRaises(FileNotFoundError):
+                bitmap(path)
+            for data in (b"", b"text", b"BM" + bytes(52)):
+                path.write_bytes(data)
+                with self.assertRaises(ValueError):
+                    bitmap(path)
+
+    def test_accepts_payload_at_required_dimensions(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "capture.bmp"
+            offset = 54
+            pixels = bytes(1360 * 820 * 4)
+            header = bytearray(offset)
+            header[:2] = b"BM"
+            struct.pack_into("<I4xI", header, 2, len(pixels) + offset, offset)
+            struct.pack_into("<iiHH", header, 18, 1360, 820, 1, 32)
+            path.write_bytes(header + pixels)
+            self.assertEqual(len(bitmap(path)), 64)
+            path.write_bytes(header + pixels[:-1])
+            with self.assertRaises(ValueError):
+                bitmap(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
