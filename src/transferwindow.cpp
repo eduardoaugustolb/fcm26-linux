@@ -105,7 +105,9 @@ void TransferCalendar::initialize(int totalWeeks, uint32_t seed) {
 
     appendPhase(plans_, kPreSeasonWeeks, WindowPhase::PreSeason, true, false, "Pré-temporada");
     appendPhase(plans_, firstHalfWeeks, WindowPhase::SeasonFirstHalf, false, true, "Primeira metade");
-    appendPhase(plans_, kWinterBreakWeeks, WindowPhase::WinterBreak, false, true, "Intervalo de inverno");
+    // Janela de inverno: aberta durante o intervalo (TransferMarket::IsOpen do
+    // original modela janelas explicitas de verao e inverno).
+    appendPhase(plans_, kWinterBreakWeeks, WindowPhase::WinterBreak, true, true, "Intervalo de inverno");
     appendPhase(plans_, secondHalfWeeks, WindowPhase::SeasonSecondHalf, false, true, "Segunda metade");
     appendPhase(plans_, kPostSeasonWeeks, WindowPhase::PostSeason, true, true, "Pós-temporada");
     appendPhase(plans_, kOffSeasonWeeks, WindowPhase::OffSeason, false, false, "Fora de temporada");

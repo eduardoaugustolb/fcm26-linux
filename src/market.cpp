@@ -45,37 +45,15 @@ struct Rng {
     uint32_t state_{};
 };
 
-int ageMultiplier(int age) {
-    if (age < 20) return 72;
-    if (age <= 23) return 85;
-    if (age <= 29) return 100;
-    if (age <= 32) return 88;
-    if (age <= 35) return 68;
-    return 45;
-}
-
-// Multiplicador (em %) por posicao. Posicao desconhecida nao altera o valor.
-int positionMultiplier(const std::string& position) {
-    if (position == "GK" || position == "GOL") return 108;
-    if (position == "CB" || position == "ZAG") return 106;
-    if (position == "LB" || position == "RB" || position == "LE" || position == "LD") return 103;
-    if (position == "CDM" || position == "VOL") return 102;
-    if (position == "CM" || position == "MC" || position == "MEI") return 104;
-    if (position == "CAM" || position == "MEI") return 108;
-    if (position == "LW" || position == "RW" || position == "PE" || position == "PD") return 106;
-    if (position == "ST" || position == "CF" || position == "ATA") return 108;
-    return 100;
-}
-
-int contractMultiplier(int yearsLeft) {
-    if (yearsLeft <= 0) return 45;
-    if (yearsLeft == 1) return 75;
-    if (yearsLeft == 2) return 100;
-    if (yearsLeft == 3) return 105;
-    return 90;
-}
-
 long clampPositive(long value) { return value > 0 ? value : 0; }
+
+// Piso de valor de mercado do original (0x1388 = 5000, GetGenericMarketValuation).
+constexpr long kMarketValueFloor = 5000;
+// Teto semanal da media salarial usada para escalar o valor (200000/semana).
+constexpr long kAverageWageWeeklyCap = 200000;
+// Referencia de calibracao: media salarial anual de um elenco intermediario
+// do port (salario ~ rating * 1000). O original usa outra escala monetaria.
+constexpr double kReferenceAverageWage = 65000.0;
 
 } // namespace
 
@@ -133,37 +111,63 @@ long TransferMarket::clubReputation(uint16_t clubId) const {
 }
 
 long TransferMarket::valuation(const MarketPlayer& player) const {
+    // Reproduz GetGenericMarketValuation (0x01075f34): faixas de base por
+    // idade/rating/potencial, multiplicador com teto 1.3 e piso 5000, com o
+    // valor final escalado pela media salarial do clube do jogador
+    // (FinanceController::GetAverageWageForValuations, 0x00f3bd9c:
+    // folha / ((elenco + 20) * 52), teto 200000 semanal).
     const int rating = std::clamp(player.rating, 1, 99);
-    const long base = static_cast<long>(rating) * rating * 25000L;
-    const long multiplier = ageMultiplier(player.age);
-    long estimate = base * multiplier / 100L;
-
-    // Potencial: apenas players com potencial acima do rating atual agregam.
     const int potential = player.potential > rating ? player.potential : rating;
-    const int potentialFactor = 100 + (potential - rating) * 3;
-    estimate = estimate * std::clamp(potentialFactor, 100, 135) / 100L;
+    const int age = player.age > 0 ? player.age : 24;
 
-    // Posicao.
-    estimate = estimate * positionMultiplier(player.position) / 100L;
-
-    // Reputacao do clube atual (percentual entre 75% e 124%).
-    const int clubFactor = 75 + clubReputation(player.clubId) / 2;
-    estimate = estimate * clubFactor / 100L;
-
-    // Reputacao individual (percentual entre 90% e 109%).
-    const int playerFactor = 90 + std::clamp(player.reputation, 1, 99) / 5;
-    estimate = estimate * playerFactor / 100L;
-
-    // Contrato restante: contractYearsLeft tem prioridade; o contrato novo
-    // (PlayerContract) e usado apenas quando o campo antigo nao foi preenchido.
-    int yearsLeft = player.contractYearsLeft;
-    if (yearsLeft <= 0 && (player.contract.yearsRemaining > 0 ||
-                           player.contract.annualWage > 0)) {
-        yearsLeft = player.contract.yearsRemaining;
+    long base = 0;
+    if (age < 22) {
+        const int b = (rating + potential) / 2;
+        if (b > 81) {
+            base = 10000000L + static_cast<long>(b - 81) * 1000000L;
+        } else if (b > 69) {
+            base = 1000000L + static_cast<long>(b - 69) * 1000000L;
+        } else if (b < 59) {
+            base = static_cast<long>(b - 45) * 50000L;
+        } else {
+            base = std::max(10000L + static_cast<long>(b - 46) * 25000L, kMarketValueFloor);
+        }
+    } else if (rating > 69) {
+        base = 1000000L + static_cast<long>(rating - 69) * 1000000L;
+    } else if (rating >= 59) {
+        base = std::max(10000L + static_cast<long>(rating - 46) * 25000L, kMarketValueFloor);
+    } else {
+        base = static_cast<long>(rating - 45) * 50000L;
     }
-    estimate = estimate * contractMultiplier(yearsLeft) / 100L;
 
-    return std::max(estimate, 100000L);
+    // Multiplicador: jovens (ate 30) puxam pelo potencial; veteranos decaem
+    // por (30 - idade). Teto 1.3 do literal pool do original.
+    const int clubQuality = static_cast<int>(clubReputation(player.clubId));
+    const double youthTerm = age <= 30 ? static_cast<double>(potential)
+                                       : static_cast<double>(30 - age);
+    double multiplier = 1.0 + 0.05 * ((rating + 2.0 * potential) / 3.0 - clubQuality) +
+                        0.15 * youthTerm;
+    multiplier = std::clamp(multiplier, 0.1, 1.3);
+
+    // Media salarial do clube do jogador (com o amortecimento +20 do original).
+    long bill = 0;
+    int squadCount = 0;
+    for (const auto& p : players_) {
+        if (p.clubId != player.clubId) continue;
+        bill += p.wage > 0 ? p.wage
+                           : static_cast<long>(std::clamp(p.rating, 1, 99)) * 1000L;
+        ++squadCount;
+    }
+    long averageWage = 0;
+    if (squadCount > 0) {
+        averageWage = std::min(bill / (static_cast<long>(squadCount) + 20L),
+                               kAverageWageWeeklyCap * 52L);
+    }
+    const double wageFactor =
+        std::clamp(static_cast<double>(averageWage) / kReferenceAverageWage, 0.25, 3.0);
+
+    const double value = static_cast<double>(base) * multiplier * wageFactor;
+    return std::max(static_cast<long>(value), kMarketValueFloor);
 }
 
 long TransferMarket::expectedWage(const MarketPlayer& player) const {
@@ -367,10 +371,10 @@ bool TransferMarket::setReleaseClause(int playerId, long releaseClause) {
     return true;
 }
 
-PlayerContract TransferMarket::contractOf(int playerId) const {
+MarketPlayerContract TransferMarket::contractOf(int playerId) const {
     const auto* player = findPlayer(playerId);
-    if (!player) return PlayerContract{};
-    PlayerContract contract = player->contract;
+    if (!player) return MarketPlayerContract{};
+    MarketPlayerContract contract = player->contract;
     if (contract.yearsRemaining <= 0) contract.yearsRemaining = player->contractYearsLeft;
     if (contract.annualWage <= 0) contract.annualWage = player->wage;
     return contract;

@@ -277,6 +277,7 @@ void ScoutingSystem::observe(uint16_t playerId) {
 }
 
 void ScoutingSystem::advanceWeek() {
+    if (scouts_.empty() || candidates_.empty()) return;
     for (Observation& observation : observations_) {
         observation.knowledge = std::min(100, observation.knowledge + rng_.range(1, 4));
         ++observation.weeksObserved;
@@ -441,12 +442,8 @@ ScoutingSystem ScoutingSystem::deserialize(const std::string& serialized) {
             if (fields.size() != 2) return {};
             int count = 0;
             if (!parseInt(fields[1], count) || count < 0 || count > 4) return {};
+            // Os scouting details vem nas linhas 'A' seguintes.
             system.scouts_.clear();
-            for (int i = 0; i < count; ++i) {
-                Scout scout;
-                scout.id = static_cast<uint16_t>(i + 1);
-                system.scouts_.push_back(std::move(scout));
-            }
         } else if (type == 'A') {
             if (fields.size() != 5) return {};
             Scout scout;

@@ -76,6 +76,7 @@ private:
                             uint16_t playerId = 0,
                             const std::vector<std::string>& aliases = {});
     void rebuildIndexes();
+    void updateIndexes(std::size_t index);
     Attributes inferAttributes(const PlayerRecord* record,
                                const std::string& playerName,
                                int fallbackRating,

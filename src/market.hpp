@@ -9,7 +9,7 @@ namespace fcm {
 
 // Termos contratuais de um jogador. Todos os campos possuem defaults seguros:
 // um contrato sem dados explicitos e sem liberacao contratual.
-struct PlayerContract {
+struct MarketPlayerContract {
     int yearsRemaining{};
     long annualWage{};
     long releaseClause{};
@@ -31,7 +31,7 @@ struct MarketPlayer {
     int potential{};
     std::string position;
     int reputation{50};
-    PlayerContract contract{};
+    MarketPlayerContract contract{};
 };
 
 struct MarketClub {
@@ -108,7 +108,7 @@ public:
     bool renewContract(int playerId, int years, long annualWage,
                        long releaseClause);
     bool setReleaseClause(int playerId, long releaseClause);
-    PlayerContract contractOf(int playerId) const;
+    MarketPlayerContract contractOf(int playerId) const;
 
     // --- API aditiva: janela de transferencias ------------------------------
     // Simula semanas de janela: clubes da IA compram listados e clubes com

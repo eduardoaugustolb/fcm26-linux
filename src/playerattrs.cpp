@@ -506,8 +506,21 @@ std::size_t PlayerAttributes::mergePlayer(const std::string& name,
         record.playerId = playerId;
         record.hasPlayerId = true;
     }
-    rebuildIndexes();
+    updateIndexes(index);
     return index;
+}
+
+// Atualiza apenas os indices do registro alterado: reconstruir todos os
+// indices a cada insercao tornava o carregamento quadratico (26 mil jogadores).
+void PlayerAttributes::updateIndexes(std::size_t index) {
+    if (index >= players_.size()) return;
+    PlayerRecord& record = players_[index];
+    const auto keepFirst = [&nameIndex = nameIndex_](const std::string& key, std::size_t value) {
+        if (nameIndex.find(key) == nameIndex.end()) nameIndex.emplace(key, value);
+    };
+    keepFirst(record.normalizedName, index);
+    for (const std::string& alias : record.aliases) keepFirst(alias, index);
+    if (record.hasPlayerId) idIndex_[record.playerId] = index;
 }
 
 void PlayerAttributes::rebuildIndexes() {
@@ -602,7 +615,7 @@ void PlayerAttributes::registerPlayer(uint16_t playerId, const std::string& play
             std::find(record.aliases.begin(), record.aliases.end(), normalized) == record.aliases.end()) {
             record.aliases.push_back(normalized);
         }
-        rebuildIndexes();
+        updateIndexes(byId);
         return;
     }
 
