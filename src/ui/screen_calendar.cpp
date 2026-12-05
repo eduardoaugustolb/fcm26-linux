@@ -10,10 +10,16 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstdlib>
 #include <string>
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
 
 namespace {
 
@@ -128,6 +134,8 @@ void drawCalendarCard(UiContext& ctx, const SDL_Rect& card, const fcm::SeasonRou
                  dateStrip.y + 6, kSpecBlack, 17);
 
     // Título do card no original: nome do clube em Uni Sans Heavy azul escuro.
+    // No capture original o adversário dos cards era "Doncaster Rovers"; aqui o
+    // nome vem sempre do calendário real (fixture da rodada).
     const fcm::Fixture* fixture = userFixture(round, game.userClub());
     const std::string opponent =
         fixture ? (fixture->home == game.userClub() ? clubName(game, fixture->away)
@@ -175,9 +183,128 @@ void drawCalendarCard(UiContext& ctx, const SDL_Rect& card, const fcm::SeasonRou
     }
 }
 
+// ---------------------------------------------------------------------------
+// Agenda semanal (dados reais do AgendaSystem).
+// ---------------------------------------------------------------------------
+
+constexpr const char* kAgendaCommandPrefix = "settings.option.fcm26.agenda.";
+
+const char* agendaActivityLabel(fcm::AgendaActivity activity) {
+    switch (activity) {
+    case fcm::AgendaActivity::Training: return "Treino";
+    case fcm::AgendaActivity::Rest: return "Descanso";
+    case fcm::AgendaActivity::TacticalMeeting: return "Reuniao";
+    case fcm::AgendaActivity::TeamTalk: return "Fala";
+    case fcm::AgendaActivity::Scouting: return "Olheiros";
+    case fcm::AgendaActivity::Medical: return "Medico";
+    case fcm::AgendaActivity::Visit: return "Visita";
+    case fcm::AgendaActivity::LeagueMatch: return "Jogo";
+    case fcm::AgendaActivity::CupMatch: return "Copa";
+    case fcm::AgendaActivity::FriendlyMatch: return "Amistoso";
+    case fcm::AgendaActivity::Holiday: return "Feriado";
+    case fcm::AgendaActivity::Empty: break;
+    }
+    return "";
+}
+
+bool agendaIsMatch(fcm::AgendaActivity activity) {
+    return activity == fcm::AgendaActivity::LeagueMatch ||
+           activity == fcm::AgendaActivity::CupMatch ||
+           activity == fcm::AgendaActivity::FriendlyMatch;
+}
+
+fcm::AgendaActivity agendaActivityFromCode(const std::string& code) {
+    if (code == "treino") return fcm::AgendaActivity::Training;
+    if (code == "descanso") return fcm::AgendaActivity::Rest;
+    if (code == "reuniao") return fcm::AgendaActivity::TacticalMeeting;
+    if (code == "fala") return fcm::AgendaActivity::TeamTalk;
+    if (code == "olheiros") return fcm::AgendaActivity::Scouting;
+    if (code == "medico") return fcm::AgendaActivity::Medical;
+    if (code == "visita") return fcm::AgendaActivity::Visit;
+    if (code == "amistoso") return fcm::AgendaActivity::FriendlyMatch;
+    if (code == "feriado") return fcm::AgendaActivity::Holiday;
+    return fcm::AgendaActivity::Empty;
+}
+
+struct AgendaCommand {
+    std::string verb;
+    std::string code;
+    int day{-1};
+    int slot{-1};
+};
+
+std::vector<AgendaCommand> takeAgendaCommands(UiContext& ctx) {
+    std::vector<AgendaCommand> commands;
+    for (auto& entry : ctx.selection) {
+        if (entry.second == 0) continue;
+        if (entry.first.rfind(kAgendaCommandPrefix, 0) != 0) continue;
+        entry.second = 0;
+        const std::string tail = entry.first.substr(std::string(kAgendaCommandPrefix).size());
+        AgendaCommand command;
+        const std::size_t sep = tail.find('.');
+        if (sep == std::string::npos) {
+            command.verb = tail;
+        } else {
+            command.verb = tail.substr(0, sep);
+            const std::string rest = tail.substr(sep + 1);
+            if (command.verb == "pick") {
+                const std::size_t sep2 = rest.find('.');
+                if (sep2 == std::string::npos) {
+                    command.day = std::atoi(rest.c_str());
+                } else {
+                    command.day = std::atoi(rest.substr(0, sep2).c_str());
+                    command.slot = std::atoi(rest.substr(sep2 + 1).c_str());
+                }
+            } else {
+                command.code = rest;
+            }
+        }
+        commands.push_back(command);
+    }
+    return commands;
+}
+
+void applyAgendaCommands(UiContext& ctx) {
+    const std::vector<AgendaCommand> commands = takeAgendaCommands(ctx);
+    if (commands.empty()) return;
+    fcm::AgendaSystem& agenda = const_cast<fcm::AgendaSystem&>(ctx.game->agenda());
+    int day = std::clamp(ctx.selected("agenda.day"), 0, fcm::kAgendaDays - 1);
+    int slot = std::clamp(ctx.selected("agenda.slot"), 0, fcm::kAgendaSlotsPerDay - 1);
+    for (const AgendaCommand& command : commands) {
+        if (command.verb == "pick") {
+            day = std::clamp(command.day, 0, fcm::kAgendaDays - 1);
+            slot = std::clamp(command.slot, 0, fcm::kAgendaSlotsPerDay - 1);
+            ctx.setSelected("agenda.day", day);
+            ctx.setSelected("agenda.slot", slot);
+            ctx.status = "Slot " + std::to_string(slot + 1) + " selecionado.";
+        } else if (command.verb == "set" || command.verb == "clear") {
+            bool ok = false;
+            std::string label = "Limpar";
+            if (command.verb == "clear") {
+                ok = agenda.clearSlot(day, slot);
+            } else {
+                const fcm::AgendaActivity activity = agendaActivityFromCode(command.code);
+                ok = agenda.schedule(day, slot, activity);
+                label = agendaActivityLabel(activity);
+            }
+            ctx.status = ok ? ("Agenda: " + label + " agendado.")
+                             : "Slot bloqueado ou invalido para essa atividade.";
+        }
+    }
+}
+
+std::string clippedText(UiContext& ctx, const std::string& value, int maxWidth, int size) {
+    if (value.empty() || ctx.textWidth(value, size) <= maxWidth) return value;
+    std::string out = value;
+    while (!out.empty() && ctx.textWidth(out + "...", size) > maxWidth) out.pop_back();
+    return out.empty() ? value.substr(0, 1) : out + "...";
+}
+
 } // namespace
 
 void drawCalendarScreen(UiContext& ctx, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
+    applyAgendaCommands(ctx);
     const fcm::Game& game = *ctx.game;
     const auto& calendar = game.calendar();
     const int userClub = game.userClub();
@@ -315,9 +442,133 @@ void drawCalendarScreen(UiContext& ctx, const SDL_Rect& area) {
     drawDropdown(ctx, countryRect, "Country", "sprites/England.png", true);
     drawDropdown(ctx, monthRect, monthLabel(nextDate), nullptr, false);
 
+    // ------------------------------------------------------ agenda semanal
+    // Dados reais do AgendaSystem: 7 dias x 5 slots, marcos (jogos), janela de
+    // transferências e conflitos detectados.
+    const fcm::AgendaSystem& agenda = game.agenda();
+    const fcm::AgendaWeekPlan& plan = agenda.currentWeekPlan();
+    const int selectedDay = std::clamp(ctx.selected("agenda.day"), 0, fcm::kAgendaDays - 1);
+    const int selectedSlot = std::clamp(ctx.selected("agenda.slot"), 0,
+                                        fcm::kAgendaSlotsPerDay - 1);
+
+    const int agendaTop = dropdownTop + dropdownHeight + 10;
+    const int gridHeaderHeight = 32;
+    const int cellHeight = 20;
+    const int cellGap = 3;
+    const int gridHeight = gridHeaderHeight + fcm::kAgendaSlotsPerDay * (cellHeight + cellGap);
+    const int actionBarHeight = 28;
+    const std::vector<fcm::AgendaConflict> conflicts = agenda.conflicts();
+    const int conflictLines = std::min<int>(2, static_cast<int>(conflicts.size()));
+    const int agendaHeight = 24 + gridHeight + actionBarHeight + 6 + conflictLines * 16 + 8;
+    const int footerTop = area.y + area.h - 64;
+
+    int fixtureListTop = dropdownTop + dropdownHeight + 10;
+    if (agendaTop + agendaHeight < footerTop - 12) {
+        fixtureListTop = agendaTop + agendaHeight + 8;
+        const SDL_Rect band{rightX + 10, agendaTop, rightW - 20, agendaHeight};
+        ctx.sprite("sprites/WhiteCard_Transparent90_.png", band.x, band.y, band.w, band.h);
+        ctx.textBold("WEEK AGENDA", band.x + 14, band.y + 6, kSpecTitleBlue, 15);
+        const std::string weekInfo = "Semana " + std::to_string(plan.week) +
+                                     (plan.startDate.empty() ? std::string()
+                                                             : "  " + originalDateLabel(plan.startDate));
+        ctx.textRight(weekInfo, band.x + band.w - 14, band.y + 8, kSpecBlue, 12);
+        ctx.textRight(plan.transferWindowOpen ? "Janela de transferencias ABERTA"
+                                               : "Janela de transferencias fechada",
+                      band.x + band.w - 14, band.y + 24,
+                      plan.transferWindowOpen ? kGood : kTextDim, 12);
+
+        const int gridX = band.x + 14;
+        const int gridW = band.w - 28;
+        const int colW = (gridW - 6 * 4) / fcm::kAgendaDays;
+        const int cellsTop = band.y + 24 + gridHeaderHeight;
+
+        for (int day = 0; day < fcm::kAgendaDays; ++day) {
+            const int x = gridX + day * (colW + 4);
+            ctx.textBold(originalDateLabel(agenda.dateForDay(day)), x + 2, band.y + 24,
+                         kSpecTitleBlue, 12);
+            std::string milestone;
+            for (int slotIndex = 0; slotIndex < fcm::kAgendaSlotsPerDay; ++slotIndex) {
+                const fcm::AgendaSlot& slot = plan.slots[static_cast<std::size_t>(day)]
+                                                 [static_cast<std::size_t>(slotIndex)];
+                if (slot.fixtureRound >= 0 || agendaIsMatch(slot.activity)) {
+                    milestone = slot.title.empty() ? "Jogo" : slot.title;
+                    break;
+                }
+            }
+            if (!milestone.empty()) {
+                ctx.text(clippedText(ctx, milestone, colW - 2, 11), x + 2, band.y + 40,
+                         kSpecHeaderBlue, 11);
+            }
+
+            for (int slotIndex = 0; slotIndex < fcm::kAgendaSlotsPerDay; ++slotIndex) {
+                const fcm::AgendaSlot& slot = plan.slots[static_cast<std::size_t>(day)]
+                                                 [static_cast<std::size_t>(slotIndex)];
+                const SDL_Rect cell{x, cellsTop + slotIndex * (cellHeight + cellGap), colW,
+                                    cellHeight};
+                const bool isSelected = day == selectedDay && slotIndex == selectedSlot;
+                const bool match = agendaIsMatch(slot.activity);
+                if (match) {
+                    ctx.panel(cell, kSpecTitleBlue, kPanelBorder);
+                } else if (isSelected) {
+                    ctx.panel(cell, kPanelAlt, kPanelBorder);
+                    ctx.selectionBar(cell);
+                } else {
+                    ctx.panel(cell, kPanel, kPanelBorder);
+                }
+                const char* label = agendaActivityLabel(slot.activity);
+                if (label[0] != '\0') {
+                    ctx.text(label, cell.x + 5, cell.y + 3, match ? kSpecWhite : kSpecTitleBlue, 12);
+                }
+                if (!slot.title.empty() && !match) {
+                    ctx.textRight(clippedText(ctx, slot.title, colW / 2, 10),
+                                  cell.x + cell.w - 4, cell.y + 4, kTextDim, 10);
+                }
+                const bool hovered = hoveredRect(mouseX, mouseY, cell);
+                ctx.addButton(UiButton{cell, "slot", "options.cmd",
+                                        "fcm26.agenda.pick." + std::to_string(day) + "." +
+                                            std::to_string(slotIndex),
+                                        -1, hovered});
+            }
+        }
+
+        // Ações rápidas: agendam a atividade no slot selecionado.
+        struct AgendaAction {
+            const char* label;
+            const char* code;
+        };
+        static const AgendaAction actions[] = {
+            {"Treino", "treino"},       {"Descanso", "descanso"}, {"Reuniao", "reuniao"},
+            {"Fala", "fala"},           {"Olheiros", "olheiros"}, {"Medico", "medico"},
+            {"Visita", "visita"},       {"Amistoso", "amistoso"}, {"Feriado", "feriado"},
+            {"Limpar", "clear"},
+        };
+        const int actionGap = 4;
+        const int actionW = (gridW - (int(sizeof(actions) / sizeof(actions[0])) - 1) * actionGap) /
+                            (int)(sizeof(actions) / sizeof(actions[0]));
+        const int actionY = cellsTop + gridHeight - gridHeaderHeight + 4;
+        for (std::size_t i = 0; i < sizeof(actions) / sizeof(actions[0]); ++i) {
+            const SDL_Rect rect{gridX + static_cast<int>(i) * (actionW + actionGap), actionY,
+                                actionW, actionBarHeight - 4};
+            const bool hovered = hoveredRect(mouseX, mouseY, rect);
+            shellvis::drawButton(ctx, rect, actions[i].label, hovered);
+            ctx.addButton(UiButton{rect, actions[i].label, "options.cmd",
+                                    std::string("fcm26.agenda.") +
+                                        (std::string(actions[i].code) == "clear"
+                                             ? std::string("clear")
+                                             : "set." + std::string(actions[i].code)),
+                                    -1, hovered});
+        }
+
+        for (int i = 0; i < conflictLines; ++i) {
+            const fcm::AgendaConflict& conflict = conflicts[static_cast<std::size_t>(i)];
+            ctx.text(clippedText(ctx, "Conflito: " + conflict.message, gridW, 11), gridX,
+                     actionY + actionBarHeight + i * 16, kBad, 11);
+        }
+    }
+
     // Lista de partidas com resultado quando disponível.
-    const SDL_Rect fixtureList{rightX + 10, dropdownTop + dropdownHeight + 10, rightW - 20,
-                               area.y + area.h - (dropdownTop + dropdownHeight + 10) - 78};
+    const SDL_Rect fixtureList{rightX + 10, fixtureListTop, rightW - 20,
+                               area.y + area.h - fixtureListTop - 78};
     ctx.sprite("sprites/WhiteCard_Transparent90_.png", fixtureList.x, fixtureList.y,
                fixtureList.w, fixtureList.h);
 
@@ -379,13 +630,7 @@ void drawCalendarScreen(UiContext& ctx, const SDL_Rect& area) {
     const bool statHovered = hoveredRect(mouseX, mouseY, statRect);
     const bool leagueHovered = hoveredRect(mouseX, mouseY, leagueRect);
 
-    ctx.sprite("sprites/Square.png", backRect.x, backRect.y, backRect.w, backRect.h);
-    if (backHovered) {
-        SDL_Rect highlight{backRect.x, backRect.y, backRect.w, backRect.h};
-        ctx.selectionBar(highlight);
-    }
-    ctx.textBold("Back", backRect.x + (backRect.w - ctx.textWidth("Back", 20)) / 2,
-                 backRect.y + (backRect.h - 22) / 2, kSpecBlack, 20);
+    shellvis::drawButton(ctx, backRect, "Back", backHovered);
     UiButton backButton;
     backButton.rect = backRect;
     backButton.label = "Back";
