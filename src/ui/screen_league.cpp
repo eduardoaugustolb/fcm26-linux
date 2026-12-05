@@ -5,6 +5,13 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kHeaderHeight = 58;
@@ -12,6 +19,7 @@ constexpr int kTabsHeight = 46;
 constexpr int kRowHeight = 28;
 constexpr int kTableTop = kHeaderHeight + kTabsHeight + 52;
 constexpr int kTableBottomPadding = 18;
+constexpr int kLeagueInfoHeight = 122;
 
 struct Column {
     int x;
@@ -33,12 +41,104 @@ UiButton makeButton(const SDL_Rect& rect, const std::string& label, const char* 
     return button;
 }
 
+void drawInfoRow(UiContext& ctx, int x, int y, int width, const char* label,
+                  const std::string& value) {
+    ctx.text(label, x, y, kTextDim, 12);
+    ctx.textRight(value, x + width, y, kText, 12);
+}
+
+// League Header do original: Squad Info, Club Info e as estatísticas da
+// temporada (média x total), com valores reais do motor.
+void drawLeagueInfoStrip(UiContext& ctx, const SDL_Rect& area, const fcm::Game& game) {
+    shellvis::drawPanel(ctx, area);
+    const int colWidth = area.w / 3;
+
+    const auto& squad = game.squad();
+    int ageTotal = 0;
+    for (const fcm::Player& player : squad) ageTotal += player.age;
+    const double averageAge = squad.empty() ? 0.0
+                                            : static_cast<double>(ageTotal) / squad.size();
+    long squadValue = 0;
+    for (const fcm::Player& player : squad) squadValue += game.valuation(player.id);
+    int fitnessTotal = 0;
+    int fitnessCount = 0;
+    for (const fcm::TrainablePlayer& player : game.trainingSquad().all()) {
+        fitnessTotal += player.fitness;
+        ++fitnessCount;
+    }
+    const int health = fitnessCount == 0 ? 0 : fitnessTotal / fitnessCount;
+    const int capacity = game.facilities().stadiumCapacity();
+    const long ticket = std::max(1L, game.facilities().averageTicketPrice());
+    const int attendance =
+        static_cast<int>(game.facilities().gateReceipt() / ticket);
+
+    const int leftX = area.x + 14;
+    ctx.textBold("Squad Info", leftX, area.y + 8, kAccent, 13);
+    drawInfoRow(ctx, leftX, area.y + 28, colWidth - 30, "Squad Size",
+                std::to_string(squad.size()));
+    drawInfoRow(ctx, leftX, area.y + 46, colWidth - 30, "Average Age",
+                std::to_string(static_cast<int>(averageAge)));
+    // O motor não expõe a nacionalidade dos jogadores do elenco.
+    drawInfoRow(ctx, leftX, area.y + 64, colWidth - 30, "Foreign Players", "-");
+    drawInfoRow(ctx, leftX, area.y + 82, colWidth - 30, "Squad Value", formatMoney(squadValue));
+
+    const int clubX = area.x + colWidth + 14;
+    ctx.textBold("Club Info", clubX, area.y + 8, kAccent, 13);
+    drawInfoRow(ctx, clubX, area.y + 28, colWidth - 30, "Health",
+                std::to_string(health) + "%");
+    drawInfoRow(ctx, clubX, area.y + 46, colWidth - 30, "Bank Balance",
+                formatMoney(game.finance().balance()));
+    drawInfoRow(ctx, clubX, area.y + 64, colWidth - 30, "Capacity",
+                std::to_string(capacity));
+    drawInfoRow(ctx, clubX, area.y + 82, colWidth - 30, "Attendance",
+                std::to_string(attendance));
+
+    // Estatísticas da temporada: média por jogo e total acumulado.
+    const int statsX = area.x + 2 * colWidth + 14;
+    const int statsWidth = colWidth - 30;
+    ctx.textBold("Average", statsX, area.y + 8, kAccent, 13);
+    ctx.textBold("This Season", statsX + 66, area.y + 8, kAccent, 13);
+    int played = 0;
+    int goalsFor = 0;
+    int points = 0;
+    for (const fcm::TableRow& row : game.standings()) {
+        if (row.team != game.userClub()) continue;
+        played = row.played;
+        goalsFor = row.goalsFor;
+        points = row.points;
+        break;
+    }
+    const auto decimalAverage = [](int total, int games) {
+        if (games <= 0) return std::string("0.0");
+        const int tenths = total * 10 / games;
+        return std::to_string(tenths / 10) + "." + std::to_string(tenths % 10);
+    };
+    const std::string goalsAverage = decimalAverage(goalsFor, played);
+    const std::string pointsAverage = decimalAverage(points, played);
+    drawInfoRow(ctx, statsX, area.y + 28, statsWidth, "Goals", goalsAverage);
+    ctx.textRight(std::to_string(goalsFor), statsX + statsWidth, area.y + 28, kText, 12);
+    drawInfoRow(ctx, statsX, area.y + 46, statsWidth, "Points", pointsAverage);
+    ctx.textRight(std::to_string(points), statsX + statsWidth, area.y + 46, kText, 12);
+
+    // Fase decisiva da copa nacional.
+    const fcm::NationalCup& cup = game.nationalCup();
+    std::string finalText = "Final";
+    if (const fcm::NationalCupFixture* finalFixture = cup.finalFixture()) {
+        finalText += ": " + game.clubNameOf(finalFixture->home) + " x " +
+                     game.clubNameOf(finalFixture->away);
+    } else if (cup.champion() != 0) {
+        finalText += ": " + game.clubNameOf(cup.champion());
+    }
+    ctx.text(ctx.textWidth(finalText, 12) > statsWidth ? finalText.substr(0, statsWidth / 7) : finalText,
+             statsX, area.y + 70, kTextDim, 12);
+}
+
 // Aba TRANSFER RULES: regras ativas deduzidas do estado real da carreira.
 void drawTransferRules(UiContext& ctx, const SDL_Rect& area) {
     const auto& game = *ctx.game;
     const SDL_Rect panel{area.x + 18, area.y + kTableTop, area.w - 36,
                          area.h - kTableTop - kTableBottomPadding};
-    ctx.panel(panel, kPanel, kPanelBorder);
+    shellvis::drawPanel(ctx, panel);
     drawSpriteIfReady(ctx, "sprites/row---frame-256px---Copy.png", panel);
 
     ctx.textBold("TRANSFER RULES", panel.x + 16, panel.y + 10, kAccent, 16);
@@ -77,7 +177,7 @@ void drawHistory(UiContext& ctx, const SDL_Rect& area) {
 
     const SDL_Rect panel{area.x + 18, area.y + kTableTop, area.w - 36,
                          area.h - kTableTop - kTableBottomPadding};
-    ctx.panel(panel, kPanel, kPanelBorder);
+    shellvis::drawPanel(ctx, panel);
     drawSpriteIfReady(ctx, "sprites/row---frame-256px---Copy.png", panel);
     ctx.textBold("HISTORY", panel.x + 16, panel.y + 10, kAccent, 16);
 
@@ -114,6 +214,7 @@ void drawHistory(UiContext& ctx, const SDL_Rect& area) {
 } // namespace
 
 void drawLeagueScreen(UiContext& ctx, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
     const auto& rows = ctx.game->standings();
     const auto& league = ctx.game->league();
     const int userClub = ctx.game->userClub();
@@ -122,10 +223,10 @@ void drawLeagueScreen(UiContext& ctx, const SDL_Rect& area) {
                       SDL_Rect{area.x, area.y, area.w, kHeaderHeight});
 
     const SDL_Rect backRect{area.x + 12, area.y + 9, 92, 40};
-    ctx.button(backRect, "Back", false);
+    shellvis::drawButton(ctx, backRect, "", false);
     ctx.addButton(makeButton(backRect, "Back", "tab", "main"));
-    drawSpriteIfReady(ctx, "sprites/previous_icon.png",
-                      SDL_Rect{backRect.x + 5, backRect.y + 9, 22, 22});
+    drawSpriteIfReady(ctx, "sprites/backarrow-normal.png",
+                      SDL_Rect{backRect.x + 30, backRect.y + 8, 24, 24});
 
     const SDL_Rect leagueBadge{area.x + 126, area.y + 7, 48, 44};
     drawSpriteIfReady(ctx, "sprites/LeagueImageF.png", leagueBadge);
@@ -145,8 +246,12 @@ void drawLeagueScreen(UiContext& ctx, const SDL_Rect& area) {
                       SDL_Rect{countryRect.x + 6, countryRect.y + 6, 28, 28});
     drawSpriteIfReady(ctx, "sprites/Badge9b.png",
                       SDL_Rect{competitionRect.x + 7, competitionRect.y + 7, 27, 27});
-    ctx.text("England", countryRect.x + 42, countryRect.y + 11, kText, 14);
-    ctx.text("League Table", competitionRect.x + 42, competitionRect.y + 11, kText, 14);
+    // Pais e tier reais da piramide nacional do clube.
+    const fcm::Club& userClubInfo =
+        ctx.game->league()[static_cast<std::size_t>(ctx.game->userClub())];
+    ctx.text(userClubInfo.name, countryRect.x + 42, countryRect.y + 11, kText, 14);
+    ctx.text("Tier " + std::to_string(ctx.game->userTier()) + " - League Table",
+              competitionRect.x + 42, competitionRect.y + 11, kText, 14);
     drawSpriteIfReady(ctx, "sprites/DropdownArrow.png",
                       SDL_Rect{countryRect.x + countryRect.w - 30, countryRect.y + 5, 30, 30});
     drawSpriteIfReady(ctx, "sprites/DropdownArrow.png",
@@ -186,7 +291,7 @@ void drawLeagueScreen(UiContext& ctx, const SDL_Rect& area) {
 
     const SDL_Rect tableArea{area.x + 18, area.y + kTableTop, area.w - 36,
                              area.h - kTableTop - kTableBottomPadding};
-    ctx.panel(tableArea, kPanel, kPanelBorder);
+    shellvis::drawPanel(ctx, tableArea);
     drawSpriteIfReady(ctx, "sprites/row---frame-256px---Copy.png", tableArea);
 
     const int left = tableArea.x + 16;
@@ -194,14 +299,14 @@ void drawLeagueScreen(UiContext& ctx, const SDL_Rect& area) {
     const int teamWidth = 420;
     const std::vector<Column> columns{
         {left, 48, "POS"},
-        {teamX + teamWidth + 8, 40, "J"},
-        {teamX + teamWidth + 56, 40, "V"},
-        {teamX + teamWidth + 104, 40, "E"},
-        {teamX + teamWidth + 152, 40, "D"},
-        {teamX + teamWidth + 200, 48, "GP"},
-        {teamX + teamWidth + 256, 48, "GC"},
-        {teamX + teamWidth + 312, 48, "SG"},
-        {tableArea.x + tableArea.w - 62, 46, "P"},
+        {teamX + teamWidth + 8, 40, "P"},
+        {teamX + teamWidth + 56, 40, "W"},
+        {teamX + teamWidth + 104, 40, "D"},
+        {teamX + teamWidth + 152, 40, "L"},
+        {teamX + teamWidth + 200, 48, "F"},
+        {teamX + teamWidth + 256, 48, "A"},
+        {teamX + teamWidth + 312, 48, "GD"},
+        {tableArea.x + tableArea.w - 62, 46, "Pts"},
     };
     const int headerY = tableArea.y + 8;
     for (const Column& column : columns) {
@@ -209,14 +314,15 @@ void drawLeagueScreen(UiContext& ctx, const SDL_Rect& area) {
     }
     ctx.textBold("Clube", teamX, headerY, kTextDim, 14);
 
-    const int visible = std::max(1, (tableArea.h - 38) / kRowHeight);
+    const int rowsBottom = tableArea.y + tableArea.h - kLeagueInfoHeight;
+    const int visible = std::max(1, (rowsBottom - tableArea.y - 38) / kRowHeight);
     const int maxOffset = std::max(0, static_cast<int>(rows.size()) - visible);
     const int offset = std::clamp(ctx.scrollOffset("league"), 0, maxOffset);
     ctx.setScrollOffset("league", offset);
 
     int y = tableArea.y + 34;
     for (std::size_t i = static_cast<std::size_t>(offset); i < rows.size(); ++i) {
-        if (y + kRowHeight > tableArea.y + tableArea.h - 6) break;
+        if (y + kRowHeight > rowsBottom) break;
         const auto& row = rows[i];
         if (row.team < 0 || row.team >= static_cast<int>(league.size())) continue;
         const auto& club = league[static_cast<std::size_t>(row.team)];
@@ -242,7 +348,13 @@ void drawLeagueScreen(UiContext& ctx, const SDL_Rect& area) {
         y += kRowHeight;
     }
 
-    ctx.scrollbar(tableArea, offset, static_cast<int>(rows.size()), visible);
+    ctx.scrollbar(SDL_Rect{tableArea.x, tableArea.y + 34, tableArea.w, rowsBottom - tableArea.y - 34},
+                  offset, static_cast<int>(rows.size()), visible);
+
+    // League Header: Squad Info, Club Info e estatísticas da temporada.
+    const SDL_Rect infoArea{tableArea.x + 6, rowsBottom + 4, tableArea.w - 12,
+                            kLeagueInfoHeight - 10};
+    drawLeagueInfoStrip(ctx, infoArea, *ctx.game);
 }
 
 } // namespace fcm::ui
