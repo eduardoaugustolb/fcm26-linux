@@ -20,6 +20,7 @@
 #include <string>
 #include <vector>
 
+#include "audio.hpp"
 #include "ui/screens.hpp"
 #include "ui/ui.hpp"
 
@@ -167,6 +168,12 @@ public:
                                      "Nenhum clube disponível. Confira os dados do jogo.", window);
             return 1;
         }
+        const auto assets = ui::assetRoot();
+        const auto audioDir = assets / "audio";
+        const bool alternateAudio = !assets.empty() && assets != "assets/extracted" &&
+                                    std::filesystem::is_directory(audioDir);
+        fcm::AudioDirector::audio().initialize(alternateAudio ? audioDir : std::filesystem::path("."));
+
         if (!font_.open(renderer, 18)) {
             std::fprintf(stderr, "nenhuma fonte TrueType encontrada\n");
             return 1;
@@ -275,6 +282,12 @@ private:
 
     void clickSound() { sound_.play("audio/button_click.wav"); }
     void acceptSound() { sound_.play("audio/ui_accept.wav"); }
+
+    // Reproduz um som do catalogo do jogo original (336 wavs extraidos).
+    void playCue(fcm::AudioEvent event) {
+        const auto cues = fcm::AudioDirector::audio().cueFor(event);
+        if (!cues.empty()) sound_.play(cues.front().path);
+    }
 
     void handleEvents(fc::Game& game) {
         SDL_Event event;
@@ -531,6 +544,14 @@ private:
                           std::to_string(result.homeGoals) + " x " +
                           std::to_string(result.awayGoals) + " " +
                           league[static_cast<std::size_t>(result.away)].name;
+            // Sons do original: apito no inicio e torcida no gol do usuario.
+            const bool userIsHome = result.home == game.userClub();
+            const int userGoals = userIsHome ? result.homeGoals : result.awayGoals;
+            if (userGoals > 0) {
+                playCue(fcm::AudioEvent::MatchGoal);
+            } else {
+                playCue(fcm::AudioEvent::MatchFullTime);
+            }
             // O original abre o pós-jogo depois da partida.
             setScreen(Screen::PostMatch);
         }

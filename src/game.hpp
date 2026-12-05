@@ -3,26 +3,45 @@
 #include <array>
 #include <cstdint>
 #include <filesystem>
+#include <unordered_map>
 #include <string>
 #include <vector>
 
+#include "agents.hpp"
 #include "awards.hpp"
+#include "calendar.hpp"
 #include "chemistry.hpp"
+#include "clubstaff.hpp"
 #include "competition.hpp"
+#include "contracts.hpp"
+#include "continentalcups.hpp"
 #include "cups.hpp"
 #include "data.hpp"
 #include "discipline.hpp"
+#include "epr.hpp"
+#include "facilities.hpp"
+#include "fansupport.hpp"
+#include "friendlies.hpp"
+#include "injuries.hpp"
+#include "inbox.hpp"
+#include "lineup.hpp"
 #include "loans.hpp"
+#include "matchprep.hpp"
+#include "nationalteam.hpp"
+#include "nationalcup.hpp"
+#include "retraining.hpp"
 #include "market.hpp"
 #include "match.hpp"
 #include "media.hpp"
 #include "playerattrs.hpp"
 #include "playerroles.hpp"
 #include "scouting.hpp"
+#include "seasonhistory.hpp"
 #include "localization.hpp"
 #include "sponsorship.hpp"
 #include "season.hpp"
 #include "staff.hpp"
+#include "tactics.hpp"
 #include "targets.hpp"
 #include "training.hpp"
 #include "transferwindow.hpp"
@@ -39,6 +58,13 @@ struct Player {
     int form{70};
     int goals{};
     int age{23};
+    // Data de nascimento decodificada do PlayerBinary.csd (0 = desconhecida,
+    // ex.: jogadores da base/agentes livres). Idade recalculada pela regra do
+    // original (Player::GetAge): ano atual - ano de nascimento, -1 se o
+    // aniversario ainda nao ocorreu no ano.
+    int birthYear{};
+    int birthMonth{};
+    int birthDay{};
     int contractYear{};
     int potential{};
     int shirtNumber{};
@@ -211,6 +237,81 @@ public:
     // Promove um juvenil da base ao elenco do usuario.
     bool promoteYouthPlayer(uint16_t youthPlayerId);
 
+    // --- Sistemas da onda 6 (lesões, contratos, escalação, táticas, comissão,
+    // instalações) ----------------------------------------------------------
+    const InjurySystem& injuries() const { return injuries_; }
+    const ContractSystem& contracts() const { return contracts_; }
+    const LineupSystem& lineup() const { return lineup_; }
+    const TacticsModule& tacticsModule() const { return tacticsModule_; }
+    const ClubStaffManager& clubStaff() const { return clubStaff_; }
+    const FacilitiesSystem& facilities() const { return facilities_; }
+
+    // Disponibilidade e rendimento: lesionados não entram em campo.
+    bool playerAvailable(uint16_t playerId) const;
+    int playerPerformanceModifier(uint16_t playerId) const;
+    // Contratações: renova via módulo de contratos e devolve a resposta da
+    // negociação (aceite, recusa ou preço pedido).
+    std::string renewPlayerContract(uint16_t playerId, int years, long annualWage);
+    // Comissão técnica: contratar, dispensar.
+    bool hireStaff(int staffId, StaffPost post);
+    bool dismissStaff(int staffId);
+    // Instalações: upgrade de nível (paga no saldo do clube).
+    bool upgradeFacility(FacilityId id, int levels);
+    // Táticas: eixos 1..20 e presets.
+    bool setTacticalAxis(TacticalAxis axis, int value);
+    bool applyTacticalPreset(const std::string& preset);
+    // Reunião de vestiário (pré/pós-jogo).
+    std::string conductTeamTalk(TeamTalkMoment moment, TeamTalkOption option);
+    // Escalação manual.
+    bool setLineupPlayer(uint16_t playerId, LineupSlot slot);
+
+    // --- Sistemas da onda 7 (amistosos, caixa de entrada, preparação, seleção,
+    // agentes) -------------------------------------------------------------
+    const FriendliesSystem& friendlies() const { return friendlies_; }
+    const InboxSystem& inbox() const { return inbox_; }
+    const MatchPrepModule& matchPrep() const { return matchPrep_; }
+    const NationalTeamSystem& nationalTeams() const { return nationalTeams_; }
+    const AgentSystem& agents() const { return agents_; }
+    // Prepara o relatório do próximo adversário e devolve o resumo textual.
+    std::vector<std::string> prepareForNextOpponent();
+    // Convoca (ou libera) um jogador do elenco para a seleção do seu país.
+    bool callUpPlayer(uint16_t playerId);
+    // Amistoso: simula o próximo amistoso agendado.
+    bool playNextFriendly();
+
+    // --- Sistemas da onda 8 (agenda, torcida, retraining) --------------------
+    const AgendaSystem& agenda() const { return agenda_; }
+    const FanSupportSystem& fanSupport() const { return fanSupport_; }
+    const RetrainingSystem& retraining() const { return retraining_; }
+    // Retraining: muda a posição de treino de um jogador do elenco.
+    bool startRetraining(uint16_t playerId, Position target, PlayerPosition targetFine);
+    bool specializePlayer(uint16_t playerId, Specialization specialization, int level);
+
+    // --- Copas (nacional e continentais) ------------------------------------
+    const NationalCup& nationalCup() const { return nationalCup_; }
+    const ContinentalCupManager& continentalCups() const { return continentalCups_; }
+    // Avanca a rodada das copas (nacional + continentais).
+    void advanceCupRound();
+
+    // --- Historico multi-temporada e trofeus ---------------------------------
+    const SeasonHistory& seasonHistory() const { return seasonHistory_; }
+    SeasonHistory& seasonHistory() { return seasonHistory_; }
+    // Resumo multi-temporada para a interface (historico + trofeus).
+    std::vector<std::string> historySummary() const;
+    // --- Regras de Elite Player Rules (EPR) ---------------------------------
+    const EprRules& eprRules() const { return eprRules_; }
+    EprRules& eprRules() { return eprRules_; }
+    // Avalia uma abordagem a um jogador de base conforme as EPR do original.
+    EprEvaluation evaluateEprApproach(uint16_t targetClubId, uint16_t playerClubId,
+                                       int playerPotential, int playerAge) const;
+
+    // Titulos e copas conquistados (preenchem as estatisticas do perfil).
+    int leagueTitles() const;
+    int cupWins() const;
+    int promotionsCount() const { return promotions_; }
+    int relegationsCount() const { return relegations_; }
+    std::vector<std::string> cupSummary() const;
+
     uint32_t seed() const { return rng_.state; }
 
 private:
@@ -270,13 +371,54 @@ private:
     LoanSystem loans_;
     PlayerAttributes playerAttributes_;
     Localizer localizer_;
+    InjurySystem injuries_;
+    ContractSystem contracts_;
+    LineupSystem lineup_;
+    TacticsModule tacticsModule_;
+    ClubStaffManager clubStaff_;
+    FacilitiesSystem facilities_;
+    FriendliesSystem friendlies_;
+    InboxSystem inbox_;
+    MatchPrepModule matchPrep_;
+    NationalTeamSystem nationalTeams_;
+    AgentSystem agents_;
+    AgendaSystem agenda_;
+    FanSupportSystem fanSupport_;
+    RetrainingSystem retraining_;
+    NationalCup nationalCup_;
+    ContinentalCupManager continentalCups_;
+    SeasonHistory seasonHistory_;
+    EprRules eprRules_;
+    // Estatisticas da temporada em curso (jogos e gols por jogador do usuario).
+    std::unordered_map<uint16_t, int> seasonAppearances_;
+    std::unordered_map<uint16_t, int> seasonGoals_;
+    int promotions_{};
+    int relegations_{};
     std::vector<std::string> lastPromotionSummary_;
     std::vector<std::string> lastSeasonAwards_;
 
+    void refreshEprProfiles();
     void generateFixtures();
     void buildTrainingSquad();
+    std::vector<PlayerLoad> playerLoads() const;
+    std::vector<LineupPlayer> lineupPlayers() const;
+    std::vector<FriendlyClub> friendlyClubs() const;
+    std::vector<MatchPrepClub> matchPrepClubs() const;
+    std::vector<NationalClub> nationalClubs() const;
+    std::vector<RetrainingPlayerState> retrainingStates() const;
+    std::vector<NationalCupClub> nationalCupClubs() const;
+    std::vector<ContinentalClub> continentalClubs() const;
     void syncSquadToLeague();
     void seedMarket();
+    // Data corrente da temporada (modelo de rodadas do port: 4 rodadas por mes).
+    void currentInGameDate(int& year, int& month, int& day) const;
+    // Recalcula a idade de todos os jogadores pela regra do original
+    // (Player::GetAge: ano corrente - ano de nascimento, -1 antes do
+    // aniversario). Jogadores sem data de nascimento mantem a idade atual.
+    void refreshAges();
+    // Aplica ao elenco da liga as transferencias concluidas no modulo de
+    // mercado (IA) e acerta as financas do usuario.
+    void applyMarketTransfers(const std::vector<TransferOffer>& transfers);
     void setupCups();
     int strength(int club, bool home) const;
     MatchReport simulate(const Fixture& fixture, bool detailed);

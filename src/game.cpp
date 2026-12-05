@@ -13,6 +13,7 @@
 namespace fcm {
 
 namespace {
+
 // Blocos serializados dos sistemas de carreira podem conter varias linhas:
 // no save ficam numa unica linha com "\n" escapado.
 std::string escapeBlock(const std::string& text) {
@@ -85,13 +86,29 @@ std::string findFile(const std::filesystem::path& dir, const std::string& filena
 
 namespace {
 
-// Idade em 1 de janeiro do ano da temporada, a partir da data de nascimento.
-int playerAge(int birthYear, int birthMonth, int birthDay) {
-    if (birthYear < 1900 || birthYear > 2100) return 23;
-    constexpr int seasonYear = 2026;
-    int age = seasonYear - birthYear;
-    if (birthMonth > 1) --age; // o aniversario ainda nao ocorreu no ano da temporada
-    (void)birthDay;
+// Dia do ano (1-based), para a regra de idade do original (Player::GetAge,
+// 0x0106e274): ano corrente - ano de nascimento, -1 se o dia do ano atual e
+// anterior ao dia do ano do nascimento.
+int dayOfYear(int year, int month, int day) {
+    static constexpr int kCumulative[12] = {0, 31, 59, 90, 120, 151, 181,
+                                            212, 243, 273, 304, 334};
+    int doy = kCumulative[std::clamp(month, 1, 12) - 1] + std::clamp(day, 1, 31);
+    const bool leap = (year % 4 == 0 && year % 100 != 0) || year % 400 == 0;
+    if (month > 2 && leap) ++doy;
+    return doy;
+}
+
+// Idade pela regra real: diferenca de anos entre a data corrente e a data de
+// nascimento, ajustada em -1 quando o aniversario ainda nao ocorreu. Retorna
+// -1 quando a data de nascimento e desconhecida.
+int playerAge(int birthYear, int birthMonth, int birthDay,
+              int nowYear, int nowMonth, int nowDay) {
+    if (birthYear < 1900 || birthYear > 2100) return -1;
+    if (birthMonth < 1 || birthMonth > 12 || birthDay < 1 || birthDay > 31) return -1;
+    int age = nowYear - birthYear;
+    if (dayOfYear(nowYear, nowMonth, nowDay) < dayOfYear(birthYear, birthMonth, birthDay)) {
+        --age;
+    }
     return std::clamp(age, 16, 45);
 }
 
@@ -199,8 +216,12 @@ void Game::load(const std::filesystem::path& dataDirectory, DataSetChoice choice
         p.contractYear = raw.contractYear;
         p.shirtNumber = raw.shirtNumber;
         p.finePosition = raw.position;
+        p.birthYear = raw.birthYear;
+        p.birthMonth = raw.birthMonth;
+        p.birthDay = raw.birthDay;
         p.position = static_cast<Position>(coarsePosition(raw.position));
-        p.age = playerAge(raw.birthYear, raw.birthMonth, raw.birthDay);
+        p.age = playerAge(raw.birthYear, raw.birthMonth, raw.birthDay, 2026, 1, 1);
+        if (p.age < 0) p.age = 23;
         allPlayers_.push_back(std::move(p));
     }
     std::cout << "dados carregados (" << datasetName() << "): " << clubs_.size() << " clubes, "
@@ -353,6 +374,8 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
     // Sistemas de carreira: base/juvenil, objetivos da diretoria, papeis de
     // jogador, premios e scout (todos locais, sem qualquer servico externo).
     youth_.initialize(league_, rng_.state);
+    // Regras de Elite Player Rules: perfis de divisao e nivel de academia.
+    refreshEprProfiles();
     awards_.newSeason();
     discipline_.newSeason();
     playerRoles_.assign(league_[static_cast<std::size_t>(userClub_)].players, formation_);
@@ -369,6 +392,76 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
 
     // Quimica do elenco, calendario de janelas e patrocinios.
     chemistry_.initialize(squad_.all(), rng_.state);
+    // Instalações e centro médico: definem a qualidade do Recovery do clube.
+    facilities_.initialize(league_[static_cast<std::size_t>(userClub_)], rng_.state);
+    injuries_.initialize(playerLoads(), rng_.state);
+    injuries_.setUserClub(league_[static_cast<std::size_t>(userClub_)].id);
+    injuries_.setMedicalCenterLevel(std::max(1, facilities_.medicalQuality() / 5));
+    // Contratos dos jogadores do elenco e do mercado.
+    contracts_.initializeFrom(squad(), market_.players(), rng_.state, 2026 + seasonNumber_, 7,
+                              league_[static_cast<std::size_t>(userClub_)].id);
+    // Escalação automática e eixos táticos.
+    lineup_.initialize(lineupPlayers(), rng_.state);
+    lineup_.autoPick(lineupPlayers());
+    tacticsModule_.initialize(squad(), rng_.state);
+    tacticsModule_.setPlayerRoles(playerRoles_.roles());
+    // Comissão técnica do clube do usuário (contratações a partir do CSD).
+    for (const MarketClub& mc : market_.clubs()) {
+        if (mc.id != league_[static_cast<std::size_t>(userClub_)].id) continue;
+        clubStaff_.initialize(staff_, mc, rng_.state);
+        break;
+    }
+
+    // Onda 7: amistosos, caixa de entrada, preparo de jogo, selecoes e agentes.
+    friendlies_.initialize(friendlyClubs(), league_[static_cast<std::size_t>(userClub_)].id, rng_.state);
+    {
+        FriendlyScheduleOptions options;
+        options.matchCount = 4;
+        options.startDate = "2026-07-01";
+        options.endDate = "2026-07-31";
+        friendlies_.generatePreseasonSchedule(options);
+    }
+    inbox_.initialize(rng_.state);
+    inbox_.setDate(1, 1);
+    matchPrep_.initialize(matchPrepClubs(), rng_.state);
+    matchPrep_.setSquad([&] {
+        std::vector<MatchPrepPlayer> prepSquad;
+        for (const Player& p : squad()) prepSquad.push_back(toMatchPrepPlayer(p));
+        return prepSquad;
+    }());
+    matchPrep_.attachScouting(&scouting_);
+    nationalTeams_.initialize(nationalClubs(), league_[static_cast<std::size_t>(userClub_)].id,
+                              rng_.state, 1);
+    nationalTeams_.flushInternationalCalendar(2026);
+    agents_.initializeFrom(squad(), market_.players(), market_.clubs(), rng_.state);
+    agents_.setUserClub(league_[static_cast<std::size_t>(userClub_)].id);
+
+    // Onda 8: agenda semanal, torcida e retraining.
+    agenda_.initialize(rng_.state, 1);
+    fanSupport_.initialize(league_[static_cast<std::size_t>(userClub_)].name, reputation, rng_.state);
+    fanSupport_.setLeagueSize(static_cast<int>(league_.size()));
+    fanSupport_.createDefaultSeasonGoals();
+    retraining_.initialize(retrainingStates(), rng_.state);
+
+    // Copas: nacional (32 clubes da liga) e continentais (Super Cup, Winners
+    // Cup, Conference Cup e Champions Cup).
+    {
+        NationalCupOptions options;
+        options.name = "Copa Nacional";
+        options.teamCount = static_cast<int>(std::min<std::size_t>(32, league_.size()));
+        options.totalRounds = std::max(1, totalRounds_);
+        options.calendarStartRound = 1;
+        std::vector<uint16_t> leagueOrder;
+        leagueOrder.reserve(league_.size());
+        for (const Club& c : league_) leagueOrder.push_back(c.id);
+        const auto cupClubs = nationalCupClubs();
+        NationalCupClub userCup;
+        if (!cupClubs.empty()) userCup = cupClubs.front();
+        nationalCup_.initialize(cupClubs, userCup, leagueOrder, rng_.state, options);
+    }
+    continentalCups_.initialize(continentalClubs(), league_[static_cast<std::size_t>(userClub_)].id,
+                                rng_.state);
+    continentalCups_.setStartWeek(1);
     chemistry_.setSquadName(league_[static_cast<std::size_t>(userClub_)].name);
     chemistry_.setCaptain(playerRoles_.captain());
     chemistry_.evaluate(squad_.all());
@@ -395,6 +488,172 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
         playerAttributes_.loadFromAnalysis(analysisDir / "player-extra-fields.json",
                                            analysisDir / "player-age-reference.json");
     }
+}
+
+std::vector<PlayerLoad> Game::playerLoads() const {
+    std::vector<PlayerLoad> loads;
+    loads.reserve(squad().size());
+    for (const Player& p : squad()) {
+        PlayerLoad load;
+        load.playerId = p.id;
+        load.playerName = p.name;
+        load.age = p.age;
+        load.rating = p.rating;
+        if (const auto* trained = squad_.find(p.id)) {
+            load.minutesPlayedLastWeek = trained->minutesLastWeek;
+            load.matchesPlayedLastWeek = trained->minutesPlayed > 0 ? 1 : 0;
+            load.intensity = trained->fitness;
+        }
+        // Intensidade cresce com o rating:craques suffer mais desgaste.
+        load.intensity = std::clamp(load.intensity + p.rating / 2, 10, 100);
+        loads.push_back(std::move(load));
+    }
+    return loads;
+}
+
+std::vector<LineupPlayer> Game::lineupPlayers() const {
+    std::vector<LineupPlayer> players;
+    players.reserve(squad().size());
+    for (const Player& p : squad()) {
+        LineupPlayer lp;
+        lp.id = p.id;
+        lp.name = p.name;
+        lp.rating = p.rating;
+        lp.form = p.form;
+        lp.age = p.age;
+        lp.potential = p.potential;
+        lp.position = p.position;
+        lp.finePosition = p.finePosition;
+        if (const auto* trained = squad_.find(p.id)) {
+            lp.fitness = trained->fitness;
+            lp.minutesLastWeek = trained->minutesLastWeek;
+            lp.injured = trained->injured || !injuries_.isAvailable(p.id);
+        }
+        players.push_back(std::move(lp));
+    }
+    return players;
+}
+
+std::vector<FriendlyClub> Game::friendlyClubs() const {
+    std::vector<FriendlyClub> result;
+    result.reserve(league_.size());
+    for (const Club& c : league_) {
+        FriendlyClub fc;
+        fc.id = c.id;
+        fc.name = c.name;
+        fc.stadium = c.stadium;
+        fc.leagueTier = competition_.divisionOf(c.id) + 1;
+        for (const Player& p : c.players) {
+            FriendlyPlayer fp;
+            fp.id = p.id;
+            fp.name = p.name;
+            fp.rating = p.rating;
+            fp.form = p.form;
+            fc.players.push_back(std::move(fp));
+        }
+        result.push_back(std::move(fc));
+    }
+    return result;
+}
+
+std::vector<MatchPrepClub> Game::matchPrepClubs() const {
+    std::vector<MatchPrepClub> result;
+    result.reserve(league_.size());
+    for (const Club& c : league_) {
+        MatchPrepClub mc;
+        mc.id = c.id;
+        mc.name = c.name;
+        for (const Player& p : c.players) {
+            mc.players.push_back(toMatchPrepPlayer(p));
+        }
+        result.push_back(std::move(mc));
+    }
+    return result;
+}
+
+std::vector<NationalClub> Game::nationalClubs() const {
+    std::vector<NationalClub> result;
+    result.reserve(league_.size());
+    for (const Club& c : league_) {
+        NationalClub nc;
+        nc.id = c.id;
+        nc.name = c.name;
+        nc.nationId = c.nationId;
+        for (const Player& p : c.players) {
+            NationalPlayer np;
+            np.id = p.id;
+            np.clubId = c.id;
+            np.nationId = c.nationId;
+            np.name = p.name;
+            np.clubName = c.name;
+            np.rating = p.rating;
+            np.age = p.age;
+            np.position = p.finePosition;
+            np.group = nationalPositionOf(p.finePosition);
+            nc.players.push_back(std::move(np));
+        }
+        result.push_back(std::move(nc));
+    }
+    return result;
+}
+
+std::vector<RetrainingPlayerState> Game::retrainingStates() const {
+    std::vector<RetrainingPlayerState> states;
+    states.reserve(squad().size());
+    for (const Player& p : squad()) {
+        RetrainingPlayerState state;
+        state.id = p.id;
+        state.name = p.name;
+        state.rating = p.rating;
+        state.potential = p.potential;
+        state.age = p.age;
+        state.position = p.position;
+        state.finePosition = p.finePosition;
+        if (const auto* trained = squad_.find(p.id)) {
+            state.morale = trained->morale;
+            state.minutesLastWeek = trained->minutesLastWeek;
+            state.minutesPlayed = trained->minutesPlayed;
+            state.injured = trained->injured;
+        }
+        states.push_back(std::move(state));
+    }
+    return states;
+}
+
+std::vector<NationalCupClub> Game::nationalCupClubs() const {
+    std::vector<NationalCupClub> clubs;
+    clubs.reserve(league_.size());
+    for (const Club& c : league_) {
+        NationalCupClub cc;
+        cc.clubId = c.id;
+        cc.name = c.name;
+        cc.stadium = c.stadium;
+        cc.kitColors = c.kitColors;
+        cc.nationId = c.nationId;
+        double sum = 0;
+        for (const Player& p : c.players) sum += p.rating;
+        cc.strength = c.players.empty() ? 50.0 : sum / static_cast<double>(c.players.size());
+        clubs.push_back(std::move(cc));
+    }
+    return clubs;
+}
+
+std::vector<ContinentalClub> Game::continentalClubs() const {
+    std::vector<ContinentalClub> clubs;
+    clubs.reserve(league_.size());
+    for (const Club& c : league_) {
+        ContinentalClub cc;
+        cc.clubId = c.id;
+        cc.name = c.name;
+        cc.nationId = c.nationId;
+        double sum = 0;
+        for (const Player& p : c.players) sum += p.rating;
+        cc.strength = c.players.empty() ? 50.0 : sum / static_cast<double>(c.players.size());
+        cc.reputation = std::clamp(static_cast<int>(cc.strength), 20, 95);
+        cc.userClub = c.id == league_[static_cast<std::size_t>(userClub_)].id;
+        clubs.push_back(std::move(cc));
+    }
+    return clubs;
 }
 
 void Game::buildNationalPyramid() {
@@ -651,6 +910,9 @@ void Game::syncSquadToLeague() {
 }
 
 void Game::seedMarket() {
+    std::unordered_map<uint16_t, std::string> clubNameById;
+    clubNameById.reserve(clubs_.size() * 2);
+    for (const auto& c : clubs_) clubNameById[c.id] = c.name;
     std::vector<MarketPlayer> players;
     players.reserve(allPlayers_.size());
     for (const auto& p : allPlayers_) {
@@ -670,12 +932,8 @@ void Game::seedMarket() {
         mp.contractYearsLeft = p.contractYear > 0 ? std::max(0, p.contractYear - 2026) : 3;
         mp.contract.yearsRemaining = mp.contractYearsLeft;
         mp.contract.annualWage = mp.wage;
-        for (const auto& c : clubs_) {
-            if (c.id == p.clubId) {
-                mp.clubName = c.name;
-                break;
-            }
-        }
+        const auto clubIt = clubNameById.find(p.clubId);
+        if (clubIt != clubNameById.end()) mp.clubName = clubIt->second;
         players.push_back(std::move(mp));
     }
     std::vector<MarketClub> marketClubs;
@@ -714,6 +972,86 @@ void Game::seedMarket() {
         if (mp.clubId == league_[static_cast<std::size_t>(userClub_)].id) wageBill += mp.wage;
     }
     finance_.registerWage(wageBill);
+}
+
+// --- Calendario interno e idades ------------------------------------------------
+
+void Game::currentInGameDate(int& year, int& month, int& day) const {
+    // Data corrente = data da proxima rodada no calendario da temporada
+    // (rodada 1 = 2026-01-24, 7 dias entre rodadas). Sem calendario, cai para
+    // 1 de janeiro do ano da temporada (2025 + numero da temporada).
+    year = 2025 + seasonNumber_;
+    month = 1;
+    day = 1;
+    if (nextRound_ >= 0 && nextRound_ < static_cast<int>(calendar_.size())) {
+        const std::string& iso = calendar_[static_cast<std::size_t>(nextRound_)].date;
+        int y = 0, m = 0, d = 0;
+        if (std::sscanf(iso.c_str(), "%d-%d-%d", &y, &m, &d) == 3 && y > 1900 &&
+            m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+            year = y;
+            month = m;
+            day = d;
+        }
+    }
+}
+
+void Game::refreshAges() {
+    int nowYear = 0, nowMonth = 0, nowDay = 0;
+    currentInGameDate(nowYear, nowMonth, nowDay);
+    for (auto& p : allPlayers_) {
+        const int age = playerAge(p.birthYear, p.birthMonth, p.birthDay,
+                                  nowYear, nowMonth, nowDay);
+        if (age > 0) p.age = age;
+    }
+    for (auto& club : league_) {
+        for (auto& p : club.players) {
+            const int age = playerAge(p.birthYear, p.birthMonth, p.birthDay,
+                                      nowYear, nowMonth, nowDay);
+            if (age > 0) p.age = age;
+        }
+    }
+}
+
+void Game::applyMarketTransfers(const std::vector<TransferOffer>& transfers) {
+    const uint16_t userId = league_[static_cast<std::size_t>(userClub_)].id;
+
+    // Sincroniza os elencos da liga com o resultado das negociacoes.
+    for (const auto& mp : market_.players()) {
+        Player* player = nullptr;
+        for (auto& p : allPlayers_) {
+            if (p.id == static_cast<uint16_t>(mp.id)) {
+                player = &p;
+                break;
+            }
+        }
+        if (!player || player->clubId == mp.clubId) continue;
+        const uint16_t from = player->clubId;
+        for (auto& club : league_) {
+            if (club.id != from) continue;
+            club.players.erase(std::remove_if(club.players.begin(), club.players.end(),
+                                              [id = static_cast<uint16_t>(mp.id)](const Player& p) {
+                                                  return p.id == id;
+                                              }),
+                               club.players.end());
+        }
+        player->clubId = mp.clubId;
+        for (auto& club : league_) {
+            if (club.id != mp.clubId) continue;
+            club.players.push_back(*player);
+            std::sort(club.players.begin(), club.players.end(),
+                      [](const Player& a, const Player& b) { return a.rating > b.rating; });
+        }
+    }
+
+    // O usuario recebe/paga as negociacoes concluidas no mercado.
+    for (const auto& offer : transfers) {
+        if (offer.toClub == userId) {
+            finance_.payPlayerPurchase(offer.fee, offer.annualWage);
+        } else if (offer.fromClub == userId) {
+            finance_.collectMatchRevenue(offer.fee);
+        }
+    }
+    cash_ = finance_.balance();
 }
 
 // --- Simulação ----------------------------------------------------------------
@@ -770,11 +1108,17 @@ MatchSide Game::sideForClub(uint16_t clubId, double fallbackStrength, bool home)
         // Condição física e moral do jogadorinfluem no rendimento em campo.
         double effective = p->rating;
         if (isUserClub) {
+            // Lesoes do modulo medico tiram o jogador de campo.
+            if (!injuries_.isAvailable(p->id)) continue;
             if (const auto* trained = squad_.find(p->id)) {
                 if (trained->injured) continue;
                 const double condition = (trained->fitness * 0.6 + trained->morale * 0.4) / 100.0;
                 effective = p->rating * (0.75 + 0.25 * condition);
             }
+            effective += injuries_.performanceModifier(p->id);
+            // Eixos taticos (8 sliders 1..20) modulam ataque/defesa/meio.
+            const TacticsModifiers mod = tacticsModule_.modifiers();
+            effective += (mod.attack + mod.defence + mod.midfield) / 3.0;
         }
         side.playerRatings.push_back(static_cast<int>(effective));
         side.playerNames.push_back(p->name);
@@ -918,6 +1262,7 @@ void Game::registerMatchAwards(const std::vector<Player>& homeXI, const std::vec
         for (const Player& p : xi) {
             awards_.registerAppearances(p.id, p.name, p.clubId, clubName, 1);
             awards_.registerPlayerAge(p.id, p.age);
+            ++seasonAppearances_[p.id];
             if (average > 0.0) awards_.registerPlayerRating(p.id, p.name, p.clubId, clubName, average);
         }
     };
@@ -930,6 +1275,7 @@ void Game::registerMatchAwards(const std::vector<Player>& homeXI, const std::vec
         if (event.playerIndex >= static_cast<int>(xi.size())) continue;
         const Player& scorer = xi[static_cast<std::size_t>(event.playerIndex)];
         awards_.registerGoals(scorer.id, scorer.name, scorer.clubId, clubNameOf(scorer.clubId), 1);
+        ++seasonGoals_[scorer.id];
     }
 }
 
@@ -944,6 +1290,31 @@ MatchReport Game::simulate(const Fixture& fixture, bool detailed) {
     MatchConfig cfg;
     cfg.seed = static_cast<int>(rng_.next());
     cfg.homeAdvantage = 0.12 + (coachSkill(fixture.home) - coachSkill(fixture.away)) * 0.004;
+    // O motor de partida usa os eixos taticos e os modificadores de elenco.
+    const std::array<int, kTacticalAxisCount> axes = tacticsModule_.values();
+    const auto fillTactics = [](MatchSideConfig& side, const std::array<int, kTacticalAxisCount>& v) {
+        side.tactics.mentality = v[static_cast<std::size_t>(TacticalAxis::Mentality)];
+        side.tactics.pressing = v[static_cast<std::size_t>(TacticalAxis::Pressing)];
+        side.tactics.tempo = v[static_cast<std::size_t>(TacticalAxis::Tempo)];
+        side.tactics.teamWidth = v[static_cast<std::size_t>(TacticalAxis::TeamWidth)];
+        side.tactics.defenceWidth = v[static_cast<std::size_t>(TacticalAxis::DefenceWidth)];
+        side.tactics.defenceLine = v[static_cast<std::size_t>(TacticalAxis::DefenceLine)];
+        side.tactics.defensiveBalance = v[static_cast<std::size_t>(TacticalAxis::DefensiveBalance)];
+        side.tactics.distribution = v[static_cast<std::size_t>(TacticalAxis::Distribution)];
+    };
+    const TacticsModifiers mods = tacticsModule_.modifiers();
+    const bool homeIsUser = fixture.home == userClub_;
+    MatchSideConfig& userSide = homeIsUser ? cfg.home : cfg.away;
+    fillTactics(userSide, axes);
+    // Os modificadores taticos sao deltas: convertidos em multiplicadores.
+    const double squadModifier = tacticsModule_.teamPerformanceModifier();
+    const auto scale = [](double delta) { return 1.0 + delta * 0.02; };
+    userSide.modifiers.attack = scale(mods.attack) * squadModifier;
+    userSide.modifiers.defence = scale(mods.defence) * squadModifier;
+    userSide.modifiers.midfield = scale(mods.midfield) * squadModifier;
+    userSide.modifiers.goalkeeper = scale(mods.goalkeeper) * squadModifier;
+    userSide.modifiers.attackTactics = scale(mods.attack);
+    userSide.modifiers.defenceTactics = scale(mods.defence);
 
     MatchResult result = simulateMatch(home, away, cfg);
     res.homeGoals = result.homeGoals;
@@ -983,6 +1354,14 @@ void Game::applyResult(const Fixture& fixture) {
     table_.apply(fixture);
     if (fixture.home == userClub_ || fixture.away == userClub_) {
         const bool home = fixture.home == userClub_;
+        {
+            // Registro do jogo na caixa de entrada e no diário do clube.
+            const std::string homeName = league_[static_cast<std::size_t>(fixture.home)].name;
+            const std::string awayName = league_[static_cast<std::size_t>(fixture.away)].name;
+            const std::string text = homeName + " " + std::to_string(fixture.homeGoals) + " x " +
+                                     std::to_string(fixture.awayGoals) + " " + awayName;
+            inbox_.logMatchResult(text);
+        }
         const int scored = home ? fixture.homeGoals : fixture.awayGoals;
         const int conceded = home ? fixture.awayGoals : fixture.homeGoals;
         long revenue = 50000L + scored * 20000L - conceded * 10000L;
@@ -1046,6 +1425,7 @@ MatchReport Game::playNext() {
     nextRound_ += 1;
     training_.applyInjuries(squad_, static_cast<uint32_t>(rng_.next()));
     syncSquadToLeague();
+    refreshAges();
 
     // Suspensoes: quemParticipou da rodada cumpre um jogo de suspensao.
     std::vector<uint16_t> participants;
@@ -1060,6 +1440,69 @@ MatchReport Game::playNext() {
     }
     discipline_.consumeSuspensions(participants);
     scouting_.advanceWeek();
+
+    // Lesões e centro médico: carga da rodada, recuperação semanal e custo
+    // do tratamento ( debit do saldo do clube).
+    injuries_.applyMatchLoad(playerLoads());
+    injuries_.advanceWeek(playerLoads());
+    const long medicalCost = injuries_.lastWeekTreatmentCost();
+    if (medicalCost > 0) {
+        finance_.paySquadMaintenance(medicalCost);
+        cash_ -= medicalCost;
+    }
+    // Instalações: desgaste semanal e cobrança de manutenção.
+    facilities_.recordTrainingUse(static_cast<int>(squad_.all().size()));
+    facilities_.advanceWeek(static_cast<uint32_t>(rng_.next()));
+    const long maintenance = facilities_.weeklyMaintenanceCost();
+    if (maintenance > 0) {
+        finance_.paySquadMaintenance(maintenance);
+        cash_ -= maintenance;
+    }
+    // Comissão técnica: satisfacao e avisos da semana.
+    for (const std::string& line : clubStaff_.advanceWeek()) {
+        (void)line;
+    }
+    // Contratos: avanco mensal (expiracoes e renovacoes).
+    const int month = ((nextRound_ / 4) % 12) + 1;
+    contracts_.advanceMonth(month);
+
+    // Caixa de entrada, selecoes e preparo de jogo avancam a cada rodada.
+    inbox_.advanceWeek(1);
+    inbox_.setDate(nextRound_ + 1, nextRound_ + 1);
+    nationalTeams_.setCurrentWeek(nextRound_ + 1);
+    nationalTeams_.advanceWeek(nextRound_ + 1);
+    matchPrep_.advanceRound();
+    // Copas: nacional e continentais avancam com a rodada.
+    advanceCupRound();
+
+    // Agenda da semana: registra o jogo da rodada como marco.
+    agenda_.beginWeek(nextRound_ + 1, nextRoundDate());
+    agenda_.setTransferWindowOpen(transferWindowOpen());
+
+    // IA de transferencias: atualizacao semanal enquanto a janela estiver
+    // aberta (no original TransferMarket::DailyUpdate roda todo dia, com
+    // janelas de verao e inverno explicitas; o port avanca em rodadas).
+    if (transferWindowOpen()) {
+        const std::vector<TransferOffer> weekly =
+            market_.simulateWindow(static_cast<uint32_t>(rng_.next()), 1);
+        if (!weekly.empty()) applyMarketTransfers(weekly);
+    }
+    {
+        AgendaMilestone milestone;
+        milestone.type = AgendaMilestoneType::LeagueMatch;
+        milestone.week = nextRound_ + 1;
+        milestone.fixtureRound = nextRound_;
+        milestone.title = "Jogo da rodada " + std::to_string(nextRound_);
+        agenda_.addMilestone(milestone);
+    }
+
+    // Retraining: evolucao semanal e reacao dos jogadores (afeta a moral).
+    std::vector<RetrainingPlayerState> retrainingWeek = retrainingStates();
+    for (const PlayerReaction& reaction : retraining_.advanceWeek(retrainingWeek)) {
+        if (TrainablePlayer* player = squad_.find(reaction.playerId)) {
+            player->morale = std::clamp(player->morale + reaction.moraleChange, 0, 100);
+        }
+    }
 
     // Patrocinios: receita semanal e bonus por gol/vitoria do usuario.
     sponsorship_.advanceWeek();
@@ -1100,6 +1543,35 @@ MatchReport Game::playNext() {
     if (const Academy* academy = youth_.academyFor(league_[static_cast<std::size_t>(userClub_)].id)) {
         youthQuality = academy->quality;
     }
+    // Torcida: reage ao resultado do usuario na rodada.
+    {
+        int position = 1;
+        for (std::size_t i = 0; i < rows.size(); ++i) {
+            if (rows[i].team == userClub_) {
+                position = static_cast<int>(i) + 1;
+                break;
+            }
+        }
+        int goalsFor = 0;
+        int goalsAgainst = 0;
+        for (const auto& f : fixtures_) {
+            if (f.round != nextRound_ - 1) continue;
+            if (f.home != userClub_ && f.away != userClub_) continue;
+            goalsFor = f.home == userClub_ ? f.homeGoals : f.awayGoals;
+            goalsAgainst = f.home == userClub_ ? f.awayGoals : f.homeGoals;
+            break;
+        }
+        if (goalsFor > 0 || goalsAgainst > 0) {
+            fanSupport_.onMatchResult(goalsFor, goalsAgainst, position,
+                                      static_cast<int>(league_.size()), false);
+        }
+        fanSupport_.advanceWeek();
+        const long fanBonus = fanSupport_.collectCampaignBonus();
+        if (fanBonus > 0) {
+            finance_.applyBalanceDelta(fanBonus);
+            cash_ += fanBonus;
+        }
+    }
     board_.evaluate(rows, leagueNames, userPosition, finance_.balance(), finance_.wageBill(),
                     youthQuality, false);
     return lastResult_;
@@ -1133,6 +1605,163 @@ TransferOffer Game::aiOfferFor(int playerId, uint16_t buyerClub) const {
     return market_.aiOfferFor(playerId, buyerClub, static_cast<uint32_t>(rng_.state));
 }
 
+// --- Onda 6: acoes publicas dos novos sistemas -------------------------------
+
+bool Game::playerAvailable(uint16_t playerId) const {
+    return injuries_.isAvailable(playerId);
+}
+
+int Game::playerPerformanceModifier(uint16_t playerId) const {
+    return injuries_.performanceModifier(playerId);
+}
+
+std::string Game::renewPlayerContract(uint16_t playerId, int years, long annualWage) {
+    const RenewalOutcome outcome = contracts_.negotiateRenewal(playerId, annualWage, years);
+    if (outcome.accepted) {
+        renewContract(playerId, years, annualWage);
+    }
+    return outcome.message;
+}
+
+bool Game::hireStaff(int staffId, StaffPost post) {
+    const StaffActionResult result = clubStaff_.hireCandidate(staffId, post);
+    if (!result.success) return false;
+    if (result.cost > 0) {
+        finance_.applyBalanceDelta(-result.cost);
+        cash_ -= result.cost;
+    }
+    return true;
+}
+
+bool Game::dismissStaff(int staffId) {
+    const StaffActionResult result = clubStaff_.dismissStaff(staffId);
+    if (!result.success) return false;
+    if (result.cost > 0) {
+        finance_.applyBalanceDelta(-result.cost);
+        cash_ -= result.cost;
+    }
+    return true;
+}
+
+bool Game::upgradeFacility(FacilityId id, int levels) {
+    const long cost = facilities_.upgradeCost(id, levels);
+    if (cost <= 0) return false;
+    if (!finance_.canAfford(cost, 0)) return false;
+    if (!facilities_.upgradeFacility(id, levels, finance_.balance())) return false;
+    finance_.applyBalanceDelta(-cost);
+    cash_ -= cost;
+    return true;
+}
+
+bool Game::setTacticalAxis(TacticalAxis axis, int value) {
+    tacticsModule_.set(axis, value);
+    tacticsModule_.applySquadImpact(squad_);
+    return true;
+}
+
+bool Game::applyTacticalPreset(const std::string& preset) {
+    if (!tacticsModule_.applyPreset(preset)) return false;
+    tacticsModule_.applySquadImpact(squad_);
+    return true;
+}
+
+std::string Game::conductTeamTalk(TeamTalkMoment moment, TeamTalkOption option) {
+    const TeamTalkResult result = tacticsModule_.teamTalk().conduct(moment, option, squad_);
+    return result.text;
+}
+
+bool Game::setLineupPlayer(uint16_t playerId, LineupSlot slot) {
+    return lineup_.setLineup(playerId, slot);
+}
+
+std::vector<std::string> Game::prepareForNextOpponent() {
+    if (nextRound_ >= static_cast<int>(fixtures_.size())) return {};
+    const Fixture& next = fixtures_[static_cast<std::size_t>(nextRound_)];
+    const int opponentIndex = next.home == userClub_ ? next.away : next.home;
+    if (opponentIndex < 0 || opponentIndex >= static_cast<int>(league_.size())) return {};
+    const uint16_t opponentId = league_[static_cast<std::size_t>(opponentIndex)].id;
+    matchPrep_.analyzeOpponent(opponentId);
+    return matchPrep_.reportSummary(opponentId);
+}
+
+bool Game::callUpPlayer(uint16_t playerId) {
+    return nationalTeams_.callUp(playerId);
+}
+
+bool Game::playNextFriendly() {
+    if (!friendlies_.simulateNextFriendly()) return false;    // O desgaste dos amistosos entra no estado do elenco.
+    for (const FriendlyImpact& impact : friendlies_.lastImpacts()) {
+        for (const auto& trained : squad_.all()) {
+            if (trained.name != impact.playerName) continue;
+            if (TrainablePlayer* player = squad_.find(trained.id)) {
+                player->fitness = std::clamp(player->fitness - impact.fatigueAdded, 0, 100);
+                player->morale = std::clamp(player->morale + impact.moraleDelta, 0, 100);
+            }
+        }
+    }
+    return true;
+}
+
+bool Game::startRetraining(uint16_t playerId, Position target, PlayerPosition targetFine) {
+    if (!retraining_.startRetraining(playerId, target, targetFine, 8, finance_.balance())) return false;
+    // O plano passa a valer no elenco do clube.
+    for (auto& p : league_[static_cast<std::size_t>(userClub_)].players) {
+        if (p.id != playerId) continue;
+        p.position = target;
+        p.finePosition = targetFine;
+        break;
+    }
+    for (auto& p : allPlayers_) {
+        if (p.id == playerId) {
+            p.position = target;
+            p.finePosition = targetFine;
+        }
+    }
+    return true;
+}
+
+bool Game::specializePlayer(uint16_t playerId, Specialization specialization, int level) {
+    if (!retraining_.specialize(playerId, specialization, level)) return false;
+    const long cost = retraining_.retrainingUpfrontCost(playerId);
+    if (cost > 0) {
+        finance_.applyBalanceDelta(-cost);
+        cash_ -= cost;
+    }
+    return true;
+}
+
+void Game::advanceCupRound() {
+    // Copa nacional: avanca para a rodada atual do calendario.
+    nationalCup_.setRound(nextRound_ + 1);
+    for (const NationalCupFixture& fixture : nationalCup_.advanceRound()) {
+        if (fixture.home != league_[static_cast<std::size_t>(userClub_)].id &&
+            fixture.away != league_[static_cast<std::size_t>(userClub_)].id) {
+            continue;
+        }
+        const std::string homeName = clubNameOf(fixture.home);
+        const std::string awayName = clubNameOf(fixture.away);
+        inbox_.logMatchResult("Copa Nacional: " + homeName + " " +
+                               std::to_string(fixture.homeGoals) + " x " +
+                               std::to_string(fixture.awayGoals) + " " + awayName);
+    }
+    // Copas continentais: uma rodada por semana.
+    continentalCups_.advanceWeek();
+    for (int i = 0; i < continentalCups_.competitionCount(); ++i) {
+        const long prize = continentalCups_.userPrizeMoney(i);
+        if (prize > 0 && continentalCups_.isFinished(i)) {
+            finance_.applyBalanceDelta(prize);
+            cash_ += prize;
+        }
+    }
+}
+
+std::vector<std::string> Game::cupSummary() const {
+    std::vector<std::string> lines;
+    for (const std::string& line : nationalCup_.summary()) lines.push_back(line);
+    for (const std::string& line : continentalCups_.summary()) lines.push_back(line);
+    return lines;
+}
+
 TransferOffer Game::proposeTransfer(int playerId, uint16_t toClub, long fee, long wage) const {
     return market_.proposeTransfer(playerId, toClub, fee, wage);
 }
@@ -1143,6 +1772,12 @@ void Game::simulateRestOfSeason() {
 
 bool Game::advanceToNextSeason() {
     if (!seasonFinished()) return false;
+
+    // Pre-temporada: os amistosos agendados sao disputados antes da nova
+    // temporada comecar.
+    while (playNextFriendly()) {
+        // Todos os amistosos da agenda sao disputados.
+    }
 
     // Prêmio por posição final na liga.
     auto rows = table_.standings();
@@ -1156,67 +1791,91 @@ bool Game::advanceToNextSeason() {
     finance_.collectMatchRevenue(prize);
     cash_ += prize;
 
-    // Janela de transferencias: a IA negocia(listados, orcamentos,contratos).
-    const std::vector<TransferOffer> transfers =
+    // Janela de transferencias (verao): a IA negocia (listados, orcamentos,
+    // contratos). A IA tambem age semana a semana durante as janelas abertas
+    // em playNext(); este bloco fecha a janela de fim de temporada.
+    const std::vector<TransferOffer> windowTransfers =
         market_.simulateWindow(static_cast<uint32_t>(rng_.next()), 6);
-    const uint16_t userId = league_[static_cast<std::size_t>(userClub_)].id;
+    applyMarketTransfers(windowTransfers);
 
-    // Sincroniza os elencos da liga com o resultado das negociacoes.
-    for (const auto& mp : market_.players()) {
-        Player* player = nullptr;
-        for (auto& p : allPlayers_) {
-            if (p.id == static_cast<uint16_t>(mp.id)) {
-                player = &p;
-                break;
+    finance_.payScheduledWages(4);
+
+    // Historico multi-temporada: a temporada que termina entra no historico.
+    {
+        const Club& club = league_[static_cast<std::size_t>(userClub_)];
+        const StaffMember* coach = headCoach(staff_, club.id);
+        const std::string year = std::to_string(2025 + seasonNumber_);
+        SeasonRecord record;
+        record.seasonNumber = seasonNumber_;
+        record.year = year;
+        record.clubName = club.name;
+        record.managerName = coach != nullptr ? coach->name : std::string("Manager");
+        int position = 1;
+        const auto rows = table_.standings();
+        for (std::size_t i = 0; i < rows.size(); ++i) {
+            if (rows[i].team != userClub_) continue;
+            position = static_cast<int>(i) + 1;
+            record.leaguePosition = position;
+            record.leaguePoints = rows[i].points;
+            record.played = rows[i].played;
+            record.won = rows[i].won;
+            record.drawn = rows[i].drawn;
+            record.lost = rows[i].lost;
+            record.goalsFor = rows[i].goalsFor;
+            record.goalsAgainst = rows[i].goalsAgainst;
+            break;
+        }
+        seasonHistory_.recordSeason(record);
+
+        // Trofeus: titulo da liga, copa nacional e copas continentais.
+        if (position == 1) {
+            seasonHistory_.recordTrophy({"Liga Nacional", year, club.name, true, 0, ""});
+        }
+        if (nationalCup_.champion() == club.id) {
+            seasonHistory_.recordTrophy({"Copa Nacional", year, club.name, true, 0, ""});
+        } else if (nationalCup_.runnerUp() == club.id) {
+            seasonHistory_.recordTrophy({"Copa Nacional", year, club.name, false, 0, "Vice-campeao"});
+        }
+        for (int c = 0; c < continentalCups_.competitionCount(); ++c) {
+            const auto& competition = continentalCups_.competition(c);
+            if (continentalCups_.champion(c) == club.id) {
+                seasonHistory_.recordTrophy({competition.name, year, club.name, true, 0, ""});
             }
         }
-        if (!player || player->clubId == mp.clubId) continue;
-        const uint16_t from = player->clubId;
-        for (auto& club : league_) {
-            if (club.id != from) continue;
-            club.players.erase(std::remove_if(club.players.begin(), club.players.end(),
-                                              [id = static_cast<uint16_t>(mp.id)](const Player& p) {
-                                                  return p.id == id;
-                                              }),
-                               club.players.end());
-        }
-        player->clubId = mp.clubId;
-        for (auto& club : league_) {
-            if (club.id != mp.clubId) continue;
-            club.players.push_back(*player);
-            std::sort(club.players.begin(), club.players.end(),
-                      [](const Player& a, const Player& b) { return a.rating > b.rating; });
-        }
-    }
 
-    // O usuario recebe/paga as negociacoes concluidas no mercado.
-    for (const auto& offer : transfers) {
-        if (offer.toClub == userId) {
-            finance_.payPlayerPurchase(offer.fee, offer.annualWage);
-        } else if (offer.fromClub == userId) {
-            finance_.collectMatchRevenue(offer.fee);
+        // Estatisticas individuais da temporada do usuario.
+        for (const Player& p : club.players) {
+            const int apps = seasonAppearances_[p.id];
+            const int goals = seasonGoals_[p.id];
+            if (apps <= 0 && goals <= 0) continue;
+            seasonHistory_.recordPlayerMatch({p.name, apps, goals, 0, p.rating, 0, 0, ""});
+            if (goals > 0) {
+                seasonHistory_.recordScorer({p.name, seasonNumber_, club.name, goals, apps});
+            }
         }
+        seasonAppearances_.clear();
+        seasonGoals_.clear();
     }
-    finance_.payScheduledWages(4);
-    cash_ = finance_.balance();
 
     ++seasonNumber_;
     for (auto& p : allPlayers_) {
-        ++p.age;
         if (p.contractYear > 0 && p.contractYear <= 2025 + seasonNumber_) {
             p.contractYear = 2025 + seasonNumber_;
         }
     }
     for (auto& club : league_) {
         for (auto& p : club.players) {
-            ++p.age;
             p.form = std::clamp(p.form + 10, 20, 100);
         }
     }
+    // Idades recalculadas pela regra do original (ano corrente - ano de
+    // nascimento, -1 antes do aniversario).
+    refreshAges();
 
     nextRound_ = 0;
     lastResult_ = {};
     applyPromotionAndRelegation();
+    refreshEprProfiles();
     generateFixtures();
     buildTrainingSquad();
     seedMarket();
@@ -1813,6 +2472,84 @@ std::string Game::nextOpponent() const {
 
 bool Game::seasonFinished() const { return nextRound_ >= totalRounds_; }
 
+void Game::refreshEprProfiles() {
+    std::vector<ClubEprProfile> profiles;
+    profiles.reserve(league_.size());
+    for (const Club& club : league_) {
+        ClubEprProfile profile;
+        profile.clubId = club.id;
+        profile.clubName = club.name;
+        int division = competition_.divisionOf(club.id);
+        // Clubes sem divisao registrada (fora da piramide configurada) entram
+        // como divisao principal da liga do usuario.
+        if (division < 0) division = 0;
+        profile.division = division;
+        const Academy* academy = youth_.academyFor(club.id);
+        // A qualidade da academia do jogo e 0..100; as EPR usam nivel 0..20.
+        profile.youthLevel = academy != nullptr ? std::clamp(academy->quality / 5, 0, 20) : 0;
+        profiles.push_back(profile);
+    }
+    eprRules_.setClubs(std::move(profiles));
+    eprRules_.setTopDivision(0);
+}
+
+EprEvaluation Game::evaluateEprApproach(uint16_t targetClubId, uint16_t playerClubId,
+                                         int playerPotential, int playerAge) const {
+    return eprRules_.evaluate(targetClubId, playerClubId, playerPotential, playerAge);
+}
+
+int Game::leagueTitles() const {
+    int count = 0;
+    for (const auto& trophy : seasonHistory_.trophies()) {
+        if (!trophy.won) continue;
+        if (trophy.competition.find("Liga") != std::string::npos) ++count;
+    }
+    return count;
+}
+
+int Game::cupWins() const {
+    int count = 0;
+    for (const auto& trophy : seasonHistory_.trophies()) {
+        if (!trophy.won) continue;
+        if (trophy.competition.find("Liga") == std::string::npos) ++count;
+    }
+    return count;
+}
+
+std::vector<std::string> Game::historySummary() const {
+    std::vector<std::string> lines;
+    lines.push_back("Historico do clube (" +
+                    std::to_string(seasonHistory_.seasonRecords().size()) + " temporada(s))");
+    const std::string historyText = seasonHistory_.seasonHistorySummary(5);
+    std::size_t start = 0;
+    while (start <= historyText.size()) {
+        const std::size_t end = historyText.find('\n', start);
+        const std::string line = historyText.substr(start, end == std::string::npos
+                                                          ? std::string::npos
+                                                          : end - start);
+        if (!line.empty()) lines.push_back(line);
+        if (end == std::string::npos) break;
+        start = end + 1;
+    }
+    const auto championships = seasonHistory_.championships();
+    if (!championships.empty()) {
+        lines.push_back("Troféus:");
+        for (const auto& entry : championships) {
+            lines.push_back("  " + entry.competition + ": " + std::to_string(entry.titles) +
+                            " título(s), " + std::to_string(entry.runnerUpFinishes) + " vice");
+        }
+    }
+    const auto scorers = seasonHistory_.topScorers(5);
+    if (!scorers.empty()) {
+        lines.push_back("Artilheiros da história:");
+        for (const auto& scorer : scorers) {
+            lines.push_back("  " + scorer.playerName + ": " + std::to_string(scorer.goals) +
+                            " gol(s) em " + std::to_string(scorer.appearances) + " jogo(s)");
+        }
+    }
+    return lines;
+}
+
 // --- Persistência ----------------------------------------------------------------------------
 
 void Game::save(const std::filesystem::path& file) const {
@@ -1851,6 +2588,24 @@ void Game::save(const std::filesystem::path& file) const {
     out << "LN " << escapeBlock(loans_.serialize()) << "\n";
     out << "PA " << escapeBlock(playerAttributes_.serialize()) << "\n";
     out << "LO " << escapeBlock(localizer_.serialize()) << "\n";
+    out << "IJ " << escapeBlock(injuries_.serialize()) << "\n";
+    out << "CT " << escapeBlock(contracts_.serialize()) << "\n";
+    out << "LU " << escapeBlock(lineup_.serialize()) << "\n";
+    out << "TA " << escapeBlock(tacticsModule_.serialize()) << "\n";
+    out << "CS " << escapeBlock(clubStaff_.serialize()) << "\n";
+    out << "FA " << escapeBlock(facilities_.serialize()) << "\n";
+    out << "FR " << escapeBlock(friendlies_.serialize()) << "\n";
+    out << "IB " << escapeBlock(inbox_.serialize()) << "\n";
+    out << "MP " << escapeBlock(matchPrep_.serialize()) << "\n";
+    out << "NT " << escapeBlock(nationalTeams_.serialize()) << "\n";
+    out << "AG " << escapeBlock(agents_.serialize()) << "\n";
+    out << "FS " << escapeBlock(fanSupport_.serialize()) << "\n";
+    out << "AGD " << escapeBlock(agenda_.serialize()) << "\n";
+    out << "RT " << escapeBlock(retraining_.serialize()) << "\n";
+    out << "NC " << escapeBlock(nationalCup_.serialize()) << "\n";
+    out << "CC " << escapeBlock(continentalCups_.serialize()) << "\n";
+    out << "SH " << escapeBlock(seasonHistory_.serialize()) << "\n";
+    out << "EP " << escapeBlock(eprRules_.serialize()) << "\n";
 }
 
 void Game::loadSave(const std::filesystem::path& file) {
@@ -1953,9 +2708,16 @@ void Game::loadSave(const std::filesystem::path& file) {
             }
         } else if (tag == "AW" || tag == "DI" || tag == "BO" || tag == "YU" || tag == "SC" ||
                    tag == "PR" || tag == "CH" || tag == "TW" || tag == "SP" || tag == "ME" ||
-                   tag == "LN" || tag == "PA" || tag == "LO") {
+                   tag == "LN" || tag == "PA" || tag == "LO" || tag == "IJ" || tag == "CT" ||
+                   tag == "LU" || tag == "TA" || tag == "CS" || tag == "FA" ||
+                   tag == "FR" || tag == "IB" || tag == "MP" || tag == "NT" ||
+                   tag == "AG" || tag == "FS" || tag == "AGD" || tag == "RT" ||
+                   tag == "NC" || tag == "CC" || tag == "SH" || tag == "EP") {
             std::string payload;
             std::getline(in, payload);
+            // O separador entre a tag e o payload deixa um espaco inicial:
+            // remove para que os deserializadores reconhecam o cabecalho.
+            if (!payload.empty() && payload.front() == ' ') payload.erase(0, 1);
             const std::string block = unescapeBlock(payload);
             if (tag == "AW") awards_ = AwardsSystem::deserialize(block);
             else if (tag == "DI") discipline_ = DisciplineSystem::deserialize(block);
@@ -1969,6 +2731,24 @@ void Game::loadSave(const std::filesystem::path& file) {
             else if (tag == "LN") loans_ = LoanSystem::deserialize(block);
             else if (tag == "PA") playerAttributes_ = PlayerAttributes::deserialize(block);
             else if (tag == "LO") localizer_ = Localizer::deserialize(block);
+            else if (tag == "IJ") injuries_ = InjurySystem::deserialize(block);
+            else if (tag == "CT") contracts_ = ContractSystem::deserialize(block);
+            else if (tag == "LU") lineup_ = LineupSystem::deserialize(block);
+            else if (tag == "TA") tacticsModule_ = TacticsModule::deserialize(block);
+            else if (tag == "CS") clubStaff_ = ClubStaffManager::deserialize(block);
+            else if (tag == "FA") facilities_ = FacilitiesSystem::deserialize(block);
+            else if (tag == "FR") friendlies_ = FriendliesSystem::deserialize(block);
+            else if (tag == "IB") inbox_ = InboxSystem::deserialize(block);
+            else if (tag == "MP") matchPrep_ = MatchPrepModule::deserialize(block);
+            else if (tag == "NT") nationalTeams_ = NationalTeamSystem::deserialize(block);
+            else if (tag == "AG") agents_ = AgentSystem::deserialize(block);
+            else if (tag == "FS") fanSupport_ = FanSupportSystem::deserialize(block);
+            else if (tag == "AGD") agenda_ = AgendaSystem::deserialize(block);
+            else if (tag == "RT") retraining_ = RetrainingSystem::deserialize(block);
+            else if (tag == "NC") nationalCup_ = NationalCup::deserialize(block);
+            else if (tag == "CC") continentalCups_ = ContinentalCupManager::deserialize(block);
+            else if (tag == "SH") seasonHistory_ = SeasonHistory::deserialize(block);
+            else if (tag == "EP") eprRules_ = EprRules::deserialize(block);
             else playerRoles_ = PlayerRoles::deserialize(block);
         } else {
             break;

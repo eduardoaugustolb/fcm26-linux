@@ -74,7 +74,10 @@ int runInterface(Game& game) {
               << "          [m]entalidade  [f]treino  [o]táticas  [r]descanso  [k]técnico\n"
               << "          [c]opas  [d]epósito  [v]ender  [n]comprar  [w]nova temporada\n"
               << "          [b]diretoria  [u]base  [x]disciplina  [z]prêmios  [h]olheiros\n"
-              << "          [g]ravar  [l]carregar  [q]uit\n";
+              << "          [g]ravar  [l]carregar  [q]uit\n"
+              << "          [1]lesões  [2]contratos  [3]escalação  [4]táticas  [5]comissão  [6]instalações\n"
+              << "          [7]amistosos  [8]caixa de entrada  [9]preparo de jogo\n"
+              << "          ag=agenda  to=torcida  rt=retraining  hs=historico  ep=EPR\n";
 
     std::string line;
     while (true) {
@@ -82,6 +85,43 @@ int runInterface(Game& game) {
         if (!std::getline(std::cin, line)) break;
         if (line.empty()) continue;
         char cmd = line[0];
+
+        // Comandos de duas letras (agenda, torcida, retraining).
+        if (line.rfind("ag", 0) == 0) {
+            std::cout << "\nAgenda da semana:\n";
+            for (const auto& lineOut : game.agenda().summary()) {
+                std::cout << "  " << lineOut << "\n";
+            }
+            continue;
+        }
+        if (line.rfind("to", 0) == 0) {
+            std::cout << "\nTorcida:\n";
+            for (const auto& lineOut : game.fanSupport().summary()) {
+                std::cout << "  " << lineOut << "\n";
+            }
+            continue;
+        }
+        if (line.rfind("ep", 0) == 0) {
+            std::cout << "\nRegras de Elite Player Rules (EPR):\n";
+            for (const auto& lineOut : game.eprRules().summary()) {
+                std::cout << "  " << lineOut << "\n";
+            }
+            continue;
+        }
+        if (line.rfind("hs", 0) == 0) {
+            std::cout << "\nHistorico e trofeus:\n";
+            for (const auto& lineOut : game.historySummary()) {
+                std::cout << "  " << lineOut << "\n";
+            }
+            continue;
+        }
+        if (line.rfind("rt", 0) == 0) {
+            std::cout << "\nRetraining e especialização:\n";
+            for (const auto& lineOut : game.retraining().summary()) {
+                std::cout << "  " << lineOut << "\n";
+            }
+            continue;
+        }
 
         if (cmd == 'q' || cmd == 'Q') break;
         if (cmd == 'j' || cmd == 'J') {
@@ -213,6 +253,10 @@ int runInterface(Game& game) {
                               << line << "\n";
                 }
             }
+            std::cout << "\nCopas nacionais e continentais (novas):\n";
+            for (const auto& line : game.cupSummary()) {
+                std::cout << "  " << line << "\n";
+            }
             std::cout << "avançar a próxima rodada de qual copa (1-" << game.cups().size()
                       << ", 0 = sair): " << std::flush;
             int idx;
@@ -317,6 +361,52 @@ int runInterface(Game& game) {
             }
             std::cout << "\nIdioma da interface: " << game.language() << "\n";
             for (const auto& line : game.localizer().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '1' || cmd == '1') {
+            std::cout << "\nCentro médico (nível " << game.injuries().medicalCenterLevel()
+                      << ", custo semanal " << game.injuries().costPerPatientPerWeek() << "):\n";
+            for (const auto& line : game.injuries().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '2') {
+            std::cout << "\nContratos (folha anual " << game.contracts().totalAnnualWage() << "):\n";
+            for (const auto& line : game.contracts().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '3') {
+            std::cout << "\nEscalação:\n";
+            for (const auto& line : game.lineup().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '4') {
+            std::cout << "\nTáticas:\n";
+            for (const auto& line : game.tacticsModule().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '5') {
+            std::cout << "\nComissão técnica (folha " << game.clubStaff().payrollTotal() << "):\n";
+            for (const auto& line : game.clubStaff().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '6') {
+            std::cout << "\nInstalações:\n";
+            for (const auto& line : game.facilities().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '7') {
+            std::cout << "\nAmistosos:\n";
+            for (const auto& line : game.friendlies().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '8') {
+            std::cout << "\nCaixa de entrada (" << game.inbox().unreadCount() << " não lidas):\n";
+            for (const auto& line : game.inbox().summary()) {
+                std::cout << "  " << line << "\n";
+            }
+        } else if (cmd == '9') {
+            std::cout << "\nPreparo de jogo:\n";
+            for (const auto& line : game.prepareForNextOpponent()) {
                 std::cout << "  " << line << "\n";
             }
         } else if (cmd == 'g' || cmd == 'G') {

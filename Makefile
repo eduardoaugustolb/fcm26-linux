@@ -9,7 +9,26 @@ GAME_SRC := src/csd.cpp src/data.cpp src/game.cpp src/season.cpp src/training.cp
             src/playerattrs.cpp \
             src/loans.cpp \
             src/media.cpp \
-            src/competition.cpp
+            src/competition.cpp \
+            src/injuries.cpp \
+            src/contracts.cpp \
+            src/lineup.cpp \
+            src/tactics.cpp \
+            src/clubstaff.cpp \
+            src/facilities.cpp \
+            src/friendlies.cpp \
+            src/inbox.cpp \
+            src/matchprep.cpp \
+            src/nationalteam.cpp \
+            src/agents.cpp \
+            src/fansupport.cpp \
+            src/calendar.cpp \
+            src/retraining.cpp \
+            src/nationalcup.cpp \
+            src/continentalcups.cpp \
+            src/seasonhistory.cpp \
+            src/audio.cpp \
+            src/epr.cpp
 SRC := $(GAME_SRC) src/main.cpp
 HDR := src/csd.hpp src/data.hpp src/game.hpp src/season.hpp src/training.hpp src/market.hpp src/vault.hpp \
        src/staff.hpp src/match.hpp src/cups.hpp src/discipline.hpp src/youth.hpp src/targets.hpp \
@@ -19,7 +38,26 @@ HDR := src/csd.hpp src/data.hpp src/game.hpp src/season.hpp src/training.hpp src
        src/playerattrs.hpp \
        src/loans.hpp \
        src/media.hpp \
-       src/competition.hpp
+       src/competition.hpp \
+       src/injuries.hpp \
+       src/contracts.hpp \
+       src/lineup.hpp \
+       src/tactics.hpp \
+       src/clubstaff.hpp \
+       src/facilities.hpp \
+       src/friendlies.hpp \
+       src/inbox.hpp \
+       src/matchprep.hpp \
+       src/nationalteam.hpp \
+       src/agents.hpp \
+       src/fansupport.hpp \
+       src/calendar.hpp \
+       src/retraining.hpp \
+       src/nationalcup.hpp \
+       src/continentalcups.hpp \
+       src/seasonhistory.hpp \
+       src/audio.hpp \
+       src/epr.hpp
 
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2 freetype2)
 SDL_LIBS := $(shell pkg-config --libs sdl2 freetype2) -lSDL2_image
