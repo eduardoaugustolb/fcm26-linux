@@ -1,12 +1,21 @@
 #include "ui.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
+#include <map>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kReferenceWidth = 524;
@@ -134,31 +143,190 @@ void drawDropdown(UiContext& ctx, const ScreenLayout& layout, float x, float y, 
     addButton(ctx, rect, label, action, label, hoveredRect(mouseX, mouseY, rect));
 }
 
+enum class RowKind {
+    Round,
+    LeagueFixture,
+    Competition,
+    CupFixture,
+};
+
 struct ListRow {
-    const fcm::SeasonRound* round{};
-    const fcm::Fixture* fixture{};
+    RowKind kind{RowKind::Round};
+    std::string label;
+    std::string date;
+    bool isNext{false};
+    std::string home;
+    std::string away;
+    std::array<std::string, 3> homeKit{};
+    std::array<std::string, 3> awayKit{};
+    bool hasHomeKit{false};
+    bool played{false};
+    int homeGoals{0};
+    int awayGoals{0};
+    int homePens{-1};
+    int awayPens{-1};
+    bool mine{false};
+};
+
+struct CupGame {
+    int competition{-1}; // -1 = Copa Nacional, >= 0 = indice da copa continental
+    std::string competitionName;
+    ListRow row;
 };
 
 void drawFixtureList(UiContext& ctx, const ScreenLayout& layout, const fcm::Game& game) {
     const auto& calendar = game.calendar();
     const auto& league = game.league();
     const int userClub = game.userClub();
+    uint16_t userClubId = 0;
+    if (userClub >= 0 && userClub < static_cast<int>(league.size())) {
+        userClubId = league[static_cast<std::size_t>(userClub)].id;
+    }
+
+    std::map<uint16_t, std::string> nameById;
+    std::map<uint16_t, std::array<std::string, 3>> kitById;
+    for (const fcm::Club& club : game.clubs()) {
+        nameById[club.id] = club.name;
+        kitById[club.id] = club.kitColors;
+    }
+    for (const fcm::NationalCupClub& club : game.nationalCup().clubs()) {
+        nameById[club.clubId] = club.name;
+        kitById[club.clubId] = club.kitColors;
+    }
+    const fcm::ContinentalCupManager& continental = game.continentalCups();
+    for (int i = 0; i < continental.competitionCount(); ++i) {
+        for (const fcm::ContinentalClub& club : continental.competition(i).teams) {
+            nameById[club.clubId] = club.name;
+        }
+    }
+
+    auto clubNameOf = [&nameById](uint16_t clubId) -> std::string {
+        auto it = nameById.find(clubId);
+        if (it != nameById.end()) return it->second;
+        return "Clube " + std::to_string(clubId);
+    };
+
+    // Jogos de copas agrupados pela rodada do calendario.
+    std::map<int, std::vector<CupGame>> cupGamesByRound;
+    int maxRound = static_cast<int>(calendar.size());
+
+    const fcm::NationalCup& national = game.nationalCup();
+    const int nationalRounds = std::max(game.totalRounds(), national.currentRound());
+    for (int round = 1; round <= nationalRounds; ++round) {
+        for (const fcm::NationalCupFixture& fixture : national.fixturesForRound(round)) {
+            CupGame gameRow;
+            gameRow.competition = -1;
+            gameRow.competitionName = "Copa Nacional";
+            gameRow.row.kind = RowKind::CupFixture;
+            gameRow.row.home = clubNameOf(fixture.home);
+            gameRow.row.away = clubNameOf(fixture.away);
+            auto homeKit = kitById.find(fixture.home);
+            if (homeKit != kitById.end()) {
+                gameRow.row.homeKit = homeKit->second;
+                gameRow.row.hasHomeKit = true;
+            }
+            gameRow.row.played = fixture.played;
+            gameRow.row.homeGoals = fixture.homeGoals;
+            gameRow.row.awayGoals = fixture.awayGoals;
+            gameRow.row.homePens = fixture.homePens;
+            gameRow.row.awayPens = fixture.awayPens;
+            gameRow.row.mine = fixture.home == userClubId || fixture.away == userClubId;
+            cupGamesByRound[round].push_back(gameRow);
+            maxRound = std::max(maxRound, round);
+        }
+    }
+
+    for (int i = 0; i < continental.competitionCount(); ++i) {
+        const fcm::ContinentalCupCompetition& cup = continental.competition(i);
+        for (const fcm::ContinentalCupFixture& fixture : continental.fixtures(i)) {
+            const int round = fixture.week;
+            if (round <= 0) continue;
+            CupGame gameRow;
+            gameRow.competition = i;
+            gameRow.competitionName = cup.name;
+            gameRow.row.kind = RowKind::CupFixture;
+            gameRow.row.home = clubNameOf(fixture.home);
+            gameRow.row.away = clubNameOf(fixture.away);
+            auto homeKit = kitById.find(fixture.home);
+            if (homeKit != kitById.end()) {
+                gameRow.row.homeKit = homeKit->second;
+                gameRow.row.hasHomeKit = true;
+            }
+            gameRow.row.played = fixture.played;
+            gameRow.row.homeGoals = fixture.homeGoals;
+            gameRow.row.awayGoals = fixture.awayGoals;
+            gameRow.row.homePens = fixture.homePens;
+            gameRow.row.awayPens = fixture.awayPens;
+            gameRow.row.mine = fixture.home == userClubId || fixture.away == userClubId;
+            cupGamesByRound[round].push_back(gameRow);
+            maxRound = std::max(maxRound, round);
+        }
+    }
 
     const SDL_Rect listRect = layout.rect(8.4f, 90.0f, 506.0f, 799.0f);
     drawSprite(ctx, "sprites/WhiteCard_Transparent90_.png", layout, 8.4f, 90.0f, 506.0f,
                799.0f);
 
     std::vector<ListRow> rows;
-    rows.reserve(calendar.size() * 7);
-    for (const fcm::SeasonRound& round : calendar) {
-        rows.push_back(ListRow{&round, nullptr});
-        for (const fcm::Fixture& fixture : round.fixtures) {
-            rows.push_back(ListRow{&round, &fixture});
+    rows.reserve(calendar.size() * 7 + cupGamesByRound.size() * 4);
+
+    for (int round = 1; round <= maxRound; ++round) {
+        const fcm::SeasonRound* seasonRound = nullptr;
+        for (const fcm::SeasonRound& candidate : calendar) {
+            if (candidate.round == round) {
+                seasonRound = &candidate;
+                break;
+            }
+        }
+
+        ListRow header;
+        header.kind = RowKind::Round;
+        header.label = seasonRound ? seasonRound->label : ("Rodada " + std::to_string(round));
+        header.date = seasonRound ? seasonRound->date : std::string();
+        header.isNext = seasonRound && seasonRound->roundIndex == game.nextRound();
+        rows.push_back(header);
+
+        if (seasonRound) {
+            for (const fcm::Fixture& fixture : seasonRound->fixtures) {
+                ListRow row;
+                row.kind = RowKind::LeagueFixture;
+                if (fixture.home >= 0 && fixture.home < static_cast<int>(league.size())) {
+                    const auto& home = league[static_cast<std::size_t>(fixture.home)];
+                    row.homeKit = home.kitColors;
+                    row.hasHomeKit = true;
+                }
+                row.home = clubName(game, fixture.home);
+                row.away = clubName(game, fixture.away);
+                row.played = fixture.played;
+                row.homeGoals = fixture.homeGoals;
+                row.awayGoals = fixture.awayGoals;
+                row.mine = fixture.home == userClub || fixture.away == userClub;
+                rows.push_back(row);
+            }
+        }
+
+        auto cupIt = cupGamesByRound.find(round);
+        if (cupIt != cupGamesByRound.end()) {
+            std::vector<CupGame>& cupGames = cupIt->second;
+            std::size_t index = 0;
+            while (index < cupGames.size()) {
+                const int competition = cupGames[index].competition;
+                const std::string competitionName = cupGames[index].competitionName;
+                ListRow competitionRow;
+                competitionRow.kind = RowKind::Competition;
+                competitionRow.label = competitionName;
+                rows.push_back(competitionRow);
+                while (index < cupGames.size() && cupGames[index].competition == competition) {
+                    rows.push_back(cupGames[index].row);
+                    ++index;
+                }
+            }
         }
     }
 
     constexpr float kRowHeight = 26.0f;
     constexpr float kRoundHeight = 24.0f;
+    constexpr float kCompetitionHeight = 20.0f;
     const int visibleRows = std::max(1, layout.length(listRect.h) / layout.length(kRowHeight));
     const int maxOffset = std::max(0, static_cast<int>(rows.size()) - visibleRows);
     const int offset = std::clamp(ctx.scrollOffset("fixtures-results"), 0, maxOffset);
@@ -170,52 +338,57 @@ void drawFixtureList(UiContext& ctx, const ScreenLayout& layout, const fcm::Game
         const ListRow& row = rows[index];
         if (y > listBottom) break;
 
-        if (!row.fixture) {
-            const bool isNext = row.round->roundIndex == game.nextRound();
-            if (isNext) {
+        if (row.kind == RowKind::Round) {
+            if (row.isNext) {
                 SDL_Rect highlight = layout.rect(12.0f, y - 2.0f, 499.0f, 22.0f);
                 ctx.selectionBar(highlight);
             }
-            ctx.textBold(row.round->label, layout.x(18.0f), layout.y(y), kOriginalTitleBlue,
+            ctx.textBold(row.label, layout.x(18.0f), layout.y(y), kOriginalTitleBlue,
                          layout.font(16));
-            ctx.text(row.round->date, layout.x(175.0f), layout.y(y), kOriginalBlack,
+            ctx.text(row.date, layout.x(175.0f), layout.y(y), kOriginalBlack,
                      layout.font(15));
-            if (isNext) {
+            if (row.isNext) {
                 drawCentered(ctx, layout, "Next Match", 455.0f, y, kOriginalBlue, 13, true);
             }
             y += kRoundHeight;
             continue;
         }
 
-        const fcm::Fixture& fixture = *row.fixture;
-        const bool mine = fixture.home == userClub || fixture.away == userClub;
-        if (mine) {
+        if (row.kind == RowKind::Competition) {
+            ctx.textBold(row.label, layout.x(18.0f), layout.y(y), kOriginalBlue, layout.font(13));
+            y += kCompetitionHeight;
+            continue;
+        }
+
+        if (row.mine) {
             SDL_Rect highlight = layout.rect(12.0f, y - 2.0f, 499.0f, 24.0f);
             ctx.selectionBar(highlight);
         }
 
-        if (fixture.home >= 0 && fixture.home < static_cast<int>(league.size())) {
-            const auto& home = league[static_cast<std::size_t>(fixture.home)];
+        if (row.hasHomeKit) {
             ctx.kitStrip(layout.x(18.0f), layout.y(y + 3.0f), layout.length(22.0f),
-                         layout.length(13.0f), home.kitColors);
+                         layout.length(13.0f), row.homeKit);
         }
 
-        const std::string home = clubName(game, fixture.home);
-        const std::string away = clubName(game, fixture.away);
         const int textSize = layout.font(15);
-        const int homeWidth = layout.length(185.0f);
-        const int awayWidth = layout.length(185.0f);
-        ctx.text(elide(ctx, home, textSize, homeWidth), layout.x(44.0f), layout.y(y),
-                 mine ? kOriginalTitleBlue : kOriginalBlack, textSize);
+        const int homeWidth = layout.length(row.kind == RowKind::CupFixture ? 160.0f : 185.0f);
+        const int awayWidth = layout.length(row.kind == RowKind::CupFixture ? 160.0f : 185.0f);
+        ctx.text(elide(ctx, row.home, textSize, homeWidth), layout.x(44.0f), layout.y(y),
+                 row.mine ? kOriginalTitleBlue : kOriginalBlack, textSize);
 
-        const std::string score = fixture.played ? std::to_string(fixture.homeGoals) + " - " +
-                                                      std::to_string(fixture.awayGoals)
-                                                : std::string("-");
+        std::string score = row.played ? std::to_string(row.homeGoals) + " - " +
+                                             std::to_string(row.awayGoals)
+                                       : std::string("-");
+        int scoreSize = 15;
+        if (row.played && row.homePens >= 0 && row.awayPens >= 0) {
+            score += " (" + std::to_string(row.homePens) + "-" + std::to_string(row.awayPens) + ")";
+            scoreSize = 12;
+        }
         drawCentered(ctx, layout, score, 262.0f, y,
-                     fixture.played ? kOriginalBlack : kOriginalBlue, 15, true);
+                     row.played ? kOriginalBlack : kOriginalBlue, scoreSize, true);
 
-        ctx.textRight(elide(ctx, away, textSize, awayWidth), layout.x(500.0f), layout.y(y),
-                      mine ? kOriginalTitleBlue : kOriginalBlack, textSize);
+        ctx.textRight(elide(ctx, row.away, textSize, awayWidth), layout.x(500.0f), layout.y(y),
+                      row.mine ? kOriginalTitleBlue : kOriginalBlack, textSize);
         y += kRowHeight;
     }
 
@@ -232,11 +405,7 @@ void drawFixturesResultsScreen(UiContext& ctx, const SDL_Rect& area) {
     int mouseY = 0;
     SDL_GetMouseState(&mouseX, &mouseY);
 
-    drawSprite(ctx, "sprites/gradientheader.png", layout, 0.0f, 0.0f, kReferenceWidth,
-               kReferenceHeight);
-    SDL_SetRenderDrawColor(ctx.renderer, kOriginalBlue.r, kOriginalBlue.g, kOriginalBlue.b, 245);
-    const SDL_Rect background = layout.rect(0.0f, 0.0f, kReferenceWidth, kReferenceHeight);
-    SDL_RenderFillRect(ctx.renderer, &background);
+    shellvis::drawBackground(ctx, area);
 
     drawCentered(ctx, layout, "Fixtures And Results", 262.0f, 18.0f, kOriginalWhite, 24, true);
 
@@ -273,9 +442,8 @@ void drawFixturesResultsScreen(UiContext& ctx, const SDL_Rect& area) {
 
     const SDL_Rect backRect = layout.rect(12.4f, 1052.1f, 80.0f, 81.9f);
     const bool backHovered = hoveredRect(mouseX, mouseY, backRect);
-    drawSprite(ctx, "sprites/Square.png", layout, 12.4f, 1052.1f, 80.0f, 81.9f);
-    if (backHovered) ctx.selectionBar(backRect);
-    drawCentered(ctx, layout, "Back", 52.4f, 1084.0f, kOriginalBlack, 30, true);
+    shellvis::drawButton(ctx, backRect, "", backHovered);
+    drawSprite(ctx, "sprites/backarrow-normal.png", layout, 12.4f, 1052.1f, 80.0f, 81.9f);
     addButton(ctx, backRect, "Back", "tab", "main", backHovered);
 }
 
