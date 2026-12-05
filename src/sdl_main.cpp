@@ -15,7 +15,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <filesystem>
-#include <iostream>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -125,46 +125,49 @@ bool screenFromId(const std::string& id, Screen& out) {
 
 class Ui {
 public:
-    int run(fc::Game& game) {
+    int run(fc::Game& game, const std::filesystem::path& dataDir) {
         if (SDL_Init(SDL_INIT_VIDEO) != 0) {
             std::fprintf(stderr, "SDL_Init falhou: %s\n", SDL_GetError());
             return 1;
         }
-        SDL_Window* window = SDL_CreateWindow("FCM26 — porta nativa Linux",
+        window_.reset(SDL_CreateWindow("FCM26 — porta nativa Linux",
                                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
                                               ui::kWindowWidth, ui::kWindowHeight,
-                                              SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE);
+                                              SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE));
+        SDL_Window* window = window_.get();
         if (!window) {
             std::fprintf(stderr, "SDL_CreateWindow falhou: %s\n", SDL_GetError());
-            SDL_Quit();
             return 1;
         }
         SDL_Renderer* renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_ACCELERATED);
         if (!renderer) renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
         if (!renderer) {
             std::fprintf(stderr, "SDL_CreateRenderer falhou: %s\n", SDL_GetError());
-            SDL_DestroyWindow(window);
-            SDL_Quit();
             return 1;
         }
-        // Resolução lógica fixa: o layout é o do original (retrato 524x1136).
+        renderer_.reset(renderer);
+        // Mantém o layout lógico e as coordenadas de clique ao redimensionar.
         SDL_RenderSetLogicalSize(renderer, ui::kWindowWidth, ui::kWindowHeight);
+        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 
+        game.load(dataDir);
+        if (game.selectableClubs().empty()) {
+            SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "FCM26",
+                                     "Nenhum clube disponível. Confira os dados do jogo.", window);
+            return 1;
+        }
         if (!font_.open(renderer, 18)) {
             std::fprintf(stderr, "nenhuma fonte TrueType encontrada\n");
-            SDL_DestroyRenderer(renderer);
-            SDL_DestroyWindow(window);
-            SDL_Quit();
             return 1;
         }
-        fontBold_.open(renderer, 18, "fonts/Uni_Sans_Heavy.ttf");
+        const bool hasBold = fontBold_.open(renderer, 64, "fonts/impact.ttf");
 
         ctx_.renderer = renderer;
         ctx_.font = &font_;
-        ctx_.fontBold = &fontBold_;
+        ctx_.fontBold = hasBold ? &fontBold_ : nullptr;
         ctx_.sound = &sound_;
         ctx_.game = &game;
-        ctx_.activeScreen = "main";
+        setScreen(Screen::CreateAccount);
 
         if (IMG_Init(IMG_INIT_PNG) == IMG_INIT_PNG) {
             // Sprites reais do jogo são carregados sob demanda pelo UiContext.
@@ -174,7 +177,11 @@ public:
         // Ferramenta: abre diretamente uma tela (capturas headless / fluxo).
         if (const char* shotScreen = std::getenv("FCM26_SHOT_SCREEN")) {
             Screen target{};
-            if (screenFromId(shotScreen, target)) setScreen(target);
+            if (screenFromId(shotScreen, target)) {
+                game.newCareer(0);
+                choosingClub_ = false;
+                setScreen(target);
+            }
         }
 
         // Ferramenta de desenvolvimento: captura de tela headless (xvfb).
@@ -238,13 +245,13 @@ public:
             SDL_Delay(16);
         }
 
-        SDL_DestroyRenderer(renderer);
-        SDL_DestroyWindow(window);
-        SDL_Quit();
         return 0;
     }
 
 private:
+    std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window_{nullptr, SDL_DestroyWindow};
+    std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> renderer_{nullptr, SDL_DestroyRenderer};
+    bool choosingClub_{true};
     ui::Font font_;
     ui::Font fontBold_;
     ui::SoundPlayer sound_;
@@ -265,6 +272,10 @@ private:
             if (event.type == SDL_MOUSEWHEEL) {
                 const int step = event.wheel.y > 0 ? -3 : 3;
                 const std::string key = screenId(screen_);
+                if (screen_ == Screen::CreateAccount && event.wheel.y != 0) {
+                    const std::string list = "create-account.clubs";
+                    ctx_.setScrollOffset(list, ctx_.scrollOffset(list) + step);
+                }
                 if (key == "squad" || key == "market" || key == "vault" || key == "cups") {
                     ctx_.setScrollOffset(key, ctx_.scrollOffset(key) + step);
                 }
@@ -274,6 +285,15 @@ private:
                 handleClick(game, event.button.x, event.button.y);
             }
             if (event.type != SDL_KEYDOWN) continue;
+            if (choosingClub_) {
+                if (event.key.keysym.sym == SDLK_ESCAPE) running_ = false;
+                if (event.key.keysym.sym == SDLK_RETURN) {
+                    const auto start = std::find_if(ctx_.buttons.begin(), ctx_.buttons.end(),
+                        [](const ui::UiButton& button) { return button.action == "account-create"; });
+                    if (start != ctx_.buttons.end()) handleSecondaryClick(game, *start);
+                }
+                continue;
+            }
             switch (event.key.keysym.sym) {
             case SDLK_ESCAPE:
             case SDLK_q:
@@ -703,7 +723,7 @@ private:
         }
         if (action == "account-club") {
             ctx_.setSelected("create-account.club", std::atoi(argument.c_str()));
-            ctx_.status = "Clube selecionado.";
+            if (!choosingClub_) ctx_.status = "Clube selecionado.";
             return;
         }
         if (action == "account-create") {
@@ -714,7 +734,8 @@ private:
             }
             game.newCareer(index);
             ctx_.status = "Carreira criada: " + game.league()[game.userClub()].name;
-            setScreen(Screen::Processing);
+            setScreen(choosingClub_ ? Screen::Main : Screen::Processing);
+            choosingClub_ = false;
             return;
         }
         if (action == "login-email-reset-password") {
@@ -854,12 +875,16 @@ private:
     }
 
     void saveScreenshot(SDL_Renderer* renderer, const std::string& path) {
-        SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, ui::kWindowWidth, ui::kWindowHeight,
-                                                               32, SDL_PIXELFORMAT_ARGB8888);
+        int width = 0, height = 0;
+        if (SDL_GetRendererOutputSize(renderer, &width, &height) != 0) return;
+        SDL_Surface* surface =
+            SDL_CreateRGBSurfaceWithFormat(0, width, height, 32, SDL_PIXELFORMAT_ARGB8888);
         if (!surface) return;
-        SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888, surface->pixels,
-                             surface->pitch);
-        SDL_SaveBMP(surface, path.c_str());
+        SDL_RenderSetLogicalSize(renderer, 0, 0);
+        const int captured = SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888,
+                                                   surface->pixels, surface->pitch);
+        SDL_RenderSetLogicalSize(renderer, ui::kWindowWidth, ui::kWindowHeight);
+        if (captured == 0) SDL_SaveBMP(surface, path.c_str());
         SDL_FreeSurface(surface);
     }
 
@@ -870,7 +895,7 @@ private:
         SDL_RenderClear(renderer);
 
         ctx_.clearButtons();
-        ui::drawTopBar(ctx_);
+        if (!choosingClub_) ui::drawTopBar(ctx_);
 
         const int top = 96;
         const int bottom = ui::kWindowHeight - 120;
@@ -913,12 +938,16 @@ private:
         case Screen::Processing: ui::drawProcessingScreen(ctx_, area); break;
         case Screen::Login: ui::drawLoginScreen(ctx_, area); break;
         case Screen::LoginEmail: ui::drawLoginEmailScreen(ctx_, area); break;
-        case Screen::CreateAccount: ui::drawCreateAccountScreen(ctx_, area); break;
+        case Screen::CreateAccount:
+            ui::drawCreateAccountScreen(ctx_,
+                choosingClub_ ? SDL_Rect{0, 0, ui::kWindowWidth, ui::kWindowHeight} : area,
+                choosingClub_);
+            break;
         case Screen::Main:
         default: ui::drawMainScreen(ctx_, area); break;
         }
 
-        ui::drawBottomBar(ctx_);
+        if (!choosingClub_) ui::drawBottomBar(ctx_);
 
         if (!pendingShare_.empty()) {
             const std::string path = pendingShare_;
@@ -947,27 +976,12 @@ int main(int argc, char** argv) {
     fc::Game game;
     const std::filesystem::path dataDir =
         argc > 1 ? std::filesystem::path(argv[1]) : fc::defaultDataDirectory();
-    game.load(dataDir);
-    if (game.clubs().empty()) {
-        std::fprintf(stderr, "sem dados de clubes; abortando\n");
-        return 1;
+    int result;
+    {
+        Ui ui;
+        result = ui.run(game, dataDir);
     }
-
-    std::printf("Escolha o clube (0-%zu, vazio = 0): ", game.selectableClubs().size() - 1);
-    std::fflush(stdout);
-    std::string line;
-    size_t clubIndex = 0;
-    if (std::getline(std::cin, line) && !line.empty()) {
-        try {
-            clubIndex = static_cast<size_t>(std::stoul(line));
-        } catch (...) {
-            clubIndex = 0;
-        }
-    }
-    if (clubIndex >= game.selectableClubs().size()) clubIndex = 0;
-    game.newCareer(static_cast<int>(clubIndex));
-    std::printf("Carreira iniciada: %s\n", game.league()[game.userClub()].name.c_str());
-
-    Ui ui;
-    return ui.run(game);
+    IMG_Quit();
+    SDL_Quit();
+    return result;
 }

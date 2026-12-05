@@ -261,8 +261,10 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
     }
     std::sort(withSquad.begin(), withSquad.end());
     if (withSquad.empty()) return;
-    int ui = std::clamp(clubIndex, 0, static_cast<int>(withSquad.size()) - 1);
-    uint16_t userId = withSquad[ui];
+    const auto& careerChoices = selectable_.empty() ? withSquad : selectable_;
+    const int choice = std::clamp(clubIndex, 0, static_cast<int>(careerChoices.size()) - 1);
+    const uint16_t userId = careerChoices[choice];
+    const auto ui = std::lower_bound(withSquad.begin(), withSquad.end(), userId) - withSquad.begin();
 
     std::vector<uint16_t> picked{userId};
 
@@ -308,6 +310,8 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
             }
         }
         picked = nationClubs;
+        const auto chosen = std::find(picked.begin(), picked.end(), userId);
+        std::rotate(picked.begin(), chosen, chosen + 1);
     } else {
         size_t step = std::max<size_t>(withSquad.size() / kLeagueSize, 1);
         for (size_t i = (static_cast<std::size_t>(ui) + step) % withSquad.size();

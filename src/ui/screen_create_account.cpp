@@ -10,6 +10,23 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -103,8 +120,10 @@ void drawSprite(UiContext& ctx, const char* path, const CreateAccountLayout& lay
 
 void drawCentered(UiContext& ctx, const CreateAccountLayout& layout, const std::string& value,
                   float centerX, float y, Color color, int size, bool bold = false) {
-    const int x = layout.x(centerX) - ctx.textWidth(value, layout.font(size)) / 2;
-    if (bold) ctx.textBold(value, x, layout.y(y), color, layout.font(size));
+    const int x = layout.x(centerX) -
+                  (bold ? shellvis::titleWidth(ctx, value, layout.font(size))
+                        : ctx.textWidth(value, layout.font(size))) / 2;
+    if (bold) shellvis::drawTitle(ctx, value, x, layout.y(y), color, layout.font(size));
     else ctx.text(value, x, layout.y(y), color, layout.font(size));
 }
 
@@ -161,22 +180,20 @@ std::vector<ClubEntry> collectClubs(const fcm::Game& game) {
     return entries;
 }
 
-void drawCard(UiContext& ctx, const CreateAccountLayout& layout) {
-    fillRect(ctx, layout, 0, 0, kLogicalWidth, kLogicalHeight, kBackground);
-    fillRect(ctx, layout, kCardX, kCardY, kCardW, kCardH, kCard);
+void drawCard(UiContext& ctx, const CreateAccountLayout& layout, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
+    shellvis::drawPanel(ctx, layout.rect(kCardX, kCardY, kCardW, kCardH));
     drawSprite(ctx, "sprites/FCM26logo.png", layout, kLogoX, kLogoY, kLogoW, kLogoH);
 }
 
-void drawHeader(UiContext& ctx, const CreateAccountLayout& layout) {
-    fillRect(ctx, layout, kCardX, kHeaderY, kCardW, kHeaderH, kHeaderTint);
-    drawSprite(ctx, "sprites/header_main_-_frame_256px.png", layout, kCardX, kHeaderY, kCardW,
-               kHeaderH);
-    drawCentered(ctx, layout, "CREATE ACCOUNT", 262, kHeaderY + 14, kText, 28, true);
-    drawCentered(ctx, layout, "Enter Your Email Address And Password", 262, kPromptY, kText, 18);
+void drawHeader(UiContext& ctx, const CreateAccountLayout& layout, bool choosingClub) {
+    shellvis::drawHeaderBand(ctx, layout.rect(kCardX, kHeaderY, kCardW, kHeaderH));
+    drawCentered(ctx, layout, choosingClub ? "ESCOLHA SEU CLUBE" : "CREATE ACCOUNT", 262, kHeaderY + 14, kText, 28, true);
+    if (!choosingClub) drawCentered(ctx, layout, "Enter Your Email Address And Password", 262, kPromptY, kText, 18);
 }
 
 void drawClubList(UiContext& ctx, const CreateAccountLayout& layout,
-                   const std::vector<ClubEntry>& clubs, int selected) {
+                   const std::vector<ClubEntry>& clubs, int selected, bool choosingClub) {
     const int visible = std::max(1, kListH / kRowH);
     const int maxOffset = std::max(0, static_cast<int>(clubs.size()) - visible);
     const int offset = std::clamp(ctx.scrollOffset(kScrollKey), 0, maxOffset);
@@ -194,18 +211,29 @@ void drawClubList(UiContext& ctx, const CreateAccountLayout& layout,
 
         const ClubEntry& entry = clubs[static_cast<std::size_t>(i)];
         const bool isSelected = i == selected;
-        fillRect(ctx, layout, kListX, y, kListW, kRowH - 4, kText);
-        drawSprite(ctx, "sprites/InputFieldBackground.png", layout, kListX, y, kListW, kRowH - 4);
-        if (isSelected) ctx.selectionBar(layout.rect(kListX, y, 6, kRowH - 4));
+        if (choosingClub) {
+            ctx.panel(layout.rect(kListX, y, kListW, kRowH - 4),
+                      isSelected ? kSelection : kPanelAlt, isSelected ? kAccent : kPanelBorder);
+        } else {
+            drawSprite(ctx, "sprites/InputFieldBackground.png", layout, kListX, y, kListW, kRowH - 4);
+        }
+        if (isSelected) {
+            drawSprite(ctx, "sprites/tick.png", layout, kListX + kListW - 30, y + 10, 22, 22);
+        }
 
-        ctx.textBold(entry.club->name, layout.x(kListX + 16), layout.y(y + 6), kFieldText,
-                     layout.font(16));
-        ctx.text(entry.coach, layout.x(kListX + 16), layout.y(y + 28), kFieldTextDim,
-                 layout.font(12));
-        ctx.textRight("Nation ID: " + std::to_string(entry.club->nationId), layout.x(kListX + kListW - 12),
-                      layout.y(y + 8), kFieldTextDim, layout.font(11));
-        ctx.textRight(std::to_string(entry.players) + " players", layout.x(kListX + kListW - 12),
-                      layout.y(y + 28), kFieldTextDim, layout.font(11));
+        shellvis::drawTitle(ctx, entry.club->name, layout.x(kListX + 16),
+                            layout.y(y + (choosingClub ? 17 : 6)),
+                            choosingClub ? kText : kFieldText, layout.font(18));
+        if (!choosingClub) {
+            ctx.text(entry.coach, layout.x(kListX + 16), layout.y(y + 28), kFieldTextDim,
+                     layout.font(12));
+            ctx.textRight("Nation ID: " + std::to_string(entry.club->nationId),
+                          layout.x(kListX + kListW - 12), layout.y(y + 8), kFieldTextDim,
+                          layout.font(11));
+            ctx.textRight(std::to_string(entry.players) + " players",
+                          layout.x(kListX + kListW - 12), layout.y(y + 28), kFieldTextDim,
+                          layout.font(11));
+        }
 
         addButton(ctx, layout, kListX, y, kListW, kRowH - 4, entry.club->name, "account-club",
                   std::to_string(i));
@@ -220,23 +248,25 @@ void drawError(UiContext& ctx, const CreateAccountLayout& layout) {
     drawCentered(ctx, layout, "Passwords don't match", 262, kErrorY, kBad, 20);
 }
 
-void drawActions(UiContext& ctx, const CreateAccountLayout& layout, int selected) {
-    fillRect(ctx, layout, kListX, kCreateButtonY, kListW, kButtonH, kButtonText);
-    drawSprite(ctx, "sprites/Square.png", layout, kListX, kCreateButtonY, kListW, kButtonH);
-    drawCentered(ctx, layout, "CREATE ACCOUNT", 262, kCreateButtonY + 27, kButtonText, 26, true);
-    addButton(ctx, layout, kListX, kCreateButtonY, kListW, kButtonH, "CREATE ACCOUNT",
+void drawActions(UiContext& ctx, const CreateAccountLayout& layout, int selected, bool choosingClub) {
+    const SDL_Rect createRect = layout.rect(kListX, kCreateButtonY, kListW, kButtonH);
+    const char* label = choosingClub ? "INICIAR CARREIRA" : "CREATE ACCOUNT";
+    shellvis::drawButton(ctx, createRect, label, shellvis::isHovered(createRect));
+    addButton(ctx, layout, kListX, kCreateButtonY, kListW, kButtonH, label,
               "account-create", std::to_string(selected));
 
+    if (choosingClub) return;
+
     const float backY = kCreateButtonY + kButtonH + 30;
-    fillRect(ctx, layout, kListX, backY, kListW, kButtonH, kButtonText);
-    drawSprite(ctx, "sprites/Square.png", layout, kListX, backY, kListW, kButtonH);
-    drawCentered(ctx, layout, "BACK", 262, backY + 29, kButtonText, 24, true);
+    const SDL_Rect backRect = layout.rect(kListX, backY, kListW, kButtonH);
+    shellvis::drawButton(ctx, backRect, "BACK", shellvis::isHovered(backRect));
+    drawSprite(ctx, "sprites/backarrow-normal.png", layout, kListX + 16, backY + 18, 40, 40);
     addButton(ctx, layout, kListX, backY, kListW, kButtonH, "BACK", "tab", "main");
 }
 
 } // namespace
 
-void drawCreateAccountScreen(UiContext& ctx, const SDL_Rect& area) {
+void drawCreateAccountScreen(UiContext& ctx, const SDL_Rect& area, bool choosingClub) {
     if (!ctx.game) return;
 
     const CreateAccountLayout layout = makeLayout(area);
@@ -246,11 +276,11 @@ void drawCreateAccountScreen(UiContext& ctx, const SDL_Rect& area) {
     if (selected < 0 || selected >= static_cast<int>(clubs.size())) selected = 0;
     ctx.setSelected(kSelectionKey, selected);
 
-    drawCard(ctx, layout);
-    drawHeader(ctx, layout);
-    drawClubList(ctx, layout, clubs, selected);
-    drawError(ctx, layout);
-    drawActions(ctx, layout, selected);
+    drawCard(ctx, layout, area);
+    drawHeader(ctx, layout, choosingClub);
+    drawClubList(ctx, layout, clubs, selected, choosingClub);
+    if (!choosingClub) drawError(ctx, layout);
+    drawActions(ctx, layout, selected, choosingClub);
 }
 
 } // namespace fcm::ui

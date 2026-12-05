@@ -59,7 +59,7 @@ void drawProcessingScreen(UiContext& ctx, const SDL_Rect& area);
 // Fluxo de entrada local (sem login Google/Play Games e sem IAP).
 void drawLoginScreen(UiContext& ctx, const SDL_Rect& area);
 void drawLoginEmailScreen(UiContext& ctx, const SDL_Rect& area);
-void drawCreateAccountScreen(UiContext& ctx, const SDL_Rect& area);
+void drawCreateAccountScreen(UiContext& ctx, const SDL_Rect& area, bool choosingClub);
 
 // Indice de um pais/idioma pelos rotulos usados na tela de ajustes.
 int settingsHubCountryIndex(const std::string& label);
