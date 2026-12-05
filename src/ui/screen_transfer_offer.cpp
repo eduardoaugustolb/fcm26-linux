@@ -10,6 +10,11 @@
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -116,22 +121,37 @@ const fcm::MarketPlayer* findPlayer(const std::vector<fcm::MarketPlayer>& player
     return found == players.end() ? nullptr : &*found;
 }
 
-const fcm::MarketPlayer* offerPlayer(UiContext& ctx, std::vector<fcm::MarketPlayer>& listed) {
-    listed = ctx.game->listedPlayers();
-    std::vector<fcm::MarketPlayer> available = ctx.game->availablePlayers();
+bool offerPlayer(UiContext& ctx, fcm::MarketPlayer& out) {
+    const std::vector<fcm::MarketPlayer> listed = ctx.game->listedPlayers();
+    const std::vector<fcm::MarketPlayer> available = ctx.game->availablePlayers();
 
     const int selectedId = ctx.selected("transfer.offer.player");
     if (selectedId > 0) {
-        if (const fcm::MarketPlayer* player = findPlayer(listed, selectedId)) return player;
-        if (const fcm::MarketPlayer* player = findPlayer(available, selectedId)) return player;
+        if (const fcm::MarketPlayer* player = findPlayer(listed, selectedId)) {
+            out = *player;
+            return true;
+        }
+        if (const fcm::MarketPlayer* player = findPlayer(available, selectedId)) {
+            out = *player;
+            return true;
+        }
         for (const fcm::MarketPlayer& player : ctx.game->market().players()) {
-            if (player.id == selectedId) return &player;
+            if (player.id == selectedId) {
+                out = player;
+                return true;
+            }
         }
     }
 
-    if (!listed.empty()) return &listed.front();
-    if (!available.empty()) return &available.front();
-    return nullptr;
+    if (!listed.empty()) {
+        out = listed.front();
+        return true;
+    }
+    if (!available.empty()) {
+        out = available.front();
+        return true;
+    }
+    return false;
 }
 
 void drawOfferRow(UiContext& ctx, const OfferLayout& layout, float y, const std::string& label,
@@ -146,26 +166,26 @@ void drawOfferRow(UiContext& ctx, const OfferLayout& layout, float y, const std:
 
 void drawTransferOfferScreen(UiContext& ctx, const SDL_Rect& area) {
     const OfferLayout layout = makeLayout(area);
-    fillRect(ctx, layout, 0, 0, kLogicalWidth, kLogicalHeight, kBackground);
+    shellvis::drawBackground(ctx, area);
 
-    std::vector<fcm::MarketPlayer> listed;
-    const fcm::MarketPlayer* player = offerPlayer(ctx, listed);
-    const int playerId = player ? player->id : -1;
+    fcm::MarketPlayer player;
+    const bool hasPlayer = offerPlayer(ctx, player);
+    const int playerId = hasPlayer ? player.id : -1;
 
     long fee = 0;
     long wage = 0;
     int contractYears = 0;
     std::string playerName = "No player available";
     std::string clubName;
-    if (player) {
-        playerName = player->name;
-        clubName = player->clubName;
-        fee = ctx.game->valuation(player->id);
-        wage = player->contract.annualWage > 0 ? player->contract.annualWage : player->wage;
-        contractYears = player->contract.yearsRemaining > 0 ? player->contract.yearsRemaining
-                                                           : player->contractYearsLeft;
+    if (hasPlayer) {
+        playerName = player.name;
+        clubName = player.clubName;
+        fee = ctx.game->valuation(player.id);
+        wage = player.contract.annualWage > 0 ? player.contract.annualWage : player.wage;
+        contractYears = player.contract.yearsRemaining > 0 ? player.contract.yearsRemaining
+                                                         : player.contractYearsLeft;
         const fcm::TransferOffer offer = ctx.game->proposeTransfer(
-            player->id, static_cast<uint16_t>(ctx.game->userClub()), fee, wage);
+            player.id, static_cast<uint16_t>(ctx.game->userClub()), fee, wage);
         fee = offer.fee;
         wage = offer.annualWage;
     }
@@ -201,16 +221,17 @@ void drawTransferOfferScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.text("Wage Bill", layout.x(274), layout.y(414), kSpecMutedGrey, layout.font(12));
     drawRight(ctx, layout, wageBill, 494, 414, kSpecPanelText, layout.font(12), true);
 
+    const std::string budgetRemaining = "£" + std::to_string(ctx.game->cash() - fee);
+    ctx.text("Budget Remaining", layout.x(30), layout.y(434), kSpecMutedGrey, layout.font(12));
+    drawRight(ctx, layout, budgetRemaining, 494, 434, kSpecPanelText, layout.font(12), true);
+
     // Button Group (4).
     fillRect(ctx, layout, 0, 1059, kLogicalWidth, 77, kSpecGrey);
     const int buttonWidth = kLogicalWidth / 2;
     const SDL_Rect rejectButton = layout.rect(0, 1059, buttonWidth, 77);
     const SDL_Rect acceptButton = layout.rect(buttonWidth, 1059, kLogicalWidth - buttonWidth, 77);
-    drawSprite(ctx, layout, "sprites/Square.png", 0, 1059, buttonWidth, 77);
-    drawSprite(ctx, layout, "sprites/Square.png", buttonWidth, 1059, kLogicalWidth - buttonWidth, 77);
-    drawCentered(ctx, layout, "NO THANKS", buttonWidth / 2, 1077, kSpecBlack, 20, true);
-    drawCentered(ctx, layout, "SUBMIT OFFER", buttonWidth + (kLogicalWidth - buttonWidth) / 2, 1077,
-                 kSpecBlack, 20, true);
+    shellvis::drawButton(ctx, rejectButton, "NO THANKS", isHovered(rejectButton));
+    shellvis::drawButton(ctx, acceptButton, "SUBMIT OFFER", isHovered(acceptButton));
     addButton(ctx, rejectButton, "NO THANKS", "offer-reject", playerId);
     addButton(ctx, acceptButton, "SUBMIT OFFER", "offer-accept", playerId);
 }

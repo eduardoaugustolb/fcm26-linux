@@ -13,6 +13,9 @@
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+} // namespace shellvis
 
 namespace {
 
@@ -272,6 +275,24 @@ void drawOfferPopup(UiContext& ctx, const TransferLayout& layout,
                      kSpecWhite, 16);
     }
 
+    // SUBMIT envia a proposta do jogador selecionado usando a acao existente
+    // "offer-accept" (que resolve a compra via Game::buyPlayer no shell).
+    int submitPlayerId = ctx.selected("transfer.offer.player");
+    if (submitPlayerId <= 0 ||
+        std::none_of(players.begin(), players.end(), [submitPlayerId](const fcm::MarketPlayer& p) {
+            return p.id == submitPlayerId;
+        })) {
+        submitPlayerId = players.empty() ? -1 : static_cast<int>(players.front().id);
+    }
+    const bool canSubmit = submitPlayerId > 0;
+    drawSprite(ctx, layout, "sprites/Square.png", 35.0F, 700.0F, 455.0F, 60.0F);
+    fillRect(ctx, layout, 35.0F, 700.0F, 455.0F, 60.0F, kSpecHeaderBlue, canSubmit ? 235 : 100);
+    centeredText(ctx, layout, "SUBMIT", kLogicalWidth / 2.0F, 718.0F, kSpecBlack, 24);
+    if (canSubmit) {
+        addButton(ctx, layout, 35.0F, 700.0F, 455.0F, 60.0F, "SUBMIT", "offer-accept",
+                  std::to_string(submitPlayerId), submitPlayerId);
+    }
+
     drawSprite(ctx, layout, "sprites/Square.png", 35.0F, 770.0F, 455.0F, 60.0F);
     fillRect(ctx, layout, 35.0F, 770.0F, 455.0F, 60.0F, kSpecHeaderBlue, 235);
     centeredText(ctx, layout, "Back", kLogicalWidth / 2.0F, 788.0F, kSpecBlack, 24);
@@ -285,9 +306,16 @@ void drawTransferRoomScreen(UiContext& ctx, const SDL_Rect& area) {
     const std::vector<ClubRequest> requests = buildClubRequests(*ctx.game);
     const std::vector<fcm::MarketPlayer> offerPlayers = buildOfferPlayers(*ctx.game);
 
-    fillRect(ctx, layout, 0.0F, 0.0F, kLogicalWidth, kLogicalHeight, kSpecPopupBlue);
-    drawSprite(ctx, layout, "sprites/gradsquarebot-top.png", 0.0F, 0.0F, kLogicalWidth,
-               kLogicalHeight);
+    shellvis::drawBackground(ctx, area);
+
+    // Emprestimos ativos (chegadas/saidas) e janela de transferencias.
+    const auto loans = ctx.game->loans().loans();
+    const int loanCount = static_cast<int>(loans.size());
+    const std::string windowLabel =
+        std::string("Transfer window: ") + (ctx.game->transferWindowOpen() ? "OPEN" : "CLOSED") +
+        "  |  Loans: " + std::to_string(loanCount);
+    centeredText(ctx, layout, windowLabel, kLogicalWidth / 2.0F, 68.0F,
+                 ctx.game->transferWindowOpen() ? kSpecWhite : kSpecBlack, 12);
 
     drawSprite(ctx, layout, "sprites/gradientheaderRounded.png", 10.0F, 10.0F, 504.0F, 51.0F);
     fillRect(ctx, layout, 10.0F, 10.0F, 504.0F, 51.0F, kSpecHeaderBlue, 235);

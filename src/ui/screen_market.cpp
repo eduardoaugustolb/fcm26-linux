@@ -7,6 +7,9 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+} // namespace shellvis
 
 namespace {
 
@@ -38,8 +41,7 @@ void drawTab(UiContext& ctx, const SDL_Rect& rect, const std::string& label, boo
 } // namespace
 
 void drawMarketScreen(UiContext& ctx, const SDL_Rect& area) {
-    ctx.sprite("sprites/gradsquarebot-top.png", area.x, area.y, area.w, area.h);
-    fillAlpha(ctx.renderer, area, kSpecBlue, 225);
+    shellvis::drawBackground(ctx, area);
 
     const int margin = std::max(24, area.w / 12);
     const int headerHeight = 58;
@@ -67,6 +69,21 @@ void drawMarketScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.sprite("sprites/WhiteCard_Transparent90_.png", list.x, list.y, list.w, list.h);
 
     auto players = ctx.game->availablePlayers();
+
+    // Janela de transferencias fechada: aviso no lugar da lista de compra.
+    if (!ctx.game->transferWindowOpen()) {
+        const char* lines[] = {"Transfer Market Unavailable", " ",
+                               "You can only sign and register players from July to May"};
+        int lineY = list.y + list.h / 2 - 40;
+        for (const char* line : lines) {
+            const std::string text(line);
+            const int textSize = line[0] == '\0' ? 12 : 18;
+            ctx.textBold(text, list.x + (list.w - ctx.textWidth(text, textSize)) / 2, lineY,
+                         kSpecWhite, textSize);
+            lineY += textSize + 14;
+        }
+    }
+
     const int rowHeight = 52;
     const int visible = std::max(1, (list.h - 12) / rowHeight);
     const int maxOffset = std::max(0, static_cast<int>(players.size()) - visible);
@@ -78,6 +95,7 @@ void drawMarketScreen(UiContext& ctx, const SDL_Rect& area) {
     SDL_GetMouseState(&mouseX, &mouseY);
     int y = list.y + 6;
     for (std::size_t index = static_cast<std::size_t>(offset);
+         ctx.game->transferWindowOpen() &&
          index < players.size() && y + rowHeight <= list.y + list.h; ++index, y += rowHeight) {
         const auto& player = players[index];
         const long fee = ctx.game->valuation(player.id);
