@@ -17,6 +17,10 @@
 #include <string>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
 
 namespace {
 
@@ -104,6 +108,7 @@ void drawBar(UiContext& ctx, const SDL_Rect& bar, bool expectedGoals) {
 } // namespace
 
 void drawMatchStatsScreen(UiContext& ctx, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
     const fcm::Game& game = *ctx.game;
     const fcm::MatchReport& last = game.lastResult();
 
@@ -187,7 +192,7 @@ void drawMatchStatsScreen(UiContext& ctx, const SDL_Rect& area) {
     const SDL_Rect continueRect{area.x + (area.w - buttonWidth) / 2, buttonY, buttonWidth,
                                  buttonHeight};
     const bool continueHovered = hoveredRect(mouseX, mouseY, continueRect);
-    ctx.button(continueRect, "CONTINUE", continueHovered);
+    shellvis::drawButton(ctx, continueRect, "CONTINUE", continueHovered);
 
     UiButton continueButton;
     continueButton.rect = continueRect;

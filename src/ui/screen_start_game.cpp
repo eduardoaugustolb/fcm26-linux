@@ -9,6 +9,23 @@
 #include <string>
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -46,7 +63,7 @@ public:
 
     void textBold(UiContext& ctx, const std::string& value, int x, int y, Color color,
                   int size) const {
-        ctx.textBold(value, this->x(x), this->y(y), color, font(size));
+        shellvis::drawTitle(ctx, value, this->x(x), this->y(y), color, font(size));
     }
 
     void textCenter(UiContext& ctx, const std::string& value, int center, int y, Color color,
@@ -59,7 +76,7 @@ public:
     void textCenterBold(UiContext& ctx, const std::string& value, int center, int y, Color color,
                         int size) const {
         const int fontSize = font(size);
-        ctx.textBold(value, this->x(center) - ctx.textWidth(value, fontSize) / 2, this->y(y),
+        shellvis::drawTitle(ctx, value, this->x(center) - ctx.textWidth(value, fontSize) / 2, this->y(y),
                      color, fontSize);
     }
 
@@ -91,8 +108,19 @@ void addButton(UiContext& ctx, const ReferenceCanvas& canvas, int x, int y, int 
     ctx.addButton(button);
 }
 
+std::string ordinal(int position) {
+    const int lastTwo = position % 100;
+    if (lastTwo >= 11 && lastTwo <= 13) return std::to_string(position) + "th";
+    switch (position % 10) {
+        case 1: return std::to_string(position) + "st";
+        case 2: return std::to_string(position) + "nd";
+        case 3: return std::to_string(position) + "rd";
+        default: return std::to_string(position) + "th";
+    }
+}
+
 void drawTeamCard(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Club& club,
-                  bool home, const std::string& label) {
+                  bool home, const std::string& label, int position) {
     const int cardX = home ? 4 : 286;
     const int cardWidth = 234;
     const int cardY = 224;
@@ -110,12 +138,16 @@ void drawTeamCard(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Club
     const SDL_Rect kit = canvas.rect(badgeX + 42, badgeY + 40, 36, 40);
     ctx.kitStrip(kit.x, kit.y, kit.w, kit.h, club.kitColors);
     canvas.textCenterBold(ctx, club.name, cardX + cardWidth / 2, badgeY + 124, kSpecWhite, 17);
+    if (position > 0) {
+        canvas.textCenterBold(ctx, ordinal(position), cardX + cardWidth / 2, badgeY + 142,
+                              kSpecWhite, 14);
+    }
 }
 
 void drawFooterButton(UiContext& ctx, const ReferenceCanvas& canvas, int x, int y, int w,
                       const std::string& label, const std::string& action) {
-    canvas.sprite(ctx, "sprites/Square.png", x, y, w, 90);
-    canvas.textCenterBold(ctx, label, x + w / 2, y + 31, kSpecDarkText, 24);
+    const SDL_Rect rect = canvas.rect(x, y, w, 90);
+    shellvis::drawButton(ctx, rect, label, shellvis::isHovered(rect));
     addButton(ctx, canvas, x, y, w, 90, label, action, action == "tab" ? "main" : "");
 }
 
@@ -136,8 +168,8 @@ void drawStartGameScreen(UiContext& ctx, const SDL_Rect& area) {
         }
     }
 
-    fillRect(ctx, canvas, 0, 0, kLogicalWidth, kLogicalHeight, kSpecBlack);
-    fillRect(ctx, canvas, 0, 0, kLogicalWidth, 706, kPanel);
+    shellvis::drawBackground(ctx, area);
+    shellvis::drawPanel(ctx, canvas.rect(0, 0, kLogicalWidth, 706));
     canvas.sprite(ctx, "sprites/Square_9_.png", 0, 5, kLogicalWidth, 701);
 
     canvas.sprite(ctx, "sprites/FCMTV.png", 298, 8, 220, 59);
@@ -152,9 +184,21 @@ void drawStartGameScreen(UiContext& ctx, const SDL_Rect& area) {
     canvas.sprite(ctx, "sprites/Badge9b.png", 212, 112, 100, 100);
     canvas.sprite(ctx, "sprites/LeagueImageF.png", 212, 112, 100, 100);
 
-    drawTeamCard(ctx, canvas, homeClub, true, "HOME TEAM");
+    const auto standings = game.standings();
+    auto positionOf = [&](const fcm::Club& club) {
+        for (std::size_t i = 0; i < standings.size(); ++i) {
+            const auto& row = standings[i];
+            if (row.team >= 0 && row.team < static_cast<int>(league.size()) &&
+                league[static_cast<std::size_t>(row.team)].name == club.name) {
+                return static_cast<int>(i) + 1;
+            }
+        }
+        return 0;
+    };
+
+    drawTeamCard(ctx, canvas, homeClub, true, "HOME TEAM", positionOf(homeClub));
     if (awayClub != nullptr) {
-        drawTeamCard(ctx, canvas, *awayClub, false, "AWAY TEAM");
+        drawTeamCard(ctx, canvas, *awayClub, false, "AWAY TEAM", positionOf(*awayClub));
     } else {
         fillRect(ctx, canvas, 286, 224, 234, 60, kSpecGreen);
         canvas.sprite(ctx, "sprites/gradientheader.png", 286, 224, 234, 26);
@@ -168,8 +212,7 @@ void drawStartGameScreen(UiContext& ctx, const SDL_Rect& area) {
         canvas.textCenterBold(ctx, homeClub.stadium, 262, 398, kSpecWhite, 18);
     }
 
-    fillRect(ctx, canvas, 0, 700, kLogicalWidth, 154, kPanel);
-    canvas.sprite(ctx, "sprites/Square_8_.png", 0, 700, kLogicalWidth, 154);
+    shellvis::drawLightPanel(ctx, canvas.rect(0, 700, kLogicalWidth, 154));
 
     const int qualityX = 166;
     const int qualityY = 854;

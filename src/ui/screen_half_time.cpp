@@ -18,6 +18,10 @@
 #include <string>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -118,6 +122,12 @@ std::string clubName(const fcm::Game& game, int index) {
     const auto& league = game.league();
     if (index < 0 || index >= static_cast<int>(league.size())) return {};
     return league[static_cast<std::size_t>(index)].name;
+}
+
+std::string clubStadium(const fcm::Game& game, int index) {
+    const auto& league = game.league();
+    if (index < 0 || index >= static_cast<int>(league.size())) return {};
+    return league[static_cast<std::size_t>(index)].stadium;
 }
 
 bool hoveredRect(int x, int y, const SDL_Rect& rect) {
@@ -250,7 +260,9 @@ void drawHeader(UiContext& ctx, const HalfTimeLayout& layout, const fcm::Game& g
                  true);
     ctx.text("0", layout.x(headerX + 5.0f), layout.y(headerY + 61.0f), white,
              layout.font(kHeaderFontSize));
-    ctx.textRight("Sat 25th July", layout.x(headerX + headerWidth - 5.0f),
+    const std::string dateLabel = game.nextRoundDate();
+    ctx.textRight(dateLabel.empty() ? "Sat 25th July" : dateLabel,
+                  layout.x(headerX + headerWidth - 5.0f),
                   layout.y(headerY + 61.0f), white, layout.font(kHeaderFontSize));
 
     drawSprite(ctx, layout, "sprites/Square_7_.png", 215.0f, 170.0f, 94.0f, 51.85f);
@@ -259,6 +271,75 @@ void drawHeader(UiContext& ctx, const HalfTimeLayout& layout, const fcm::Game& g
     const std::string score = std::to_string(report.homeGoals) + " x " +
                               std::to_string(report.awayGoals);
     drawCentered(ctx, layout, score, 262.0f, 182.0f, black, 24, true);
+
+    const std::string ground = clubStadium(game, report.home);
+    drawCentered(ctx, layout, ground.empty() ? "Portman Road" : ground, 262.0f, 230.0f, white,
+                 kHeaderFontSize);
+}
+
+void drawActionButton(UiContext& ctx, const HalfTimeLayout& layout, const char* label,
+                      float x, float y, float w, float h, const char* action,
+                      const char* argument) {
+    const SDL_Rect rect = layout.rect(x, y, w, h);
+    int mouseX = 0;
+    int mouseY = 0;
+    SDL_GetMouseState(&mouseX, &mouseY);
+    const bool hovered = hoveredRect(mouseX, mouseY, rect);
+
+    if (!ctx.spriteReady("sprites/button-h100---normal.png")) {
+        drawSprite(ctx, layout, "sprites/Square.png", x, y, w, h);
+    } else {
+        drawSprite(ctx, layout, "sprites/button-h100---normal.png", x, y, w, h);
+    }
+    if (hovered) ctx.selectionBar(rect);
+    drawCentered(ctx, layout, label, x + w / 2.0f, y + (h - layout.font(20)) / 2.0f,
+                 specColor("#FFFFFF", kText), 20, true);
+
+    UiButton button;
+    button.rect = rect;
+    button.label = label;
+    button.action = action;
+    button.argument = argument;
+    button.hovered = hovered;
+    ctx.addButton(button);
+}
+
+void drawSportsPress(UiContext& ctx, const HalfTimeLayout& layout, const fcm::Game& game) {
+    constexpr float panelX = 20.0f;
+    constexpr float panelY = 600.0f;
+    constexpr float panelWidth = kStatsWidth;
+    constexpr float panelHeight = 394.0f;
+
+    drawSprite(ctx, layout, "sprites/non-interactivebase-frame256px.png", panelX, panelY,
+               panelWidth, panelHeight);
+    drawSprite(ctx, layout, "sprites/gradientbottotop.png", panelX, panelY, panelWidth, 30.0f);
+    fillRect(ctx, layout, panelX, panelY, panelWidth, 30.0f, specColor("#3A6687", kAccent), 235);
+
+    const Color white = specColor("#FFFFFF", kText);
+    ctx.text("Sports Press", layout.x(panelX + 5.0f), layout.y(panelY + 6.0f), white,
+             layout.font(16));
+    ctx.textRight("Manager", layout.x(panelX + panelWidth - 5.0f), layout.y(panelY + 6.0f),
+                  white, layout.font(16));
+
+    const auto& headlines = game.media().headlines();
+    float rowY = panelY + 40.0f;
+    int shown = 0;
+    for (const fcm::Headline& headline : headlines) {
+        if (shown >= 4 || rowY > panelY + panelHeight - 50.0f) break;
+        const std::string title = clippedText(ctx, headline.title, layout.length(420.0f),
+                                              layout.font(14));
+        ctx.textBold(title, layout.x(panelX + 20.0f), layout.y(rowY), white, layout.font(14));
+        rowY += 18.0f;
+        const std::string body = clippedText(ctx, headline.body, layout.length(420.0f),
+                                             layout.font(12));
+        ctx.text(body, layout.x(panelX + 20.0f), layout.y(rowY), white, layout.font(12));
+        rowY += 26.0f;
+        ++shown;
+    }
+    if (shown == 0) {
+        ctx.text("They will feel they deserved more from that half and will come at us second half hoping to put that right, concentrate on the things we have worked on and we will be fine",
+                 layout.x(panelX + 20.0f), layout.y(rowY), white, layout.font(13));
+    }
 }
 
 void drawContinueButton(UiContext& ctx, const HalfTimeLayout& layout) {
@@ -294,16 +375,18 @@ void drawHalfTimeScreen(UiContext& ctx, const SDL_Rect& area) {
     const HalfTimeLayout layout = makeLayout(area);
     const fcm::Game& game = *ctx.game;
 
-    fillRect(ctx, layout, 0.0f, 0.0f, kLogicalWidth, kLogicalHeight, kBackground);
+    shellvis::drawBackground(ctx, area);
 
     drawHeader(ctx, layout, game);
     drawStatsPanel(ctx, layout, game);
 
     // Team Talks permanece sem a mensagem do manager porque o ManagerMsg do
-    // prefab está inativo na observação da tela.
-    drawSprite(ctx, layout, "sprites/non-interactivebase-frame256px.png", 20.0f, 600.0f,
-               kStatsWidth, 394.0f);
+    // prefab está inativo; o painel exibe as manchetes reais da Sports Press.
+    drawSportsPress(ctx, layout, game);
     drawSprite(ctx, layout, "sprites/FCMTV.png", 20.0f, 850.0f, 15.353f, 133.132f);
+
+    drawActionButton(ctx, layout, "Make Changes", 20.0f, 992.0f, 235.0f, 50.0f, "tab", "team");
+    drawActionButton(ctx, layout, "Resume", 269.0f, 992.0f, 235.0f, 50.0f, "tab", "main");
 
     drawContinueButton(ctx, layout);
 }

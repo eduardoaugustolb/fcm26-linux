@@ -14,6 +14,10 @@
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
 namespace {
 
 constexpr Color kSpecBlack{0, 0, 0};
@@ -247,11 +251,7 @@ void drawFooterButton(UiContext& ctx, const SDL_Rect& rect, const std::string& l
     SDL_GetMouseState(&mouseX, &mouseY);
     const bool hovered = hoveredRect(mouseX, mouseY, rect);
 
-    drawSpriteIfReady(ctx, "sprites/Square.png", rect);
-    if (hovered) {
-        SDL_Rect highlight{rect.x, rect.y, rect.w, rect.h};
-        ctx.selectionBar(highlight);
-    }
+    shellvis::drawButton(ctx, rect, "", hovered);
 
     const int textSize = label.size() > 10 ? 16 : 18;
     ctx.textBold(label, rect.x + (rect.w - ctx.textWidth(label, textSize)) / 2,
@@ -262,10 +262,8 @@ void drawFooterButton(UiContext& ctx, const SDL_Rect& rect, const std::string& l
 } // namespace
 
 void drawPostMatchScreen(UiContext& ctx, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
     const fcm::Game& game = *ctx.game;
-
-    SDL_SetRenderDrawColor(ctx.renderer, kSpecBlack.r, kSpecBlack.g, kSpecBlack.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &area);
 
     // Faixa superior preta e marca FCMTV observadas no prefab original.
     const SDL_Rect topBar{area.x, area.y, area.w, kPostTopBarHeight};
