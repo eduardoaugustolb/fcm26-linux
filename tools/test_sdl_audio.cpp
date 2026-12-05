@@ -7,6 +7,7 @@
 
 namespace {
 int queued = 0;
+int textures = 0;
 
 void number(std::ofstream& file, unsigned value, int bytes) {
     for (int i = 0; i < bytes; ++i) {
@@ -45,6 +46,12 @@ extern "C" int __wrap_SDL_QueueAudio(SDL_AudioDeviceID device, const void* data,
     return __real_SDL_QueueAudio(device, data, length);
 }
 
+extern "C" SDL_Texture* __real_SDL_CreateTextureFromSurface(SDL_Renderer*, SDL_Surface*);
+extern "C" SDL_Texture* __wrap_SDL_CreateTextureFromSurface(SDL_Renderer* renderer, SDL_Surface* surface) {
+    ++textures;
+    return __real_SDL_CreateTextureFromSurface(renderer, surface);
+}
+
 int main(int argc, char** argv) {
     assert(argc == 2);
     const auto path = std::filesystem::absolute(argv[1]);
@@ -56,6 +63,24 @@ int main(int argc, char** argv) {
         player.play(path);
         assert(queued == 2);
     }
+    assert(SDL_InitSubSystem(SDL_INIT_VIDEO) == 0);
+    SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(0, 320, 100, 32, SDL_PIXELFORMAT_RGBA32);
+    assert(surface);
+    SDL_Renderer* renderer = SDL_CreateSoftwareRenderer(surface);
+    assert(renderer);
+    {
+        fcm::ui::Font font;
+        assert(font.open(renderer, 18));
+        assert(font.width("São Paulo") > 0);
+        const int warm = textures;
+        assert(warm == 1);
+        for (int frame = 0; frame < 120; ++frame) {
+            font.draw(renderer, "São Paulo", 2, 2, {255, 255, 255}, 18);
+        }
+        assert(textures == warm);
+    }
+    SDL_DestroyRenderer(renderer);
+    SDL_FreeSurface(surface);
     SDL_Quit();
     std::filesystem::remove(path);
 }

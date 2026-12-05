@@ -58,10 +58,10 @@ check-fast:
 
 .quality/test-sdl-audio: tools/test_sdl_audio.cpp src/ui/ui.cpp src/ui/ui.hpp
 	mkdir -p .quality
-	$(CXX) $(CXXFLAGS) -UNDEBUG $(SDL_CFLAGS) tools/test_sdl_audio.cpp src/ui/ui.cpp -o $@ $(SDL_LIBS) -Wl,--wrap=SDL_QueueAudio
+	$(CXX) $(CXXFLAGS) -UNDEBUG $(SDL_CFLAGS) tools/test_sdl_audio.cpp src/ui/ui.cpp -o $@ $(SDL_LIBS) -Wl,--wrap=SDL_QueueAudio,--wrap=SDL_CreateTextureFromSurface
 
 check: fcm26 fcm26-sdl .quality/test-sdl-audio
-	SDL_AUDIODRIVER=dummy .quality/test-sdl-audio .quality/check-audio.wav
+	SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy .quality/test-sdl-audio .quality/check-audio.wav
 	python3 tools/test_quality.py
 	python3 tools/quality_smoke.py
 
