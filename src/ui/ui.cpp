@@ -1,9 +1,10 @@
 #include "ui.hpp"
 
 #include <algorithm>
+#include <climits>
 #include <cstdlib>
 #include <cstring>
-#include <fstream>
+#include <memory>
 #include <utility>
 
 namespace fcm::ui {
@@ -86,7 +87,7 @@ void Sprite::draw(SDL_Renderer* renderer, int x, int y, int w, int h) const {
 }
 
 SoundPlayer::~SoundPlayer() {
-    SDL_CloseAudioDevice(device_);
+    if (device_) SDL_CloseAudioDevice(device_);
 }
 
 bool SoundPlayer::open() {
@@ -96,35 +97,40 @@ bool SoundPlayer::open() {
     want.format = AUDIO_S16SYS;
     want.channels = 1;
     want.samples = 1024;
-    device_ = SDL_OpenAudioDevice(nullptr, 0, &want, nullptr, 0);
+    device_ = SDL_OpenAudioDevice(nullptr, 0, &want, &format_, 0);
     if (device_ == 0) return false;
     SDL_PauseAudioDevice(device_, 0);
     return true;
 }
 
-void SoundPlayer::play(const std::string& relativePath) {
+void SoundPlayer::play(const fs::path& file) {
     if (device_ == 0) return;
-    const fs::path path = assetPath(relativePath);
+    const fs::path path = file.is_absolute() ? file : assetPath(file.string());
     if (path.empty()) return;
-    std::ifstream in(path, std::ios::binary);
-    if (!in) return;
-    std::string header(44, '\0');
-    in.read(header.data(), static_cast<std::streamsize>(header.size()));
-    if (header.compare(0, 4, "RIFF") != 0 || header.compare(8, 4, "WAVE") != 0) return;
-    const uint32_t dataSize = readLe32(header.data() + 40);
-    std::string pcm(dataSize, '\0');
-    in.read(pcm.data(), static_cast<std::streamsize>(pcm.size()));
-    SDL_LockAudioDevice(device_);
-    SDL_ClearQueuedAudio(device_);
-    SDL_QueueAudio(device_, pcm.data(), static_cast<uint32_t>(pcm.size()));
-    SDL_UnlockAudioDevice(device_);
-}
+    SDL_AudioSpec source{};
+    Uint8* samples = nullptr;
+    Uint32 length = 0;
+    if (!SDL_LoadWAV(path.string().c_str(), &source, &samples, &length)) return;
+    const std::unique_ptr<Uint8, decltype(&SDL_FreeWAV)> wav(samples, SDL_FreeWAV);
 
-uint32_t SoundPlayer::readLe32(const char* data) {
-    return static_cast<uint32_t>(static_cast<unsigned char>(data[0])) |
-           (static_cast<uint32_t>(static_cast<unsigned char>(data[1])) << 8) |
-           (static_cast<uint32_t>(static_cast<unsigned char>(data[2])) << 16) |
-           (static_cast<uint32_t>(static_cast<unsigned char>(data[3])) << 24);
+    SDL_AudioCVT conversion{};
+    const int needsConversion = SDL_BuildAudioCVT(&conversion, source.format, source.channels,
+                                                 source.freq, format_.format, format_.channels,
+                                                 format_.freq);
+    if (needsConversion < 0 || length == 0) return;
+    if (needsConversion == 0) {
+        SDL_QueueAudio(device_, samples, length);
+        return;
+    }
+
+    if (length > static_cast<Uint32>(INT_MAX / conversion.len_mult)) return;
+    std::vector<Uint8> converted(static_cast<std::size_t>(length) * conversion.len_mult);
+    std::copy_n(samples, length, converted.data());
+    conversion.buf = converted.data();
+    conversion.len = static_cast<int>(length);
+    if (SDL_ConvertAudio(&conversion) == 0) {
+        SDL_QueueAudio(device_, converted.data(), static_cast<Uint32>(conversion.len_cvt));
+    }
 }
 
 Font::~Font() {
@@ -204,45 +210,66 @@ int Font::width(const std::string& text, int size) {
 SDL_Texture* Font::render(const std::string& text) {
     if (!face_) return nullptr;
 
-    int totalWidth = 0;
-    int maxHeight = 0;
-    std::vector<FT_Bitmap> bitmaps;
-    for (unsigned char c : text) {
-        if (FT_Load_Char(face_, c, FT_LOAD_RENDER) != 0) continue;
-        FT_Bitmap& bitmap = face_->glyph->bitmap;
-        bitmaps.push_back(bitmap);
-        totalWidth += bitmap.width + (face_->glyph->advance.x >> 6);
-        maxHeight = std::max(maxHeight, static_cast<int>(bitmap.rows));
+    const std::unique_ptr<char, decltype(&SDL_free)> codepoints(
+        SDL_iconv_string(SDL_BYTEORDER == SDL_LIL_ENDIAN ? "UTF-32LE" : "UTF-32BE",
+                         "UTF-8", text.c_str(), text.size() + 1), SDL_free);
+    if (!codepoints || text.empty()) return nullptr;
+
+    struct Glyph {
+        int x, y, width, height;
+        std::vector<Uint8> pixels;
+    };
+    std::vector<Glyph> glyphs;
+    const int baseline = static_cast<int>(face_->size->metrics.ascender >> 6);
+    int left = 0, right = 0, top = 0;
+    int bottom = baseline - static_cast<int>(face_->size->metrics.descender >> 6);
+    FT_Pos pen = 0;
+    FT_UInt previous = 0;
+    for (const char* input = codepoints.get(); ; input += sizeof(Uint32)) {
+        Uint32 codepoint;
+        std::memcpy(&codepoint, input, sizeof(codepoint));
+        if (codepoint == 0) break;
+        const FT_UInt index = FT_Get_Char_Index(face_, codepoint);
+        FT_Vector kerning{};
+        if (previous && index) FT_Get_Kerning(face_, previous, index, FT_KERNING_DEFAULT, &kerning);
+        pen += kerning.x;
+        previous = index;
+        if (FT_Load_Glyph(face_, index, FT_LOAD_RENDER | FT_LOAD_NO_BITMAP) != 0) continue;
+
+        const auto* slot = face_->glyph;
+        const auto& bitmap = slot->bitmap;
+        const int x = static_cast<int>(pen >> 6) + slot->bitmap_left;
+        const int y = baseline - slot->bitmap_top;
+        pen += slot->advance.x;
+        right = std::max(right, static_cast<int>(pen >> 6));
+        if (bitmap.pixel_mode != FT_PIXEL_MODE_GRAY || !bitmap.width || !bitmap.rows) continue;
+
+        Glyph glyph{x, y, static_cast<int>(bitmap.width), static_cast<int>(bitmap.rows), {}};
+        for (int row = 0; row < glyph.height; ++row) {
+            const auto* pixels = bitmap.buffer + static_cast<std::ptrdiff_t>(row) * bitmap.pitch;
+            glyph.pixels.insert(glyph.pixels.end(), pixels, pixels + glyph.width);
+        }
+        left = std::min(left, x);
+        right = std::max(right, x + glyph.width);
+        top = std::min(top, y);
+        bottom = std::max(bottom, y + glyph.height);
+        glyphs.push_back(std::move(glyph));
     }
-    if (bitmaps.empty() || maxHeight == 0) return nullptr;
 
-    SDL_Surface* surface =
-        SDL_CreateRGBSurfaceWithFormat(0, totalWidth + 4, maxHeight + 4, 32, SDL_PIXELFORMAT_RGBA32);
+    if (right <= left || bottom <= top) return nullptr;
+    SDL_Surface* surface = SDL_CreateRGBSurfaceWithFormat(
+        0, right - left, bottom - top, 32, SDL_PIXELFORMAT_RGBA32);
     if (!surface) return nullptr;
-    SDL_FillRect(surface, nullptr, SDL_MapRGBA(surface->format, 0, 0, 0, 0));
-
-    int x = 2;
-    for (FT_Bitmap& bitmap : bitmaps) {
-        if (bitmap.buffer && bitmap.width > 0 && bitmap.rows > 0) {
-            SDL_Surface* glyph = SDL_CreateRGBSurfaceWithFormat(
-                0, static_cast<int>(bitmap.width), static_cast<int>(bitmap.rows), 32,
-                SDL_PIXELFORMAT_RGBA32);
-            if (glyph) {
-                SDL_FillRect(glyph, nullptr, SDL_MapRGBA(glyph->format, 0, 0, 0, 0));
-                for (unsigned int row = 0; row < bitmap.rows; ++row) {
-                    for (unsigned int col = 0; col < bitmap.width; ++col) {
-                        const unsigned char value = bitmap.buffer[row * bitmap.pitch + col];
-                        Uint32* pixels = static_cast<Uint32*>(glyph->pixels);
-                        pixels[row * glyph->pitch / 4 + col] =
-                            SDL_MapRGBA(glyph->format, 255, 255, 255, value);
-                    }
-                }
-                SDL_Rect dst{x, 2, glyph->w, glyph->h};
-                SDL_BlitSurface(glyph, nullptr, surface, &dst);
-                SDL_FreeSurface(glyph);
+    SDL_FillRect(surface, nullptr, SDL_MapRGBA(surface->format, 255, 255, 255, 0));
+    auto* pixels = static_cast<Uint8*>(surface->pixels);
+    for (const auto& glyph : glyphs) {
+        for (int row = 0; row < glyph.height; ++row) {
+            for (int col = 0; col < glyph.width; ++col) {
+                auto& alpha = pixels[(glyph.y - top + row) * surface->pitch +
+                                     (glyph.x - left + col) * 4 + 3];
+                alpha = std::max(alpha, glyph.pixels[row * glyph.width + col]);
             }
         }
-        x += static_cast<int>(bitmap.width);
     }
 
     SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer_, surface);

@@ -94,12 +94,11 @@ public:
     SoundPlayer& operator=(const SoundPlayer&) = delete;
 
     bool open();
-    void play(const std::string& relativePath);
+    void play(const std::filesystem::path& file);
 
 private:
-    static uint32_t readLe32(const char* data);
-
     SDL_AudioDeviceID device_{0};
+    SDL_AudioSpec format_{};
 };
 
 class Font {
