@@ -10,30 +10,34 @@
 namespace fcm::ui {
 namespace {
 
+// Texto original em ingles observado na captura "Youth Team - Academy" (referencia):
+// Your Academy Level will determine the amount of players that are produced through the academy to the Youth Team each year and the maximum size of your Youth Squad. Players spend 2 years in the Youth Team under a scholarship contract starting at 16 years old until they reach 18, when you need to either offer them a professional contract or they will leave at the end of that season. Each season new players from the academy are given scholarships and will join the Youth Team provided the maximum youth team size has not been reached. You can sign players from other academies to join your academy by hiring a Youth Scout and looking for academy talent via the scout assignments, provided you have space in the youth squad. Approaches may be made for your players in your Youth Team by other teams and these approaches are subject to the Elite Player Rules (EPR). Elite Player Rules (EPR) Under these rules any club from the top division in the league can approach and sign a youth player from another team without the approval of the players club provided that :- A) The club making the approach is in the top division in the league and the players club is not B) The club making the approach is in the top division and the players club is also in the top division but the approaching club has a higher youth level than the players club. If the Elite Player Rule applies then the approaching club will pay the required compensation and the player with join their club. If the EPR doesn't apply then the approaching club will offer compensation and the players club can reject the offer
+
+// Descricao exibida no painel da academia, em portugues.
 constexpr const char* kAcademyInfo =
-    "Your Academy Level will determine the amount of players that are produced through the "
-    "academy to the Youth Team each year and the maximum size of your Youth Squad.\n\n"
-    "Players spend 2 years in the Youth Team under a scholarship contract starting at 16 years old "
-    "until they reach 18, when you need to either offer them a professional contract or they will "
-    "leave at the end of that season.\n\n"
-    "Each season new players from the academy are given scholarships and will join the Youth Team "
-    "provided the maximum youth team size has not been reached.\n\n"
-    "You can sign players from other academies to join your academy by hiring a Youth Scout and "
-    "looking for academy talent via the scout assignments, provided you have space in the youth "
-    "squad.\n\n"
-    "Approaches may be made for your players in your Youth Team by other teams and these approaches "
-    "are subject to the Elite Player Rules (EPR).\n\n"
-    "Elite Player Rules (EPR)\n\n"
-    "Under these rules any club from the top division in the league can approach and sign a youth "
-    "player from another team without the approval of the players club provided that :-\n\n"
-    "A) The club making the approach is in the top division in the league and the players club is "
-    "not\n\n"
-    "B) The club making the approach is in the top division and the players club is also in the top "
-    "division but the approaching club has a higher youth level than the players club.\n\n"
-    "If the Elite Player Rule applies then the approaching club will pay the required compensation "
-    "and the player with join their club.\n\n"
-    "If the EPR doesn't apply then the approaching club will offer compensation and the players club "
-    "can reject the offer";
+    "O nivel da sua academia determina quantos jogadores sao produzidos pela academia para a "
+    "equipe de base a cada ano e o tamanho maximo do elenco juvenil.\n\n"
+    "Os jogadores passam 2 anos na equipe de base com um contrato de bolsa, comecando aos 16 "
+    "anos, ate completarem 18 anos, quando voce deve oferecer um contrato profissional ou eles "
+    "deixarao o clube no fim da temporada.\n\n"
+    "A cada temporada novos jogadores da academia recebem bolsas e entram na equipe de base "
+    "desde que o tamanho maximo do elenco juvenil ainda nao tenha sido atingido.\n\n"
+    "Voce pode contratar jogadores de outras academias para a sua academia contratando um "
+    "olheiro da base e procurando talentos nas atribuicoes de olheiros, desde que haja espaco no "
+    "elenco juvenil.\n\n"
+    "Outros clubes podem fazer propostas para os jogadores da sua equipe de base e essas "
+    "propostas seguem as Regras de Jogador Elite (EPR).\n\n"
+    "Regras de Jogador Elite (EPR)\n\n"
+    "Sob estas regras, qualquer clube da primeira divisao da liga pode abordar e contratar um "
+    "jogador juvenil de outro time sem a aprovacao do clube do jogador, desde que:-\n\n"
+    "A) O clube que faz a abordagem esta na primeira divisao da liga e o clube do jogador nao "
+    "esta\n\n"
+    "B) O clube que faz a abordagem esta na primeira divisao e o clube do jogador tambem esta, mas "
+    "o clube que faz a abordagem tem um nivel de base maior que o do clube do jogador.\n\n"
+    "Se a Regra do Jogador Elite se aplicar, o clube que fez a abordagem pagara a compensacao "
+    "exigida e o jogador passara a integrar o seu elenco.\n\n"
+    "Se a EPR nao se aplicar, o clube que fez a abordagem offera uma compensacao e o clube do "
+    "jogador podera recusar a proposta.";
 
 Color specColor(const char* hex, Color fallback) {
     Color color{};
@@ -83,12 +87,41 @@ const char* positionAbbreviation(fcm::PlayerPosition position) {
     case fcm::PlayerPosition::DefensiveMid: return "DM";
     case fcm::PlayerPosition::OpenMid: return "CM";
     case fcm::PlayerPosition::RightWinger: return "RW";
-    case fcm::PlayerPosition::OffensiveMid: return "AM";
-    case fcm::PlayerPosition::AttackingMid: return "AM";
+    case fcm::PlayerPosition::OffensiveMid: return "CAM";
+    case fcm::PlayerPosition::AttackingMid: return "CAM";
     case fcm::PlayerPosition::CenterForward: return "CF";
     case fcm::PlayerPosition::Striker: return "ST";
     }
     return "CM";
+}
+
+const char* positionEnglish(fcm::PlayerPosition position) {
+    switch (position) {
+    case fcm::PlayerPosition::Goalkeeper: return "Goalkeeper";
+    case fcm::PlayerPosition::CenterBack: return "Defender";
+    case fcm::PlayerPosition::LeftBack: return "Defender";
+    case fcm::PlayerPosition::RightBack: return "Defender";
+    case fcm::PlayerPosition::CentralMid: return "Midfielder";
+    case fcm::PlayerPosition::DefensiveMid: return "Defensive Midfielder";
+    case fcm::PlayerPosition::OpenMid: return "Midfielder";
+    case fcm::PlayerPosition::RightWinger: return "Winger";
+    case fcm::PlayerPosition::OffensiveMid: return "Attacking Midfielder";
+    case fcm::PlayerPosition::AttackingMid: return "Attacking Midfielder";
+    case fcm::PlayerPosition::CenterForward: return "Forward";
+    case fcm::PlayerPosition::Striker: return "Striker";
+    }
+    return "Midfielder";
+}
+
+std::string personalityEnglish(const fcm::PlayerAttributes::Attributes& attributes) {
+    if (attributes.professionalism >= 78) return "Professional";
+    if (attributes.teamwork >= 76 && attributes.discipline >= 62) return "Leader";
+    if (attributes.discipline >= 76 && attributes.professionalism >= 65) return "Team Player";
+    if (attributes.ambition >= 78 && attributes.temperament <= 58) return "Explosive";
+    if (attributes.temperament >= 78) return "Explosive";
+    if (attributes.ambition >= 74) return "Ambitious";
+    if (attributes.teamwork >= 70) return "Collaborator";
+    return "Balanced";
 }
 
 std::vector<std::string> wrappedLines(UiContext& ctx, const std::string& text, int width,
@@ -190,6 +223,9 @@ void drawAcademyScreen(UiContext& ctx, const SDL_Rect& area) {
     centeredText(ctx, "ACADEMY", header, white, 28, true);
     centeredText(ctx, "Max Squad Size {0}", SDL_Rect{header.x, header.y + 38, header.w, 28},
                  white, 18);
+    centeredText(ctx, "Youth Squad: " + std::to_string(youth.size()) + " players",
+                 SDL_Rect{header.x, header.y + 58, header.w, 18},
+                 specColor("#D6D6D6", kTextDim), 12);
 
     if (ctx.spriteReady("sprites/Badge7b.png")) {
         ctx.sprite("sprites/Badge7b.png", header.x + header.w - 92, header.y + 7, 60, 60);
@@ -313,12 +349,22 @@ void drawAcademyScreen(UiContext& ctx, const SDL_Rect& area) {
                      true);
 
         ctx.textBold(upperName(selected->name), detail.x + 16, detail.y + 8, white, 24);
-        ctx.text(fcm::positionName(selected->position), detail.x + 285, detail.y + 12, white, 24);
+        ctx.text(positionEnglish(selected->finePosition), detail.x + 285, detail.y + 12, white, 24);
         ctx.text(std::to_string(selected->age), detail.x + 16, detail.y + 48,
                  specColor("#D6D6D6", kTextDim), 14);
         ctx.text("Age", detail.x + 42, detail.y + 48, specColor("#D6D6D6", kTextDim), 14);
         ctx.text(std::to_string(selected->potential), detail.x + 100, detail.y + 48, white, 14);
         ctx.text("POT", detail.x + 140, detail.y + 48, specColor("#D6D6D6", kTextDim), 14);
+
+        const fcm::PlayerAttributes::Attributes attributes =
+            ctx.game->playerAttributes().attributesFor(selected->id, selected->rating,
+                                                        selected->age);
+        ctx.text("Personality", detail.x + 16, detail.y + 66,
+                 specColor("#D6D6D6", kTextDim), 12);
+        ctx.text(personalityEnglish(attributes), detail.x + 90, detail.y + 66, white, 12);
+        ctx.text("Consistency", detail.x + 240, detail.y + 66,
+                 specColor("#D6D6D6", kTextDim), 12);
+        ctx.text(std::to_string(attributes.consistency), detail.x + 330, detail.y + 66, white, 12);
 
         const fcm::ScoutReport* report = nullptr;
         for (const auto& candidate : ctx.game->scouting().reports()) {
@@ -330,7 +376,7 @@ void drawAcademyScreen(UiContext& ctx, const SDL_Rect& area) {
         std::string ratingText =
             "This youth player is not mature enough to fully understand his abilities and future potential";
         if (report && !report->notes.empty()) ratingText = report->notes.front();
-        ctx.text(ratingText, detail.x + 16, detail.y + 76, white, 12);
+        ctx.text(ratingText, detail.x + 16, detail.y + 88, white, 12);
 
         const int buttonWidth = 170;
         const int buttonHeight = 42;
