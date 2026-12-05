@@ -14,6 +14,23 @@
 #include <string>
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr Color kSpecWhite{255, 255, 255};
@@ -56,7 +73,7 @@ void fill(UiContext& ctx, const SDL_Rect& rect, Color color, Uint8 alpha = 255) 
 
 void drawCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
                   int size) {
-    ctx.textBold(value, rect.x + (rect.w - ctx.textWidth(value, size)) / 2,
+    shellvis::drawTitle(ctx, value, rect.x + (rect.w - ctx.textWidth(value, size)) / 2,
                  rect.y + (rect.h - size) / 2, color, size);
 }
 
@@ -106,7 +123,7 @@ void drawFeedbackPanel(UiContext& ctx, double scale, int originX, int originY) {
 
     const SDL_Rect footer = referenceRect(38, 531, 448, 112, scale, originX, originY);
     fill(ctx, footer, kSpecDarkGray, 245);
-    ctx.textBold("Star Man", footer.x + scaled(12, scale), footer.y + scaled(8, scale),
+    shellvis::drawTitle(ctx, "Star Man", footer.x + scaled(12, scale), footer.y + scaled(8, scale),
                  kSpecBlack, scaled(24, scale));
     ctx.text("FT", footer.x + footer.w - scaled(24, scale), footer.y + scaled(8, scale),
              kSpecBlack, scaled(12, scale));
@@ -169,7 +186,7 @@ void drawRewardsScreen(UiContext& ctx, const SDL_Rect& area) {
     const int originY = area.y + (area.h - contentHeight) / 2;
 
     const SDL_Rect background{originX, originY, contentWidth, contentHeight};
-    fill(ctx, background, kSpecLightGray, 255);
+    shellvis::drawBackground(ctx, background);
 
     const SDL_Rect attendance =
         referenceRect(7, 100, 510, 30, scale, originX, originY);

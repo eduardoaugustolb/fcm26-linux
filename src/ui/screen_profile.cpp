@@ -3,12 +3,30 @@
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <cstdio>
 #include <string>
 #include <vector>
 
 #include "ui.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -50,7 +68,7 @@ public:
 
     void textBold(UiContext& ctx, const std::string& value, int x, int y, Color color,
                   int size) const {
-        ctx.textBold(value, this->x(x), this->y(y), color, font(size));
+        shellvis::drawTitle(ctx, value, this->x(x), this->y(y), color, font(size));
     }
 
     void textRight(UiContext& ctx, const std::string& value, int right, int y, Color color,
@@ -116,8 +134,7 @@ void drawHeader(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& ga
     canvas.textBold(ctx, game.coachName(leagueIndex), 112, 5, kProfileWhite, 18);
     canvas.text(ctx, "DIRECTOR OF SOCCER", 112, 27, kProfileMuted, 11);
     canvas.textRight(ctx, club.name, 474, 5, kProfileWhite, 13);
-    canvas.textRight(ctx, "Nation ID: " + std::to_string(club.nationId), 474, 26,
-                     kProfileMuted, 10);
+    canvas.textRight(ctx, "English", 474, 26, kProfileMuted, 10);
 
     const SDL_Rect ratingRect = canvas.rect(476, 4, 40, 42);
     fillRect(ctx, canvas, 476, 4, 40, 42, kProfilePanelAlt);
@@ -158,10 +175,15 @@ void drawStatistics(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game
     canvas.textCenter(ctx, "Promotions", x + 160 + statWidth / 2, statY + 9, kProfileWhite, 10);
     canvas.textCenter(ctx, "Relegations", x + 240 + statWidth / 2, statY + 9, kProfileWhite, 10);
 
-    canvas.textCenter(ctx, "—", x + statWidth / 2, statY + 34, kProfileMuted, 13);
-    canvas.textCenter(ctx, "—", x + 80 + statWidth / 2, statY + 34, kProfileMuted, 13);
-    canvas.textCenter(ctx, "—", x + 160 + statWidth / 2, statY + 34, kProfileMuted, 13);
-    canvas.textCenter(ctx, "—", x + 240 + statWidth / 2, statY + 34, kProfileMuted, 13);
+    // Estatisticas reais da carreira: titulos, copas, promocoes e rebaixamentos.
+    canvas.textCenter(ctx, std::to_string(game.leagueTitles()), x + statWidth / 2, statY + 34,
+                      kProfileWhite, 13);
+    canvas.textCenter(ctx, std::to_string(game.cupWins()), x + 80 + statWidth / 2, statY + 34,
+                      kProfileWhite, 13);
+    canvas.textCenter(ctx, std::to_string(game.promotionsCount()), x + 160 + statWidth / 2,
+                      statY + 34, kProfileWhite, 13);
+    canvas.textCenter(ctx, std::to_string(game.relegationsCount()), x + 240 + statWidth / 2,
+                      statY + 34, kProfileWhite, 13);
 
     canvas.text(ctx, "Season " + std::to_string(game.seasonNumber()), x + 8, 205,
                 kProfileWhite, 13);
@@ -207,6 +229,21 @@ void drawContract(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& 
     canvas.text(ctx, "HIT TARGETS", 474, detailY + 44, kProfileWhite, 11);
 }
 
+void drawJobActions(UiContext& ctx, const ProfileCanvas& canvas) {
+    const int x = 318;
+    const int y = 528;
+    const int width = 97;
+    fillRect(ctx, canvas, x, y, width, 30, kProfileBlue);
+    canvas.sprite(ctx, "sprites/Square_6_.png", x, y, width, 30);
+    canvas.textCenter(ctx, "View Jobs", x + width / 2, y + 8, kProfileWhite, 12);
+    registerButton(ctx, canvas, x, y, width, 30, "View Jobs", "profile-view-jobs");
+
+    fillRect(ctx, canvas, x + 102, y, width, 30, kProfilePanelAlt);
+    canvas.sprite(ctx, "sprites/Square_6_.png", x + 102, y, width, 30);
+    canvas.textCenter(ctx, "Upgrade", x + 102 + width / 2, y + 8, kProfileWhite, 12);
+    registerButton(ctx, canvas, x + 102, y, width, 30, "Upgrade", "profile-upgrade");
+}
+
 void drawAgent(UiContext& ctx, const ProfileCanvas& canvas) {
     const int x = 318;
     const int y = 591;
@@ -237,9 +274,28 @@ void drawNameBar(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& g
     canvas.sprite(ctx, "sprites/Square_11_.png", x, y, width, 43);
     canvas.sprite(ctx, "sprites/VIP.png", x + 2, y + 2, 32, 32);
     canvas.sprite(ctx, "sprites/CoachingBadge2.png", x + 39, y + 5, 32, 32);
-    canvas.text(ctx, "LEVEL", x + 76, y + 7, kProfileMuted, 11);
-    canvas.textBold(ctx, std::to_string(game.coachSkill(leagueIndex)), x + 76, y + 19,
-                    kProfileWhite, 14);
+    canvas.text(ctx, "REPUTATION", x + 76, y + 3, kProfileMuted, 10);
+    canvas.textBold(ctx, std::to_string(game.clubStaff().staffReputation()), x + 76, y + 13,
+                    kProfileWhite, 12);
+    canvas.text(ctx, "LEVEL", x + 76, y + 26, kProfileMuted, 10);
+    canvas.textBold(ctx, std::to_string(game.coachSkill(leagueIndex)), x + 120, y + 25,
+                    kProfileWhite, 12);
+
+    // Edicao do nome do manager (rotulos de acao do original).
+    const int editWidth = 84;
+    const int editY = y + 5;
+    fillRect(ctx, canvas, x + 138, editY, editWidth, 33, kProfileBlue);
+    canvas.sprite(ctx, "sprites/Square_6_.png", x + 138, editY, editWidth, 33);
+    canvas.textCenter(ctx, "Edit First Name", x + 138 + editWidth / 2, editY + 11,
+                      kProfileWhite, 10);
+    registerButton(ctx, canvas, x + 138, editY, editWidth, 33, "Edit First Name",
+                   "profile-edit-first-name");
+    fillRect(ctx, canvas, x + 224, editY, editWidth, 33, kProfileBlue);
+    canvas.sprite(ctx, "sprites/Square_6_.png", x + 224, editY, editWidth, 33);
+    canvas.textCenter(ctx, "Edit Surname", x + 224 + editWidth / 2, editY + 11,
+                      kProfileWhite, 10);
+    registerButton(ctx, canvas, x + 224, editY, editWidth, 33, "Edit Surname",
+                   "profile-edit-surname");
 }
 
 void drawTrophies(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& game) {
@@ -251,7 +307,14 @@ void drawTrophies(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& 
     canvas.sprite(ctx, "sprites/WhiteCard_Transparent70_.png", x, y, width, height);
     canvas.textBold(ctx, "Trophies", x + 10, y + 5, kProfileWhite, 14);
 
-    const auto awards = game.seasonAwards();
+    // Trofeus da carreira (historico multi-temporada); sem trofeus, os premios
+    // da temporada em curso.
+    std::vector<std::string> awards;
+    for (const auto& trophy : game.seasonHistory().trophies()) {
+        awards.push_back(trophy.won ? trophy.competition + " - " + trophy.year + " (Conquistado)"
+                                    : trophy.competition + " - " + trophy.year + " (Vice)");
+    }
+    if (awards.empty()) awards = game.seasonAwards();
     const int listTop = y + 30;
     const int listBottom = y + height - 5;
     const int rowHeight = 21;
@@ -275,6 +338,43 @@ void drawTrophies(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& 
                   static_cast<int>(awards.size()), visible);
 }
 
+// Linha "P {0}   W {1}   D {2}   L {3}  Win Ratio {4}%  {5} Pts Per Game" do
+// original: carreira do manager (historico de temporadas + temporada em curso).
+std::string managementRecordLine(const fcm::Game& game) {
+    int played = 0;
+    int won = 0;
+    int drawn = 0;
+    int lost = 0;
+    int points = 0;
+    bool currentSeasonRecorded = false;
+    for (const fcm::SeasonRecord& season : game.seasonHistory().seasonRecords()) {
+        played += season.played;
+        won += season.won;
+        drawn += season.drawn;
+        lost += season.lost;
+        points += season.leaguePoints;
+        currentSeasonRecorded |= season.seasonNumber == game.seasonNumber();
+    }
+    if (!currentSeasonRecorded) {
+        for (const fcm::TableRow& row : game.standings()) {
+            if (row.team != game.userClub()) continue;
+            played += row.played;
+            won += row.won;
+            drawn += row.drawn;
+            lost += row.lost;
+            points += row.points;
+            break;
+        }
+    }
+    const int winRatio = played > 0 ? (won * 100 + played / 2) / played : 0;
+    const double pointsPerGame = played > 0 ? static_cast<double>(points) / played : 0.0;
+    char buffer[128];
+    std::snprintf(buffer, sizeof(buffer),
+                  "P %d   W %d   D %d   L %d  Win Ratio %d%%  %.2f Pts Per Game", played, won,
+                  drawn, lost, winRatio, pointsPerGame);
+    return buffer;
+}
+
 void drawRecords(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& game) {
     const int x = 5;
     const int y = 806;
@@ -293,8 +393,7 @@ void drawRecords(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& g
                    "profile-director-records");
 
     fillRect(ctx, canvas, x, y + 31, width, 31, {22, 30, 70});
-    canvas.text(ctx, "P " + std::to_string(game.squad().size()) + "   Squad Players",
-                x + 14, y + 38, kProfileWhite, 13);
+    canvas.text(ctx, managementRecordLine(game), x + 14, y + 38, kProfileWhite, 13);
 
     std::vector<std::string> rows;
     for (const fcm::Player& player : game.squad()) {
@@ -331,12 +430,13 @@ void drawRecords(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& g
 void drawFooter(UiContext& ctx, const ProfileCanvas& canvas) {
     const int actionY = 1000;
     const int actionHeight = 48;
-    const int actionWidth = 174;
-    const char* labels[] = {"TROPHIES", "LEADERBOARDS", "ACTION"};
-    const char* actions[] = {"profile-trophies", "profile-leaderboards", "profile-action"};
-    for (int index = 0; index < 3; ++index) {
+    const int actionWidth = 131;
+    const char* labels[] = {"TROPHIES", "ACHIEVEMENTS", "LEADERBOARDS", "ACTION"};
+    const char* actions[] = {"profile-trophies", "profile-achievements", "profile-leaderboards",
+                             "profile-action"};
+    for (int index = 0; index < 4; ++index) {
         const int x = index * actionWidth;
-        const int width = index == 2 ? kLogicalWidth - x : actionWidth;
+        const int width = index == 3 ? kLogicalWidth - x : actionWidth;
         fillRect(ctx, canvas, x, actionY, width, actionHeight, kProfileBlue);
         canvas.sprite(ctx, "sprites/Square_6_.png", x, actionY, width, actionHeight);
         canvas.textCenter(ctx, labels[index], x + width / 2, actionY + 14, kProfileWhite, 14);
@@ -358,7 +458,7 @@ void drawProfileScreen(UiContext& ctx, const SDL_Rect& area) {
     if (!ctx.game) return;
 
     const ProfileCanvas canvas(area);
-    fillRect(ctx, canvas, 0, 0, kLogicalWidth, kLogicalHeight, kProfileBackground);
+    shellvis::drawBackground(ctx, area);
     const auto& league = ctx.game->league();
     if (league.empty()) return;
     const int leagueIndex = std::clamp(ctx.game->userClub(), 0,
@@ -368,6 +468,7 @@ void drawProfileScreen(UiContext& ctx, const SDL_Rect& area) {
     drawHeader(ctx, canvas, *ctx.game, club, leagueIndex);
     drawStatistics(ctx, canvas, *ctx.game, club);
     drawContract(ctx, canvas, *ctx.game, club, leagueIndex);
+    drawJobActions(ctx, canvas);
     drawAgent(ctx, canvas);
     drawNameBar(ctx, canvas, *ctx.game, leagueIndex);
     drawTrophies(ctx, canvas, *ctx.game);
