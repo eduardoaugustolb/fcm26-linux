@@ -9,6 +9,11 @@
 #include "ui.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
 
 namespace {
 
@@ -21,7 +26,6 @@ Color originalColor(const char* hex) {
     return color;
 }
 
-const Color kOriginalBackground = originalColor("#0B0B0B");
 const Color kOriginalPanel = originalColor("#1A1A1A");
 const Color kOriginalPanelAlt = originalColor("#242424");
 const Color kOriginalBorder = originalColor("#555555");
@@ -30,6 +34,19 @@ const Color kOriginalRed = originalColor("#9A0E00");
 const Color kOriginalGrey = originalColor("#808080");
 const Color kOriginalWhite = originalColor("#FFFFFF");
 const Color kOriginalBlue = originalColor("#0073CC");
+
+constexpr const char* kTooltipWages =
+    "This is your total wage bills for the season, including any bonuses agreed for hitting targets.";
+constexpr const char* kTooltipTransfers =
+    "This is the total amount spent in the season on transfer costs, compensations and any developments";
+constexpr const char* kTooltipBudget =
+    "This is the total amount this season you are allowed to spend on wages, transfers and development costs";
+constexpr const char* kTooltipProjected = "This it the total of the projected wages and funds spent";
+constexpr const char* kTooltipAvailableFunds =
+    "This is the amount you have left to spend, if its positive then you can still spend these funds, if its negative then your spending has exceeded the budget set, so you must reduce costs or bring in extra funds.";
+constexpr const char* kTooltipChairman =
+    R"(As a chairman and owner of the club you can spend as much money as you have in the bank.
+If you have an agreed overdrawn limit with the bank you can spend up to that limit as well, but remember if you spend over that amount the bank will come down hard on the club and could sell players and assets in order to repay the bank.)";
 
 class ReferenceCanvas {
 public:
@@ -108,13 +125,25 @@ void drawDivider(UiContext& ctx, const ReferenceCanvas& canvas, int x, int y, in
 }
 
 void drawInfoButton(UiContext& ctx, const ReferenceCanvas& canvas, int x, int y,
-                    const std::string& action) {
+                    const std::string& action, const std::string& tooltip = {}) {
     canvas.sprite(ctx, "sprites/Badge7b.png", x, y, 18, 18);
     UiButton button;
     button.rect = canvas.rect(x, y, 18, 18);
-    button.label = "Budget information";
+    button.label = tooltip.empty() ? "Budget information" : tooltip;
     button.action = action;
     button.argument = action;
+    ctx.addButton(button);
+}
+
+void drawSmallButton(UiContext& ctx, const ReferenceCanvas& canvas, int x, int y, int width,
+                     int height, const std::string& label, const std::string& action,
+                     const std::string& argument) {
+    shellvis::drawButton(ctx, canvas.rect(x, y, width, height), label, false);
+    UiButton button;
+    button.rect = canvas.rect(x, y, width, height);
+    button.label = label;
+    button.action = action;
+    button.argument = argument;
     ctx.addButton(button);
 }
 
@@ -132,7 +161,7 @@ void drawSection(UiContext& ctx, const ReferenceCanvas& canvas, int x, int y, in
 }
 
 void drawBackButton(UiContext& ctx, const ReferenceCanvas& canvas, const SDL_Rect& rect) {
-    ctx.button(rect, "", false);
+    shellvis::drawButton(ctx, rect, "", false);
     canvas.sprite(ctx, "sprites/backarrow-normal.png", rect.x + 8, rect.y + 8, 24, 24);
     UiButton button;
     button.rect = rect;
@@ -155,9 +184,7 @@ void registerSemanticButton(UiContext& ctx, const SDL_Rect& rect, const std::str
 } // namespace
 
 void drawBudgetsScreen(UiContext& ctx, const SDL_Rect& area) {
-    SDL_SetRenderDrawColor(ctx.renderer, kOriginalBackground.r, kOriginalBackground.g,
-                           kOriginalBackground.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &area);
+    shellvis::drawBackground(ctx, area);
 
     const ReferenceCanvas canvas(area);
     const fcm::Finance& finance = ctx.game->finance();
@@ -195,10 +222,11 @@ void drawBudgetsScreen(UiContext& ctx, const SDL_Rect& area) {
     const int boardHeight = 166;
     drawSection(ctx, canvas, 52, boardY, 420, boardHeight, "THE BOARD");
     const int metricWidth = 122;
-    drawMetric(ctx, canvas, "Transfer Fees Received", "—", contentX, boardY + 39, metricWidth,
-               kOriginalGrey);
+    drawMetric(ctx, canvas, "Transfer Fees Received", money(snapshot.otherRevenue), contentX,
+               boardY + 39, metricWidth, kOriginalGreen);
     drawMetric(ctx, canvas, "Transfers Fees Paid", money(snapshot.transferSpend),
                contentX + 139, boardY + 39, metricWidth, kOriginalRed);
+    drawInfoButton(ctx, canvas, 442, boardY + 7, "budgets-transfers", kTooltipTransfers);
     drawMetric(ctx, canvas, "Financial Health",
                ctx.game->financialAlert().empty() ? "Okay" : ctx.game->financialAlert(),
                contentX + 278, boardY + 39, metricWidth, kOriginalGrey);
@@ -210,6 +238,7 @@ void drawBudgetsScreen(UiContext& ctx, const SDL_Rect& area) {
                boardY + 82, metricWidth, kOriginalGreen);
     drawMetric(ctx, canvas, "Cash", money(ctx.game->cash()), contentX, boardY + 125, metricWidth,
                kOriginalWhite);
+    drawInfoButton(ctx, canvas, 95, boardY + 123, "budgets-cash", kTooltipChairman);
     drawMetric(ctx, canvas, "Total Revenue", money(totalRevenue), contentX + 139,
                boardY + 125, metricWidth, kOriginalGreen);
     drawMetric(ctx, canvas, "Total Costs", money(totalCosts), contentX + 278, boardY + 125,
@@ -219,43 +248,52 @@ void drawBudgetsScreen(UiContext& ctx, const SDL_Rect& area) {
     drawSection(ctx, canvas, 52, availableY, 420, 84, "TOTAL ANNUAL BUDGET");
     drawMetric(ctx, canvas, "Available Funds", money(finance.balance()), contentX,
                availableY + 40, contentWidth, kOriginalGreen);
-    drawInfoButton(ctx, canvas, 442, availableY + 7, "budgets-annual-budget");
+    drawInfoButton(ctx, canvas, 442, availableY + 7, "budgets-annual-budget", kTooltipBudget);
 
     const int actualsY = 354;
     drawSection(ctx, canvas, 52, actualsY, 420, 190, "ACTUAL COSTS");
     drawMetric(ctx, canvas, "Player Wages", money(snapshot.wageSpend), contentX,
-               actualsY + 39, contentWidth, kOriginalWhite);
-    drawDivider(ctx, canvas, contentX, actualsY + 66, contentWidth);
-    drawMetric(ctx, canvas, "Staff Wages", "—", contentX, actualsY + 72, contentWidth,
-               kOriginalGrey);
-    drawDivider(ctx, canvas, contentX, actualsY + 99, contentWidth);
+               actualsY + 31, contentWidth, kOriginalWhite);
+    drawInfoButton(ctx, canvas, 140, actualsY + 29, "budgets-player-wages", kTooltipWages);
+    drawDivider(ctx, canvas, contentX, actualsY + 51, contentWidth);
+    drawMetric(ctx, canvas, "Staff Wages", money(ctx.game->clubStaff().payrollTotal()), contentX,
+               actualsY + 57, contentWidth, kOriginalWhite);
+    drawDivider(ctx, canvas, contentX, actualsY + 77, contentWidth);
     drawMetric(ctx, canvas, "Wage PW", money(finance.wageBill() / 52), contentX,
-               actualsY + 105, contentWidth, kOriginalWhite);
-    drawDivider(ctx, canvas, contentX, actualsY + 132, contentWidth);
+               actualsY + 83, contentWidth, kOriginalWhite);
+    drawDivider(ctx, canvas, contentX, actualsY + 103, contentWidth);
+    drawMetric(ctx, canvas, "Your Wage Per Month", money(finance.wageBill() / 12), contentX,
+               actualsY + 109, contentWidth, kOriginalWhite);
+    drawDivider(ctx, canvas, contentX, actualsY + 129, contentWidth);
     drawMetric(ctx, canvas, "Annual Wages", money(finance.wageBill()), contentX,
-               actualsY + 138, contentWidth,
+               actualsY + 135, contentWidth,
                wageBudgetRemaining >= 0 ? kOriginalWhite : kOriginalRed);
-    drawDivider(ctx, canvas, contentX, actualsY + 165, contentWidth);
-    drawMetric(ctx, canvas, "Annual Bonus", money(snapshot.bonusRevenue), contentX,
-               actualsY + 171, contentWidth, kOriginalGreen);
+    drawDivider(ctx, canvas, contentX, actualsY + 155, contentWidth);
+    drawMetric(ctx, canvas, "Maintenance Costs", money(snapshot.maintenanceSpend), contentX,
+               actualsY + 161, contentWidth, kOriginalWhite);
 
     const int projectedY = 550;
     drawSection(ctx, canvas, 52, projectedY, 420, 70, "PROJECTED ANNUAL WAGES");
     drawMetric(ctx, canvas, "Projected Annual Costs", money(finance.wageBill()), contentX,
                projectedY + 38, contentWidth, kOriginalWhite);
+    drawSmallButton(ctx, canvas, 280, projectedY + 3, 140, 20, "YEAR END PROJECTIONS",
+                    "budgets-switch", "year-end");
 
     const int spentY = 626;
     drawSection(ctx, canvas, 52, spentY, 420, 70, "FUNDS SPENT");
     drawMetric(ctx, canvas, "PROJECTED ANNUAL COSTS", money(fundsSpent), contentX,
                spentY + 38, contentWidth, fundsSpent > finance.balance() ? kOriginalRed
                                                                          : kOriginalWhite);
+    drawInfoButton(ctx, canvas, 196, spentY + 36, "budgets-projected", kTooltipProjected);
+    drawSmallButton(ctx, canvas, 350, spentY + 3, 68, 20, "See More", "budgets-switch",
+                    "see-more");
 
     const int financialY = 702;
     drawSection(ctx, canvas, 52, financialY, 420, 140, "FINANCIAL BUDGETS");
     const SDL_Rect wageButton = canvas.rect(62, financialY + 38, 190, 44);
     const SDL_Rect fundsButton = canvas.rect(266, financialY + 38, 190, 44);
-    ctx.button(wageButton, "Wage Budget", false);
-    ctx.button(fundsButton, "Available Funds", false);
+    shellvis::drawButton(ctx, wageButton, "Wage Budget", false);
+    shellvis::drawButton(ctx, fundsButton, "Available Funds", false);
     canvas.sprite(ctx, "sprites/Arrowleft.png", 62 + 190 - 42, financialY + 45, 32, 32);
     canvas.sprite(ctx, "sprites/Arrowright.png", 266 + 190 - 42, financialY + 45, 32, 32);
     registerSemanticButton(ctx, wageButton, "Wage Budget", "budgets-switch", "wage");
@@ -264,13 +302,13 @@ void drawBudgetsScreen(UiContext& ctx, const SDL_Rect& area) {
                financialY + 89, contentWidth, kOriginalWhite);
     drawMetric(ctx, canvas, "Available Funds", money(availableFunds), contentX,
                financialY + 116, contentWidth, availableFunds >= 0 ? kOriginalGreen : kOriginalRed);
-    drawInfoButton(ctx, canvas, 442, financialY + 7, "budgets-financial-budgets");
+    drawInfoButton(ctx, canvas, 442, financialY + 7, "budgets-financial-budgets",
+                   kTooltipAvailableFunds);
 
     const int reinvestY = 848;
     ctx.panel(canvas.rect(52, reinvestY, 420, 92), kOriginalPanelAlt, kOriginalBorder);
     canvas.text(ctx,
-                "The board will allow 00% of all transfer fee's recieved, to be used as additional "
-                "funds to be spent on transfers or developments",
+                "The board will allow 00% of all transfer fee's recieved, to be used as additional funds to be spent on transfers or developments",
                 62, reinvestY + 10, kOriginalWhite, 16);
 
     const int objectivesY = 946;
@@ -299,9 +337,9 @@ void drawBudgetsScreen(UiContext& ctx, const SDL_Rect& area) {
     const SDL_Rect raiseRect = canvas.rect(backWidth, navY, raiseWidth, navHeight);
     const SDL_Rect boardRect = canvas.rect(backWidth + raiseWidth, navY,
                                            kReferenceWidth - backWidth - raiseWidth, navHeight);
-    ctx.button(backRect, "", false);
-    ctx.button(raiseRect, "RAISE FINANCE", false);
-    ctx.button(boardRect, "THE BOARD", false);
+    shellvis::drawButton(ctx, backRect, "", false);
+    shellvis::drawButton(ctx, raiseRect, "RAISE FINANCE", false);
+    shellvis::drawButton(ctx, boardRect, "THE BOARD", false);
     canvas.sprite(ctx, "sprites/backarrow-normal.png", backRect.x + 16, backRect.y + 28, 30, 30);
     canvas.textCenter(ctx, "RAISE FINANCE", backWidth + raiseWidth / 2, navY + 30,
                       kOriginalWhite, 18);
