@@ -56,3 +56,13 @@ venv/
 !/.agents/skills/fcm26-implement/
 !/.agents/skills/fcm26-review/
 /.quality/
+
+# Generated technical inventories and extracted research inputs
+/analysis/il2cpp/*.txt
+/analysis/il2cpp/*.tsv
+/analysis/ui-layout/**/*.json
+/analysis/pairip-blobs/similarity.json
+/analysis/pairip-blobs/raw/
+/analysis/pairip-blobs/sections/*.bin
+/analysis/pairip-blobs/sections/*.out
+/analysis/pairip-blobs/sections/*-strings.txt
