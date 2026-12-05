@@ -935,3 +935,299 @@ Regras mantidas no port:
   venda (financeiro, elencos e lista de vendas).
 - `FCM26_SHOT_SCREEN=<id>` abre uma tela diretamente (capturas headless e testes
   de fluxo).
+
+
+## 14. Sistemas da onda 5 (2026-12-04)
+
+Oito novos módulos de regra foram escritos em paralelo (um subagente por
+sistema), todos determinísticos, offline e sem IAP/monetização/serviços Google.
+Cada módulo é um par `src/<sistema>.hpp/.cpp`, integrado ao `Game` e salvo no
+próprio arquivo de carreira.
+
+| Sistema | Arquivos | O que entrega no jogo |
+|---|---|---|
+| Química de elenco | `src/chemistry.*` | nota 0–100 (liderança, moral, condicionamento, posições, experiência, traits) e bônus de força aplicado ao time |
+| Janelas e pausas | `src/transferwindow.*` | calendário anual de 52 semanas: pré-temporada, 1ª metade, intervalo de inverno, 2ª metade, pós-temporada e fora de temporada, com janelas abertas/fechadas |
+| Patrocínio | `src/sponsorship.*` | catálogo de patrocinadores, ofertas por posição na tabela, receita semanal e bônus por gol/vitória no saldo |
+| Divisões e acesso | `src/competition.*` | pirâmide de 3 divisões e `Game::applyPromotionAndRelegation()`: ao fim da temporada os dois últimos caem e dois clubes reais da divisão inferior sobem, com elencos reais do CSD |
+| Imprensa | `src/media.*` | manchetes geradas do resultado real, coletiva de imprensa com perguntas/respostas, sentimento e efeito na confiança da diretoria |
+| Empréstimos | `src/loans.*` | pedidos de empréstimo com salário dividido, aceitação pela IA, vencimento mensal e custo dos loans ativos |
+| Atributos ocultos | `src/playerattrs.*` | potencial/idade decodificados do original (`analysis/player-extra-fields.json`, `analysis/player-age-reference.json`) e inferência determinística para o restante, com personalidade |
+| Localização | `src/localization.*` | 12 idiomas e 4.872 termos reais de `analysis/ui/strings.json`, carregados em runtime |
+
+Exposição na interface:
+
+- **Elenco**: química e força efetiva do time no topo da tela.
+- **Finanças**: contratos de patrocínio ativos e receita semanal.
+- **League**: nome real do clube e tier na pirâmide nacional.
+- **Messages**: manchetes reais da imprensa no inbox.
+- **Transfer Room**: estado da janela de transferências e empréstimos ativos.
+- **Terminal**: `a` (química + janelas), `i` (patrocínio + imprensa + empréstimos),
+  `y` (pirâmide + atributos + idioma).
+
+Os blocos novos no save são `CH`, `TW`, `SP`, `ME`, `LN`, `PA` e `LO`.
+
+## 15. Sistemas das ondas 6 e 7 (2026-12-04)
+
+Onze novos módulos de regra foram escritos em paralelo (um subagente por
+sistema), todos determinísticos, offline e sem IAP/monetização/serviços Google.
+Cada módulo é um par `src/<sistema>.hpp/.cpp`, integrado ao `Game`, ao terminal
+e salvo no próprio arquivo de carreira.
+
+| Sistema | Arquivos | O que entrega no jogo |
+|---|---|---|
+| Lesões e centro médico | `src/injuries.*` | lesões por tipo/severidade, recuperação semanal, condicionamento físico, fila do centro médico com custo semanal e baixa de lesionados |
+| Contratos | `src/contracts.*` | contratos com multa/salário/bônus, renovações com preço pedido, pré-contratos, expiração e custo da folha |
+| Escalação | `src/lineup.*` | 11 slots posicionais, escalação automática, escalação manual, banco de 7, substituições (5 no jogo, 3 por janela) e química do XI |
+| Táticas e vestiário | `src/tactics.*` | 8 eixos táticos (1–20) com modificadores, 6 presets e reuniões de vestiário (4 opções) que alteram moral, confiança e química |
+| Comissão técnica | `src/clubstaff.*` | 8 postos, contratação/despedimento a partir dos 5.744 técnicos do CSD, salários, folha, reputação e efeitos no jogo |
+| Instalações | `src/facilities.*` | 8 instalações (1–20), manutenção, upgrade, capacidade e receita de estádio, qualidade de treino/médico/base |
+| Amistosos | `src/friendlies.*` | pré-temporada com 4–8 amistosos, sorteio de adversários, simulação, fadiga e pouso de treinamento |
+| Caixa de entrada | `src/inbox.*` | mensagens locais (Diretoria, Imprensa, Scouts, Jogadores, Fans, Mercado, Staff), badges, diário do clube e respostas |
+| Preparação de partida | `src/matchprep.*` | relatório do adversário com conhecimento do scouting, plano de jogo com marcações e efeitos aplicáveis |
+| Seleções nacionais | `src/nationalteam.*` | convocações por país, janelas internacionais, torneios, fadiga e moral do clube |
+| Agentes | `src/agents.*` | agentes por especialização e influência, comissão de representação, negociação de propostas e candidatos livres |
+
+Exposição na interface (terminal): `1` lesões, `2` contratos, `3` escalação,
+`4` táticas, `5` comissão, `6` instalações, `7` amistosos, `8` caixa de entrada
+e `9` preparo de jogo. As telas SDL de elenco, táticas, comissão, finanças,
+pré-jogo e mensagens passaram a exibir os dados correspondentes.
+
+Os blocos novos no save são `IJ`, `CT`, `LU`, `TA`, `CS`, `FA`, `FR`, `IB`,
+`MP`, `NT` e `AG`.
+
+Correção de desempenho: `PlayerAttributes::mergePlayer()` reconstruía todos os
+índices a cada inserção (O(n²) sobre ~26 mil jogadores), o que fazia o
+`newCareer()` levar ~35 s. Com atualização incremental dos índices
+(`updateIndexes`), a criação de carreira caiu para ~0,03 s.
+
+## 16. Onda 8 — agenda, torcida, retraining e copas (2026-12-04)
+
+Mais quatro módulos de regra foram escritos em paralelo e integrados ao
+`Game`, ao terminal e ao save:
+
+| Sistema | Arquivos | O que entrega no jogo |
+|---|---|---|
+| Agenda semanal | `src/calendar.*` | grade de 7 dias × 5 slots, marcos do calendário (jogo, copa, janela), conflitos de agenda e efeitos de cada atividade |
+| Torcida e campanhas | `src/fansupport.*` | perfil da torcida (lealdade, humor, ambição), campanhas de torcedores, metas da temporada e receita extra semanal |
+| Retraining e especialização | `src/retraining.*` | mudança de posição com custo, especialização em 6 eixos, evolução de potencial e reação do jogador (moral) |
+| Copa nacional | `src/nationalcup.*` | mata-mate de 32/64 clubes com ida e volta, pênaltis, prêmio e tabela |
+| Copas continentais | `src/continentalcups.*` | Super Cup, Winners Cup, Conference Cup e Champions Cup, com potes, grupos/mata-mate, pênaltis, prêmio e impacto na reputação |
+
+Terminal: `ag` (agenda), `to` (torcida), `rt` (retraining) e `c` agora mostra
+também as copas nacionais e continentais. As copas avançam uma rodada por
+semana dentro de `playNext()`.
+
+Correção de save/load: os blocos serializados eram lidos com um espaço inicial
+deixado pelo separador (`SC <payload>`), e todos os desserializadores recusavam
+o cabeçalho por causa disso — o carregamento perdia scouting, lesions,
+contratos, escalação, táticas, comissão, instalações e os demais sistemas.
+Além disso, `ScoutingSystem::deserialize` criava olheiros duplicados e
+`advanceWeek()` acessava o vetor de olheiros sem verificar se estava vazio.
+
+## 17. Onda 9 — motor de partida fiel, áudio, histórico e EPR (2026-12-04)
+
+Quatro módulos novos foram escritos em paralelo e integrados ao `Game`, ao
+terminal, à interface SDL e ao arquivo de save:
+
+| Sistema | Arquivos | O que entrega no jogo |
+|---|---|---|
+| Motor de partida (fiel ao original) | `src/match.*` | simulação por ticks (0,1 min) com posse real, zonas e canais da bola, ações táticas do original (defesa, posse, penetração, ataque longo/médio/curto, cruzamentos, chute), disputas de bola com cobertura por linha, faltas, cartões, pênaltis, defesas do goleiro, escanteios, cruzamentos, intervalo, acréscimos, substituições (até 5) e disputa de pênaltis; estatísticas por jogador e por time, além da API antiga preservada |
+| Catálogo e direção de áudio | `src/audio.*` | indexação dos **336 WAVs** do jogo original por categoria (ambiente, torcida, narração, apito, gol, ação de bola, interface, recompensa, música, treino), resolução de eventos do jogo (gol, pênalti, defesa, falta, cartão, escanteio, intervalo, fim de jogo, cliques de interface) e ambiência modulada por público, gols, escanteios, cartão vermelho, chuva e gramado molhado |
+| Histórico multi-temporada | `src/seasonhistory.*` | registro de temporadas (posição, pontos, campanha, técnico), troféus, artilharia e carreira dos jogadores, vitrine de troféus com espaço por competição, marcos do clube e serialização própria |
+| Elite Player Rules (EPR) | `src/epr.*` | regras reais do jogo original para abordagens a jogadores de base: regra A (clube da divisão principal abordar jogador de clube de divisão inferior) e regra B (divisão principal com academia de nível superior), compensação determinística por potencial e idade, e o texto descritivo exibido na tela de academia |
+
+Integrações no `Game`:
+- `MatchConfig` agora recebe os 8 eixos táticos do usuário e os modificadores de
+  elenco (`TacticsModule::values()`, `modifiers()` e `teamPerformanceModifier()`),
+  de modo que as escolhas táticas afetam a partida de verdade.
+- `Game` grava e lê os blocos `SH` (histórico) e `EP` (EPR) no arquivo de save,
+  registra a temporada encerrada (classificação, troféus, artilharia e estatísticas
+  individuais) e expõe `historySummary()`, `leagueTitles()` e `cupWins()`.
+- A tela de perfil do SDL passou a mostrar títulos da liga, copas, promoções e
+  rebaixamentos reais, e a seção **Trophies** passou a listar a vitrine de
+  troféus da carreira.
+- Terminal: `hs` (histórico e troféus) e `ep` (regras EPR).
+
+Paridade de interface: a ferramenta `tools/check_ui_parity.py` compara os textos
+observados nas 37 capturas do jogo original (`analysis/ui/screens/*.json`) com o
+código das telas do port. A métrica atual é de **78,9%** dos textos elegíveis
+(dinâmicos e serviços Google/VIP/IAP são excluídos por decisão de projeto).
+
+## 18. Onda 10 — paridade de interface 90%+ (2026-12-04)
+
+Onda dedicada a fechar as lacunas textuais entre o port e as capturas do
+original, executada por seis agentes em paralelo sobre arquivos disjuntos:
+
+- **Finanças** (`screen_finance.cpp`): linha comparativa "Previous Year" por
+  métrica, "Total Attendances", "Season Ticket Sales" e "Matchday Ticket
+  Demand".
+- **Ajustes** (`screen_settings.cpp`): "Game Settings", "Delete Data" (com
+  confirmação fiel ao original) e "Permissions".
+- **Perfil** (`screen_profile.cpp`): seções "ACHIEVEMENTS" e "REPUTATION",
+  edição "Edit First Name"/"Edit Surname", "View Jobs", "Upgrade", seletor de
+  idioma "English" e linha de carreira "P/W/D/L + Win Ratio + Pts Per Game"
+  calculada do histórico real.
+- **Transferências/mensagens** (`screen_messages.cpp`, `screen_transfer_room.cpp`,
+  `screen_transfer_market.cpp`, `screen_transfer_offer.cpp`): "CLEAR READ
+  MESSAGES", botão "SUBMIT", aviso de janela fechada "Transfer Market
+  Unavailable…", "Budget Remaining" e fala do agente "My client is looking for
+  a wage of around £…".
+- **Login/processamento/dataset** (`screen_login.cpp`, `screen_processing.cpp`,
+  `screen_select_dataset.cpp`): disclaimer legal completo do original, estado
+  "Login Failed", "EDIT GAME DATA", "HIGHER WAGES" e o aviso de reinício de
+  carreira. (Login Google/cloud permanece de fora por decisão de projeto.)
+- **Detalhe do jogador/observação** (`screen_player_detail.cpp`,
+  `screen_scouting.cpp`): altura/peso formatados, "On loan from…",
+  "Injured - Expected…", agente do jogador e rótulo de posição "GoalKeeper".
+- **Pré-partida/fim de jogo** (`screen_start_game.cpp`, `screen_end_game.cpp`):
+  posição ordinal da tabela ("4th") nos cards dos times e byline do Star Player
+  no formato do original ("J.SCOTT (IPSWICH)").
+
+Ferramentas: `tools/missing_texts.py` lista os textos ainda ausentes por tela;
+`tools/check_ui_parity.py` teve o total por tela corrigido (antes contava
+textos dinâmicos/excluídos no denominador). Paridade final desta onda:
+**494/545 (90,6%)** — os faltantes remanescentes são valores dinâmicos do
+prefab do original (nomes de clube/jogador de exemplo, datas, placares e posts
+de rede social) que no port vêm dos dados reais do jogo.
+
+## 19. Onda 11 — estado pós-IL2CPP: correção do heap, capturas e validação final (2026-12-05)
+
+Esta é a seção de fechamento do port: ela consolida o que a análise do
+IL2CPP mudou na lógica, o defeito de heap que derrubava a captura headless,
+o ajuste da ferramenta de captura e o resultado da validação final.
+
+### 19.1 O que o IL2CPP mudou na lógica do jogo
+
+O metadata do `libil2cpp.so` (v31, em claro) dá acesso a **113.552 métodos**;
+os que interessam ao port foram desassemblados e conferidos um a um
+(`analysis/il2cpp/fixes-applied.md`). Quatro pontos de lógica foram corrigidos
+para passarem a usar as fórmulas reais do original:
+
+| Sistema | Método real (RVA) | O que mudou no port |
+|---|---|---|
+| Idade | `Player::GetAge` (0x0106e274) | `playerAge()` usa ano corrente − ano de nascimento, com −1 antes do aniversário (`dayOfYear()`); a data corrente é a data real da próxima rodada (`calendar_[nextRound_].date`) e as idades são recalculadas por rodada (`Game::refreshAges`) |
+| Valor de mercado | `Player::GetGenericMarketValuation` (0x01075f34) + `FinanceController::GetAverageWageForValuations` (0x00f3bd9c) | `TransferMarket::valuation()` reescrito: base por faixas de rating/potencial/idade, multiplicador com teto 1,3, escala pela média salarial do clube e piso 5000 (antes 100.000 e valores ~200M+ para OVR 97–99; agora ~25–30M) |
+| Momentum de gols | `MatchEngine::GoalScored` (0x00ee5f88) | `EngineState::momentum` (0..5) com as faixas do original (dif. ≤4 → +2, ≤10 → +1, ≤15 → 0, >15 → zera), aplicado à qualidade da finalização |
+| IA de transferências e janelas | `TransferMarket::DailyUpdate` + janelas de verão/inverno | janela de inverno aberta no intervalo (`WindowPhase::WinterBreak`); a IA roda a cada rodada com a janela aberta (`Game::playNext` → `market_.simulateWindow(seed, 1)`), e não só na virada de temporada |
+
+Um quinto ponto ficou documentado como **não implementável com os dados
+disponíveis**: `Player::GetBestPosition` (0x01078120) calcula a melhor posição
+a partir de stats por posição guardados em runtime no objeto do jogador
+(`+0x38..+0x3e`, `+0x40`), que não existem no `PlayerBinary.csd`. O port
+mantém o byte `+18` (posição principal) como aproximação.
+
+### 19.2 Correção do `free(): invalid pointer` no caminho de screenshot
+
+Sintoma: a captura headless imprimia `[ui] captura tela=login arquivo=…` e
+abortava em seguida com `free(): invalid pointer`, de forma intermitente — o
+abort era do `glibc` detecting a corrupção de heap causada antes, não do
+caminho de screenshot em si.
+
+Diagnóstico com build instrumentado (`-fsanitize=address,undefined`):
+
+```
+ERROR: AddressSanitizer: heap-use-after-free
+    #0 fcm::ui::Font::render(...) src/ui/ui.cpp:234
+    #1 fcm::ui::Font::get(...)     src/ui/ui.cpp:170
+    #4 fcm::ui::drawTopBar(...)    src/ui/screen_shell.cpp:254
+  freed by thread T0 here:
+    #1 FT_Load_Glyph (libfreetype)
+    #2 fcm::ui::Font::render(...)  src/ui/ui.cpp:211
+```
+
+Causa raiz: `Font::render()` guardava **cópias de `FT_Bitmap`** num vetor e
+continuava chamando `FT_Load_Char` para o próximo caractere. O ponteiro
+`bitmap.buffer` pertence ao FreeType e é invalidado no carregamento seguinte
+(o `FT_Load_Glyph` libera o glifo anterior), de modo que a segunda metade do
+laço lia memória liberada — corrupção de heap que o `glibc` só detecta em uma
+chancela posterior do `malloc`.
+
+Correção (`src/ui/ui.cpp`): os pixels de cada glifo passam a ser **copiados
+para memória própria** no instante do carregamento (um `std::vector<unsigned
+char>` por glifo, com o `pitch` do FreeType respeitado), e o desenho usa essa
+cópia. Nenhum ponteiro para memória do FreeType sobrevive ao `FT_Load_Char`.
+
+Efeito colateral observável: antes da correção, três capturas da **mesma**
+tela (`login`) saíam com três hashes diferentes — os pixels lidos da memória
+liberada mudavam a cada execução. Depois da correção, as três saem com o
+mesmo hash (`6de656ba…`), idêntico ao da captura produced pelo script.
+
+### 19.2.1 Segundo defeito encontrado na varredura completa: ponteiro pendurado na tela de proposta
+
+A varredura ASan das 39 telas (uma execução instrumentada por tela) achou
+mais um heap-use-after-free, desta vez na tela de proposta de transferência:
+
+```
+ERROR: AddressSanitizer: heap-use-after-free
+    #0 fcm::ui::drawTransferOfferScreen(...) src/ui/screen_transfer_offer.cpp:158
+  freed by thread T0 here:
+    #7 offerPlayer                        src/ui/screen_transfer_offer.cpp:140
+```
+
+`offerPlayer()` devolvia `const fcm::MarketPlayer*` apontando para um vetor
+**local** (`available`), destruído no retorno da função; o ponteiro era lido
+logo depois, em `player->id`. Correção: a função passa a devolver o jogador
+**por valor** (`bool offerPlayer(UiContext&, fcm::MarketPlayer&)`), e a tela
+trabalha com uma cópia que pertence a ela. O vetor local continua existindo
+durante a busca, mas nada escapinga por ponteiro.
+
+Depois da correção, a tela `transfer-offer` também roda limpa sob
+ASan/UBSan — e o mesmo padrão de "ponteiro para vetor local" foi revisto nas
+outras telas que consomem `availablePlayers()`/`listedPlayers()`: em
+`screen_transfer_room.cpp` o range-for estende a vida do temporário e a
+cópia é feita dentro do laço, então não há pendura ali.
+
+
+### 19.3 Ajuste da ferramenta de captura
+
+`tools/capture_screens.sh` usava os nomes de arquivo do original
+(`analysis/ui/screens/*.json`) como ids de tela do port. Dois deles não
+existem em `screenFromId()`: `finances` (o port chama de `finance`) e
+`post-match-results` (o port chama de `post-match`). Como o id inválido era
+ignorado silenciosamente, **essas duas capturas mostravam a tela principal** em
+vez das telas pedidas. O script agora tem um mapa explícito nome-do-original →
+id-do-port, mantendo o nome de arquivo original (útil para comparação com as
+capturas do jogo real).
+
+### 19.4 Validação final
+
+| Verificação | Resultado |
+|---|---|
+| `make` (terminal) e `make fcm26-sdl` | compilam sem erros |
+| Captura headless (`tools/capture_screens.sh`) | **39/39 telas capturadas, 0 falhas, 39 imagens distintas** |
+| Mapeamento corrigido | `finances.bmp` = tela `finance`, `post-match-results.bmp` = tela `post-match` (md5 idêntico ao da captura direta, e diferente do `main.bmp`) |
+| ASan/UBSan nas telas SDL | build instrumentado executa o caminho de screenshot **sem heap-use-after-free, sem erro de UB e sem crash** nas 39 telas (varredura completa, uma execução por tela) |
+| Smoke do terminal | temporada completa, tabela, depósito, centro médico, save/load — exit 0 |
+| Paridade textual (`tools/check_ui_parity.py`) | **494/545 (90,6%)** |
+
+### 19.5 PairIP — resultado da análise
+
+A análise estática e a emulação com Unicorn da `libpairipcore.so`
+(`analysis/pairip-vm/notes.md`) fecharam a questão dos 20 blobs protegidos:
+
+- os blobs **não contêm conteúdo do jogo** — o conteúdo real está no
+  `extracted/assets/assets/bin/Data/datapack.unity3d` (321 MB), enquanto os 20
+  blobs somam 3,3 MB e ficam em `extracted/obfuscated-assets/assets/`;
+- não existe algoritmo de decifragem a reimplementar: a VM não decifra o
+  payload em bloco, ela **parseia e reloca** uma imagem de programa serializada
+  (15 campos/68 bytes relocados no blob `XZoxYiV4gvg6y4zF`);
+- o único DEX em claro (3720 B, Adler-32 e SHA-1 válidos) é um artefato de
+  licença/integridade do PairIP (stubs `UnityPlayerActivity$c…`,
+  `AssetPackExtractionService$c…` e o check ofuscado `VJO/RRFhCITist`);
+- conclusão: a pilha PairIP é **anti-tamper/licença**, e nenhum conteúdo do
+  jogo está bloqueado por ela — o port não depende de derrubar essa camada.
+
+### 19.6 O que continua aberto (e por quê)
+
+| Item | Situação |
+|---|---|
+| Posição "real" por estatísticas | **limitação de dados**: os stats por posição não existem no `PlayerBinary.csd` (ver 19.1) |
+| Datas exatas das janelas de transferência | os RVAs de `TransferMarket::*` estão deslocados nessa região do `libil2cpp.so`; o port usa o próprio `TransferCalendar` (verão na pré/pós-temporada, inverno no intervalo) |
+| Contas em nuvem, PlayFab e Google Play Billing | fora do escopo do port (sem serviços externos); o Depósito entrega os itens localmente |
+| Unity 3D, menus e animações do original | dependem de assets dentro dos blobs do PairIP; o port reconstrói a interface em SDL2 com sprites e fontes reais |
+| Áudio FMOD | `libfmod.so` não está nos splits; o port toca os 336 WAVs extraídos via SDL |
+
+Com esta seção, o port está completo no escopo definido: lógica de carreira
+fiel ao IL2CPP verificado, interface reconstruída com assets reais, captura
+headless estável das 39 telas e nenhum defeito de heap conhecido.
