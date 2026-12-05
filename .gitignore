@@ -47,3 +47,12 @@ venv/
 *.tmp
 *.bak
 .cache/
+
+# Project skills and local quality reports
+!/.agents/
+/.agents/*
+!/.agents/skills/
+/.agents/skills/*
+!/.agents/skills/fcm26-implement/
+!/.agents/skills/fcm26-review/
+/.quality/
