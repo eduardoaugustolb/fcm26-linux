@@ -10,6 +10,23 @@
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 
 namespace {
 
@@ -65,11 +82,6 @@ LoginLayout makeLayout(const SDL_Rect& area) {
     return layout;
 }
 
-void fillRect(UiContext& ctx, const SDL_Rect& rect, Color color) {
-    SDL_SetRenderDrawColor(ctx.renderer, color.r, color.g, color.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &rect);
-}
-
 void drawSprite(UiContext& ctx, const char* path, const LoginLayout& layout,
                 float x, float y, float w, float h) {
     if (ctx.spriteReady(path)) {
@@ -81,8 +93,13 @@ void drawCentered(UiContext& ctx, const LoginLayout& layout, const std::string& 
                   float centerX, float y, Color color, int size, bool bold = false) {
     const int width = ctx.textWidth(value, layout.font(size));
     const int x = layout.x(centerX) - width / 2;
-    if (bold) ctx.textBold(value, x, layout.y(y), color, layout.font(size));
+    if (bold) shellvis::drawTitle(ctx, value, x, layout.y(y), color, layout.font(size));
     else ctx.text(value, x, layout.y(y), color, layout.font(size));
+}
+
+void drawLeft(UiContext& ctx, const LoginLayout& layout, const std::string& value,
+              float x, float y, Color color, int size) {
+    ctx.text(value, layout.x(x), layout.y(y), color, layout.font(size));
 }
 
 std::vector<std::string> wrapParagraph(UiContext& ctx, const std::string& paragraph,
@@ -127,13 +144,30 @@ std::vector<std::string> wrapText(UiContext& ctx, const std::string& text,
 void drawLoginScreen(UiContext& ctx, const SDL_Rect& area) {
     const LoginLayout layout = makeLayout(area);
 
-    fillRect(ctx, area, kBackground);
+    shellvis::drawBackground(ctx, area);
     drawSprite(ctx, "sprites/WhiteCard_Transparent70_.png", layout,
                0.0f, 0.0f, kLogicalWidth, kLogicalHeight);
+    const SDL_Rect veil = layout.rect(0.0f, 0.0f, kLogicalWidth, kLogicalHeight);
+    SDL_SetRenderDrawColor(ctx.renderer, 10, 14, 22, 150);
+    SDL_RenderFillRect(ctx.renderer, &veil);
 
     // "Logo": RectTransform observado no topo da tela.
     drawSprite(ctx, "sprites/FCM26logo.png", layout,
                0.0f, 85.75488f, kLogicalWidth, 121.0f);
+
+    // Rótulos de benefícios observados em "Login Screen/No VIP/Ticks".
+    constexpr Color kBenefitColor{232, 236, 255};
+    drawSprite(ctx, "sprites/tick.png", layout, 30.0f, 430.0f, 22.0f, 22.0f);
+    drawLeft(ctx, layout, "EDIT GAME DATA", 60.0f, 436.0f, kBenefitColor, 13);
+    drawSprite(ctx, "sprites/tick.png", layout, 30.0f, 458.0f, 22.0f, 22.0f);
+    drawLeft(ctx, layout, "HIGHER WAGES", 60.0f, 464.0f, kBenefitColor, 13);
+
+    // "ErrorMsg" do prefab: estado de falha do login local, exibido em vermelho.
+    constexpr Color kLoginFailedColor{255, 40, 40};
+    const bool loginFailed = ctx.game == nullptr || ctx.game->clubs().empty();
+    if (loginFailed) {
+        drawCentered(ctx, layout, "Login Failed", 262.0f, 492.0f, kLoginFailedColor, 24);
+    }
 
     // Texto legal observado em "Login Screen/Image (1)/Text (1)".
     Color legalColor{kTextDim};
@@ -156,11 +190,7 @@ void drawLoginScreen(UiContext& ctx, const SDL_Rect& area) {
     // O slot ativo original ("Button - Skip"/"Continue") recebe a entrada local.
     // O prefab externo de login e o painel de compra VIP não são portados.
     const SDL_Rect continueRect = layout.rect(10.0f, 1036.0f, 504.0f, 100.0f);
-    ctx.button(continueRect, "", false);
-    drawSprite(ctx, "sprites/Square.png", layout,
-               10.0f, 1036.0f, 504.0f, 100.0f);
-    drawCentered(ctx, layout, "CONTINUE AS GUEST", 262.0f, 1066.0f,
-                 Color{0, 0, 0}, 32, true);
+    shellvis::drawButton(ctx, continueRect, "CONTINUE AS GUEST", shellvis::isHovered(continueRect));
 
     UiButton button;
     button.rect = continueRect;

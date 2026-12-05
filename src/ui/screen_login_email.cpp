@@ -8,6 +8,23 @@
 #include <string>
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -45,14 +62,14 @@ public:
 
     void textBold(UiContext& ctx, const std::string& value, int x, int y, Color color,
                   int size) const {
-        ctx.textBold(value, this->x(x), this->y(y), color, font(size));
+        shellvis::drawTitle(ctx, value, this->x(x), this->y(y), color, font(size));
     }
 
     void textCenter(UiContext& ctx, const std::string& value, int centerX, int y, Color color,
                     int size, bool bold = false) const {
         const int textX = this->x(centerX) - ctx.textWidth(value, font(size)) / 2;
         if (bold) {
-            ctx.textBold(value, textX, this->y(y), color, font(size));
+            shellvis::drawTitle(ctx, value, textX, this->y(y), color, font(size));
         } else {
             ctx.text(value, textX, this->y(y), color, font(size));
         }
@@ -67,13 +84,6 @@ private:
     int originX_{};
     int originY_{};
 };
-
-void fillRect(UiContext& ctx, const ReferenceCanvas& canvas, int x, int y, int w, int h,
-              Color color) {
-    const SDL_Rect rect = canvas.rect(x, y, w, h);
-    SDL_SetRenderDrawColor(ctx.renderer, color.r, color.g, color.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &rect);
-}
 
 bool hovered(const SDL_Rect& rect) {
     int mouseX = 0;
@@ -108,11 +118,12 @@ void drawInputField(UiContext& ctx, const ReferenceCanvas& canvas, int y,
 void drawLoginEmailScreen(UiContext& ctx, const SDL_Rect& area) {
     const ReferenceCanvas canvas(area);
 
-    fillRect(ctx, canvas, 0, 0, kLogicalWidth, kLogicalHeight, kCard);
+    shellvis::drawBackground(ctx, area);
+    canvas.sprite(ctx, "sprites/WhiteCard_Transparent70_.png", 0, 0, kLogicalWidth, kLogicalHeight);
     canvas.sprite(ctx, "sprites/FCM26logo.png", 22, 92, 480, 120);
 
     // Faixa do titulo e texto auxiliar observados no prefab.
-    fillRect(ctx, canvas, 0, 226, kLogicalWidth, 59, kHeaderTint);
+    shellvis::drawHeaderBand(ctx, canvas.rect(0, 226, kLogicalWidth, 59));
     canvas.textCenter(ctx, "LOG IN TO FCM VIP ACCOUNT", 262, 247, kText, 24, true);
     canvas.textCenter(ctx, "Enter Your Email Address And Password", 262, 312, kText, 20);
 
@@ -121,20 +132,19 @@ void drawLoginEmailScreen(UiContext& ctx, const SDL_Rect& area) {
     drawInputField(ctx, canvas, 499, "Password");
 
     const SDL_Rect logInRect = canvas.rect(22, 644, 480, 80);
-    canvas.sprite(ctx, "sprites/Square_3_.png", 22, 644, 480, 80);
-    canvas.textCenter(ctx, "LOG IN", 262, 671, kText, 26, true);
+    shellvis::drawBlueButton(ctx, logInRect, "LOG IN", shellvis::isHovered(logInRect));
     addButton(ctx, logInRect, "LOG IN", "tab", "create-account");
 
     const SDL_Rect resetRect = canvas.rect(22, 754, 480, 80);
-    canvas.sprite(ctx, "sprites/Square_3_.png", 22, 754, 480, 80);
-    canvas.textCenter(ctx, "RESET PASSWORD", 262, 781, kText, 26, true);
+    shellvis::drawBlueButton(ctx, resetRect, "RESET PASSWORD", shellvis::isHovered(resetRect));
     addButton(ctx, resetRect, "RESET PASSWORD", "login-email-reset-password", "");
 
     canvas.textCenter(ctx, "Login Failed", 262, 934, kErrorRed, 28);
 
     const SDL_Rect backRect = canvas.rect(10, 1011, 504, 90);
     canvas.sprite(ctx, "sprites/Square.png", 10, 1011, 504, 90);
-    canvas.textCenter(ctx, "BACK", 262, 1043, kBackText, 26, true);
+    canvas.sprite(ctx, "sprites/backarrow-normal.png", 44, 1028, 40, 40);
+    canvas.textCenter(ctx, "BACK", 282, 1043, kBackText, 26, true);
     addButton(ctx, backRect, "BACK", "tab", "login");
 }
 

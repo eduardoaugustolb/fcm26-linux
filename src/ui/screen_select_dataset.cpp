@@ -2,12 +2,31 @@
 
 #include <algorithm>
 #include <cmath>
+#include <sstream>
 #include <string>
 #include <unordered_map>
+#include <vector>
 
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 
 namespace {
 
@@ -53,13 +72,6 @@ LogicalLayout makeLayout(const SDL_Rect& area) {
     return layout;
 }
 
-void fillRect(UiContext& ctx, const LogicalLayout& layout, float x, float y, float w, float h,
-              Color color) {
-    const SDL_Rect rect = layout.rect(x, y, w, h);
-    SDL_SetRenderDrawColor(ctx.renderer, color.r, color.g, color.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &rect);
-}
-
 void drawSprite(UiContext& ctx, const char* path, const LogicalLayout& layout,
                 float x, float y, float w, float h) {
     if (ctx.spriteReady(path)) {
@@ -69,10 +81,11 @@ void drawSprite(UiContext& ctx, const char* path, const LogicalLayout& layout,
 
 void drawCentered(UiContext& ctx, const LogicalLayout& layout, const std::string& value,
                   float centerX, float y, Color color, int size, bool bold = false) {
-    const int width = ctx.textWidth(value, layout.font(size));
+    const int width = bold ? shellvis::titleWidth(ctx, value, layout.font(size))
+                            : ctx.textWidth(value, layout.font(size));
     const int x = layout.x(centerX) - width / 2;
     if (bold) {
-        ctx.textBold(value, x, layout.y(y), color, layout.font(size));
+        shellvis::drawTitle(ctx, value, x, layout.y(y), color, layout.font(size));
     } else {
         ctx.text(value, x, layout.y(y), color, layout.font(size));
     }
@@ -86,6 +99,43 @@ UiButton makeButton(const SDL_Rect& rect, const std::string& label, const std::s
     button.action = action;
     button.argument = argument;
     return button;
+}
+
+std::vector<std::string> wrapParagraph(UiContext& ctx, const std::string& paragraph,
+                                       int maxWidth, int fontSize) {
+    std::vector<std::string> lines;
+    std::istringstream words(paragraph);
+    std::string word;
+    std::string line;
+
+    while (words >> word) {
+        const std::string candidate = line.empty() ? word : line + " " + word;
+        if (!line.empty() && ctx.textWidth(candidate, fontSize) > maxWidth) {
+            lines.push_back(line);
+            line = word;
+        } else {
+            line = candidate;
+        }
+    }
+    if (!line.empty()) lines.push_back(line);
+    return lines;
+}
+
+std::vector<std::string> wrapText(UiContext& ctx, const std::string& text,
+                                  int maxWidth, int fontSize) {
+    std::vector<std::string> lines;
+    std::istringstream paragraphs(text);
+    std::string paragraph;
+
+    while (std::getline(paragraphs, paragraph)) {
+        if (paragraph.find_first_not_of(" \t") == std::string::npos) {
+            lines.emplace_back();
+            continue;
+        }
+        const auto wrapped = wrapParagraph(ctx, paragraph, maxWidth, fontSize);
+        lines.insert(lines.end(), wrapped.begin(), wrapped.end());
+    }
+    return lines;
 }
 
 struct DatasetCounts {
@@ -127,8 +177,8 @@ void drawDatasetCard(UiContext& ctx, const LogicalLayout& layout, const SDL_Rect
                  kLogicalWidth / 2.0f, logicalRect.y + 108, kSpecWhite, 18);
 
     if (active) {
-        drawSprite(ctx, "sprites/tick.png", layout, logicalRect.x + logicalRect.w - 36,
-                   logicalRect.y + 8, 28, 28);
+        drawSprite(ctx, "sprites/tick.png", layout, logicalRect.x + logicalRect.w - 40,
+                   logicalRect.y + 10, 32, 32);
     }
 
     const SDL_Rect buttonRect = layout.rect(logicalRect.x, logicalRect.y, logicalRect.w,
@@ -144,7 +194,22 @@ void drawSelectDatasetScreen(UiContext& ctx, const SDL_Rect& area) {
     const DatasetCounts first = loadCounts(game, fcm::DataSetChoice::First);
     const DatasetCounts second = loadCounts(game, fcm::DataSetChoice::Second);
 
-    fillRect(ctx, layout, 0, 0, kLogicalWidth, kLogicalHeight, kSpecBlack);
+    shellvis::drawBackground(ctx, area);
+
+    // Aviso observado em "SelectDataSetPanel/WHITE  INFO BAR/Image/Text (1)".
+    const std::string restartWarning =
+        "Starting a new game will reset any reputation and coins you have.\n  \n"
+        "If you wish to keep these, then load your game save and use the restart option";
+    const int warningFont = layout.font(18);
+    const auto warningLines = wrapText(ctx, restartWarning, layout.length(484), warningFont);
+    int warningY = 296;
+    for (const std::string& line : warningLines) {
+        if (!line.empty()) {
+            drawCentered(ctx, layout, line, kLogicalWidth / 2.0f,
+                         static_cast<float>(warningY), kSpecWhite, 18);
+        }
+        warningY += layout.length(22);
+    }
 
     // Duas opções ocupam 440 x 147, centradas como no prefab observado.
     drawDatasetCard(ctx, layout, SDL_Rect{42, 406, 440, 147}, "LAUNCH DATA", "31/12/2025", first,
@@ -161,12 +226,12 @@ void drawSelectDatasetScreen(UiContext& ctx, const SDL_Rect& area) {
                  kLogicalWidth / 2.0f, 790, kSpecWhite, 18);
 
     const SDL_Rect continueRect = layout.rect(142, 855, 240, 74);
-    ctx.button(continueRect, "CONTINUE", false);
-    drawCentered(ctx, layout, "CONTINUE", kLogicalWidth / 2.0f, 870, kSpecWhite, 30, true);
+    shellvis::drawButton(ctx, continueRect, "CONTINUE", shellvis::isHovered(continueRect));
     ctx.addButton(makeButton(continueRect, "CONTINUE", "tab", "main"));
 
     const SDL_Rect backRect = layout.rect(12, 1003, 500, 105);
     drawSprite(ctx, "sprites/Square.png", layout, 12, 1003, 500, 105);
+    drawSprite(ctx, "sprites/backarrow-normal.png", layout, 60, 1020, 52, 52);
     drawCentered(ctx, layout, "Back", kLogicalWidth / 2.0f, 1035, kSpecBlack, 36, true);
     ctx.addButton(makeButton(backRect, "Back", "tab", "main"));
 }
