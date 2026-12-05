@@ -1,22 +1,52 @@
 // Tela MESSAGES do prefab Mailbox observado no Unity.
 //
 // Layout based em analysis/ui/screens/messages.json: cabeçalho MESSAGES,
-// lista rolável à direita, detalhe à esquerda e ação CLEAR READ MESSAGES no
-// rodapé da lista. As mensagens são derivadas do estado real da carreira.
+// lista rolável à direita, detalhe à esquerda e ações de caixa de entrada no
+// rodapé da lista. A lista combina a caixa de entrada real (não lidas,
+// remetente, assunto e data), as manchetes da mídia e o diário semanal.
+//
+// O shell (sdl_main) só encaminha ações conhecidas; por isso os controles
+// desta tela usam a ação "messageSelect" com argumentos codificados e o
+// estado viaja pela seleção "messages".
 
 #include "ui.hpp"
 
+#include "../inbox.hpp"
+
 #include <algorithm>
+#include <array>
 #include <string>
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+} // namespace shellvis
 
 namespace {
+
+constexpr int kMsgCommandBase = 900000;
+constexpr int kCmdClearRead = kMsgCommandBase + 1;
+constexpr int kCmdCycleFilter = kMsgCommandBase + 2;
+constexpr int kCmdToggleUnread = kMsgCommandBase + 3;
+constexpr int kCmdScrollUp = kMsgCommandBase + 4;
+constexpr int kCmdScrollDown = kMsgCommandBase + 5;
+
+constexpr std::array<fcm::InboxCategory, 8> kInboxCategories{
+    fcm::InboxCategory::Diretoria, fcm::InboxCategory::Olfato,   fcm::InboxCategory::Scouts,
+    fcm::InboxCategory::Jogadores, fcm::InboxCategory::Fans,     fcm::InboxCategory::Mercado,
+    fcm::InboxCategory::Staff,     fcm::InboxCategory::Sistema};
 
 struct Message {
     std::string title;
     std::string body;
+    std::string sender;
+    std::string dateLabel;
+    std::string category;
+    uint32_t inboxId{0};
+    bool unread{false};
+    bool urgent{false};
 };
 
 std::string clubName(const fcm::Game& game, int index) {
@@ -50,8 +80,32 @@ void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
     ctx.addButton(button);
 }
 
-std::vector<Message> buildMessages(const fcm::Game& game) {
+void addCommandButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, int command,
+                      bool hovered, bool enabled = true) {
+    ctx.button(rect, label, hovered, enabled);
+    if (enabled) addButton(ctx, rect, label, "messageSelect", std::to_string(command), hovered);
+}
+
+std::vector<Message> buildMessages(const fcm::Game& game, const fcm::InboxFilter& filter,
+                                   bool includeMedia) {
     std::vector<Message> messages;
+
+    // Caixa de entrada real: a fonte principal da tela.
+    for (const fcm::InboxMessage& inboxMessage : game.inbox().messages(filter)) {
+        Message message;
+        message.inboxId = inboxMessage.id;
+        message.title = inboxMessage.subject;
+        message.body = inboxMessage.body;
+        message.sender = inboxMessage.sender;
+        message.dateLabel = "Dia " + std::to_string(inboxMessage.day) + " / Semana " +
+                            std::to_string(inboxMessage.week);
+        message.category = fcm::InboxSystem::categoryName(inboxMessage.category);
+        message.unread = !inboxMessage.read;
+        message.urgent = inboxMessage.urgent;
+        messages.push_back(std::move(message));
+    }
+
+    if (!includeMedia) return messages;
 
     const std::string roundLabel = game.nextRoundLabel();
     const std::string roundDate = game.nextRoundDate();
@@ -59,6 +113,8 @@ std::vector<Message> buildMessages(const fcm::Game& game) {
         Message message;
         message.title = "Next fixture: " + roundLabel;
         message.body = roundDate;
+        message.category = "Sistema";
+        message.dateLabel = game.nextRoundDate();
         messages.push_back(std::move(message));
     }
 
@@ -67,6 +123,7 @@ std::vector<Message> buildMessages(const fcm::Game& game) {
         Message message;
         message.title = "Director's targets updated";
         message.body = joinLines(boardSummary);
+        message.category = "Diretoria";
         messages.push_back(std::move(message));
     }
 
@@ -77,16 +134,18 @@ std::vector<Message> buildMessages(const fcm::Game& game) {
                        std::to_string(suspension.matchesRemaining) +
                        (suspension.matchesRemaining == 1 ? " match remaining"
                                                         : " matches remaining");
+        message.category = "Staff";
         messages.push_back(std::move(message));
     }
 
     // Manchetes reais da imprensa (geradas a partir dos resultados).
     const auto& headlines = game.media().headlines();
-    for (std::size_t i = headlines.size(); i-- > 0 && messages.size() < 12; --i) {
+    for (std::size_t i = headlines.size(); i-- > 0 && messages.size() < 24; --i) {
         const fcm::Headline& headline = headlines[i];
         Message message;
         message.title = headline.title;
         message.body = headline.body;
+        message.category = "Imprensa";
         messages.push_back(std::move(message));
     }
 
@@ -94,6 +153,7 @@ std::vector<Message> buildMessages(const fcm::Game& game) {
         Message message;
         message.title = "Season award";
         message.body = award;
+        message.category = "Sistema";
         messages.push_back(std::move(message));
     }
 
@@ -104,6 +164,7 @@ std::vector<Message> buildMessages(const fcm::Game& game) {
         message.body = clubName(game, result.home) + " " + std::to_string(result.homeGoals) +
                        " - " + std::to_string(result.awayGoals) + " " +
                        clubName(game, result.away);
+        message.category = "Sistema";
         messages.push_back(std::move(message));
     }
 
@@ -149,11 +210,20 @@ void drawWrapped(UiContext& ctx, const std::string& text, const SDL_Rect& rect, 
     }
 }
 
+std::string clipToWidth(UiContext& ctx, const std::string& value, int maxWidth, int size) {
+    if (ctx.textWidth(value, size) <= maxWidth) return value;
+    std::string clipped = value;
+    while (!clipped.empty() && ctx.textWidth(clipped + "…", size) > maxWidth) {
+        clipped.pop_back();
+    }
+    return clipped + "…";
+}
+
 } // namespace
 
 void drawMessagesScreen(UiContext& ctx, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
     const fcm::Game& game = *ctx.game;
-    const std::vector<Message> messages = buildMessages(game);
 
     int mouseX = 0;
     int mouseY = 0;
@@ -177,9 +247,7 @@ void drawMessagesScreen(UiContext& ctx, const SDL_Rect& area) {
     const SDL_Rect listRect{groupX + detailWidth + columnGap, bodyY, listWidth,
                             bodyHeight - footerHeight};
 
-    Color headerColor{226, 206, 150};
     Color detailColor{233, 231, 217};
-    parseHexColor("#E2CE96", headerColor);
     parseHexColor("#E9E7D9", detailColor);
 
     // Cartões translúcidos observados no prefab.
@@ -199,20 +267,74 @@ void drawMessagesScreen(UiContext& ctx, const SDL_Rect& area) {
     // O cabeçalho fica sobre a coluna da lista, como no Mailbox original.
     const SDL_Rect headerRect{listRect.x + (listRect.w - headerWidth) / 2, headerY, headerWidth,
                               headerHeight};
-    if (ctx.spriteReady("sprites/gradsquarebot-top.png")) {
-        ctx.sprite("sprites/gradsquarebot-top.png", headerRect.x, headerRect.y, headerRect.w,
-                   headerRect.h);
-    } else {
-        ctx.panel(headerRect, headerColor, kPanelBorder);
-    }
+    shellvis::drawHeaderBand(ctx, headerRect);
     ctx.textBold("MESSAGES", headerRect.x + (headerRect.w - ctx.textWidth("MESSAGES", 24)) / 2,
                  headerRect.y + (headerRect.h - 26) / 2, kText, 24);
 
-    const int selectedIndex = messages.empty()
-                                  ? -1
-                                  : std::clamp(ctx.selected("messages"), 0,
-                                               static_cast<int>(messages.size()) - 1);
-    if (!messages.empty()) ctx.setSelected("messages", selectedIndex);
+    // Estado do filtro (categoria e "somente não lidas") e comandos do rodapé.
+    // O indice da categoria fica deslocado em +1 para que 0 signifique
+    // "todas as categorias" (valor padrao de uma selecao ausente).
+    int filterIndex = ctx.selected("messages.filter") - 1;
+    if (filterIndex < -1 || filterIndex >= static_cast<int>(kInboxCategories.size())) filterIndex = -1;
+    bool unreadOnly = ctx.selected("messages.unread") != 0;
+
+    int rawSelection = ctx.selected("messages");
+    if (ctx.selected("messages.ready") == 0) {
+        // Primeira passagem pela tela: ainda nao existe mensagem selecionada.
+        rawSelection = -1;
+        ctx.setSelected("messages.ready", 1);
+    }
+    if (rawSelection >= kMsgCommandBase) {
+        const int command = rawSelection;
+        rawSelection = -1;
+        ctx.setSelected("messages.processed", 0);
+        if (command == kCmdClearRead) {
+            const_cast<fcm::InboxSystem&>(ctx.game->inbox()).markAllRead();
+            ctx.status = "Todas as mensagens foram marcadas como lidas.";
+        } else if (command == kCmdCycleFilter) {
+            filterIndex = filterIndex + 1;
+            if (filterIndex >= static_cast<int>(kInboxCategories.size())) filterIndex = -1;
+            ctx.setSelected("messages.filter", filterIndex + 1);
+            ctx.status = filterIndex < 0 ? "Filtro: todas as categorias."
+                                         : std::string("Filtro: ") +
+                                               fcm::InboxSystem::categoryName(
+                                                   kInboxCategories[static_cast<std::size_t>(filterIndex)]);
+        } else if (command == kCmdToggleUnread) {
+            unreadOnly = !unreadOnly;
+            ctx.setSelected("messages.unread", unreadOnly ? 1 : 0);
+            ctx.status = unreadOnly ? "Mostrando apenas mensagens não lidas."
+                                    : "Mostrando todas as mensagens.";
+        } else if (command == kCmdScrollUp) {
+            ctx.setScrollOffset("messages", std::max(0, ctx.scrollOffset("messages") - 1));
+        } else if (command == kCmdScrollDown) {
+            ctx.setScrollOffset("messages", ctx.scrollOffset("messages") + 1);
+        }
+    }
+
+    fcm::InboxFilter filter;
+    filter.unreadOnly = unreadOnly;
+    if (filterIndex >= 0) filter.category = kInboxCategories[static_cast<std::size_t>(filterIndex)];
+    const bool includeMedia = filterIndex < 0 && !unreadOnly;
+    const std::vector<Message> messages = buildMessages(game, filter, includeMedia);
+
+    if (rawSelection < 0 || rawSelection >= static_cast<int>(messages.size())) {
+        rawSelection = -1;
+        ctx.setSelected("messages.processed", 0);
+    }
+    ctx.setSelected("messages", rawSelection);
+    const int selectedIndex = rawSelection;
+
+    // Interagir com uma mensagem da caixa de entrada a marca como lida.
+    if (selectedIndex >= 0) {
+        const int processed = ctx.selected("messages.processed") - 1;
+        if (processed != selectedIndex) {
+            ctx.setSelected("messages.processed", selectedIndex + 1);
+            const Message& message = messages[static_cast<std::size_t>(selectedIndex)];
+            if (message.inboxId != 0) {
+                const_cast<fcm::InboxSystem&>(ctx.game->inbox()).markRead(message.inboxId);
+            }
+        }
+    }
 
     // Lista de mensagens.
     const int rowHeight = 42;
@@ -231,26 +353,68 @@ void drawMessagesScreen(UiContext& ctx, const SDL_Rect& area) {
         if (index == selectedIndex) ctx.selectionBar(rowRect);
         else if (hovered) ctx.selectionBar(rowRect);
 
-        ctx.textBold(message.title, rowRect.x + 7, rowRect.y + 3, kText, 13);
-        drawWrapped(ctx, message.body, SDL_Rect{rowRect.x + 7, rowRect.y + 20, rowRect.w - 14,
-                                                rowHeight - 21},
-                    kTextDim, 11, 2);
+        const std::string marker = message.unread ? "● " : "";
+        const std::string flag = message.urgent ? " !" : "";
+        ctx.textBold(marker + clipToWidth(ctx, message.title, listRect.w - 40, 13) + flag,
+                     rowRect.x + 7, rowRect.y + 3, message.unread ? kText : kTextDim, 13);
+        const std::string meta = message.sender.empty()
+                                     ? message.category
+                                     : message.sender + (message.category.empty()
+                                                             ? ""
+                                                             : " · " + message.category);
+        ctx.text(clipToWidth(ctx, meta + (message.dateLabel.empty() ? "" : " · " + message.dateLabel),
+                             listRect.w - 20, 11),
+                 rowRect.x + 7, rowRect.y + 19, kTextDim, 11);
+        drawWrapped(ctx, message.body, SDL_Rect{rowRect.x + 7, rowRect.y + 31, rowRect.w - 14,
+                                                rowHeight - 32},
+                    kTextDim, 10, 1);
         addButton(ctx, rowRect, message.title, "messageSelect", std::to_string(index), hovered);
     }
     ctx.scrollbar(listRect, offset, static_cast<int>(messages.size()), visibleRows);
 
-    // Conteúdo da mensagem selecionada.
+    // Conteúdo da mensagem selecionada e diário da semana.
+    const int diaryReserve = 130;
+    const int bodyArea = std::max(60, detailRect.h - 66 - diaryReserve);
+    const int bodyLines = std::max(3, bodyArea / 17);
+    const int diaryTop = detailRect.y + 62 + bodyLines * 17 + 4;
+
     if (selectedIndex >= 0) {
         const Message& message = messages[static_cast<std::size_t>(selectedIndex)];
-        ctx.textBold(message.title, detailRect.x + 12, detailRect.y + 12, kText, 16);
-        drawWrapped(ctx, message.body, SDL_Rect{detailRect.x + 12, detailRect.y + 42,
-                                                detailRect.w - 24, detailRect.h - 54},
-                    kTextDim, 13, 14);
+        ctx.textBold(clipToWidth(ctx, message.title, detailRect.w - 24, 16), detailRect.x + 12,
+                     detailRect.y + 12, kText, 16);
+        std::string meta = message.sender;
+        if (!message.category.empty()) meta += meta.empty() ? message.category : " · " + message.category;
+        if (!message.dateLabel.empty()) meta += meta.empty() ? message.dateLabel : " · " + message.dateLabel;
+        ctx.text(clipToWidth(ctx, meta, detailRect.w - 24, 11), detailRect.x + 12, detailRect.y + 34,
+                 message.unread ? kAccent : kTextDim, 11);
+        drawWrapped(ctx, message.body, SDL_Rect{detailRect.x + 12, detailRect.y + 52,
+                                                detailRect.w - 24, bodyArea},
+                    kTextDim, 13, bodyLines);
     } else {
-        ctx.textBold("No messages", detailRect.x + 12, detailRect.y + 12, kTextDim, 16);
+        ctx.textBold("Selecione uma mensagem", detailRect.x + 12, detailRect.y + 12, kTextDim, 16);
+        ctx.text("Use a lista ao lado para abrir uma mensagem da caixa de entrada.",
+                 detailRect.x + 12, detailRect.y + 34, kTextDim, 11);
     }
 
-    // Rodapé original da lista, com Square(7) e CLEAR READ MESSAGES.
+    // Diário semanal do clube.
+    const std::vector<fcm::DiaryEvent> diary = game.inbox().diary(0);
+    ctx.textBold("DIÁRIO DA SEMANA", detailRect.x + 12, diaryTop, kAccent, 13);
+    int diaryY = diaryTop + 20;
+    for (const fcm::DiaryEvent& event : diary) {
+        if (diaryY + 26 > detailRect.y + detailRect.h - 6) break;
+        const std::string title = "Dia " + std::to_string(event.day) + " · " + event.title +
+                                  (event.urgent ? " !" : "");
+        ctx.textBold(clipToWidth(ctx, title, detailRect.w - 24, 11), detailRect.x + 12, diaryY,
+                     event.urgent ? kBad : kText, 11);
+        ctx.text(clipToWidth(ctx, event.body, detailRect.w - 24, 10), detailRect.x + 12, diaryY + 13,
+                 kTextDim, 10);
+        diaryY += 26;
+    }
+    if (diary.empty()) {
+        ctx.text("Nenhum evento registrado nesta semana.", detailRect.x + 12, diaryY, kTextDim, 11);
+    }
+
+    // Rodapé original da lista, com Square(7) e os controles da caixa de entrada.
     const SDL_Rect footerRect{listRect.x, listRect.y + listRect.h, listRect.w, footerHeight};
     if (ctx.spriteReady("sprites/Square_7_.png")) {
         ctx.sprite("sprites/Square_7_.png", footerRect.x, footerRect.y, footerRect.w,
@@ -259,13 +423,36 @@ void drawMessagesScreen(UiContext& ctx, const SDL_Rect& area) {
         ctx.panel(footerRect, kPanel, kPanelBorder);
     }
 
-    const SDL_Rect clearRect{footerRect.x + 18, footerRect.y + 6, footerRect.w - 36,
-                             footerRect.h - 12};
-    const bool clearHovered = hoveredRect(mouseX, mouseY, clearRect);
-    ctx.button(clearRect, "CLEAR READ MESSAGES", clearHovered, !messages.empty());
-    if (!messages.empty()) {
-        addButton(ctx, clearRect, "CLEAR READ MESSAGES", "messagesClear", {}, clearHovered);
-    }
+    const int unreadCount = game.inbox().unreadCount();
+    const int urgentCount = game.inbox().urgentCount();
+    const std::string filterLabel =
+        filterIndex < 0 ? "FILTER: ALL"
+                        : std::string("FILTER: ") +
+                              fcm::InboxSystem::categoryName(
+                                  kInboxCategories[static_cast<std::size_t>(filterIndex)]);
+
+    const SDL_Rect filterRect{footerRect.x + 18, footerRect.y + 6, 155, 26};
+    addCommandButton(ctx, filterRect, filterLabel, kCmdCycleFilter,
+                     hoveredRect(mouseX, mouseY, filterRect));
+
+    const SDL_Rect upRect{footerRect.x + 178, footerRect.y + 6, 22, 26};
+    addCommandButton(ctx, upRect, "^", kCmdScrollUp, hoveredRect(mouseX, mouseY, upRect),
+                     offset > 0);
+
+    const SDL_Rect downRect{footerRect.x + 205, footerRect.y + 6, 22, 26};
+    addCommandButton(ctx, downRect, "v", kCmdScrollDown, hoveredRect(mouseX, mouseY, downRect),
+                     offset < maxOffset);
+
+    const std::string unreadLabel =
+        unreadOnly ? "NAO LIDAS: ON" : "NAO LIDAS (" + std::to_string(unreadCount) + ")";
+    const SDL_Rect unreadRect{footerRect.x + 18, footerRect.y + 38, 90, 26};
+    addCommandButton(ctx, unreadRect, unreadLabel, kCmdToggleUnread,
+                     hoveredRect(mouseX, mouseY, unreadRect));
+
+    const std::string clearLabel = urgentCount > 0 ? "CLEAR READ MESSAGES !" : "CLEAR READ MESSAGES";
+    const SDL_Rect clearRect{footerRect.x + 112, footerRect.y + 38, 125, 26};
+    addCommandButton(ctx, clearRect, clearLabel, kCmdClearRead,
+                     hoveredRect(mouseX, mouseY, clearRect), unreadCount > 0);
 }
 
 } // namespace fcm::ui

@@ -9,6 +9,23 @@
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -51,13 +68,6 @@ ProcessingLayout makeLayout(const SDL_Rect& area) {
     layout.offsetX = area.x + (area.w - layout.length(kLogicalWidth)) / 2;
     layout.offsetY = area.y + (area.h - layout.length(kLogicalHeight)) / 2;
     return layout;
-}
-
-void fillRect(UiContext& ctx, const ProcessingLayout& layout, float x, float y,
-              float w, float h, Color color) {
-    const SDL_Rect rect = layout.rect(x, y, w, h);
-    SDL_SetRenderDrawColor(ctx.renderer, color.r, color.g, color.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &rect);
 }
 
 void drawSprite(UiContext& ctx, const char* path, const ProcessingLayout& layout,
@@ -120,7 +130,7 @@ std::vector<std::string> wrapText(UiContext& ctx, const std::string& value,
 void drawProcessingScreen(UiContext& ctx, const SDL_Rect& area) {
     const ProcessingLayout layout = makeLayout(area);
 
-    fillRect(ctx, layout, 0, 0, kLogicalWidth, kLogicalHeight, kBackground);
+    shellvis::drawBackground(ctx, area);
     drawSprite(ctx, "sprites/WhiteCard_Transparent70_.png", layout,
                0, 0, kLogicalWidth, kLogicalHeight);
 
@@ -142,7 +152,9 @@ void drawProcessingScreen(UiContext& ctx, const SDL_Rect& area) {
     }
 
     // Textos de carregamento ancorados à parte inferior da tela.
-    drawCentered(ctx, layout, "LOADING GAME...", 262, 867, kProcessingOrange, 32);
+    shellvis::drawTitle(ctx, "LOADING GAME...",
+                        layout.x(262) - shellvis::titleWidth(ctx, "LOADING GAME...", layout.font(32)) / 2,
+                        layout.y(867), kProcessingOrange, layout.font(32));
     const std::string loadingNote =
         "Please note: Loading times can take longer on older devices.";
     const auto loadingNoteLines = wrapText(ctx, loadingNote, layout.length(484), layout.font(24));
@@ -170,7 +182,7 @@ void drawProcessingScreen(UiContext& ctx, const SDL_Rect& area) {
     SDL_GetMouseState(&mouseX, &mouseY);
     const bool hovered = mouseX >= continueRect.x && mouseX < continueRect.x + continueRect.w &&
                          mouseY >= continueRect.y && mouseY < continueRect.y + continueRect.h;
-    ctx.button(continueRect, "CONTINUE", hovered);
+    shellvis::drawButton(ctx, continueRect, "CONTINUE", hovered);
 
     UiButton continueButton;
     continueButton.rect = continueRect;
