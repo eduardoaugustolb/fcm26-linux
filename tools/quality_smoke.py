@@ -69,7 +69,7 @@ def capture(run, name, expected, **overrides):
     command = [str(ROOT / "fcm26-sdl"), str(run / "data")]
     environment = {key: value for key, value in os.environ.items() if not key.startswith("FCM26_")}
     environment.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", SDL_RENDER_DRIVER="software",
-                       LC_ALL="C.UTF-8", TZ="UTC", FCM26_SCREENSHOT=str(destination), **overrides)
+                       LC_ALL="C.UTF-8", TZ="UTC", XDG_DATA_HOME=str(run / "preferences"), FCM26_SCREENSHOT=str(destination), **overrides)
     start = monotonic()
     result = {"case": name, "route": expected, "command": command, "inputs": overrides,
               "log": log.name, "state": "falhou"}
@@ -94,19 +94,45 @@ def main():
     data = run / "data"
     data.mkdir()
     fixture(data)
-    results = [capture(run, screen, screen, FCM26_SHOT_SCREEN=screen) for screen in SCREENS]
+    results = []
+    for language in ("pt", "en"):
+        seen = {}
+        for screen in SCREENS:
+            result = capture(run, f"{language}-{screen}", screen,
+                             FCM26_SHOT_SCREEN=screen, FCM26_SHOT_LANGUAGE=language)
+            results.append(result)
+            if result["state"] == "verificado":
+                digest = result["sha256"]
+                if digest in seen:
+                    result.update(state="falhou", error=f"pixels idênticos a {seen[digest]}")
+                seen[digest] = result["case"]
+    pt, en = (next(item for item in results if item["case"] == name) for name in ("pt-main", "en-main"))
+    if pt.get("sha256") == en.get("sha256"):
+        en.update(state="falhou", error="a Home não mudou com o idioma")
     results.append(capture(run, "startup", "create-account"))
     results.append(capture(run, "career", "main", FCM26_SHOT_KEYS="+"))
     results.append(capture(run, "collect", "vault", FCM26_SHOT_KEYS="+", FCM26_SHOT_CLICK="875,198"))
 
-    seen = {}
-    for result in results[:len(SCREENS)]:
-        if result["state"] != "verificado":
-            continue
-        digest = result["sha256"]
-        if digest in seen:
-            result.update(state="falhou", error=f"pixels idênticos a {seen[digest]}")
-        seen[digest] = result["case"]
+    cli = [str(ROOT / "fcm26"), str(data)]
+    commands = "0\nj\ng\nj\nl\nq\n"
+    log = run / "round-and-save.log"
+    result = {"case": "round-and-save", "state": "falhou", "command": cli,
+              "stdin": commands, "log": log.name}
+    start = monotonic()
+    try:
+        with log.open("w") as output:
+            subprocess.run(cli, input=commands, text=True, cwd=run,
+                           stdout=output, stderr=subprocess.STDOUT, check=True, timeout=15)
+        text = log.read_text()
+        if len(re.findall(r"^=== Fixture Club .* \d+ x \d+ Fixture Club .* ===$", text, re.MULTILINE)) != 2:
+            raise ValueError("dois resultados de partida esperados")
+        if "carregado (rodada 2)" not in text or not (run / "fcm26-save.txt").stat().st_size:
+            raise ValueError("o carregamento não restaurou a rodada gravada")
+        result["state"] = "verificado"
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        result["error"] = str(error)
+    result["seconds"] = round(monotonic() - start, 3)
+    results.append(result)
 
     def git(*args):
         return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()

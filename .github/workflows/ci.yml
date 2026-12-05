@@ -17,6 +17,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Install dependencies
         run: |
@@ -28,13 +30,28 @@ jobs:
             libsdl2-image-dev \
             libfreetype6-dev
 
-      - name: Build terminal version
-        run: make clean && make -j2
-
-      - name: Build SDL version
-        run: make -j2 fcm26-sdl
-
-      - name: Verify binaries
+      - name: Check staged rules and test the harness
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          test -x fcm26
-          test -x fcm26-sdl
+          make check-fast
+          if [ -n "$PR_BASE" ]; then
+            python3 tools/check_changes.py --range "$PR_BASE..$PR_HEAD"
+          elif [ -n "$PUSH_BEFORE" ] && git cat-file -e "$PUSH_BEFORE^{commit}"; then
+            python3 tools/check_changes.py --range "$PUSH_BEFORE..HEAD"
+          fi
+
+      - name: Build and exercise both binaries
+        run: make -j2 check
+
+      - name: Preserve verification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-evidence
+          path: |
+            .quality/**/report.json
+            .quality/**/*.log
+          include-hidden-files: true
