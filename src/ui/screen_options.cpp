@@ -1,4 +1,5 @@
 // Tela Options recriada a partir do prefab "Options" observado.
+// Apenas o desenho mudou: as ações ("options.*") continuam as mesmas.
 
 #include <algorithm>
 #include <string>
@@ -6,6 +7,23 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr Color kOptionsLabel{229, 223, 223};
@@ -15,7 +33,7 @@ void centeredText(UiContext& ctx, const std::string& value, const SDL_Rect& rect
     const int x = rect.x + std::max(0, (rect.w - ctx.textWidth(value, size)) / 2);
     const int y = rect.y + std::max(0, (rect.h - size) / 2);
     if (bold) {
-        ctx.textBold(value, x, y, color, size);
+        shellvis::drawTitle(ctx, value, x, y, color, size);
     } else {
         ctx.text(value, x, y, color, size);
     }
@@ -29,55 +47,49 @@ void drawSprite(UiContext& ctx, const std::string& path, const SDL_Rect& rect) {
 
 void addOptionButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
                      const std::string& action) {
-    ctx.button(rect, label, false);
-    drawSprite(ctx, "sprites/Square_3_.png", rect);
-    ctx.addButton(UiButton{rect, label, action, "", -1, false});
+    shellvis::drawBlueButton(ctx, rect, label, shellvis::isHovered(rect));
+    ctx.addButton(UiButton{rect, label, action, "", -1, shellvis::isHovered(rect)});
 }
 
 } // namespace
 
 void drawOptionsScreen(UiContext& ctx, const SDL_Rect& area) {
-    // Os retângulos abaixo são as posições observadas, convertidas para o
-    // canto superior esquerdo e expressas em relação à raiz Options.
-    constexpr int kRootWidth = 188;
-    constexpr int kRootHeight = 96;
-    constexpr int kVisibleLeft = -324;
-    constexpr int kVisibleWidth = 706;
+    shellvis::drawBackground(ctx, area);
 
-    const int rootX = area.x + (area.w - kVisibleWidth) / 2 - kVisibleLeft;
-    const int rootY = area.y + std::max(0, (area.h - kRootHeight) / 2);
-    const SDL_Rect root{rootX, rootY, kRootWidth, kRootHeight};
+    // Painel central com o frame real do jogo.
+    const int panelWidth = std::min(760, area.w - 120);
+    const int panelHeight = std::min(320, area.h - 120);
+    const SDL_Rect panel{area.x + (area.w - panelWidth) / 2, area.y + (area.h - panelHeight) / 2,
+                         panelWidth, panelHeight};
+    shellvis::drawPanel(ctx, panel);
 
-    if (ctx.spriteReady("sprites/Square_9_.png")) {
-        ctx.sprite("sprites/Square_9_.png", root.x, root.y, root.w, root.h);
-    } else {
-        ctx.panel(root, kPanel, kPanelBorder);
-    }
+    // Faixa de título (header_main_-_frame_256px).
+    const SDL_Rect header{panel.x, panel.y, panel.w, 56};
+    shellvis::drawHeaderBand(ctx, header);
+    shellvis::drawTitleCentered(ctx, "Options", header, kText, 24);
 
-    const SDL_Rect title{root.x - 74, root.y, 148, 42};
-    centeredText(ctx, "Options", title, kText, 20, true);
+    const int gap = 18;
+    const int buttonWidth = (panel.w - gap * 4) / 3;
+    const int buttonHeight = 64;
+    const int buttonY = panel.y + panel.h - buttonHeight - 34;
 
-    const SDL_Rect highlights{root.x - 90, root.y + 35, 234, 57};
-    const SDL_Rect gameSpeed{root.x + 148, root.y + 35, 234, 57};
-    const SDL_Rect audio{root.x + 227, root.y + 35, 155, 57};
+    const SDL_Rect highlights{panel.x + gap, buttonY, buttonWidth, buttonHeight};
+    const SDL_Rect gameSpeed{highlights.x + buttonWidth + gap, buttonY, buttonWidth, buttonHeight};
+    const SDL_Rect audio{gameSpeed.x + buttonWidth + gap, buttonY, buttonWidth, buttonHeight};
+
     addOptionButton(ctx, highlights, "Highlights", "options.highlights");
     addOptionButton(ctx, gameSpeed, "Game Speed", "options.game_speed");
     addOptionButton(ctx, audio, "Audio", "options.audio");
 
-    const SDL_Rect highlightsLabel{root.x - 207, root.y + 63, 234, 22};
-    const SDL_Rect gameSpeedLabel{root.x + 31, root.y + 63, 234, 22};
-    centeredText(ctx, "Highlights", highlightsLabel, kOptionsLabel, 12, true);
-    centeredText(ctx, "Game Speed", gameSpeedLabel, kOptionsLabel, 12, true);
+    const SDL_Rect highlightsLabel{highlights.x, highlights.y - 26, highlights.w, 22};
+    const SDL_Rect gameSpeedLabel{gameSpeed.x, gameSpeed.y - 26, gameSpeed.w, 22};
+    const SDL_Rect audioLabel{audio.x, audio.y - 26, audio.w, 22};
+    centeredText(ctx, "Highlights", highlightsLabel, kOptionsLabel, 13, true);
+    centeredText(ctx, "Game Speed", gameSpeedLabel, kOptionsLabel, 13, true);
+    centeredText(ctx, "Audio", audioLabel, kOptionsLabel, 13, true);
 
-    const SDL_Rect audioLabel{root.x + 150, root.y + 66, 155, 26};
-    centeredText(ctx, "Audio", audioLabel, kOptionsLabel, 12, true);
     drawSprite(ctx, "sprites/audiooff.png",
-               SDL_Rect{root.x + 290, root.y + 39, 30, 30});
-
-    const SDL_Rect highlightsOption{root.x - 324, root.y + 43, 234, 20};
-    const SDL_Rect gameSpeedOption{root.x - 86, root.y + 43, 234, 20};
-    centeredText(ctx, "Options\n", highlightsOption, kText, 15, true);
-    centeredText(ctx, "Options\n", gameSpeedOption, kText, 15, true);
+               SDL_Rect{audio.x + audio.w - 40, audio.y + 12, 30, 30});
 }
 
 } // namespace fcm::ui

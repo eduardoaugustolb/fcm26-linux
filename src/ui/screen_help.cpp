@@ -5,6 +5,23 @@
 #include "ui.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 
 namespace {
 
@@ -29,7 +46,7 @@ void centeredText(UiContext& ctx, const std::string& value, const SDL_Rect& rect
     const int x = rect.x + (rect.w - ctx.textWidth(value, size)) / 2;
     const int y = rect.y + (rect.h - size) / 2;
     if (bold) {
-        ctx.textBold(value, x, y, color, size);
+        shellvis::drawTitle(ctx, value, x, y, color, size);
     } else {
         ctx.text(value, x, y, color, size);
     }
@@ -70,19 +87,20 @@ void drawHelpScreen(UiContext& ctx, const SDL_Rect& area) {
                         static_cast<int>(std::lround(height * scale))};
     };
 
+    shellvis::drawBackground(ctx, area);
+
     const Color white = specColor("#FFFFFF", kText);
-    if (ctx.spriteReady("sprites/Square_9_.png")) {
-        ctx.sprite("sprites/Square_9_.png", panel.x, panel.y, panel.w, panel.h);
-    } else {
-        ctx.panel(panel, kPanel, kPanelBorder);
-    }
+    shellvis::drawPanel(ctx, panel);
 
     const SDL_Rect title = referenceRect(0.0, 0.0, 188.0, 42.0);
+    if (ctx.spriteReady("sprites/gradientheader.png")) {
+        ctx.sprite("sprites/gradientheader.png", title.x, title.y, title.w, title.h);
+    }
     centeredText(ctx, "Need Help? - Get in touch!", title, white,
                  std::max(1, static_cast<int>(std::lround(20.0 * scale))), true);
 
     const SDL_Rect contact = referenceRect(4.0, 94.31689, 90.0, 60.0);
-    drawSpriteButton(ctx, contact, "sprites/Square_3_.png");
+    shellvis::drawBlueButton(ctx, contact, "Contact Support", shellvis::isHovered(contact));
     const SDL_Rect contactIcon = referenceRect(9.90002, 101.71689, 40.0, 40.0);
     if (ctx.spriteReady("sprites/messages-icon---active.png")) {
         ctx.sprite("sprites/messages-icon---active.png", contactIcon.x, contactIcon.y,
@@ -97,9 +115,7 @@ void drawHelpScreen(UiContext& ctx, const SDL_Rect& area) {
     addButton(ctx, contact, "Contact Support", "help-contact-support");
 
     const SDL_Rect privacy = referenceRect(94.0, 94.31689, 90.0, 60.0);
-    drawSpriteButton(ctx, privacy, "sprites/Square_3_.png");
-    centeredText(ctx, "Privacy Policy", privacy, white,
-                 std::max(1, static_cast<int>(std::lround(16.0 * scale))), true);
+    shellvis::drawBlueButton(ctx, privacy, "Privacy Policy", shellvis::isHovered(privacy));
     addButton(ctx, privacy, "Privacy Policy", "help-privacy-policy");
 
     const SDL_Rect socialStrip = referenceRect(0.0, 131.18579, 188.0, 65.1311);

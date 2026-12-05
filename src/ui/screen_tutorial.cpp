@@ -7,6 +7,23 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kReferenceWidth = 524;
@@ -54,25 +71,19 @@ void centeredText(UiContext& ctx, const std::string& value, const SDL_Rect& rect
                   int size) {
     const int x = rect.x + (rect.w - ctx.textWidth(value, size)) / 2;
     const int y = rect.y + (rect.h - size) / 2;
-    ctx.textBold(value, x, y, color, size);
+    shellvis::drawTitle(ctx, value, x, y, color, size);
 }
 
 void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
                 const std::string& action, bool isHovered) {
-    if (isHovered && ctx.spriteReady("sprites/button-h100---lighter.png")) {
-        ctx.sprite("sprites/button-h100---lighter.png", rect.x, rect.y, rect.w, rect.h);
-    } else if (ctx.spriteReady("sprites/button-h100---normal.png")) {
-        ctx.sprite("sprites/button-h100---normal.png", rect.x, rect.y, rect.w, rect.h);
-    } else {
-        ctx.panel(rect, isHovered ? kButtonHover : kButton, kPanelBorder);
-    }
-    centeredText(ctx, label, rect, specColor("#FFFFFF", kText), 18);
+    shellvis::drawButton(ctx, rect, label, isHovered);
     ctx.addButton(UiButton{rect, label, action, "", -1, isHovered});
 }
 
 } // namespace
 
 void drawTutorialScreen(UiContext& ctx, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
     const Color white = specColor("#FFFFFF", kText);
     const Color black = specColor("#000000", kText);
     const Color iconGray = specColor("#272727", kPanelAlt);
@@ -127,15 +138,21 @@ void drawTutorialScreen(UiContext& ctx, const SDL_Rect& area) {
                hovered(clubOverview));
 
     const SDL_Rect icon{messageBar.x + kIconX, messageBar.y + kIconY, kIconSize, kIconSize};
-    SDL_SetRenderDrawColor(ctx.renderer, iconGray.r, iconGray.g, iconGray.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &icon);
+    if (ctx.spriteReady("sprites/Info_002_Icon.png")) {
+        ctx.sprite("sprites/Info_002_Icon.png", icon.x, icon.y, icon.w, icon.h);
+    } else {
+        SDL_SetRenderDrawColor(ctx.renderer, iconGray.r, iconGray.g, iconGray.b, 255);
+        SDL_RenderFillRect(ctx.renderer, &icon);
+    }
 
     const SDL_Rect standaloneImage{
         area.x + (area.w - kReferenceWidth) / 2 + kStandaloneImageX,
         area.y + area.h - (kReferenceHeight - kStandaloneImageY),
         kStandaloneImageSize, kStandaloneImageSize};
-    SDL_SetRenderDrawColor(ctx.renderer, white.r, white.g, white.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &standaloneImage);
+    if (ctx.spriteReady("sprites/FCM26logo.png")) {
+        ctx.sprite("sprites/FCM26logo.png", standaloneImage.x - 10, standaloneImage.y + 10,
+                   standaloneImage.w, standaloneImage.h);
+    }
 }
 
 } // namespace fcm::ui

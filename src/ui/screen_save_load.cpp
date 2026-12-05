@@ -5,9 +5,27 @@
 
 #include <algorithm>
 #include <cmath>
+#include <filesystem>
 #include <string>
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 
 namespace {
 
@@ -51,7 +69,7 @@ public:
 
     void textBold(UiContext& ctx, const std::string& value, int x, int y, Color color,
                   int size) const {
-        ctx.textBold(value, this->x(x), this->y(y), color, font(size));
+        shellvis::drawTitle(ctx, value, this->x(x), this->y(y), color, font(size));
     }
 
     void textCenter(UiContext& ctx, const std::string& value, int center, int y, Color color,
@@ -90,18 +108,10 @@ void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
     ctx.addButton(button);
 }
 
-void drawInfoRow(UiContext& ctx, const ReferenceCanvas& canvas, const std::string& label,
-                 const std::string& value, int x, int y, int width) {
-    canvas.text(ctx, label, x, y, kOriginalGrey, 14);
-    canvas.textRight(ctx, value, x + width, y, kOriginalWhite, 15);
-}
-
 } // namespace
 
 void drawSaveLoadScreen(UiContext& ctx, const SDL_Rect& area) {
-    SDL_SetRenderDrawColor(ctx.renderer, kOriginalBackground.r, kOriginalBackground.g,
-                           kOriginalBackground.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &area);
+    shellvis::drawBackground(ctx, area);
 
     const ReferenceCanvas canvas(area);
     const fcm::Game& game = *ctx.game;
@@ -117,6 +127,32 @@ void drawSaveLoadScreen(UiContext& ctx, const SDL_Rect& area) {
     int mouseX = 0;
     int mouseY = 0;
     SDL_GetMouseState(&mouseX, &mouseY);
+
+    const int controlsY = 680;
+    const int controlsHeight = 56;
+    const int controlsWidth = 244;
+    const SDL_Rect saveRect = canvas.rect(18, controlsY, controlsWidth, controlsHeight);
+    const SDL_Rect loadRect = canvas.rect(262, controlsY, controlsWidth, controlsHeight);
+
+    // O shell executa game.save() no clique; o indicador "Saving..." aparece
+    // enquanto a gravação do arquivo local é confirmada.
+    static std::string lastStatus;
+    static Uint32 savingUntil = 0;
+    static std::filesystem::file_time_type lastSaveWrite{};
+    if (ctx.status != lastStatus) {
+        if (ctx.status == "Carreira salva.") savingUntil = SDL_GetTicks() + 1000;
+        lastStatus = ctx.status;
+    }
+    const std::filesystem::path savePath = fcm::defaultSavePath();
+    if (std::filesystem::exists(savePath)) {
+        std::error_code error;
+        const std::filesystem::file_time_type writeTime =
+            std::filesystem::last_write_time(savePath, error);
+        if (!error && writeTime != lastSaveWrite) {
+            lastSaveWrite = writeTime;
+            savingUntil = SDL_GetTicks() + 1000;
+        }
+    }
 
     // Fundo e cabeçalho observados no prefab.
     canvas.sprite(ctx, "sprites/WhiteCard_Transparent70_.png", 0, 0, kReferenceWidth,
@@ -149,16 +185,24 @@ void drawSaveLoadScreen(UiContext& ctx, const SDL_Rect& area) {
     canvas.text(ctx, "Next: " + round, 18, 536, kOriginalGrey, 14);
     canvas.text(ctx, "Squad: " + std::to_string(game.squad().size()), 18, 562, kOriginalGrey, 14);
 
+    const std::filesystem::path saveFile = fcm::defaultSavePath();
+    std::string saveInfo = "Save: nenhum arquivo local";
+    if (std::filesystem::exists(saveFile)) {
+        std::error_code error;
+        const std::uintmax_t bytes = std::filesystem::file_size(saveFile, error);
+        if (!error) {
+            saveInfo = "Save: " + std::to_string(bytes) + " bytes";
+        } else {
+            saveInfo = "Save: arquivo local";
+        }
+    }
+    canvas.text(ctx, saveInfo, 18, 586, kOriginalGrey, 14);
+
     // SAVE e LOAD controlam o arquivo local "fcm26-save.txt".
-    const int controlsY = 680;
-    const int controlsHeight = 56;
-    const int controlsWidth = 244;
-    const SDL_Rect saveRect = canvas.rect(18, controlsY, controlsWidth, controlsHeight);
-    const SDL_Rect loadRect = canvas.rect(262, controlsY, controlsWidth, controlsHeight);
     const bool saveHovered = hoveredRect(mouseX, mouseY, saveRect);
     const bool loadHovered = hoveredRect(mouseX, mouseY, loadRect);
-    ctx.button(saveRect, "SAVE", saveHovered);
-    ctx.button(loadRect, "LOAD", loadHovered);
+    shellvis::drawButton(ctx, saveRect, "SAVE", saveHovered);
+    shellvis::drawButton(ctx, loadRect, "LOAD", loadHovered);
     addButton(ctx, saveRect, "SAVE", "save", saveHovered);
     addButton(ctx, loadRect, "LOAD", "load", loadHovered);
 
@@ -166,6 +210,12 @@ void drawSaveLoadScreen(UiContext& ctx, const SDL_Rect& area) {
     canvas.sprite(ctx, "sprites/Square_9_.png", 0, 950, kReferenceWidth, 60);
     canvas.sprite(ctx, "sprites/England.png", 20, 970, 30, 20);
     canvas.sprite(ctx, "sprites/settings.png", 476, 967, 30, 30);
+    canvas.sprite(ctx, "sprites/backarrow-normal.png", 470, 1060, 40, 40);
+
+    if (SDL_GetTicks() < savingUntil) {
+        const Color savingColor = originalColor("#FFCC20");
+        canvas.textCenter(ctx, "Saving...", 262, 128, savingColor, 20);
+    }
 }
 
 } // namespace fcm::ui
