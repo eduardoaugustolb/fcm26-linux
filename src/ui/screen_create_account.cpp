@@ -188,8 +188,11 @@ void drawCard(UiContext& ctx, const CreateAccountLayout& layout, const SDL_Rect&
 
 void drawHeader(UiContext& ctx, const CreateAccountLayout& layout, bool choosingClub) {
     shellvis::drawHeaderBand(ctx, layout.rect(kCardX, kHeaderY, kCardW, kHeaderH));
-    drawCentered(ctx, layout, choosingClub ? "ESCOLHA SEU CLUBE" : "CREATE ACCOUNT", 262, kHeaderY + 14, kText, 28, true);
-    if (!choosingClub) drawCentered(ctx, layout, "Enter Your Email Address And Password", 262, kPromptY, kText, 18);
+    const bool pt = ctx.game->language() == "pt";
+    const char* heading = choosingClub ? (pt ? "ESCOLHA SEU CLUBE" : "CHOOSE YOUR CLUB")
+                                      : (pt ? "CRIAR CONTA" : "CREATE ACCOUNT");
+    drawCentered(ctx, layout, heading, 262, kHeaderY + 14, kText, 28, true);
+    if (!choosingClub) drawCentered(ctx, layout, pt ? "Informe seu e-mail e senha" : "Enter your email and password", 262, kPromptY, kText, 18);
 }
 
 void drawClubList(UiContext& ctx, const CreateAccountLayout& layout,
@@ -201,7 +204,7 @@ void drawClubList(UiContext& ctx, const CreateAccountLayout& layout,
 
     if (clubs.empty()) {
         fillRect(ctx, layout, kListX, kListY, kListW, 100, kPanel);
-        drawCentered(ctx, layout, "No clubs available", 262, kListY + 38, kTextDim, 18);
+        drawCentered(ctx, layout, ctx.game->language() == "pt" ? "Nenhum clube disponível" : "No clubs available", 262, kListY + 38, kTextDim, 18);
         return;
     }
 
@@ -250,7 +253,9 @@ void drawError(UiContext& ctx, const CreateAccountLayout& layout) {
 
 void drawActions(UiContext& ctx, const CreateAccountLayout& layout, int selected, bool choosingClub) {
     const SDL_Rect createRect = layout.rect(kListX, kCreateButtonY, kListW, kButtonH);
-    const char* label = choosingClub ? "INICIAR CARREIRA" : "CREATE ACCOUNT";
+    const bool pt = ctx.game->language() == "pt";
+    const char* label = choosingClub ? (pt ? "INICIAR CARREIRA" : "START CAREER")
+                                    : (pt ? "CRIAR CONTA" : "CREATE ACCOUNT");
     shellvis::drawButton(ctx, createRect, label, shellvis::isHovered(createRect));
     addButton(ctx, layout, kListX, kCreateButtonY, kListW, kButtonH, label,
               "account-create", std::to_string(selected));

@@ -133,24 +133,25 @@ void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
 namespace {
 
 struct NavEntry {
-    const char* label;
+    const char* portuguese;
+    const char* english;
     const char* icon;
     const char* id;
 };
 
 constexpr NavEntry kNavRow1[] = {
-    {"Home", "sprites/home_icon__1_.png", "main"},
-    {"Elenco", "sprites/squad_icon.png", "squad"},
-    {"Transfer", "sprites/team_icon__2_.png", "market"},
-    {"Treino", "sprites/Training_Icon.png", "training"},
-    {"Calendário", "sprites/NewCalender.png", "calendar"},
+    {"Início", "Home", "sprites/home_icon__1_.png", "main"},
+    {"Elenco", "Squad", "sprites/squad_icon.png", "squad"},
+    {"Transferências", "Transfers", "sprites/team_icon__2_.png", "market"},
+    {"Treino", "Training", "sprites/Training_Icon.png", "training"},
+    {"Calendário", "Calendar", "sprites/NewCalender.png", "calendar"},
 };
 constexpr NavEntry kNavRow2[] = {
-    {"Táticas", "sprites/Tactics.png", "tactics"},
-    {"Liga", "sprites/football-icon-53581.png", "league"},
-    {"Copas", "sprites/FACupF.png", "cups"},
-    {"Staff", "sprites/Staff2_Icon.png", "staff"},
-    {"Finanças", "sprites/Dollar_Icon.png", "finance"},
+    {"Táticas", "Tactics", "sprites/Tactics.png", "tactics"},
+    {"Liga", "League", "sprites/football-icon-53581.png", "league"},
+    {"Copas", "Cups", "sprites/FACupF.png", "cups"},
+    {"Comissão", "Staff", "sprites/Staff2_Icon.png", "staff"},
+    {"Finanças", "Finances", "sprites/Dollar_Icon.png", "finance"},
 };
 
 constexpr int kNavHeight = 120;
@@ -178,7 +179,7 @@ void drawNavRow(UiContext& ctx, const NavEntry* entries, int count, int y, int h
             ctx.sprite(entries[i].icon, rect.x + (slot - iconSize) / 2, rect.y + 8, iconSize,
                        iconSize);
         }
-        const std::string label = entries[i].label;
+        const std::string label = ctx.game->language() == "pt" ? entries[i].portuguese : entries[i].english;
         ctx.text(label, rect.x + (slot - ctx.textWidth(label, 12)) / 2, rect.y + height - 22,
                  active ? kAccent : kTextDim, 12);
         UiButton button;
@@ -224,7 +225,7 @@ void drawTopBar(UiContext& ctx) {
     const auto& league = ctx.game->league();
     const auto& user = league[static_cast<std::size_t>(ctx.game->userClub())];
     ctx.text(ctx.game->coachName(ctx.game->userClub()), 72, 10, kText, 17);
-    ctx.text("Director of soccer", 72, 32, kTextDim, 13);
+    ctx.text(ctx.game->language() == "pt" ? "Diretor de futebol" : "Director of soccer", 72, 32, kTextDim, 13);
     if (ctx.spriteReady("sprites/FCM26logo.png")) {
         ctx.sprite("sprites/FCM26logo.png", kWindowWidth - 156, 8, 140, 40);
     }
@@ -234,7 +235,7 @@ void drawTopBar(UiContext& ctx) {
     ctx.text(user.name, 100, 60, kText, 15);
     const std::string date = ctx.game->nextRoundDate();
     if (!date.empty()) ctx.textRight(date, kWindowWidth - 16, 60, kTextDim, 13);
-    ctx.textRight(formatMoney(ctx.game->cash()) + "  |  moedas " + std::to_string(ctx.game->coins()),
+    ctx.textRight(formatMoney(ctx.game->cash()) + (ctx.game->language() == "pt" ? "  |  moedas " : "  |  coins ") + std::to_string(ctx.game->coins()),
                   kWindowWidth - 16, 78, kTextDim, 13);
     SDL_Rect divider{0, kTopBarHeight - 2, kWindowWidth, 2};
     SDL_SetRenderDrawColor(ctx.renderer, kPanelBorder.r, kPanelBorder.g, kPanelBorder.b, 255);
