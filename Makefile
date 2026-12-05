@@ -56,7 +56,12 @@ check-fast:
 	python3 tools/check_changes.py $(CHECK_ARGS)
 	python3 tools/test_quality.py
 
-check: fcm26 fcm26-sdl
+.quality/test-sdl-audio: tools/test_sdl_audio.cpp src/ui/ui.cpp src/ui/ui.hpp
+	mkdir -p .quality
+	$(CXX) $(CXXFLAGS) -UNDEBUG $(SDL_CFLAGS) tools/test_sdl_audio.cpp src/ui/ui.cpp -o $@ $(SDL_LIBS) -Wl,--wrap=SDL_QueueAudio
+
+check: fcm26 fcm26-sdl .quality/test-sdl-audio
+	SDL_AUDIODRIVER=dummy .quality/test-sdl-audio .quality/check-audio.wav
 	python3 tools/test_quality.py
 	python3 tools/quality_smoke.py
 
