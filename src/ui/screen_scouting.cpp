@@ -6,10 +6,13 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
 
 namespace {
 
-constexpr Color kScoutBackground{65, 92, 151};
 constexpr Color kScoutGreen{61, 150, 29};
 constexpr Color kScoutRowBlue{73, 147, 219};
 constexpr Color kScoutDark{29, 29, 29};
@@ -23,6 +26,18 @@ struct ScoutInfo {
     std::string scope;
     std::string note;
 };
+
+// O original rotula a posicao com os termos I2Languages POSGK/POSDEF/POSMID/
+// POSFOR ("Goalkeeper", "Defender", "Midfielder", "Forward"). As posicoes que
+// chegam aqui sao as siglas reais do elenco/mercado (GK, CB, LB, CM, AM, RW, ST).
+std::string positionLabel(const std::string& position) {
+    if (position.empty() || position == "N/A") return position;
+    if (position == "GK") return "Goalkeeper";
+    if (position == "CB" || position == "LB" || position == "RB") return "Defender";
+    if (position == "CM" || position == "DM" || position == "AM") return "Midfielder";
+    if (position == "RW" || position == "ST" || position == "CF") return "Forward";
+    return position;
+}
 
 std::vector<ScoutInfo> readScouts(const std::vector<std::string>& summary) {
     std::vector<ScoutInfo> scouts;
@@ -107,14 +122,14 @@ void drawScoutCard(UiContext& ctx, const SDL_Rect& card, const char* role, const
     if (report) {
         centeredText(ctx, std::to_string(report->age), SDL_Rect{card.x + 8, card.y + 42, 114, 20},
                      kScoutWhite, 14);
-        centeredText(ctx, report->position.empty() ? "—" : report->position,
+        centeredText(ctx, report->position.empty() ? "—" : positionLabel(report->position),
                      SDL_Rect{card.x + 8, card.y + 63, 114, 20}, kScoutWhite, 11);
         centeredText(ctx, std::to_string(report->knowledge) + "%",
                      SDL_Rect{card.x + 8, card.y + 84, 114, 20}, kScoutWhite, 12);
     } else if (marketPlayer) {
         centeredText(ctx, std::to_string(marketPlayer->age), SDL_Rect{card.x + 8, card.y + 42, 114, 20},
                      kScoutWhite, 14);
-        centeredText(ctx, marketPlayer->position.empty() ? "—" : marketPlayer->position,
+        centeredText(ctx, marketPlayer->position.empty() ? "—" : positionLabel(marketPlayer->position),
                      SDL_Rect{card.x + 8, card.y + 63, 114, 20}, kScoutWhite, 11);
         centeredText(ctx, std::to_string(ctx.game->scouting().knowledgeOf(
                              static_cast<uint16_t>(marketPlayer->id))) + "%",
@@ -151,10 +166,7 @@ void drawScoutCard(UiContext& ctx, const SDL_Rect& card, const char* role, const
 } // namespace
 
 void drawScoutingScreen(UiContext& ctx, const SDL_Rect& area) {
-    ctx.sprite("sprites/gradsquarebot-top.png", area.x, area.y, area.w, area.h);
-    SDL_SetRenderDrawColor(ctx.renderer, kScoutBackground.r, kScoutBackground.g, kScoutBackground.b,
-                           225);
-    SDL_RenderFillRect(ctx.renderer, &area);
+    shellvis::drawBackground(ctx, area);
 
     const SDL_Rect title{area.x + (area.w - 240) / 2, area.y, 240, 50};
     drawSprite(ctx, "sprites/Square_8_.png", title);
@@ -190,15 +202,15 @@ void drawScoutingScreen(UiContext& ctx, const SDL_Rect& area) {
     SDL_RenderFillRect(ctx.renderer, &footer);
 
     const SDL_Rect back{footer.x, footer.y, 78, footer.h};
-    ctx.button(back, "", hovered(back));
+    shellvis::drawButton(ctx, back, "", hovered(back));
     drawSprite(ctx, "sprites/backarrow-normal.png", SDL_Rect{back.x + 18, back.y + 9, 40, 40});
     addButton(ctx, back, "Back", "tab", "market");
 
     const int actionWidth = (footer.w - back.w) / 2;
     const SDL_Rect search{back.x + back.w, footer.y, actionWidth, footer.h};
     const SDL_Rect shortlist{search.x + actionWidth, footer.y, actionWidth, footer.h};
-    ctx.button(search, "SEARCH BY NAME", hovered(search));
-    ctx.button(shortlist, "VIEW SHORTLISTED PLAYERS", hovered(shortlist));
+    shellvis::drawButton(ctx, search, "SEARCH BY NAME", hovered(search));
+    shellvis::drawButton(ctx, shortlist, "VIEW SHORTLISTED PLAYERS", hovered(shortlist));
     addButton(ctx, search, "SEARCH BY NAME", "scout-search", "name");
     addButton(ctx, shortlist, "VIEW SHORTLISTED PLAYERS", "scout-shortlist", "scouting");
 

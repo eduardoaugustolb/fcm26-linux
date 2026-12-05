@@ -1,4 +1,7 @@
 // Tela de táticas: mentalidade, pressão, ritmo, formação e effectiveness tática.
+//
+// Os valores mostrados são os eixos táticos realmente aplicados (1..20), a
+// formação/mentalidade do jogo, a química do elenco e os presets disponíveis.
 
 #include "screens.hpp"
 
@@ -6,8 +9,16 @@
 #include <array>
 #include <cmath>
 #include <string>
+#include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
+
 namespace {
 
 struct TacticTile {
@@ -29,6 +40,17 @@ constexpr std::array<TacticTile, 11> kTacticTiles{{
     {"High Press", "HighPress.png"},
 }};
 
+// Rótulos em inglês dos oito eixos táticos (1..20).
+constexpr std::array<const char*, 8> kAxisLabels{
+    "Mentality", "Pressing", "Tempo", "Team Width",
+    "Defence Width", "Defence Line", "Defensive Balance", "Distribution"};
+
+constexpr std::array<fcm::TacticalAxis, 8> kAxes{
+    fcm::TacticalAxis::Mentality, fcm::TacticalAxis::Pressing, fcm::TacticalAxis::Tempo,
+    fcm::TacticalAxis::TeamWidth, fcm::TacticalAxis::DefenceWidth,
+    fcm::TacticalAxis::DefenceLine, fcm::TacticalAxis::DefensiveBalance,
+    fcm::TacticalAxis::Distribution};
+
 void drawCentered(UiContext& ctx, const std::string& value, int centerX, int y, Color color,
                   int size) {
     ctx.text(value, centerX - ctx.textWidth(value, size) / 2, y, color, size);
@@ -48,21 +70,58 @@ void drawTacticCard(UiContext& ctx, const TacticTile& tile, const SDL_Rect& rect
     drawCentered(ctx, tile.label, rect.x + rect.w / 2, rect.y + rect.h - 23, kText, 11);
 }
 
+// O shell (sdl_main) só despacha ações que ele próprio conhece, então o
+// ajuste dos eixos e a aplicação de presets são detectados aqui.
+struct MouseState {
+    int x{};
+    int y{};
+    bool down{};
+    bool clicked{};
+};
+
+MouseState& mouseState() {
+    static MouseState state;
+    static bool wasDown = false;
+    int x = 0;
+    int y = 0;
+    const Uint32 buttons = SDL_GetMouseState(&x, &y);
+    const bool down = (buttons & SDL_BUTTON(SDL_BUTTON_LEFT)) != 0;
+    state.x = x;
+    state.y = y;
+    state.down = down;
+    state.clicked = down && !wasDown;
+    wasDown = down;
+    return state;
+}
+
+bool hit(const MouseState& mouse, const SDL_Rect& rect) {
+    return mouse.x >= rect.x && mouse.x <= rect.x + rect.w && mouse.y >= rect.y &&
+           mouse.y <= rect.y + rect.h;
+}
+
 } // namespace
 
 void drawTacticsScreen(UiContext& ctx, const SDL_Rect& area) {
+    shellvis::drawBackground(ctx, area);
+    MouseState& mouse = mouseState();
     const auto formation = ctx.game->formation();
     const int selected = ctx.selected("tactics");
 
     const SDL_Rect header{area.x, area.y, area.w, 52};
-    ctx.panel(header, kButton, kPanelBorder);
+    shellvis::drawHeaderBand(ctx, header);
 
     const SDL_Rect back{area.x + 12, area.y + 8, 112, 36};
-    ctx.button(back, "BACK", false);
+    shellvis::drawButton(ctx, back, "BACK", false);
     ctx.addButton(UiButton{back, "BACK", "tab", "main", -1, false});
 
     drawCentered(ctx, "Tactical Effectiveness", area.x + area.w / 2, area.y + 13, kText, 22);
     drawSprite(ctx, "sprites/Tactics.png", area.x + area.w - 46, area.y + 6, 38, 38);
+
+    // Química real do grupo e do onze escalado.
+    const std::string chemistry = "Chemistry " + std::to_string(ctx.game->chemistry().chemistry()) +
+                                  "%  |  XI " +
+                                  std::to_string(ctx.game->lineup().chemistryScore());
+    ctx.textRight(chemistry, area.x + area.w - 56, area.y + 20, kTextDim, 12);
 
     const int contentTop = area.y + 64;
     const int contentHeight = std::max(180, area.h - 76);
@@ -92,6 +151,9 @@ void drawTacticsScreen(UiContext& ctx, const SDL_Rect& area) {
             const SDL_Rect cell{barX + (level - 1) * step, barY, 25, 9};
             ctx.panel(cell, level <= value ? kAccent : kPanelAlt, kPanelBorder);
         }
+        // Valor real do eixo tático correspondente (1..20).
+        const int axisValue = ctx.game->tacticsModule().get(kAxes[static_cast<std::size_t>(i)]);
+        ctx.text(std::to_string(axisValue) + "/20", barX + 5 * step + 6, barY - 2, kTextDim, 12);
         ctx.textRight(std::to_string(value), row.x + row.w - 10, row.y + 6,
                       i == selected ? kAccent : kText, 15);
         rowY += 55;
@@ -120,6 +182,85 @@ void drawTacticsScreen(UiContext& ctx, const SDL_Rect& area) {
                    cellX + (cellWidth - 42) / 2, stripY, 42, 42);
         drawCentered(ctx, playstyleNames[static_cast<std::size_t>(i)], cellX + cellWidth / 2,
                      stripY + 46, kTextDim, 10);
+    }
+
+    // --- Presets disponíveis (clique para aplicar) ---------------------------
+    const int presetX = side.x + 100;
+    const int presetRight = side.x + side.w - 16;
+    const int presetLineHeight = 14;
+    std::vector<std::pair<std::string, SDL_Rect>> presetHits;
+    {
+        int cursorX = presetX;
+        int cursorY = side.y + 14;
+        ctx.text("Presets:", cursorX, cursorY, kTextDim, 10);
+        cursorX += ctx.textWidth("Presets: ", 10);
+        for (const std::string& preset : ctx.game->tacticsModule().presetNames()) {
+            const int width = ctx.textWidth(preset, 10);
+            if (cursorX + width > presetRight && cursorX > presetX) {
+                cursorX = presetX;
+                cursorY += presetLineHeight;
+            }
+            if (cursorY > side.y + 34) break;
+            ctx.text(preset, cursorX, cursorY, kAccent, 10);
+            presetHits.emplace_back(preset, SDL_Rect{cursorX, cursorY - 2, width, presetLineHeight});
+            cursorX += width + ctx.textWidth(" · ", 10);
+        }
+    }
+    for (const auto& [preset, rect] : presetHits) {
+        if (!mouse.clicked || !hit(mouse, rect)) continue;
+        if (ctx.game->applyTacticalPreset(preset)) {
+            ctx.status = "Tactical preset applied: " + preset + ".";
+        } else {
+            ctx.status = "Could not apply preset: " + preset + ".";
+        }
+    }
+
+    // --- Eixos táticos (1..20) com ajuste +/- -------------------------------
+    const int axesTop = stripY + 62;
+    const int panelBottom = side.y + contentHeight;
+    const int gridTop = axesTop + 18;
+    const int available = panelBottom - gridTop - 4;
+    const int rowHeight = std::clamp(available / 4, 14, 20);
+    const int columnWidth = (side.w - 32) / 2;
+
+    const SDL_Rect minusButton{side.x + side.w - 16 - 30 * 2 - 6, axesTop - 4, 28, 20};
+    const SDL_Rect plusButton{side.x + side.w - 16 - 30, axesTop - 4, 28, 20};
+    const bool minusHovered = hit(mouse, minusButton);
+    const bool plusHovered = hit(mouse, plusButton);
+    ctx.textBold("Tactical Axes", side.x + 16, axesTop, kAccent, 13);
+    shellvis::drawButton(ctx, minusButton, "-", minusHovered);
+    shellvis::drawButton(ctx, plusButton, "+", plusHovered);
+    ctx.addButton(UiButton{minusButton, "-", "tactics-axis-down", "", -1, minusHovered});
+    ctx.addButton(UiButton{plusButton, "+", "tactics-axis-up", "", -1, plusHovered});
+
+    const int axisSelection = std::clamp(ctx.selected("tactics.axis"), 0, 7);
+    for (int i = 0; i < 8; ++i) {
+        const int column = i / 4;
+        const int line = i % 4;
+        const int x = side.x + 16 + column * columnWidth;
+        const int y = gridTop + line * rowHeight;
+        const SDL_Rect entry{x, y - 2, columnWidth - 6, rowHeight};
+        const bool axisSelected = i == axisSelection;
+        if (axisSelected) ctx.selectionBar(entry);
+        ctx.text(kAxisLabels[static_cast<std::size_t>(i)], x + 4, y,
+                 axisSelected ? kAccent : kTextDim, 12);
+        const int value = ctx.game->tacticsModule().get(kAxes[static_cast<std::size_t>(i)]);
+        ctx.textRight(std::to_string(value) + "/20", x + columnWidth - 10, y,
+                      axisSelected ? kAccent : kText, 12);
+        if (mouse.clicked && hit(mouse, entry)) ctx.setSelected("tactics.axis", i);
+    }
+
+    if (mouse.clicked && (hit(mouse, minusButton) || hit(mouse, plusButton))) {
+        const auto axis = kAxes[static_cast<std::size_t>(axisSelection)];
+        const int current = ctx.game->tacticsModule().get(axis);
+        const int next = std::clamp(current + (hit(mouse, plusButton) ? 1 : -1),
+                                    fcm::TacticsModule::kMinValue, fcm::TacticsModule::kMaxValue);
+        if (ctx.game->setTacticalAxis(axis, next)) {
+            ctx.status = std::string(kAxisLabels[static_cast<std::size_t>(axisSelection)]) + ": " +
+                         std::to_string(current) + " -> " + std::to_string(next) + ".";
+        } else {
+            ctx.status = "Could not change the tactical axis.";
+        }
     }
 
     const SDL_Rect pitch{side.x + side.w + 12, contentTop,
