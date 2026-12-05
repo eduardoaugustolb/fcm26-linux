@@ -9,6 +9,7 @@
 #include <SDL.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstddef>
 #include <sstream>
@@ -17,6 +18,10 @@
 #include <vector>
 
 namespace fcm::ui {
+namespace shellvis {
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+} // namespace shellvis
 namespace {
 
 constexpr int kReferenceWidth = 524;
@@ -291,6 +296,67 @@ void drawBoard(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Game& g
     }
 }
 
+void drawMatchSummary(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Game& game) {
+    const fcm::MatchReport& report = game.lastResult();
+    const auto& league = game.league();
+    const bool hasMatch = report.home >= 0 && report.away >= 0;
+
+    std::string homeName = "HOMETEAM";
+    std::string awayName = "AWAYTEAM";
+    std::string ground = "Portman Road";
+    if (hasMatch && report.home < static_cast<int>(league.size())) {
+        const fcm::Club& home = league[static_cast<std::size_t>(report.home)];
+        homeName = home.name.empty() ? homeName : home.name;
+        if (!home.stadium.empty()) ground = home.stadium;
+    }
+    if (hasMatch && report.away < static_cast<int>(league.size())) {
+        const fcm::Club& away = league[static_cast<std::size_t>(report.away)];
+        awayName = away.name.empty() ? awayName : away.name;
+    }
+
+    canvas.textBold(ctx, "HOMETEAM", 20, 100, kSpecWhite, 15);
+    canvas.text(ctx, homeName, 20, 118, kSpecWhite, 15);
+    canvas.text(ctx, ground, 20, 136, kSpecMutedText, 12);
+
+    canvas.textRight(ctx, "AWAYTEAM", 504, 100, kSpecWhite, 15);
+    canvas.textRight(ctx, awayName, 504, 118, kSpecWhite, 15);
+    const std::string dateLabel = game.nextRoundDate();
+    canvas.textRight(ctx, dateLabel.empty() ? "Sat 25th July" : dateLabel, 504, 136,
+                     kSpecMutedText, 12);
+
+    const std::string score = std::to_string(report.homeGoals) + " x " +
+                              std::to_string(report.awayGoals);
+    canvas.textCenterBold(ctx, score, 262, 108, kSpecDarkText, 22);
+
+    const SDL_Rect matchStatsRect = canvas.rect(207, 132, 110, 18);
+    int mouseX = 0;
+    int mouseY = 0;
+    SDL_GetMouseState(&mouseX, &mouseY);
+    const bool hovered = hoveredRect(mouseX, mouseY, matchStatsRect);
+    fillRect(ctx, canvas, 207, 132, 110, 18, hovered ? kSpecTitleBlue : kSpecHeaderBlue);
+    canvas.textCenter(ctx, "Match Stats", 262, 133, kSpecWhite, 12);
+    addButton(ctx, matchStatsRect, "Match Stats", "tab", "match-stats", hovered);
+}
+
+void drawSportsPress(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Game& game) {
+    canvas.textBold(ctx, "Sports Press", 28, 994, kSpecWhite, 15);
+
+    const auto& headlines = game.media().headlines();
+    int row = 0;
+    for (const fcm::Headline& headline : headlines) {
+        if (row >= 2) break;
+        const std::string line = headline.title + " — " + headline.body;
+        std::string text = line;
+        while (text.size() > 1 && ctx.textWidth(text, canvas.font(11)) > 300) text.pop_back();
+        if (text != line) text += "…";
+        canvas.text(ctx, text, 28, 1016 + row * 15, kSpecMutedText, 11);
+        ++row;
+    }
+    if (row == 0) {
+        canvas.text(ctx, "Nenhuma manchete publicada ainda.", 28, 1016, kSpecMutedText, 11);
+    }
+}
+
 void drawStarPlayer(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Game& game) {
     const auto star = starPlayer(game.lastSeasonAwards());
     if (star.first.empty()) return;
@@ -299,8 +365,18 @@ void drawStarPlayer(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Ga
     const int y = 944;
     canvas.sprite(ctx, "sprites/star.png", center - 200, y + 8, 40, 40);
     canvas.sprite(ctx, "sprites/star.png", center + 160, y + 8, 40, 40);
-    canvas.textCenter(ctx, star.first + (star.second.empty() ? "" : " (" + star.second + ")"),
-                      center, y + 8, kSpecWhite, 24);
+    std::string byline = star.first;
+    std::transform(byline.begin(), byline.end(), byline.begin(),
+                   [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+    std::string club = star.second;
+    if (!club.empty()) {
+        const std::size_t space = club.find(' ');
+        if (space != std::string::npos) club = club.substr(0, space);
+        std::transform(club.begin(), club.end(), club.begin(),
+                       [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+        byline += " (" + club + ")";
+    }
+    canvas.textCenter(ctx, byline, center, y + 8, kSpecWhite, 24);
     canvas.textCenterBold(ctx, "Star Player", center, y + 40, kSpecStarGold, 20);
 }
 
@@ -310,7 +386,7 @@ void drawEndGameScreen(UiContext& ctx, const SDL_Rect& area) {
     const ReferenceCanvas canvas(area);
     const fcm::Game& game = *ctx.game;
 
-    fillRect(ctx, canvas, 0, 0, kReferenceWidth, kReferenceHeight, kSpecBlack);
+    shellvis::drawBackground(ctx, area);
 
     fillRect(ctx, canvas, 0, 0, kReferenceWidth, 145, kSpecBlack);
     canvas.sprite(ctx, "sprites/WhiteCard_Transparent90_.png", 0, 0, kReferenceWidth, 145);
@@ -325,11 +401,14 @@ void drawEndGameScreen(UiContext& ctx, const SDL_Rect& area) {
                   headerWidth, 23);
     fillRect(ctx, canvas, headerX, headerY + 57, headerWidth, 23, kSpecTitleBlue);
     canvas.textCenterBold(ctx, "Premier League", kReferenceWidth / 2, headerY + 59, kSpecWhite, 13);
+    canvas.text(ctx, "0", headerX + 5, headerY + 59, kSpecWhite, 11);
 
     drawStandings(ctx, canvas, game);
     drawAwards(ctx, canvas, game);
     drawBoard(ctx, canvas, game);
     drawStarPlayer(ctx, canvas, game);
+    drawMatchSummary(ctx, canvas, game);
+    drawSportsPress(ctx, canvas, game);
 
     drawFooterButton(ctx, canvas, 0, 1046, 262, "CONTINUE", "tab", "main", true);
     drawFooterButton(ctx, canvas, 262, 1046, 262, "NEW SEASON", "new-season", "",

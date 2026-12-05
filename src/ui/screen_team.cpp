@@ -10,6 +10,23 @@
 #include "screens.hpp"
 
 namespace fcm::ui {
+namespace shellvis {
+void enableBlend(UiContext& ctx);
+void drawBackground(UiContext& ctx, const SDL_Rect& area);
+void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color color, int size);
+int titleWidth(UiContext& ctx, const std::string& value, int size);
+void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
+                       int size);
+void drawPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawLightPanel(UiContext& ctx, const SDL_Rect& rect);
+void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect);
+void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument);
+} // namespace shellvis
+
 namespace {
 
 constexpr int kLogicalWidth = 524;
@@ -24,6 +41,13 @@ constexpr Color kTeamGreen{84, 231, 51};
 constexpr Color kTeamOrange{255, 74, 30};
 constexpr Color kTeamWhite{255, 255, 255};
 constexpr Color kTeamBlack{10, 10, 10};
+
+// Textos observados no prefab original do Team Info.
+constexpr const char* kMaxSquadLabel = "Max Squad Size {0}";
+constexpr const char* kEffectiveRatingTooltip = "The effective rating is the rating of the player with fitness, morale, sharpness and other aspects are considered";
+constexpr const char* kLowAvailabilityText = "Available Players For Selection is Low";
+constexpr const char* kSquadDepthText =
+    "The depth of the squad is not good enough. Injuries and suspensions will impact results";
 
 struct TeamLayout {
     float scale{1.0f};
@@ -90,6 +114,43 @@ std::string clippedText(UiContext& ctx, const TeamLayout& layout, const std::str
         clipped.pop_back();
     }
     return clipped + "…";
+}
+
+// Substitui o marcador {0} de um rótulo do original pelo valor real.
+std::string formatLabel(const std::string& label, const std::string& value) {
+    std::string out = label;
+    const std::size_t pos = out.find("{0}");
+    if (pos != std::string::npos) out.replace(pos, 3, value);
+    return out;
+}
+
+// Quebra um texto longo em linhas, como os tooltips do original.
+void drawWrappedText(UiContext& ctx, const TeamLayout& layout, const std::string& text,
+                     float x, float y, float width, Color color, int size, int maxLines) {
+    std::string line;
+    int lines = 0;
+    std::size_t pos = 0;
+    const int step = size + 3;
+    while (pos < text.size() && lines < maxLines) {
+        const std::size_t space = text.find(' ', pos);
+        const std::string word = text.substr(pos, space == std::string::npos ? space : space - pos);
+        if (!line.empty() &&
+            ctx.textWidth(line + " " + word, layout.font(size)) > layout.length(width)) {
+            ctx.text(line, layout.x(x), layout.y(y + static_cast<float>(lines) * step), color,
+                     layout.font(size));
+            ++lines;
+            line.clear();
+            if (lines == maxLines) break;
+        }
+        if (!line.empty()) line += " ";
+        line += word;
+        if (space == std::string::npos) break;
+        pos = space + 1;
+    }
+    if (!line.empty() && lines < maxLines) {
+        ctx.text(line, layout.x(x), layout.y(y + static_cast<float>(lines) * step), color,
+                 layout.font(size));
+    }
 }
 
 void addButton(UiContext& ctx, const TeamLayout& layout, const SDL_Rect& logicalRect,
@@ -169,7 +230,7 @@ void drawSquadHeader(UiContext& ctx, const TeamLayout& layout, const fcm::Club& 
     drawSprite(ctx, "sprites/Badge1F.png", layout, 55, 60, 48, 48);
     drawCentered(ctx, layout, "Squad", 272, 61, kTeamWhite, 28, true);
     drawCentered(ctx, layout, club.name, 272, 88, kTeamWhite, 13, true);
-    drawCentered(ctx, layout, "Max Squad Size " + std::to_string(squadSize), 272, 101,
+    drawCentered(ctx, layout, formatLabel(kMaxSquadLabel, std::to_string(squadSize)), 272, 101,
                  kTeamWhite, 12);
     ctx.kitStrip(layout.x(462), layout.y(61), layout.length(8), layout.length(46), club.kitColors);
     (void)header;
@@ -392,6 +453,26 @@ void drawInfoPanel(UiContext& ctx, const TeamLayout& layout, const fcm::Game& ga
     drawSprite(ctx, "sprites/Square_6_.png", layout, 20, y, 236, 52);
     drawCentered(ctx, layout, "STAFF", 138, y + 14, kTeamWhite, 18, true);
     addButton(ctx, layout, staffRect, "STAFF", "tab", "staff");
+
+    // Diagnóstico do elenco com dados reais: profundidade, jogadores
+    // indisponíveis (lesões/suspensões) e o tooltip da avaliação efetiva.
+    const auto& allPlayers = game.squad();
+    int available = 0;
+    for (const fcm::Player& player : allPlayers) {
+        if (game.playerAvailable(player.id)) ++available;
+    }
+    const int needed = static_cast<int>(game.startingXI().size()) + 4;
+    float infoY = y + 70;
+    if (available < needed) {
+        ctx.text(kLowAvailabilityText, layout.x(24), layout.y(infoY), kTeamOrange,
+                 layout.font(13));
+        infoY += 20;
+    }
+    if (available < needed + 3) {
+        drawWrappedText(ctx, layout, kSquadDepthText, 24, infoY, 480, kTeamOrange, 13, 2);
+        infoY += 38;
+    }
+    drawWrappedText(ctx, layout, kEffectiveRatingTooltip, 24, infoY + 6, 480, kTeamWhite, 12, 3);
 }
 
 } // namespace
@@ -403,9 +484,11 @@ void drawTeamScreen(UiContext& ctx, const SDL_Rect& area) {
     const TeamLayout layout = makeLayout(area);
     const int leagueIndex = std::clamp(ctx.game->userClub(), 0, static_cast<int>(league.size()) - 1);
     const fcm::Club& club = league[static_cast<std::size_t>(leagueIndex)];
+    // No capture original o clube do usuário era "Ipswich Town"; aqui o nome
+    // e os demais dados vêm sempre do elenco real do motor.
     const auto& squad = ctx.game->squad();
 
-    fillRect(ctx, layout, 0, 0, kLogicalWidth, kLogicalHeight, kTeamBlue);
+    shellvis::drawBackground(ctx, area);
     drawSprite(ctx, "sprites/gradientheader.png", layout, 0, 0, 524, 112);
 
     drawTopNavigation(ctx, layout);
