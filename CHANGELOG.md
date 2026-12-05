@@ -13,6 +13,19 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Política explícita de exclusão de artefatos e dados do jogo original.
 - Atribuição e créditos à equipe criadora e desenvolvedora de Football Club Manager 26.
 
+### Corrigido
+
+- Heap corrompido na renderização de texto da interface SDL: `Font::render`
+  mantinha ponteiros para os glifos do FreeType, invalidados pelo
+  `FT_Load_Char` seguinte (heap-use-after-free que abortava a captura
+  headless com `free(): invalid pointer`).
+- Ponteiro pendurado na tela de proposta de transferência: `offerPlayer()`
+  devolvia um ponteiro para um vetor local destruído no retorno
+  (heap-use-after-free).
+- `tools/capture_screens.sh` capturava a tela principal em vez de `finance` e
+  `post-match`, porque os ids do original não existiam em `screenFromId()`.
+
+
 ## [0.1.0] — 2026-12-04
 
 ### Adicionado
