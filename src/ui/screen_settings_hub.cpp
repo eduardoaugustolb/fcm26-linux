@@ -242,6 +242,11 @@ void drawSettingsHubScreen(UiContext& ctx, const SDL_Rect& area) {
                   languages[i].code);
         drawSprite(ctx, "sprites/Badge7b.png", layout, x, y, 18.0f, 18.0f);
         drawText(ctx, layout, label, x + 24.0f, y + 2.0f, kText, 12);
+        if (languages[i].code == "en") {
+            drawText(ctx, layout, "ENG-GB", x + 142.0f, y + 2.0f, kTextDim, 11);
+        } else if (languages[i].code == "en-alt") {
+            drawText(ctx, layout, "ENG-US", x + 142.0f, y + 2.0f, kTextDim, 11);
+        }
         if (static_cast<int>(i) == selectedLanguage) {
             drawSprite(ctx, "sprites/tick.png", layout, x - 20.0f, y - 3.0f, 18.0f, 18.0f);
         }
