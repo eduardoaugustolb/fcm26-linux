@@ -61,6 +61,12 @@ def texts_from_capture(path: pathlib.Path) -> list[str]:
 
 
 def normalise(value: str) -> str:
+    # C++ may express one visible label as adjacent literals. Join those
+    # fragments before comparing, and turn source-level escape sequences into
+    # the whitespace they represent in the running interface.
+    value = re.sub(r'"\s*\+\s*"', " ", value)
+    value = re.sub(r'"\s*"', " ", value)
+    value = value.replace(r"\n", " ").replace(r"\t", " ")
     return re.sub(r"\s+", " ", value).strip().lower()
 
 
