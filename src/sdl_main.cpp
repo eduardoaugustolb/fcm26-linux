@@ -162,7 +162,11 @@ public:
         if (std::getenv("FCM26_SCREENSHOT")) {
             if (const char* requested = std::getenv("FCM26_SHOT_LANGUAGE")) language = requested;
         }
-        game.setLanguage(language == "en" ? "en" : "pt");
+        if (language.empty()) language = "pt";
+        const bool supportedLanguage = std::any_of(
+            ui::settingsLanguages().begin(), ui::settingsLanguages().end(),
+            [&](const ui::SettingsLanguage& choice) { return choice.code == language; });
+        game.setLanguage(supportedLanguage ? language : "en");
         if (game.selectableClubs().empty()) {
             SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "FCM26",
                                      "Nenhum clube disponível. Confira os dados do jogo.", window);
@@ -747,7 +751,12 @@ private:
             return;
         }
         if (action == "select-language") {
-            if (argument == "pt" || argument == "en") {
+            const auto& languages = ui::settingsLanguages();
+            const bool supported = std::any_of(languages.begin(), languages.end(),
+                                               [&](const ui::SettingsLanguage& language) {
+                                                   return language.code == argument;
+                                               });
+            if (supported) {
                 game.setLanguage(argument);
                 if (!languagePath_.empty()) {
                     std::ofstream preference(languagePath_);

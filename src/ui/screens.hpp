@@ -8,7 +8,9 @@
 
 #include "ui.hpp"
 
+#include <array>
 #include <string>
+#include <vector>
 
 namespace fcm::ui {
 
@@ -64,5 +66,28 @@ void drawCreateAccountScreen(UiContext& ctx, const SDL_Rect& area, bool choosing
 // Indice de um pais/idioma pelos rotulos usados na tela de ajustes.
 int settingsHubCountryIndex(const std::string& label);
 int settingsHubLanguageIndex(const std::string& label);
+
+struct SettingsLanguage {
+    std::string label;
+    std::string code;
+};
+
+// Os 12 idiomas recuperados da tabela I2Languages do jogo original.
+inline constexpr std::array<SettingsLanguage, 12> kSettingsLanguages{{
+    {"English (UK)", "en"},
+    {"English (US)", "en-alt"},
+    {"French", "fr"},
+    {"Italian", "it"},
+    {"German", "de"},
+    {"Dutch", "nl"},
+    {"Portuguese", "pt"},
+    {"Turkish", "tr"},
+    {"Russian", "ru"},
+    {"Chinese", "zh"},
+    {"Spanish", "es"},
+    {"Korean", "ko"},
+}};
+
+const std::vector<SettingsLanguage>& settingsLanguages();
 
 } // namespace fcm::ui

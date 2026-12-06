@@ -22,9 +22,12 @@ failed = []
 for screen in SCREENS:
     output = destination / f"{screen}.bmp"
     env = {key: value for key, value in os.environ.items()
-           if not key.startswith("FCM26_SHOT_") and key != "FCM26_SCREENSHOT"}
+           if key != "FCM26_SHOT_SCREEN" and key != "FCM26_SHOT_LANGUAGE"
+           and key != "FCM26_SCREENSHOT"}
     env.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy",
                FCM26_SHOT_SCREEN=screen, FCM26_SCREENSHOT=str(output))
+    if "FCM26_SHOT_LANGUAGE" in os.environ:
+        env["FCM26_SHOT_LANGUAGE"] = os.environ["FCM26_SHOT_LANGUAGE"]
     try:
         with (destination / f"{screen}.log").open("w") as log:
             subprocess.run(["./fcm26-sdl"], stdin=subprocess.DEVNULL, stdout=log,

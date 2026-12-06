@@ -155,8 +155,6 @@ constexpr std::array<CountryEntry, 14> kCountries{{
     {"America", "sprites/USA.png"},
 }};
 
-constexpr std::array<const char*, 2> kLanguages{"Português (Brasil)", "English (US)"};
-constexpr std::array<const char*, 2> kLanguageCodes{"pt", "en"};
 
 std::vector<std::string> wrapText(UiContext& ctx, const HubLayout& layout,
                                   const std::string& value, int size, int maxWidth) {
@@ -226,14 +224,22 @@ void drawSettingsHubScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // "Language": 12 opções observadas em duas colunas, com tick na selecionada.
     drawCard(ctx, layout, kCardX, 407.2f, kCardW, 161.6f, ctx.game->language() == "pt" ? "Idioma" : "Language", 20);
-    const int selectedLanguage = ctx.game->language() == "pt" ? 0 : 1;
-    for (std::size_t i = 0; i < kLanguages.size(); ++i) {
+    const auto& languages = settingsLanguages();
+    int selectedLanguage = 0;
+    for (std::size_t i = 0; i < languages.size(); ++i) {
+        if (languages[i].code == ctx.game->language()) {
+            selectedLanguage = static_cast<int>(i);
+            break;
+        }
+    }
+    for (std::size_t i = 0; i < languages.size(); ++i) {
         const int column = static_cast<int>(i) % 2;
         const int row = static_cast<int>(i) / 2;
         const float x = 40.0f + column * 240.0f;
         const float y = 452.0f + row * 19.0f;
-        const std::string label = kLanguages[i];
-        addButton(ctx, layout, x - 20.0f, y, 200.0f, 18.0f, label, "select-language", kLanguageCodes[i]);
+        const std::string label = languages[i].label;
+        addButton(ctx, layout, x - 20.0f, y, 200.0f, 18.0f, label, "select-language",
+                  languages[i].code);
         drawSprite(ctx, "sprites/Badge7b.png", layout, x, y, 18.0f, 18.0f);
         drawText(ctx, layout, label, x + 24.0f, y + 2.0f, kText, 12);
         if (static_cast<int>(i) == selectedLanguage) {
@@ -325,8 +331,9 @@ int settingsHubCountryIndex(const std::string& label) {
 }
 
 int settingsHubLanguageIndex(const std::string& label) {
-    for (std::size_t i = 0; i < kLanguages.size(); ++i) {
-        if (label == kLanguages[i]) return static_cast<int>(i);
+    const auto& languages = settingsLanguages();
+    for (std::size_t i = 0; i < languages.size(); ++i) {
+        if (label == languages[i].label) return static_cast<int>(i);
     }
     return -1;
 }

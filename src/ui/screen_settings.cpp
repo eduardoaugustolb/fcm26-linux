@@ -49,8 +49,6 @@ constexpr std::array<CountryEntry, 14> kCountries{{
     {"America", "sprites/USA.png"},
 }};
 
-constexpr std::array<const char*, 2> kLanguages{"Português (Brasil)", "English (US)"};
-constexpr std::array<const char*, 2> kLanguageCodes{"pt", "en"};
 
 void centeredText(UiContext& ctx, const std::string& value, const SDL_Rect& rect, Color color,
                   int size) {
@@ -93,6 +91,12 @@ void drawSection(UiContext& ctx, const SDL_Rect& rect, const std::string& title)
 }
 
 } // namespace
+
+const std::vector<SettingsLanguage>& settingsLanguages() {
+    static const std::vector<SettingsLanguage> languages(
+        kSettingsLanguages.begin(), kSettingsLanguages.end());
+    return languages;
+}
 
 void drawSettingsScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.sprite("sprites/gradsquaretop-bot.png", area.x, area.y, area.w, area.h);
@@ -140,23 +144,31 @@ void drawSettingsScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // Language: os 12 rótulos observados, em duas colunas.
     SDL_Rect language{leftX, preferred.y + preferred.h + gap, columnWidth,
-                      std::max(190, area.y + area.h - (preferred.y + preferred.h + gap) - 14)};
+                      std::max(240, area.y + area.h - (preferred.y + preferred.h + gap) - 14)};
     drawSection(ctx, language, ctx.game->language() == "pt" ? "Idioma" : "Language");
     const int languageCellW = (language.w - 24) / 2;
-    const int selectedLanguage = ctx.game->language() == "pt" ? 0 : 1;
-    for (std::size_t i = 0; i < kLanguages.size(); ++i) {
+    const auto& languages = settingsLanguages();
+    int selectedLanguage = 0;
+    for (std::size_t i = 0; i < languages.size(); ++i) {
+        if (languages[i].code == ctx.game->language()) {
+            selectedLanguage = static_cast<int>(i);
+            break;
+        }
+    }
+    for (std::size_t i = 0; i < languages.size(); ++i) {
         const int column = static_cast<int>(i) % 2;
         const int row = static_cast<int>(i) / 2;
         const int x = language.x + 12 + column * languageCellW;
         const int y = language.y + 42 + row * 29;
         const SDL_Rect languageRect{x, y, languageCellW - 6, 26};
-        const UiButton button = makeButton(languageRect, kLanguages[i], "select-language", kLanguageCodes[i]);
-        ctx.button(languageRect, kLanguages[i], false);
+        const UiButton button = makeButton(languageRect, languages[i].label, "select-language",
+                                           languages[i].code);
+        ctx.button(languageRect, languages[i].label, false);
         if (static_cast<int>(i) == selectedLanguage) {
             ctx.sprite("sprites/tick.png", languageRect.x + languageRect.w - 19,
                        languageRect.y + 4, 17, 17);
         }
-        ctx.text(kLanguages[i], languageRect.x + 8, languageRect.y + 5, kText, 12);
+        ctx.text(languages[i].label, languageRect.x + 8, languageRect.y + 5, kText, 12);
         ctx.addButton(button);
     }
 

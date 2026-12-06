@@ -109,7 +109,10 @@ def main() -> int:
         if source is None:
             report.append((capture.stem, 0, 0, "sem fonte"))
             continue
-        code = normalise(source.read_text(encoding="utf-8", errors="replace"))
+        code = normalise(
+            source.read_text(encoding="utf-8", errors="replace") + "\n" +
+            (UI / "screens.hpp").read_text(encoding="utf-8", errors="replace")
+        )
         texts = texts_from_capture(capture)
         found = 0
         counted = 0
