@@ -192,7 +192,14 @@ void drawHeader(UiContext& ctx, const CreateAccountLayout& layout, bool choosing
     const char* heading = choosingClub ? (pt ? "ESCOLHA SEU CLUBE" : "CHOOSE YOUR CLUB")
                                       : (pt ? "CRIAR CONTA" : "CREATE ACCOUNT");
     drawCentered(ctx, layout, heading, 262, kHeaderY + 14, kText, 28, true);
-    if (!choosingClub) drawCentered(ctx, layout, pt ? "Informe seu e-mail e senha" : "Enter your email and password", 262, kPromptY, kText, 18);
+    if (!choosingClub) {
+        drawCentered(ctx, layout,
+                     pt ? "Informe seu e-mail e senha"
+                        : "Enter Your Email Address And Password",
+                     262, kPromptY, kText, 18);
+        drawCentered(ctx, layout, pt ? "Endereço de e-mail" : "Email Address",
+                     262, kPromptY + 32, kFieldTextDim, 14);
+    }
 }
 
 void drawClubList(UiContext& ctx, const CreateAccountLayout& layout,
