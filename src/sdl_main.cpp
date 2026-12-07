@@ -132,9 +132,19 @@ public:
             std::fprintf(stderr, "SDL_Init falhou: %s\n", SDL_GetError());
             return 1;
         }
+        int windowWidth = ui::kWindowWidth;
+        int windowHeight = ui::kWindowHeight;
+        if (const char* requested = std::getenv("FCM26_WINDOW_WIDTH")) {
+            const int parsed = std::atoi(requested);
+            if (parsed >= 1024) windowWidth = parsed;
+        }
+        if (const char* requested = std::getenv("FCM26_WINDOW_HEIGHT")) {
+            const int parsed = std::atoi(requested);
+            if (parsed >= 640) windowHeight = parsed;
+        }
         window_.reset(SDL_CreateWindow("FCM26 — porta nativa Linux",
                                               SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED,
-                                              ui::kWindowWidth, ui::kWindowHeight,
+                                              windowWidth, windowHeight,
                                               SDL_WINDOW_SHOWN | SDL_WINDOW_RESIZABLE));
         SDL_Window* window = window_.get();
         if (!window) {
@@ -149,7 +159,7 @@ public:
         }
         renderer_.reset(renderer);
         // Mantém o layout lógico e as coordenadas de clique ao redimensionar.
-        SDL_RenderSetLogicalSize(renderer, ui::kWindowWidth, ui::kWindowHeight);
+        SDL_RenderSetLogicalSize(renderer, ctx_.viewportWidth, ctx_.viewportHeight);
         SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
 
         game.load(dataDir);
@@ -934,7 +944,7 @@ private:
         SDL_RenderSetLogicalSize(renderer, 0, 0);
         const int captured = SDL_RenderReadPixels(renderer, nullptr, SDL_PIXELFORMAT_ARGB8888,
                                                    surface->pixels, surface->pitch);
-        SDL_RenderSetLogicalSize(renderer, ui::kWindowWidth, ui::kWindowHeight);
+        SDL_RenderSetLogicalSize(renderer, ctx_.viewportWidth, ctx_.viewportHeight);
         if (captured == 0) SDL_SaveBMP(surface, path.c_str());
         SDL_FreeSurface(surface);
     }
@@ -942,6 +952,14 @@ private:
     void draw(fc::Game& game) {
         ctx_.portuguese = game.language() == "pt";
         SDL_Renderer* renderer = ctx_.renderer;
+        int outputWidth = ui::kWindowWidth;
+        int outputHeight = ui::kWindowHeight;
+        SDL_GetRendererOutputSize(renderer, &outputWidth, &outputHeight);
+        ctx_.viewportWidth = std::max(1024, outputWidth);
+        ctx_.viewportHeight = std::max(640, outputHeight);
+        ctx_.uiScale = std::clamp(ctx_.viewportWidth / static_cast<float>(ui::kWindowWidth),
+                                  0.95f, 1.25f);
+        SDL_RenderSetLogicalSize(renderer, ctx_.viewportWidth, ctx_.viewportHeight);
         SDL_SetRenderDrawColor(renderer, ui::kBackground.r, ui::kBackground.g, ui::kBackground.b, 255);
         SDL_RenderClear(renderer);
 
@@ -949,8 +967,8 @@ private:
         if (!choosingClub_) ui::drawTopBar(ctx_);
 
         const int top = ui::kTopBarHeight;
-        const int bottom = ui::kWindowHeight - ui::kBottomBarHeight;
-        SDL_Rect area{0, top, ui::kWindowWidth, bottom - top};
+        const int bottom = ctx_.viewportHeight - ui::kBottomBarHeight;
+        SDL_Rect area{0, top, ctx_.viewportWidth, bottom - top};
         switch (screen_) {
         case Screen::Squad: ui::drawSquadScreen(ctx_, area); break;
         case Screen::Market: ui::drawMarketScreen(ctx_, area); break;
@@ -991,7 +1009,7 @@ private:
         case Screen::LoginEmail: ui::drawLoginEmailScreen(ctx_, area); break;
         case Screen::CreateAccount:
             ui::drawCreateAccountScreen(ctx_,
-                choosingClub_ ? SDL_Rect{0, 0, ui::kWindowWidth, ui::kWindowHeight} : area,
+                choosingClub_ ? SDL_Rect{0, 0, ctx_.viewportWidth, ctx_.viewportHeight} : area,
                 choosingClub_);
             break;
         case Screen::Main:

@@ -162,8 +162,12 @@ public:
     std::string status;
     std::string activeScreen; // id da tela ativa (nav inferior)
     bool portuguese{false};    // idioma corrente para rótulos estáticos legados
+    int viewportWidth{kWindowWidth};
+    int viewportHeight{kWindowHeight};
+    float uiScale{1.0f};
 
     std::string localized(const std::string& value) const;
+    int scaledSize(int size) const;
     void text(const std::string& value, int x, int y, Color color, int size = 0);
     void textBold(const std::string& value, int x, int y, Color color, int size = 0);
     void textRight(const std::string& value, int rightX, int y, Color color, int size = 0);

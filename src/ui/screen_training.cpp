@@ -196,8 +196,8 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
     int mouseX = 0;
     int mouseY = 0;
     SDL_GetMouseState(&mouseX, &mouseY);
-    const int panelWidth = std::min(760, area.w - 36);
-    const int panelHeight = std::min(area.h - 12, 900);
+    const int panelWidth = std::min(1100, area.w - 36);
+    const int panelHeight = std::min(area.h - 12, 980);
     SDL_Rect panel{area.x + (area.w - panelWidth) / 2, area.y + 6, panelWidth, panelHeight};
 
     if (ctx.spriteReady("sprites/non-interactivebase-opaque-50-frame-256px.png")) {

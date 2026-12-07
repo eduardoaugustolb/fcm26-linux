@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <climits>
+#include <cmath>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
@@ -342,14 +343,18 @@ std::string UiContext::localized(const std::string& raw) const {
     return portuguese ? translateStaticLabel(raw) : raw;
 }
 
+int UiContext::scaledSize(int size) const {
+    return size > 0 ? std::max(1, static_cast<int>(std::lround(size * uiScale))) : size;
+}
+
 void UiContext::text(const std::string& raw, int x, int y, Color color, int size) {
     if (!font) return;
-    font->draw(renderer, localized(raw), x, y, color, size);
+    font->draw(renderer, localized(raw), x, y, color, scaledSize(size));
 }
 
 void UiContext::textBold(const std::string& raw, int x, int y, Color color, int size) {
     if (fontBold && fontBold != font) {
-        fontBold->draw(renderer, localized(raw), x, y, color, size);
+        fontBold->draw(renderer, localized(raw), x, y, color, scaledSize(size));
         return;
     }
     text(raw, x, y, color, size);
@@ -361,7 +366,7 @@ void UiContext::textRight(const std::string& value, int rightX, int y, Color col
 
 int UiContext::textWidth(const std::string& raw, int size) {
     if (!font) return 0;
-    return font->width(localized(raw), size);
+    return font->width(localized(raw), scaledSize(size));
 }
 
 void UiContext::panel(const SDL_Rect& rect, Color fill, Color border) {

@@ -34,7 +34,7 @@ void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color col
 }
 
 int titleWidth(UiContext& ctx, const std::string& value, int size) {
-    return ctx.fontBold ? ctx.fontBold->width(ctx.localized(value), size)
+    return ctx.fontBold ? ctx.fontBold->width(ctx.localized(value), ctx.scaledSize(size))
                         : ctx.textWidth(value, size);
 }
 
@@ -137,8 +137,8 @@ constexpr int kNavHeight = 76;
 
 void drawNav(UiContext& ctx, const std::string& activeId) {
     constexpr int count = static_cast<int>(std::size(kNavEntries));
-    const int slot = kWindowWidth / count;
-    const int y = kWindowHeight - kNavHeight;
+    const int slot = ctx.viewportWidth / count;
+    const int y = ctx.viewportHeight - kNavHeight;
     for (int i = 0; i < count; ++i) {
         const SDL_Rect rect{i * slot, y, slot, kNavHeight};
         const bool active = kNavEntries[i].id == activeId;
@@ -182,10 +182,10 @@ void drawTopBar(UiContext& ctx) {
 
     // Fundo real do jogo cobrindo a janela inteira.
     if (ctx.spriteReady("sprites/Background.png")) {
-        ctx.sprite("sprites/Background.png", 0, 0, kWindowWidth, kWindowHeight);
+        ctx.sprite("sprites/Background.png", 0, 0, ctx.viewportWidth, ctx.viewportHeight);
     }
 
-    SDL_Rect bar{0, 0, kWindowWidth, kTopBarHeight};
+    SDL_Rect bar{0, 0, ctx.viewportWidth, kTopBarHeight};
     if (ctx.spriteReady("sprites/header_main_-_frame_256px.png")) {
         ctx.sprite("sprites/header_main_-_frame_256px.png", bar.x, bar.y, bar.w, bar.h);
     } else {
@@ -210,7 +210,7 @@ void drawTopBar(UiContext& ctx) {
     ctx.text(ctx.game->coachName(ctx.game->userClub()), 72, 10, kText, 17);
     ctx.text(ctx.game->language() == "pt" ? "Diretor de futebol" : "Director of soccer", 72, 32, kTextDim, 13);
     if (ctx.spriteReady("sprites/FCM26logo.png")) {
-        ctx.sprite("sprites/FCM26logo.png", kWindowWidth - 156, 8, 140, 40);
+        ctx.sprite("sprites/FCM26logo.png", ctx.viewportWidth - 156, 8, 140, 40);
     }
 
     // Linha 2: clube + escudo (cores do uniforme) + data e saldo.
@@ -218,21 +218,21 @@ void drawTopBar(UiContext& ctx) {
     ctx.text(user.name, 100, 60, kText, 15);
     const std::string date = ctx.game->nextRoundDate();
     if (!date.empty()) {
-        const int iconX = kWindowWidth - 32 - ctx.textWidth(date, 13);
+        const int iconX = ctx.viewportWidth - 32 - ctx.textWidth(date, 13);
         if (ctx.spriteReady("sprites/NewCalender.png")) {
             ctx.sprite("sprites/NewCalender.png", iconX, 58, 16, 16);
         }
-        ctx.textRight(date, kWindowWidth - 16, 60, kTextDim, 13);
+        ctx.textRight(date, ctx.viewportWidth - 16, 60, kTextDim, 13);
     }
     const std::string money = formatMoney(ctx.game->cash()) +
                               (ctx.game->language() == "pt" ? "  |  moedas " : "  |  coins ") +
                               std::to_string(ctx.game->coins());
     if (ctx.spriteReady("sprites/coin_stack_01-512.png")) {
-        ctx.sprite("sprites/coin_stack_01-512.png", kWindowWidth - 32 - ctx.textWidth(money, 13),
+        ctx.sprite("sprites/coin_stack_01-512.png", ctx.viewportWidth - 32 - ctx.textWidth(money, 13),
                    76, 16, 16);
     }
-    ctx.textRight(money, kWindowWidth - 16, 78, kTextDim, 13);
-    SDL_Rect divider{0, kTopBarHeight - 2, kWindowWidth, 2};
+    ctx.textRight(money, ctx.viewportWidth - 16, 78, kTextDim, 13);
+    SDL_Rect divider{0, kTopBarHeight - 2, ctx.viewportWidth, 2};
     SDL_SetRenderDrawColor(ctx.renderer, kPanelBorder.r, kPanelBorder.g, kPanelBorder.b, 255);
     SDL_RenderFillRect(ctx.renderer, &divider);
 }
@@ -240,7 +240,7 @@ void drawTopBar(UiContext& ctx) {
 void drawBottomBar(UiContext& ctx) {
     shellvis::enableBlend(ctx);
     const std::string active = ctx.activeScreen.empty() ? "main" : ctx.activeScreen;
-    SDL_Rect bar{0, kWindowHeight - kNavHeight, kWindowWidth, kNavHeight};
+    SDL_Rect bar{0, ctx.viewportHeight - kNavHeight, ctx.viewportWidth, kNavHeight};
     if (ctx.spriteReady("sprites/Square_9_.png")) {
         ctx.sprite("sprites/Square_9_.png", bar.x, bar.y, bar.w, bar.h);
     } else {
@@ -251,7 +251,7 @@ void drawBottomBar(UiContext& ctx) {
 
     drawNav(ctx, active);
     const std::string status = ctx.status.empty() ? ctx.game->nextOpponent() : ctx.status;
-    if (!status.empty()) ctx.text(status, 8, kWindowHeight - kNavHeight - 18, kAccent, 13);
+    if (!status.empty()) ctx.text(status, 8, ctx.viewportHeight - kNavHeight - 18, kAccent, 13);
 }
 
 } // namespace fcm::ui

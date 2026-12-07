@@ -320,15 +320,16 @@ void drawSquadScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.setScrollOffset("squad", offset);
 
     const int tableX = area.x + 24;
+    const int tableWidth = area.w - 48;
     const int nameX = tableX;
-    const int positionX = tableX + 320;
-    const int shirtX = tableX + 520;
-    const int ovrX = tableX + 590;
-    const int ageX = tableX + 680;
-    const int contractX = tableX + 770;
-    const int listedX = tableX + 930;
-    const int statusX = tableX + 1040;
-    const int lineupX = tableX + 1160;
+    const int positionX = tableX + tableWidth * 24 / 100;
+    const int shirtX = tableX + tableWidth * 38 / 100;
+    const int ovrX = tableX + tableWidth * 44 / 100;
+    const int ageX = tableX + tableWidth * 50 / 100;
+    const int contractX = tableX + tableWidth * 58 / 100;
+    const int listedX = tableX + tableWidth * 70 / 100;
+    const int statusX = tableX + tableWidth * 78 / 100;
+    const int lineupX = tableX + tableWidth * 89 / 100;
 
     const SDL_Rect tableHeader{tableX - 8, tableTop - 4, area.w - 48, 24};
     shellvis::drawHeaderBand(ctx, tableHeader);
@@ -352,8 +353,10 @@ void drawSquadScreen(UiContext& ctx, const SDL_Rect& area) {
         if (selected) ctx.selectionBar(row);
 
         const Color nameColor = selected ? kText : kText;
-        ctx.textBold(clippedText(ctx, player.name, 300, 15), nameX, y, nameColor, 15);
-        ctx.text(clippedText(ctx, fcm::playerPositionName(player.finePosition), 190, 14),
+        ctx.textBold(clippedText(ctx, player.name, std::max(120, positionX - nameX - 18), 15),
+                     nameX, y, nameColor, 15);
+        ctx.text(clippedText(ctx, fcm::playerPositionName(player.finePosition),
+                             std::max(90, shirtX - positionX - 18), 14),
                  positionX, y + 1, kTextDim, 14);
         ctx.text("#" + std::to_string(player.shirtNumber), shirtX, y + 1, kText, 14);
         ctx.textBold(std::to_string(player.rating), ovrX, y, selected ? kAccent : kText, 15);
