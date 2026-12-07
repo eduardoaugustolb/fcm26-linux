@@ -289,6 +289,7 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
         drawCentered(ctx, layout, longDateLabel(nextDate, portuguese), 262, 240, kHubClubText, 13);
     }
     fillRect(ctx, layout, 142, 258, 240, 48, kButton);
+    drawCentered(ctx, layout, "Advancing", 262, 250, kHubMuted, 11);
     drawCentered(ctx, layout, label("JOGOS E RESULTADOS", "FIXTURES/RESULTS"), 262, 272, kText, 15, true);
     addTab(ctx, layout, SDL_Rect{142, 258, 240, 48}, label("JOGOS E RESULTADOS", "FIXTURES/RESULTS"), "fixtures-results");
 
