@@ -1,10 +1,13 @@
 import { assetUrl, callEngine, fmtMoney, GameState } from "./bridge";
+import { renderClubExtras } from "./screens/club";
 import { renderHubTab, renderLeagueTab, renderSquadTab } from "./screens/hub";
 import { renderMarketTab } from "./screens/market";
 import { renderMatchTab } from "./screens/match";
 import { renderNewGame } from "./screens/newGame";
+import { renderOfficeTab } from "./screens/office";
 
-type Tab = "hub" | "squad" | "league" | "match" | "market";
+type Tab = "hub" | "squad" | "league" | "match" | "market" | "academy" | "scouts" | "staff" |
+  "facilities" | "finance" | "cups" | "calendar" | "inbox" | "settings";
 let currentTab: Tab = "hub";
 let state: GameState = { careerStarted: false, language: "pt", manager: { name: "", nationality: "", age: 35, style: "", gender: 0, face: 0, hair: 0, clothes: 0, created: false } };
 
@@ -42,12 +45,16 @@ function render() {
       </div>
     </header>
     <div class="shell">
-      <aside class="sidebar">
-        <button class="nav-btn ${currentTab === "hub" ? "active" : ""}" data-tab="hub">Início</button>
-        <button class="nav-btn ${currentTab === "squad" ? "active" : ""}" data-tab="squad">Elenco</button>
-        <button class="nav-btn ${currentTab === "league" ? "active" : ""}" data-tab="league">Classificação</button>
-        <button class="nav-btn ${currentTab === "match" ? "active" : ""}" data-tab="match">Jogar Partida</button>
-        <button class="nav-btn ${currentTab === "market" ? "active" : ""}" data-tab="market">Mercado</button>
+      <aside class="sidebar" style="overflow-y:auto;">
+        ${([
+          ["hub", "Início"], ["squad", "Elenco & Tática"], ["match", "Jogar Partida"],
+          ["league", "Classificação"], ["cups", "Copas"], ["calendar", "Calendário"],
+          ["market", "Mercado"], ["scouts", "Olheiros"], ["academy", "Academia Base"],
+          ["staff", "Comissão"], ["facilities", "Instalações"], ["finance", "Diretoria & Finanças"],
+          ["inbox", "Caixa & Imprensa"], ["settings", "Ajustes & Depósito"],
+        ] as Array<[Tab, string]>).map(([id, label]) =>
+          `<button class="nav-btn ${currentTab === id ? "active" : ""}" data-tab="${id}">${label}</button>`
+        ).join("")}
       </aside>
       <main id="view" class="main"></main>
     </div>
@@ -72,8 +79,10 @@ function render() {
     renderMatchTab(view, state, (next) => { state = next; currentTab = "hub"; render(); });
   } else if (currentTab === "market") {
     renderMarketTab(view, state, refresh);
+  } else if (currentTab === "academy" || currentTab === "scouts" || currentTab === "staff" || currentTab === "facilities") {
+    renderClubExtras(view, currentTab, refresh);
   } else {
-    view.innerHTML = `<div class="card"><p>Aba ${currentTab} pronta para integração.</p></div>`;
+    renderOfficeTab(view, currentTab as "finance" | "cups" | "calendar" | "inbox" | "settings", state, onUpdate);
   }
 }
 
