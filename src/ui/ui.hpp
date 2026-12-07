@@ -24,25 +24,33 @@ struct Color {
     Uint8 r{}, g{}, b{};
 };
 
-constexpr Color kBackground{16, 20, 28};
-constexpr Color kPanel{26, 32, 44};
-constexpr Color kPanelAlt{32, 40, 55};
-constexpr Color kPanelBorder{50, 60, 78};
-constexpr Color kBar{22, 27, 38};
-constexpr Color kText{226, 232, 240};
-constexpr Color kTextDim{150, 160, 178};
-constexpr Color kAccent{86, 156, 214};
-constexpr Color kGood{106, 191, 110};
-constexpr Color kBad{214, 106, 106};
-constexpr Color kButton{52, 78, 120};
-constexpr Color kButtonHover{74, 112, 170};
-constexpr Color kSelection{46, 62, 92};
+// Design system: superfícies escuras graduais, um acento primário e estados
+// semânticos discretos. Evite cores ad hoc nas telas; use estes tokens.
+constexpr Color kBackground{12, 16, 24};
+constexpr Color kSurface{23, 30, 42};
+constexpr Color kSurfaceRaised{32, 41, 56};
+constexpr Color kPanel{23, 30, 42};
+constexpr Color kPanelAlt{32, 41, 56};
+constexpr Color kPanelBorder{54, 66, 84};
+constexpr Color kBar{18, 24, 34};
+constexpr Color kText{232, 237, 244};
+constexpr Color kTextDim{158, 170, 187};
+constexpr Color kTextMuted{119, 132, 151};
+constexpr Color kAccent{83, 151, 211};
+constexpr Color kAccentSecondary{122, 96, 191};
+constexpr Color kGood{91, 183, 128};
+constexpr Color kWarning{222, 171, 71};
+constexpr Color kBad{211, 94, 103};
+constexpr Color kNeutral{116, 130, 149};
+constexpr Color kButton{45, 93, 145};
+constexpr Color kButtonHover{56, 113, 174};
+constexpr Color kSelection{37, 62, 91};
 
 constexpr int kWindowWidth = 1360;
 constexpr int kWindowHeight = 820;
 constexpr int kPanelMargin = 18;
 constexpr int kTopBarHeight = 96;
-constexpr int kBottomBarHeight = 120;
+constexpr int kBottomBarHeight = 76;
 
 // Pasta dos assets extraídos do jogo original (override: FCM26_ASSETS).
 std::filesystem::path assetRoot();
@@ -135,6 +143,10 @@ struct UiButton {
     bool hovered{false};
 };
 
+enum class ButtonStyle { Primary, Secondary, Ghost };
+
+enum class BadgeStyle { Neutral, Accent, Success, Warning, Danger };
+
 // Contexto compartilhado entre o shell da aplicação e as telas.
 class UiContext {
 public:
@@ -155,7 +167,13 @@ public:
     void textRight(const std::string& value, int rightX, int y, Color color, int size = 0);
     int textWidth(const std::string& value, int size = 0);
     void panel(const SDL_Rect& rect, Color fill = kPanel, Color border = kPanelBorder);
-    void button(const SDL_Rect& rect, const std::string& label, bool hovered, bool enabled = true);
+    void card(const SDL_Rect& rect, bool raised = false);
+    void button(const SDL_Rect& rect, const std::string& label, bool hovered, bool enabled = true,
+                ButtonStyle style = ButtonStyle::Primary);
+    void badge(const SDL_Rect& rect, const std::string& label, BadgeStyle style = BadgeStyle::Neutral);
+    void progressBar(const SDL_Rect& rect, int value, Color fill = kAccent);
+    void tableHeader(const SDL_Rect& rect, const std::string& label, int x,
+                     bool numeric = false);
     void selectionBar(const SDL_Rect& rect);
     void scrollbar(const SDL_Rect& area, int offset, int total, int visible);
     void kitStrip(int x, int y, int w, int h, const std::array<std::string, 3>& colors);

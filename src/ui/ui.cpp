@@ -305,13 +305,66 @@ void UiContext::panel(const SDL_Rect& rect, Color fill, Color border) {
     SDL_RenderDrawRect(renderer, &rect);
 }
 
-void UiContext::button(const SDL_Rect& rect, const std::string& label, bool hovered, bool enabled) {
-    const Color fill = !enabled ? kPanelAlt : (hovered ? kButtonHover : kButton);
+void UiContext::card(const SDL_Rect& rect, bool raised) {
+    panel(rect, raised ? kSurfaceRaised : kSurface, kPanelBorder);
+}
+
+void UiContext::button(const SDL_Rect& rect, const std::string& label, bool hovered, bool enabled,
+                       ButtonStyle style) {
+    Color fill = kButton;
+    Color border = kAccent;
+    Color foreground = kText;
+    if (style == ButtonStyle::Secondary) {
+        fill = kSurfaceRaised;
+        border = kPanelBorder;
+    } else if (style == ButtonStyle::Ghost) {
+        fill = kSurface;
+        border = kPanelBorder;
+    }
+    if (!enabled) {
+        fill = kSurface;
+        border = kPanelBorder;
+        foreground = kTextMuted;
+    } else if (hovered) {
+        if (style == ButtonStyle::Primary) fill = kButtonHover;
+        else fill = kSurfaceRaised;
+        border = kAccent;
+    }
+    panel(rect, fill, border);
+    const int size = rect.h < 30 ? 12 : 13;
+    const int maxWidth = std::max(0, rect.w - 16);
+    std::string visible = label;
+    while (!visible.empty() && textWidth(visible, size) > maxWidth) visible.pop_back();
+    if (visible != label && !visible.empty()) visible = visible.substr(0, visible.size() - 1) + "…";
+    textBold(visible, rect.x + (rect.w - textWidth(visible, size)) / 2,
+             rect.y + (rect.h - size) / 2, foreground, size);
+}
+
+void UiContext::badge(const SDL_Rect& rect, const std::string& label, BadgeStyle style) {
+    Color fill = kSurfaceRaised;
+    Color foreground = kTextDim;
+    if (style == BadgeStyle::Accent) { fill = kSelection; foreground = kText; }
+    else if (style == BadgeStyle::Success) { foreground = kGood; }
+    else if (style == BadgeStyle::Warning) { foreground = kWarning; }
+    else if (style == BadgeStyle::Danger) { foreground = kBad; }
+    panel(rect, fill, kPanelBorder);
+    const int size = 11;
+    textBold(label, rect.x + (rect.w - textWidth(label, size)) / 2,
+             rect.y + (rect.h - size) / 2, foreground, size);
+}
+
+void UiContext::progressBar(const SDL_Rect& rect, int value, Color fill) {
+    const int clamped = std::clamp(value, 0, 100);
+    panel(rect, kPanelBorder, kPanelBorder);
+    const SDL_Rect progress{rect.x, rect.y, rect.w * clamped / 100, rect.h};
     SDL_SetRenderDrawColor(renderer, fill.r, fill.g, fill.b, 255);
-    SDL_RenderFillRect(renderer, &rect);
-    SDL_SetRenderDrawColor(renderer, 120, 150, 200, 255);
-    SDL_RenderDrawRect(renderer, &rect);
-    text(label, rect.x + 10, rect.y + (rect.h - 16) / 2, enabled ? kText : kTextDim, 14);
+    SDL_RenderFillRect(renderer, &progress);
+}
+
+void UiContext::tableHeader(const SDL_Rect& rect, const std::string& label, int x, bool numeric) {
+    panel(rect, kSurfaceRaised, kPanelBorder);
+    if (numeric) textRight(label, x, rect.y + (rect.h - 12) / 2, kTextDim, 12);
+    else text(label, x, rect.y + (rect.h - 12) / 2, kTextDim, 12);
 }
 
 void UiContext::selectionBar(const SDL_Rect& rect) {

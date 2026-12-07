@@ -948,8 +948,8 @@ private:
         ctx_.clearButtons();
         if (!choosingClub_) ui::drawTopBar(ctx_);
 
-        const int top = 96;
-        const int bottom = ui::kWindowHeight - 120;
+        const int top = ui::kTopBarHeight;
+        const int bottom = ui::kWindowHeight - ui::kBottomBarHeight;
         SDL_Rect area{0, top, ui::kWindowWidth, bottom - top};
         switch (screen_) {
         case Screen::Squad: ui::drawSquadScreen(ctx_, area); break;

@@ -7,6 +7,8 @@
 
 #include "screens.hpp"
 
+#include <iterator>
+
 namespace fcm::ui {
 namespace shellvis {
 
@@ -74,39 +76,17 @@ void drawHeaderBand(UiContext& ctx, const SDL_Rect& rect) {
     }
 }
 
-Color specDarkText() {
-    Color color{};
-    parseHexColor("201A12", color);
-    return color;
-}
-
-// Botão do original: normal amarelo (button-h100---normal), hover clareado
-// pela sobreposição real do próprio jogo.
+// Botões são desenhados pelo design system. O sprite original
+// button-h100---normal carrega o rótulo original na própria textura; mantê-lo
+// sob o texto dinâmico desenhava dois rótulos sobrepostos.
 void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered) {
-    enableBlend(ctx);
-    if (ctx.spriteReady("sprites/button-h100---normal.png")) {
-        ctx.sprite("sprites/button-h100---normal.png", rect.x, rect.y, rect.w, rect.h);
-        if (hovered && ctx.spriteReady("sprites/WhiteCard_Transparent70_.png")) {
-            ctx.sprite("sprites/WhiteCard_Transparent70_.png", rect.x, rect.y, rect.w, rect.h);
-        }
-    } else {
-        ctx.button(rect, label, hovered);
-    }
-    drawTitleCentered(ctx, label, rect, specDarkText(), 18);
+    ctx.button(rect, label, hovered, true, ButtonStyle::Primary);
 }
 
-// Botão azul do original (Square_3_), com texto claro.
+// Variante secundária: mesma linguagem visual, sem competir com a ação
+// principal da tela.
 void drawBlueButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered) {
-    enableBlend(ctx);
-    if (ctx.spriteReady("sprites/Square_3_.png")) {
-        ctx.sprite("sprites/Square_3_.png", rect.x, rect.y, rect.w, rect.h);
-        if (hovered && ctx.spriteReady("sprites/WhiteCard_Transparent70_.png")) {
-            ctx.sprite("sprites/WhiteCard_Transparent70_.png", rect.x, rect.y, rect.w, rect.h);
-        }
-    } else {
-        ctx.button(rect, label, hovered);
-    }
-    drawTitleCentered(ctx, label, rect, kText, 18);
+    ctx.button(rect, label, hovered, true, ButtonStyle::Secondary);
 }
 
 bool isHovered(const SDL_Rect& rect) {
@@ -139,14 +119,12 @@ struct NavEntry {
     const char* id;
 };
 
-constexpr NavEntry kNavRow1[] = {
+constexpr NavEntry kNavEntries[] = {
     {"Início", "Home", "sprites/home_icon__1_.png", "main"},
     {"Elenco", "Squad", "sprites/squad_icon.png", "squad"},
     {"Transferências", "Transfers", "sprites/team_icon__2_.png", "market"},
     {"Treino", "Training", "sprites/Training_Icon.png", "training"},
     {"Calendário", "Calendar", "sprites/NewCalender.png", "calendar"},
-};
-constexpr NavEntry kNavRow2[] = {
     {"Táticas", "Tactics", "sprites/Tactics.png", "tactics"},
     {"Liga", "League", "sprites/football-icon-53581.png", "league"},
     {"Copas", "Cups", "sprites/FACupF.png", "cups"},
@@ -154,40 +132,44 @@ constexpr NavEntry kNavRow2[] = {
     {"Finanças", "Finances", "sprites/Dollar_Icon.png", "finance"},
 };
 
-constexpr int kNavHeight = 120;
-constexpr int kNavRows = 2;
+constexpr int kNavHeight = 76;
 
-void drawNavRow(UiContext& ctx, const NavEntry* entries, int count, int y, int height,
-                const std::string& activeId) {
+void drawNav(UiContext& ctx, const std::string& activeId) {
+    constexpr int count = static_cast<int>(std::size(kNavEntries));
     const int slot = kWindowWidth / count;
+    const int y = kWindowHeight - kNavHeight;
     for (int i = 0; i < count; ++i) {
-        const SDL_Rect rect{i * slot, y, slot, height};
-        const bool active = entries[i].id == activeId;
-        if (active) {
-            if (ctx.spriteReady("sprites/gradientheaderRounded.png")) {
-                ctx.sprite("sprites/gradientheaderRounded.png", rect.x + 8, rect.y + 4,
-                           rect.w - 16, height - 8);
-                SDL_SetRenderDrawColor(ctx.renderer, 7, 25, 37, 170);
-                SDL_RenderFillRect(ctx.renderer, &rect);
-            } else {
-                SDL_SetRenderDrawColor(ctx.renderer, kSelection.r, kSelection.g, kSelection.b, 255);
-                SDL_RenderFillRect(ctx.renderer, &rect);
+        const SDL_Rect rect{i * slot, y, slot, kNavHeight};
+        const bool active = kNavEntries[i].id == activeId;
+        const bool hovered = shellvis::isHovered(rect);
+
+        if (active || hovered) {
+            SDL_SetRenderDrawColor(ctx.renderer, active ? kSelection.r : kPanelAlt.r,
+                                   active ? kSelection.g : kPanelAlt.g,
+                                   active ? kSelection.b : kPanelAlt.b, 210);
+            SDL_RenderFillRect(ctx.renderer, &rect);
+            if (active) {
+                SDL_SetRenderDrawColor(ctx.renderer, kAccent.r, kAccent.g, kAccent.b, 255);
+                SDL_Rect marker{rect.x + 24, rect.y, rect.w - 48, 3};
+                SDL_RenderFillRect(ctx.renderer, &marker);
             }
         }
-        const int iconSize = 34;
-        if (ctx.spriteReady(entries[i].icon)) {
-            ctx.sprite(entries[i].icon, rect.x + (slot - iconSize) / 2, rect.y + 8, iconSize,
-                       iconSize);
+
+        const int iconSize = 30;
+        if (ctx.spriteReady(kNavEntries[i].icon)) {
+            ctx.sprite(kNavEntries[i].icon, rect.x + (slot - iconSize) / 2, rect.y + 9,
+                       iconSize, iconSize);
         }
-        const std::string label = ctx.game->language() == "pt" ? entries[i].portuguese : entries[i].english;
-        ctx.text(label, rect.x + (slot - ctx.textWidth(label, 12)) / 2, rect.y + height - 22,
-                 active ? kAccent : kTextDim, 12);
+        const std::string label = ctx.game->language() == "pt" ? kNavEntries[i].portuguese
+                                                               : kNavEntries[i].english;
+        ctx.text(label, rect.x + (slot - ctx.textWidth(label, 11)) / 2, rect.y + 50,
+                 active ? kText : kTextDim, 11);
         UiButton button;
         button.rect = rect;
         button.label = label;
         button.action = "tab";
-        button.argument = entries[i].id;
-        button.hovered = shellvis::isHovered(rect);
+        button.argument = kNavEntries[i].id;
+        button.hovered = hovered;
         ctx.addButton(button);
     }
 }
@@ -234,9 +216,21 @@ void drawTopBar(UiContext& ctx) {
     ctx.kitStrip(72, 60, 20, 20, user.kitColors);
     ctx.text(user.name, 100, 60, kText, 15);
     const std::string date = ctx.game->nextRoundDate();
-    if (!date.empty()) ctx.textRight(date, kWindowWidth - 16, 60, kTextDim, 13);
-    ctx.textRight(formatMoney(ctx.game->cash()) + (ctx.game->language() == "pt" ? "  |  moedas " : "  |  coins ") + std::to_string(ctx.game->coins()),
-                  kWindowWidth - 16, 78, kTextDim, 13);
+    if (!date.empty()) {
+        const int iconX = kWindowWidth - 32 - ctx.textWidth(date, 13);
+        if (ctx.spriteReady("sprites/NewCalender.png")) {
+            ctx.sprite("sprites/NewCalender.png", iconX, 58, 16, 16);
+        }
+        ctx.textRight(date, kWindowWidth - 16, 60, kTextDim, 13);
+    }
+    const std::string money = formatMoney(ctx.game->cash()) +
+                              (ctx.game->language() == "pt" ? "  |  moedas " : "  |  coins ") +
+                              std::to_string(ctx.game->coins());
+    if (ctx.spriteReady("sprites/coin_stack_01-512.png")) {
+        ctx.sprite("sprites/coin_stack_01-512.png", kWindowWidth - 32 - ctx.textWidth(money, 13),
+                   76, 16, 16);
+    }
+    ctx.textRight(money, kWindowWidth - 16, 78, kTextDim, 13);
     SDL_Rect divider{0, kTopBarHeight - 2, kWindowWidth, 2};
     SDL_SetRenderDrawColor(ctx.renderer, kPanelBorder.r, kPanelBorder.g, kPanelBorder.b, 255);
     SDL_RenderFillRect(ctx.renderer, &divider);
@@ -254,11 +248,9 @@ void drawBottomBar(UiContext& ctx) {
     SDL_SetRenderDrawColor(ctx.renderer, 4, 12, 22, 120);
     SDL_RenderFillRect(ctx.renderer, &bar);
 
-    const int rowHeight = kNavHeight / kNavRows;
-    drawNavRow(ctx, kNavRow1, 5, kWindowHeight - kNavHeight, rowHeight, active);
-    drawNavRow(ctx, kNavRow2, 5, kWindowHeight - kNavHeight + rowHeight, rowHeight, active);
+    drawNav(ctx, active);
     const std::string status = ctx.status.empty() ? ctx.game->nextOpponent() : ctx.status;
-    ctx.text(status, 8, kWindowHeight - kNavHeight - 20, kAccent, 13);
+    if (!status.empty()) ctx.text(status, 8, kWindowHeight - kNavHeight - 18, kAccent, 13);
 }
 
 } // namespace fcm::ui
