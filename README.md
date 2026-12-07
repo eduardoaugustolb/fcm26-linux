@@ -63,10 +63,18 @@ cd fcm26-linux
 make
 ```
 
-O alvo padrão gera o jogo textual em `fcm26`. Para compilar também a interface SDL2:
+O alvo padrão gera o jogo textual em `fcm26`. Para compilar a nova interface Web UI (GTK3 + WebKit2GTK + Bun) ou a interface SDL2 legada:
 
 ```bash
+bun run --cwd web build
+make fcm26-web
 make fcm26-sdl
+```
+
+Para extrair dados e assets diretamente de um `.xapk` local e compilar os binários Linux:
+
+```bash
+make build-from-xapk XAPK=com.goplaygames.fcm26-1.1.7.xapk
 ```
 
 ### AppImage
