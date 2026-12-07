@@ -69,7 +69,9 @@ def capture(run, name, expected, **overrides):
     command = [str(ROOT / "fcm26-sdl"), str(run / "data")]
     environment = {key: value for key, value in os.environ.items() if not key.startswith("FCM26_")}
     environment.update(SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy", SDL_RENDER_DRIVER="software",
-                       LC_ALL="C.UTF-8", TZ="UTC", XDG_DATA_HOME=str(run / "preferences"), FCM26_SCREENSHOT=str(destination), **overrides)
+                       LC_ALL="C.UTF-8", TZ="UTC", XDG_DATA_HOME=str(run / "preferences"),
+                       FCM26_ASSETS=str(ROOT / "assets" / "extracted"),
+                       FCM26_SCREENSHOT=str(destination), **overrides)
     start = monotonic()
     result = {"case": name, "route": expected, "command": command, "inputs": overrides,
               "log": log.name, "state": "falhou"}
