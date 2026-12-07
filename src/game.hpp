@@ -78,6 +78,7 @@ struct Club {
     std::string stadium;
     std::array<std::string, 3> kitColors{};
     uint16_t nationId{};
+    uint16_t division{};
     std::vector<Player> players;
 };
 
@@ -123,6 +124,8 @@ public:
     const MatchReport& lastResult() const { return lastResult_; }
     bool seasonFinished() const;
     int userClub() const { return userClub_; }
+    std::string leagueName() const;
+    std::string countryName() const;
     int nextRound() const { return nextRound_; }
     int totalRounds() const { return totalRounds_; }
     std::string nextOpponent() const;

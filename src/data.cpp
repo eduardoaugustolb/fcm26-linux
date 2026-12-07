@@ -132,6 +132,8 @@ std::vector<DataClub> parseClubs(const std::string& data) {
 
         const size_t afterName = o + len;
         if (afterName + 6 > n) continue;
+        const uint16_t nationId = readLe16(data, afterName);
+        const uint16_t division = readLe16(data, afterName + 2);
         const uint16_t stadiumLen = readLe16(data, afterName + 4);
         std::string stadium;
         if (!decodeStrictName(data, afterName + 6, stadiumLen, stadium)) continue;
@@ -146,7 +148,8 @@ std::vector<DataClub> parseClubs(const std::string& data) {
         club.name = std::move(name);
         club.stadium = std::move(stadium);
         club.kitColors = colors;
-        if (colorsEnd + 2 <= data.size()) club.nationId = readLe16(data, colorsEnd);
+        club.nationId = nationId;
+        club.division = division;
         seen[id] = true;
         clubs.push_back(std::move(club));
     }
@@ -337,6 +340,120 @@ DataSet loadDataSet(const std::filesystem::path& assetsDir) {
     }
 
     return dataSet;
+}
+
+std::string countryName(uint16_t nationId) {
+    switch (nationId) {
+        case 1: return "Argentina";
+        case 3: return "Brasil";
+        case 109: return "México";
+        case 112: return "Estados Unidos";
+        case 217: return "Rússia";
+        case 219: return "Turquia";
+        case 302: return "Bélgica";
+        case 308: return "Inglaterra";
+        case 311: return "França";
+        case 313: return "Alemanha";
+        case 320: return "Itália";
+        case 326: return "Países Baixos";
+        case 329: return "Portugal";
+        case 332: return "Escócia";
+        case 333: return "Sérvia";
+        case 336: return "Espanha";
+        case 342: return "Resto da Europa";
+        case 900: return "Resto do Mundo";
+        default: return nationId == 0 ? "Internacional" : "País " + std::to_string(nationId);
+    }
+}
+
+std::string leagueName(uint16_t nationId, uint16_t division) {
+    switch (nationId) {
+        case 1:
+            if (division == 1) return "Liga Profesional";
+            if (division == 2) return "Primera Nacional";
+            break;
+        case 3:
+            if (division == 1) return "Brasileirão Série A";
+            if (division == 2) return "Brasileirão Série B";
+            if (division == 3) return "Brasileirão Série C";
+            break;
+        case 109:
+            if (division == 1) return "Liga MX";
+            if (division == 2) return "Liga de Expansión";
+            break;
+        case 112:
+            if (division == 1) return "MLS";
+            if (division == 2) return "USL Championship";
+            break;
+        case 217:
+            if (division == 1) return "Premier League Russa";
+            if (division == 2) return "First League Russa";
+            break;
+        case 219:
+            if (division == 1) return "Süper Lig";
+            if (division == 2) return "1. Lig";
+            if (division == 3) return "2. Lig";
+            break;
+        case 302:
+            if (division == 1) return "Belgian Pro League";
+            if (division == 2) return "Challenger Pro League";
+            break;
+        case 308:
+            if (division == 1) return "Premier League";
+            if (division == 2) return "Championship";
+            if (division == 3) return "League One";
+            if (division == 4) return "League Two";
+            if (division == 5) return "National League";
+            if (division == 6) return "National League North";
+            if (division == 7) return "National League South";
+            break;
+        case 311:
+            if (division == 1) return "Ligue 1";
+            if (division == 2) return "Ligue 2";
+            if (division == 3) return "National";
+            if (division == 4) return "National 2";
+            break;
+        case 313:
+            if (division == 1) return "Bundesliga";
+            if (division == 2) return "2. Bundesliga";
+            if (division == 3) return "3. Liga";
+            if (division == 4) return "Regionalliga";
+            break;
+        case 320:
+            if (division == 1) return "Serie A";
+            if (division == 2) return "Serie B";
+            if (division == 3) return "Serie C";
+            break;
+        case 326:
+            if (division == 1) return "Eredivisie";
+            if (division == 2) return "Eerste Divisie";
+            if (division == 3) return "Tweede Divisie";
+            break;
+        case 329:
+            if (division == 1) return "Primeira Liga";
+            if (division == 2) return "Liga Portugal 2";
+            if (division == 3) return "Liga 3";
+            break;
+        case 332:
+            if (division == 1) return "Scottish Premiership";
+            if (division == 2) return "Scottish Championship";
+            if (division == 3) return "Scottish League One";
+            if (division == 4) return "Scottish League Two";
+            break;
+        case 333:
+            if (division == 1) return "Serbian SuperLiga";
+            if (division == 2) return "Serbian First League";
+            break;
+        case 336:
+            if (division == 1) return "La Liga";
+            if (division == 2) return "Segunda División";
+            if (division == 3) return "Primera Federación";
+            break;
+        default: break;
+    }
+    if (nationId == 0) return "Liga Nacional";
+    const std::string country = countryName(nationId);
+    return division > 0 ? country + " - Divisão " + std::to_string(division) : country;
 }
 
 } // namespace fcm

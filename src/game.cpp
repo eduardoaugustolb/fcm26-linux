@@ -194,6 +194,7 @@ void Game::load(const std::filesystem::path& dataDirectory, DataSetChoice choice
         club.stadium = raw.stadium;
         club.kitColors = raw.kitColors;
         club.nationId = raw.nationId;
+        club.division = raw.division;
         clubs_.push_back(std::move(club));
     }
 
@@ -293,9 +294,11 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
     // companheiros de liga suficientes, a temporada e disputada entre os
     // clubes reais da mesma liga (Espanha, Italia, Brasil, Alemanha...).
     uint16_t nation = 0;
+    uint16_t division = 0;
     for (const auto& c : clubs_) {
         if (c.id == userId) {
             nation = c.nationId;
+            division = c.division;
             break;
         }
     }
@@ -309,11 +312,14 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
             for (std::size_t i = 0; i < used; ++i) sum += squad[i].rating;
             strength[id] = sum / static_cast<double>(used);
         }
+        std::vector<uint16_t> divisionClubs;
         for (const auto& c : clubs_) {
             if (c.nationId != nation) continue;
             if (strength.find(c.id) == strength.end()) continue;
             nationClubs.push_back(c.id);
+            if (division != 0 && c.division == division) divisionClubs.push_back(c.id);
         }
+        if (divisionClubs.size() >= 8) nationClubs = std::move(divisionClubs);
         std::sort(nationClubs.begin(), nationClubs.end(),
                   [&strength](uint16_t a, uint16_t b) { return strength[a] > strength[b]; });
         if (nationClubs.size() > kLeagueSize) nationClubs.resize(kLeagueSize);
@@ -353,6 +359,8 @@ void Game::newCareer(int clubIndex, uint32_t seed) {
                 c.name = src.name;
                 c.stadium = src.stadium;
                 c.kitColors = src.kitColors;
+                c.nationId = src.nationId;
+                c.division = src.division;
                 break;
             }
         }
@@ -1829,7 +1837,7 @@ bool Game::advanceToNextSeason() {
 
         // Trofeus: titulo da liga, copa nacional e copas continentais.
         if (position == 1) {
-            seasonHistory_.recordTrophy({"Liga Nacional", year, club.name, true, 0, ""});
+            seasonHistory_.recordTrophy({leagueName(), year, club.name, true, 0, ""});
         }
         if (nationalCup_.champion() == club.id) {
             seasonHistory_.recordTrophy({"Copa Nacional", year, club.name, true, 0, ""});
@@ -2756,6 +2764,21 @@ void Game::loadSave(const std::filesystem::path& file) {
     }
     syncSquadToLeague();
     finance_.setBudget(cash_, 5000000);
+}
+
+std::string Game::leagueName() const {
+    if (league_.empty() || userClub_ < 0 || userClub_ >= static_cast<int>(league_.size())) {
+        return "Liga Nacional";
+    }
+    const auto& club = league_[static_cast<std::size_t>(userClub_)];
+    return fcm::leagueName(club.nationId, club.division);
+}
+
+std::string Game::countryName() const {
+    if (league_.empty() || userClub_ < 0 || userClub_ >= static_cast<int>(league_.size())) {
+        return "Internacional";
+    }
+    return fcm::countryName(league_[static_cast<std::size_t>(userClub_)].nationId);
 }
 
 std::filesystem::path defaultDataDirectory() {

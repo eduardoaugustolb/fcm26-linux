@@ -67,9 +67,9 @@ struct DataClub {
     std::string name;
     std::string stadium;
     std::array<std::string, 3> kitColors{};
-    // Id do pais/liga gravado logo apos as cores do uniforme: agrupa clubes
-    // da mesma competitions (336 = Espanha, 320 = Italia, 313 = Alemanha...).
+    // Id do pais e divisao gravados logo apos o nome do clube no ClubsBinary.csd.
     uint16_t nationId{};
+    uint16_t division{};
     std::vector<DataPlayer> players;
     std::vector<DataStaff> staff;
 };
@@ -87,6 +87,10 @@ struct DataSet {
 
 // Lê apenas os clubes: assetsDir/ClubsBinary.csd
 std::vector<DataClub> loadClubs(const std::filesystem::path& assetsDir);
+
+// Nomes legiveis de pais e liga/divisao a partir dos IDs do ClubsBinary.csd.
+std::string countryName(uint16_t nationId);
+std::string leagueName(uint16_t nationId, uint16_t division);
 
 // O jogo original oferece a escolha do dataset carregado (SelectDataSetPanel);
 // cada dataset é um mundo completo e independente.
