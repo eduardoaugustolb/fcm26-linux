@@ -53,15 +53,23 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
     const sc = SKINS[skin];
     const hc = HAIRS[hairColor];
     const topIdx = ((clothes - 1) % 6) + 1;
-    scene.addObj("_F_Shoes.obj", [0.12, 0.12, 0.14]);
-    scene.addObj(gender === 0 ? "_M_Trousers_Suit_.obj" : "_F_TracksuitTrousers.obj", [0.14, 0.16, 0.22]);
-    scene.addObj(`Top_${topIdx}_Skin${topIdx === 4 ? "_" : ""}.obj`, sc);
-    scene.addObj(`Top_${topIdx}_Clothes.obj`, [0.18, 0.24, 0.38]);
-    scene.addObj(`_E_Head_0${face % 8}.obj`, sc);
-    scene.addObj(`_F_Hair_0${((hair - 1) % 8) + 1}_.obj`, hc);
-    if (gender === 0 && beard > 0) scene.addObj(`Beard_${beard}.obj`, hc);
+    const skinTex = gender === 0 ? "_Male_Skin.png" : "_S_Female_Skin.png";
+    const hairTex = gender === 0 ? "_S_Male_Hair.png" : "_S_Female_Hair.png";
+    const topTex = topIdx <= 3 ? `_M_Clothes_top_${topIdx}.png` : topIdx === 4 ? "_M_Clothes_top_5_8.png" : `_M_Clothes_top_${topIdx}.png`;
+    const hairNum = gender === 0 ? (5 + ((hair - 1) % 8)) : (1 + ((hair - 1) % 4));
+    const hairFile = hairNum >= 10 ? `_F_Hair_${hairNum}_.obj` : `_F_Hair_0${hairNum}_.obj`;
+    const skinTint: [number, number, number] = [
+      Math.min(1, sc[0] * 1.15), Math.min(1, sc[1] * 1.15), Math.min(1, sc[2] * 1.15),
+    ];
+    scene.addObj("_F_Shoes.obj", [0.12, 0.12, 0.14], 0, 0, 0, 1, "_M_Clothes_Shoes.png", 1, [0.22, 0.22, 0.25], [0.9, 0.9, 0.9]);
+    scene.addObj(gender === 0 ? "_M_Trousers_Suit_.obj" : "_F_TracksuitTrousers.obj", [0.14, 0.17, 0.24], 0, 0, 0, 1, "_M_Trousers_Suit.png", 1, [0.1, 0.12, 0.16], [0.25, 0.25, 0.28]);
+    scene.addObj(`Top_${topIdx}_Skin${topIdx === 4 ? "_" : ""}.obj`, skinTint, 0, 0, 0, 1, skinTex, 0);
+    scene.addObj(`Top_${topIdx}_Clothes.obj`, [0.16, 0.24, 0.42], 0, 0, 0, 1, topTex, 1, [0.92, 0.92, 0.95], [0.95, 0.55, 0.12]);
+    scene.addObj(`_E_Head_0${face % 8}.obj`, skinTint, 0, 0, 0, 1, skinTex, 0);
+    scene.addObj(hairFile, hc, 0, 0, 0, 1, hairTex, 0);
+    if (gender === 0 && beard > 0) scene.addObj(`Beard_${beard}.obj`, hc, 0, 0, 0, 1, hairTex, 0);
     if (glasses > 0) scene.addObj(glasses === 1 ? "Glass_h.obj" : `Glass_h${glasses - 1}.obj`, [0.1, 0.1, 0.1]);
-    if (hat > 0) scene.addObj("Baseball_Hat.obj", [0.95, 0.55, 0.12]);
+    if (hat > 0) scene.addObj("Baseball_Hat.obj", [0.95, 0.55, 0.12], 0, 0, 0, 1, "_M_Clothes_Baseball_Hat.png", 1);
   };
 
   const adj = (k: string, d: number) => {

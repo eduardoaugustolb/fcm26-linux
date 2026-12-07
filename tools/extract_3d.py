@@ -77,7 +77,7 @@ def relax_arms(obj_text: str) -> str:
             _, sx, sy, sz = line.split()
             x, y, z = float(sx), float(sy), float(sz)
             ax = abs(x)
-            if ax > pivot_x and y > 1.05:
+            if ax > pivot_x and y > 0.85:
                 t = min(1.0, (ax - pivot_x) / 0.10)
                 sign = 1.0 if x > 0 else -1.0
                 lx = ax - pivot_x

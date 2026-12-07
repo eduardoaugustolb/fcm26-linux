@@ -28,6 +28,24 @@ std::string jsonEsc(const std::string& s) {
 
 std::string q(const std::string& s) { return "\"" + jsonEsc(s) + "\""; }
 
+std::string b64Encode(const std::string& in) {
+    static const char* T = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    out.reserve(((in.size() + 2) / 3) * 4);
+    int val = 0, valb = -6;
+    for (unsigned char c : in) {
+        val = (val << 8) + c;
+        valb += 8;
+        while (valb >= 0) {
+            out.push_back(T[(val >> valb) & 0x3F]);
+            valb -= 6;
+        }
+    }
+    if (valb > -6) out.push_back(T[((val << 8) >> (valb + 8)) & 0x3F]);
+    while (out.size() % 4) out.push_back('=');
+    return out;
+}
+
 std::string extractStr(const std::string& json, const std::string& key,
                        const std::string& fallback = "") {
     const std::string needle = "\"" + key + "\"";
@@ -77,6 +95,16 @@ std::string WebBridge::handle(const std::string& cmd, const std::string& payload
         std::ostringstream buf;
         buf << in.rdbuf();
         return "{\"obj\":" + q(buf.str()) + "}";
+    }
+    if (cmd == "getTexture") {
+        const std::string file = extractStr(payload, "file");
+        const std::filesystem::path base("assets/extracted/textures");
+        const std::filesystem::path full = (base / file).lexically_normal();
+        std::ifstream in(full, std::ios::binary);
+        if (!in) return "{\"dataUrl\":\"\"}";
+        std::ostringstream buf;
+        buf << in.rdbuf();
+        return "{\"dataUrl\":\"data:image/png;base64," + b64Encode(buf.str()) + "\"}";
     }
     if (cmd == "getCountries") return jsonCountries();
     if (cmd == "getClubs") {
