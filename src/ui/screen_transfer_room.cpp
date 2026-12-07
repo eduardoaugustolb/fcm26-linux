@@ -312,8 +312,8 @@ void drawTransferRoomScreen(UiContext& ctx, const SDL_Rect& area) {
     const auto loans = ctx.game->loans().loans();
     const int loanCount = static_cast<int>(loans.size());
     const std::string windowLabel =
-        std::string("Transfer window: ") + (ctx.game->transferWindowOpen() ? "OPEN" : "CLOSED") +
-        "  |  Loans: " + std::to_string(loanCount);
+        std::string("Janela de transferências: ") + (ctx.game->transferWindowOpen() ? "ABERTA" : "FECHADA") +
+        "  |  Empréstimos: " + std::to_string(loanCount);
     centeredText(ctx, layout, windowLabel, kLogicalWidth / 2.0F, 68.0F,
                  ctx.game->transferWindowOpen() ? kSpecWhite : kSpecBlack, 12);
 

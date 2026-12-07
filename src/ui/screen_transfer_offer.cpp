@@ -198,7 +198,7 @@ void drawTransferOfferScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.textBold("Agent Name", layout.x(28), layout.y(31), kSpecWhite, layout.font(15));
     ctx.textBold("CONTRACT OFFER", layout.x(286), layout.y(32), kSpecWhite, layout.font(16));
 
-    const std::string talk = "My client is looking for a wage of around £" +
+    const std::string talk = "Meu cliente busca um salário em torno de £" +
                              std::to_string(wage);
     drawCentered(ctx, layout, talk, 262, 65, kSpecWhite, 18);
 
