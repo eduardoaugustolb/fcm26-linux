@@ -1327,6 +1327,8 @@ MatchReport Game::simulate(const Fixture& fixture, bool detailed) {
     MatchResult result = simulateMatch(home, away, cfg);
     res.homeGoals = result.homeGoals;
     res.awayGoals = result.awayGoals;
+    res.homeStats = result.homeStats;
+    res.awayStats = result.awayStats;
 
     // Cartoes/suspensoes e premios da temporada usam o mesmo XI que entrou em
     // campo (mesma ordem dos indices usados nos eventos da partida).
@@ -2150,6 +2152,7 @@ bool Game::grantItem(const std::string& sku) {
 // --- Staff (técnicos reais) ----------------------------------------------------------------
 
 std::string Game::coachName(int leagueIndex) const {
+    if (leagueIndex == userClub_ && manager_.created) return manager_.name;
     if (leagueIndex < 0 || leagueIndex >= static_cast<int>(league_.size())) return "—";
     const StaffMember* coach = headCoach(staff_, league_[static_cast<std::size_t>(leagueIndex)].id);
     if (!coach) return "sem técnico";
@@ -2779,6 +2782,219 @@ std::string Game::countryName() const {
         return "Internacional";
     }
     return fcm::countryName(league_[static_cast<std::size_t>(userClub_)].nationId);
+}
+
+void Game::setManagerProfile(const ManagerProfile& profile) {
+    manager_ = profile;
+    manager_.created = true;
+}
+
+bool Game::startLiveMatch() {
+    if (seasonFinished()) return false;
+    const int first = nextRound_ * matchesPerRound_;
+    const int last = first + matchesPerRound_;
+    for (int i = first; i < last && i < static_cast<int>(fixtures_.size()); ++i) {
+        const auto& f = fixtures_[static_cast<std::size_t>(i)];
+        if (f.played) continue;
+        if (f.home != userClub_ && f.away != userClub_) continue;
+        liveFullReport_ = simulate(f, true);
+        liveMatch_ = {};
+        liveMatch_.active = true;
+        liveMatch_.round = nextRound_;
+        liveMatch_.home = f.home;
+        liveMatch_.away = f.away;
+        liveMatch_.half = 1;
+        liveMatch_.homePossession = liveFullReport_.homeStats.possession > 0
+                                        ? liveFullReport_.homeStats.possession
+                                        : 50;
+        liveMatch_.lastAction = "Início de partida!";
+        return true;
+    }
+    return false;
+}
+
+bool Game::stepLiveMatch(int minutes) {
+    if (!liveMatch_.active) return false;
+    if (liveMatch_.half == 2 || liveMatch_.half == 4) return false;
+    const int target = std::min(liveMatch_.half == 1 ? 45 : 90,
+                                liveMatch_.minute + std::max(1, minutes));
+    for (const auto& ev : liveFullReport_.events) {
+        if (ev.minute <= liveMatch_.minute || ev.minute > target) continue;
+        liveMatch_.events.push_back(ev);
+        const bool isHome = ev.side == liveMatch_.home;
+        liveMatch_.possessionSide = isHome ? 0 : 1;
+        if (ev.text.find("Gol") != std::string::npos || ev.text.find("GOL") != std::string::npos) {
+            if (isHome) ++liveMatch_.homeGoals;
+            else ++liveMatch_.awayGoals;
+            liveMatch_.ballZone = isHome ? 2 : 0;
+            liveMatch_.ballChannel = 1;
+        } else if (ev.text.find("Escanteio") != std::string::npos) {
+            if (isHome) ++liveMatch_.homeCorners;
+            else ++liveMatch_.awayCorners;
+            liveMatch_.ballZone = isHome ? 2 : 0;
+            liveMatch_.ballChannel = (ev.minute % 2 == 0) ? 0 : 2;
+        } else if (ev.text.find("Falta") != std::string::npos) {
+            if (isHome) ++liveMatch_.homeFouls;
+            else ++liveMatch_.awayFouls;
+        } else if (ev.text.find("amarelo") != std::string::npos) {
+            if (isHome) ++liveMatch_.homeYellows;
+            else ++liveMatch_.awayYellows;
+        } else if (ev.text.find("vermelho") != std::string::npos) {
+            if (isHome) ++liveMatch_.homeReds;
+            else ++liveMatch_.awayReds;
+        } else {
+            liveMatch_.ballZone = (ev.minute + ev.side) % 3;
+            liveMatch_.ballChannel = ev.minute % 3;
+        }
+        liveMatch_.lastAction = ev.text;
+    }
+    liveMatch_.minute = target;
+    // Atualiza chutes proporcionais ao tempo decorrido a partir das estatísticas reais.
+    const double ratio = static_cast<double>(liveMatch_.minute) / 90.0;
+    liveMatch_.homeShots = std::max(liveMatch_.homeGoals,
+                                    static_cast<int>(liveFullReport_.homeStats.shots * ratio));
+    liveMatch_.awayShots = std::max(liveMatch_.awayGoals,
+                                    static_cast<int>(liveFullReport_.awayStats.shots * ratio));
+    liveMatch_.homeOnTarget = std::max(liveMatch_.homeGoals,
+                                       static_cast<int>(liveFullReport_.homeStats.shotsOnTarget * ratio));
+    liveMatch_.awayOnTarget = std::max(liveMatch_.awayGoals,
+                                       static_cast<int>(liveFullReport_.awayStats.shotsOnTarget * ratio));
+    if (liveMatch_.minute == 45 && liveMatch_.half == 1) {
+        liveMatch_.half = 2;
+        liveMatch_.lastAction = "Intervalo!";
+    } else if (liveMatch_.minute >= 90 && liveMatch_.half == 3) {
+        liveMatch_.half = 4;
+        liveMatch_.lastAction = "Fim de jogo!";
+    }
+    return true;
+}
+
+bool Game::resumeSecondHalf() {
+    if (!liveMatch_.active || liveMatch_.half != 2) return false;
+    liveMatch_.half = 3;
+    liveMatch_.lastAction = "Começa o 2º tempo!";
+    return true;
+}
+
+bool Game::makeLiveSubstitution(uint16_t outPlayerId, uint16_t inPlayerId) {
+    if (!liveMatch_.active || liveMatch_.subsUsed >= 5) return false;
+    std::string outName, inName;
+    for (const auto& p : squad()) {
+        if (p.id == outPlayerId) outName = p.name;
+        if (p.id == inPlayerId) inName = p.name;
+    }
+    if (outName.empty() || inName.empty()) return false;
+    ++liveMatch_.subsUsed;
+    liveMatch_.events.push_back({liveMatch_.minute, userClub_,
+                                 "Substituição: entra " + inName + ", sai " + outName});
+    liveMatch_.lastAction = "Substituição: " + inName + " por " + outName;
+    return true;
+}
+
+MatchReport Game::finishLiveMatch() {
+    if (!liveMatch_.active) return {};
+    const int first = nextRound_ * matchesPerRound_;
+    const int last = first + matchesPerRound_;
+    for (int i = first; i < last && i < static_cast<int>(fixtures_.size()); ++i) {
+        auto& f = fixtures_[static_cast<std::size_t>(i)];
+        if (f.played) continue;
+        if (f.home == liveMatch_.home && f.away == liveMatch_.away) {
+            f.homeGoals = liveMatch_.homeGoals;
+            f.awayGoals = liveMatch_.awayGoals;
+            f.played = true;
+            applyResult(f);
+            liveFullReport_.homeGoals = liveMatch_.homeGoals;
+            liveFullReport_.awayGoals = liveMatch_.awayGoals;
+            liveFullReport_.events = liveMatch_.events;
+            lastResult_ = liveFullReport_;
+            break;
+        }
+    }
+    liveMatch_.active = false;
+    playNext();
+    lastResult_ = liveFullReport_;
+    return lastResult_;
+}
+
+NegotiationSession Game::startNegotiation(int playerId) {
+    negotiation_ = {};
+    for (const auto& mp : market_.players()) {
+        if (mp.id != playerId) continue;
+        negotiation_.active = true;
+        negotiation_.playerId = mp.id;
+        negotiation_.playerName = mp.name;
+        negotiation_.clubName = mp.clubName;
+        negotiation_.playerRating = mp.rating;
+        negotiation_.playerAge = mp.age;
+        negotiation_.valuation = valuation(mp.id);
+        negotiation_.askingFee = negotiation_.valuation;
+        negotiation_.askingWage = std::max(100000L, mp.wage * 115 / 100);
+        negotiation_.offeredFee = negotiation_.askingFee;
+        negotiation_.offeredWage = mp.wage > 0 ? mp.wage : 150000L;
+        negotiation_.contractYears = 3;
+        negotiation_.squadRole = 1;
+        negotiation_.releaseClause = negotiation_.askingFee * 2;
+        negotiation_.mood = 75;
+        negotiation_.round = 1;
+        negotiation_.status = "ongoing";
+        negotiation_.agentMessage = "Estamos abertos a ouvir sua proposta por " + mp.name + ".";
+        return negotiation_;
+    }
+    return negotiation_;
+}
+
+NegotiationSession Game::submitNegotiationOffer(long fee, long wage, int years, int squadRole,
+                                                long releaseClause) {
+    if (!negotiation_.active) return negotiation_;
+    negotiation_.offeredFee = fee;
+    negotiation_.offeredWage = wage;
+    negotiation_.contractYears = std::clamp(years, 1, 5);
+    negotiation_.squadRole = std::clamp(squadRole, 0, 3);
+    negotiation_.releaseClause = std::max(0L, releaseClause);
+
+    if (fee > cash_) {
+        negotiation_.status = "counter";
+        negotiation_.agentMessage = "Saldo insuficiente para cobrir a taxa proposta.";
+        return negotiation_;
+    }
+    const double feeRatio = negotiation_.askingFee > 0
+                                ? static_cast<double>(fee) / negotiation_.askingFee
+                                : 1.0;
+    const double wageRatio = negotiation_.askingWage > 0
+                                 ? static_cast<double>(wage) / negotiation_.askingWage
+                                 : 1.0;
+    const double roleBonus = (negotiation_.squadRole == 0) ? 0.08 : (negotiation_.squadRole == 3 ? -0.10 : 0.0);
+    const double score = 0.55 * feeRatio + 0.45 * wageRatio + roleBonus;
+
+    if (score >= 0.96) {
+        if (buyPlayer(negotiation_.playerId, fee)) {
+            negotiation_.status = "accepted";
+            negotiation_.mood = 100;
+            negotiation_.agentMessage = "Acordo fechado! " + negotiation_.playerName + " é do clube.";
+            negotiation_.active = false;
+        } else {
+            negotiation_.status = "rejected";
+            negotiation_.agentMessage = "Não foi possível concluir a transferência.";
+            negotiation_.active = false;
+        }
+        return negotiation_;
+    }
+
+    negotiation_.mood = std::clamp(negotiation_.mood - (score < 0.75 ? 30 : 15), 0, 100);
+    ++negotiation_.round;
+    if (negotiation_.mood <= 10 || negotiation_.round > 5) {
+        negotiation_.status = "rejected";
+        negotiation_.agentMessage = "O agente encerrou as conversas por falta de avanço.";
+        negotiation_.active = false;
+        return negotiation_;
+    }
+
+    negotiation_.askingFee = std::max(fee, (negotiation_.askingFee * 95) / 100);
+    negotiation_.askingWage = std::max(wage, (negotiation_.askingWage * 95) / 100);
+    negotiation_.status = "counter";
+    negotiation_.agentMessage = "Contraproposta: pedimos £" + std::to_string(negotiation_.askingFee) +
+                                " e salário de £" + std::to_string(negotiation_.askingWage) + "/ano.";
+    return negotiation_;
 }
 
 std::filesystem::path defaultDataDirectory() {

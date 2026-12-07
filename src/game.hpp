@@ -93,7 +93,75 @@ struct MatchReport {
     int away{-1};
     int homeGoals{0};
     int awayGoals{0};
+    MatchStats homeStats{};
+    MatchStats awayStats{};
     std::vector<MatchEventLine> events;
+};
+
+struct ManagerProfile {
+    std::string name{"Treinador"};
+    std::string nationality{"Brasil"};
+    int age{35};
+    std::string style{"Tático"};
+    int gender{0};
+    int face{0};
+    int hair{0};
+    int hairColor{0};
+    int skinColor{0};
+    int accessory{0};
+    int clothes{0};
+    bool created{false};
+};
+
+struct LiveMatchState {
+    bool active{false};
+    int round{};
+    int home{-1};
+    int away{-1};
+    int minute{0};
+    int half{1};
+    int homeGoals{0};
+    int awayGoals{0};
+    int homeShots{0};
+    int awayShots{0};
+    int homeOnTarget{0};
+    int awayOnTarget{0};
+    int homePossession{50};
+    int homeCorners{0};
+    int awayCorners{0};
+    int homeFouls{0};
+    int awayFouls{0};
+    int homeYellows{0};
+    int awayYellows{0};
+    int homeReds{0};
+    int awayReds{0};
+    int ballZone{1};
+    int ballChannel{1};
+    int possessionSide{0};
+    std::string lastAction;
+    std::vector<MatchEventLine> events;
+    int subsUsed{0};
+};
+
+struct NegotiationSession {
+    bool active{false};
+    int playerId{};
+    std::string playerName;
+    std::string clubName;
+    int playerRating{};
+    int playerAge{};
+    long valuation{};
+    long offeredFee{};
+    long offeredWage{};
+    int contractYears{3};
+    int squadRole{1};
+    long releaseClause{0};
+    long askingFee{};
+    long askingWage{};
+    int mood{70};
+    int round{1};
+    std::string status{"idle"};
+    std::string agentMessage;
 };
 
 class Game {
@@ -103,6 +171,12 @@ public:
     void newCareer(int clubIndex = 0, uint32_t seed = 2026);
 
     MatchReport playNext();
+    bool startLiveMatch();
+    bool stepLiveMatch(int minutes = 1);
+    bool resumeSecondHalf();
+    bool makeLiveSubstitution(uint16_t outPlayerId, uint16_t inPlayerId);
+    MatchReport finishLiveMatch();
+    const LiveMatchState& liveMatch() const { return liveMatch_; }
     void simulateRestOfSeason();
     bool advanceToNextSeason();
     int seasonNumber() const { return seasonNumber_; }
@@ -165,6 +239,12 @@ public:
     TransferOffer aiOfferFor(int playerId, uint16_t buyerClub) const;
     // Proposta do usuario para comprar um jogador listado.
     TransferOffer proposeTransfer(int playerId, uint16_t toClub, long fee, long wage) const;
+    NegotiationSession startNegotiation(int playerId);
+    NegotiationSession submitNegotiationOffer(long fee, long wage, int years, int squadRole,
+                                              long releaseClause);
+    const NegotiationSession& negotiation() const { return negotiation_; }
+    void setManagerProfile(const ManagerProfile& profile);
+    const ManagerProfile& managerProfile() const { return manager_; }
     long wageBill() const { return finance_.wageBill(); }
     std::string financialAlert() const { return finance_.financialAlert(); }
 
@@ -333,6 +413,10 @@ private:
     std::vector<SeasonRound> calendar_;
     LeagueTable table_;
     MatchReport lastResult_;
+    ManagerProfile manager_;
+    LiveMatchState liveMatch_;
+    MatchReport liveFullReport_;
+    NegotiationSession negotiation_;
     int userClub_{};
     int nextRound_{};
     int totalRounds_{};
