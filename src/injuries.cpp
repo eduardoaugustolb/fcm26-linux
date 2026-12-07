@@ -144,7 +144,7 @@ std::string medicalInjuryTypeName(MedicalInjuryType type) {
 std::string injuryStatusName(InjuryStatus status) {
     switch (status) {
     case InjuryStatus::InTreatment: return "Em tratamento";
-    case InjuryStatus::Recovering: return "Em recuperacao";
+    case InjuryStatus::Recovering: return "Em recuperação";
     case InjuryStatus::Recovered: return "Recuperado";
     }
     return "Recuperado";
@@ -609,7 +609,7 @@ Injury InjurySystem::injuryOf(uint16_t playerId) const {
 void InjurySystem::writeReport(const std::vector<std::string>& newInjuries,
                                const std::vector<std::string>& recoveries) {
     reportLines_.clear();
-    reportLines_.push_back("Semana " + std::to_string(week_) + " - Centro medico nivel " +
+    reportLines_.push_back("Semana " + std::to_string(week_) + " - Centro médico nível " +
                            std::to_string(medicalCenter_.level));
     for (const std::string& line : newInjuries) {
         reportLines_.push_back("Nova lesao: " + line);
@@ -635,7 +635,7 @@ std::vector<std::string> InjurySystem::summary() const {
     }
     lines.push_back("Lesoes: " + std::to_string(injuries_.size()) + " registro(s), " +
                     std::to_string(active) + " ativa(s)");
-    lines.push_back("Centro medico: nivel " + std::to_string(medicalCenter_.level) + ", " +
+    lines.push_back("Centro médico: nível " + std::to_string(medicalCenter_.level) + ", " +
                     std::to_string(medicalCenter_.treatmentSlots) + " slot(s) semanal(is), custo " +
                     std::to_string(medicalCenter_.costPerPatientPerWeek) + " por paciente/semana");
     lines.push_back("Fisioterapeuta: " + medicalCenter_.physiotherapistName);

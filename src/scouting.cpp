@@ -316,9 +316,9 @@ std::vector<std::string> ScoutingSystem::notesFor(const Observation& observation
         notes.push_back("Experiencia e consistencia em evidencia");
     }
     if (observation.knowledge >= 50) {
-        notes.push_back("Relatorio com informacoes detalhadas");
+        notes.push_back("Relatório com informações detalhadas");
     } else if (observation.knowledge >= 25) {
-        notes.push_back("Relatorio intermediario disponivel");
+        notes.push_back("Relatório intermediário disponível");
     }
     return notes;
 }

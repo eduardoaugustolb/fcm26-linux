@@ -153,13 +153,13 @@ const char* prepEmphasisDescription(PrepEmphasis emphasis) noexcept {
     case PrepEmphasis::None:
         return "Nenhuma instrucao adicional antes da partida.";
     case PrepEmphasis::MarkStarPlayer:
-        return "Agressao da marcacao ao jogador mais perigoso do adversario.";
+        return "Agressão da marcação ao jogador mais perigoso do adversário.";
     case PrepEmphasis::PressWing:
         return "Pressao alta na ala adversaria, limitando circulacao de bola.";
     case PrepEmphasis::DefensiveBlock:
         return "Recuo do bloco e prioridade para nao sofrer gol.";
     case PrepEmphasis::DoubleTeam:
-        return "Segundo homem no meio de campo adversario, com risco de foul.";
+        return "Segundo homem no meio de campo adversário, com risco de falta.";
     case PrepEmphasis::StayCompact:
         return "Compactacao das linhas para fechar espacos no meio.";
     case PrepEmphasis::CounterAttack:
@@ -279,7 +279,7 @@ OpponentReport MatchPrepModule::buildReport(const MatchPrepClub& club) const {
     for (const MatchPrepPlayer& player : club.players) squad.push_back(&player);
     if (squad.empty()) {
         report.confidence = 0;
-        report.strengths.push_back("Sem informacoes sobre o elenco adversario.");
+        report.strengths.push_back("Sem informações sobre o elenco adversário.");
         report.weaknesses.push_back("Elenco desconhecido pelo departamento de scouting.");
         report.patterns.push_back("Nenhum padrao identificado.");
         return report;
@@ -433,10 +433,10 @@ OpponentReport MatchPrepModule::buildReport(const MatchPrepClub& club) const {
     }
     if (youngCount >= 4) {
         report.strengths.push_back("Elenco jovem com " + std::to_string(youngCount) +
-                                   " jogadores de at most 21 anos.");
+                                   " jogadores de até 21 anos.");
     }
 
-    // Fraquezas e padroes dependem do nivel de informacao disponivel.
+    // Fraquezas e padrões dependem do nível de informação disponível.
     if (report.confidence >= 20) {
         if (averageRating < 68) {
             report.weaknesses.push_back("Media de elenco abaixo da media da liga (" +
@@ -468,7 +468,7 @@ OpponentReport MatchPrepModule::buildReport(const MatchPrepClub& club) const {
             }
         }
         if (report.weaknesses.empty()) {
-            report.weaknesses.push_back("Nenhuma fragilidade evidente com o nivel de informacao atual.");
+            report.weaknesses.push_back("Nenhuma fragilidade evidente com o nível de informação atual.");
         }
     }
 
@@ -495,7 +495,7 @@ OpponentReport MatchPrepModule::buildReport(const MatchPrepClub& club) const {
             report.patterns.push_back("Nenhum padrao claro ainda identificado.");
         }
     } else {
-        report.patterns.push_back("Informacoes insuficientes para identificar padroes.");
+        report.patterns.push_back("Informações insuficientes para identificar padrões.");
     }
 
     // Forma recente.
@@ -711,7 +711,7 @@ MatchPrepEffects MatchPrepModule::effectsFor(const MatchPlan& plan) const {
         effects.ourDefence *= 1.0 + 0.025 * pressingScale;
         effects.ourMidfield *= 1.0 + 0.010 * pressingScale;
         effects.chemistryBonus += 2;
-        effects.notes.push_back("Marcacao do jogador-chave reduz o risco de gol do adversario.");
+        effects.notes.push_back("Marcação do jogador-chave reduz o risco de gol do adversário.");
         break;
     case PrepEmphasis::PressWing:
         effects.opponentAttack *= 1.0 - 0.045 * pressingScale;
@@ -792,10 +792,10 @@ std::vector<std::string> MatchPrepModule::reportSummary(uint16_t opponentClubId)
     const OpponentReport report = reportOf(opponentClubId);
     std::vector<std::string> lines;
     if (report.clubId == 0) {
-        lines.push_back("Relatorio indisponivel: adversario desconhecido.");
+        lines.push_back("Relatório indisponível: adversário desconhecido.");
         return lines;
     }
-    lines.push_back("Relatorio do adversario: " + report.clubName);
+    lines.push_back("Relatório do adversário: " + report.clubName);
     lines.push_back("Confianca da informacao: " + std::to_string(report.confidence) + "%" +
                     " (conhecimento medio " + std::to_string(report.averageKnowledge) + "%)");
     lines.push_back("Sistema tatico provavel: " + report.probableSystem);
@@ -823,7 +823,7 @@ std::vector<std::string> MatchPrepModule::reportSummary(uint16_t opponentClubId)
                         std::to_string(key.knowledge) + "%)");
     }
     if (!report.keyAttackers.empty()) {
-        lines.push_back("Ataque adversario:");
+        lines.push_back("Ataque adversário:");
         for (const OpponentKeyPlayer& key : report.keyAttackers) {
             lines.push_back(" - " + key.name + " (" + key.position + ", rating " +
                             std::to_string(key.rating) + ", " + std::to_string(key.goals) +
@@ -845,7 +845,7 @@ std::vector<std::string> MatchPrepModule::planSummary(uint16_t opponentClubId) c
     const MatchPlan plan = planFor(opponentClubId);
     std::vector<std::string> lines;
     if (!hasPlan(opponentClubId)) {
-        lines.push_back("Nenhum plano definido para este adversario.");
+        lines.push_back("Nenhum plano definido para este adversário.");
         return lines;
     }
     lines.push_back("Plano de jogo: " + std::string(prepEmphasisName(plan.emphasis)));
@@ -865,9 +865,9 @@ std::vector<std::string> MatchPrepModule::planSummary(uint16_t opponentClubId) c
     if (!plan.note.empty()) lines.push_back("Observacao: " + plan.note);
 
     const MatchPrepEffects effects = effectsFor(plan);
-    lines.push_back("Efeitos: ataque adversario " + formatPercent(effects.opponentAttack) +
+    lines.push_back("Efeitos: ataque adversário " + formatPercent(effects.opponentAttack) +
                     ", defesa adversaria " + formatPercent(effects.opponentDefence) +
-                    ", meio adversario " + formatPercent(effects.opponentMidfield));
+                    ", meio adversário " + formatPercent(effects.opponentMidfield));
     lines.push_back("Nosso ataque " + formatPercent(effects.ourAttack) + ", defesa " +
                     formatPercent(effects.ourDefence) + ", meio " + formatPercent(effects.ourMidfield));
     lines.push_back("Moral dos marcadores: " + std::to_string(effects.markerMoraleDelta) +
@@ -892,7 +892,7 @@ std::vector<std::string> MatchPrepModule::summary() const {
     for (const auto& entry : plans_) {
         lines.push_back("Plano contra " + std::to_string(entry.first) + ": " +
                         prepEmphasisName(entry.second.emphasis) + " (" +
-                        std::to_string(entry.second.markings.size()) + " marcacao(oes))");
+                        std::to_string(entry.second.markings.size()) + " marcação(ões))");
     }
     return lines;
 }

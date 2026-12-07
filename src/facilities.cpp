@@ -475,8 +475,8 @@ std::vector<std::string> FacilitiesSystem::summary() const {
     std::vector<std::string> lines;
     lines.reserve(facilities_.size() + 5);
     for (const Facility& facility : facilities_) {
-        std::string line = facility.name + ": nivel " + std::to_string(facility.level) +
-                           "/20, condicao " + std::to_string(facility.condition) + "%";
+        std::string line = facility.name + ": nível " + std::to_string(facility.level) +
+                           "/20, condição " + std::to_string(facility.condition) + "%";
         if (facility.id == FacilityId::Stadium) {
             line += ", capacidade " + std::to_string(facility.capacity) +
                     ", bilheteira media " + std::to_string(averageTicketPrice());

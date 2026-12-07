@@ -163,13 +163,13 @@ const char* tacticalAxisName(TacticalAxis axis) noexcept {
 const char* tacticalAxisDescription(TacticalAxis axis) noexcept {
     switch (axis) {
     case TacticalAxis::Mentality:
-        return "Equilibrio entre十来ar e recuar: valores altos empurram o time para o ataque.";
+        return "Equilíbrio entre atacar e recuar: valores altos empurram o time para o ataque.";
     case TacticalAxis::Pressing:
-        return "Intensidade da marcacao e da recuperacao de bola no campo do adversario.";
+        return "Intensidade da marcação e da recuperação de bola no campo do adversário.";
     case TacticalAxis::Tempo:
-        return "Velocidade com que o time conduz o jogo e ataca a defesa adversaria.";
+        return "Velocidade com que o time conduz o jogo e ataca a defesa adversária.";
     case TacticalAxis::TeamWidth:
-        return "Abertura lateral das linhas: mais largura cria mais espaco e mais passing.";
+        return "Abertura lateral das linhas: mais largura cria mais espaço e mais passes.";
     case TacticalAxis::DefenceWidth:
         return "Abertura lateral da defesa: protege o centro e cede os flancos.";
     case TacticalAxis::DefenceLine:
@@ -975,7 +975,7 @@ std::vector<std::string> TacticsModule::summary() const {
                                 static_cast<double>(get(TacticalAxis::Tempo))) / 3.0;
     if (aggression <= 8.0) {
         lines.push_back("Recomendacao: um time mais agressivo em mentalidade e pressao tende a "
-                        "explorar os erros do adversario.");
+                        "explorar os erros do adversário.");
     } else if (aggression >= 14.0) {
         lines.push_back("Recomendacao: time muito agressivo; considere reduzir o ritmo ou a "
                         "pressao para poupar o elenco.");

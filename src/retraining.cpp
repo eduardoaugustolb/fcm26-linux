@@ -97,12 +97,12 @@ double ageFactor(int age) noexcept {
 
 const char* specializationName(Specialization specialization) noexcept {
     switch (specialization) {
-    case Specialization::Position: return "Position";
-    case Specialization::Finishing: return "Finishing";
-    case Specialization::Defending: return "Defending";
-    case Specialization::Physical: return "Physical";
-    case Specialization::Leadership: return "Leadership";
-    case Specialization::Creativity: return "Creativity";
+    case Specialization::Position: return "Posição";
+    case Specialization::Finishing: return "Finalização";
+    case Specialization::Defending: return "Defesa";
+    case Specialization::Physical: return "Físico";
+    case Specialization::Leadership: return "Liderança";
+    case Specialization::Creativity: return "Criatividade";
     }
     return "Unknown";
 }
@@ -316,7 +316,7 @@ bool RetrainingSystem::specialize(uint16_t playerId, Specialization specializati
     record->morale = clamp(record->morale + 3, 0, 100);
     record->lastDecision = PlayerDecision::HappyWithSpecialization;
     record->lastReaction = record->name + " esta feliz com a especializacao em " +
-                           specializationName(specialization) + " (nivel " + std::to_string(level) + ").";
+                           specializationName(specialization) + " (nível " + std::to_string(level) + ").";
     return true;
 }
 
