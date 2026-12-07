@@ -15,15 +15,17 @@ const HAIRS: Array<[number, number, number]> = [
   [0.12, 0.10, 0.09], [0.32, 0.20, 0.12], [0.65, 0.50, 0.24], [0.65, 0.25, 0.12], [0.75, 0.75, 0.78],
 ];
 const STYLES = [
-  { id: "Tático", desc: "Bônus em organização defensiva e posse" },
-  { id: "Motivador", desc: "Recupera moral mais rápido no intervalo" },
+  { id: "Tático", desc: "Controle de posse e organização defensiva" },
+  { id: "Motivador", desc: "Recupera moral no intervalo e clássicos" },
   { id: "Gestor", desc: "Negociações mais favoráveis no mercado" },
   { id: "Formador", desc: "Evolui jovens da base com mais rapidez" },
 ];
+const ROWS = ["gender", "face", "skin", "hair", "hcol", "beard", "glasses", "hat", "clothes"];
 
 export async function renderNewGame(root: HTMLElement, onReady: (state: GameState) => void) {
   const countries = await callEngine<CountryOption[]>("getCountries");
   let step = 1;
+  let focusRow = 0;
   let selectedNation = countries.find((c) => c.nationId === 3) ?? countries[0];
   let selectedDiv = selectedNation?.leagues[0]?.division ?? 0;
   let clubs: ClubOption[] = selectedNation
@@ -40,7 +42,7 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
 
   const flagImg = (nid: number) => FLAG_BY_NATION[nid]
     ? `<img src="${assetUrl("sprites/" + FLAG_BY_NATION[nid])}" alt="" />`
-    : `<span class="badge">🌍</span>`;
+    : `<span class="tag">INT</span>`;
 
   const mount3D = () => {
     scene?.destroy();
@@ -52,157 +54,227 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
     const hc = HAIRS[hairColor];
     scene.addObj("_F_Body_Legs.obj", sc);
     scene.addObj("_F_Shoes.obj", [0.12, 0.12, 0.14]);
-    scene.addObj(gender === 0 ? "_M_Trousers_Suit_.obj" : "_F_TracksuitTrousers.obj", [0.14, 0.17, 0.24]);
-    scene.addObj(`Top_${((clothes - 1) % 6) + 1}_Clothes.obj`, [0.18, 0.25, 0.42]);
+    scene.addObj(gender === 0 ? "_M_Trousers_Suit_.obj" : "_F_TracksuitTrousers.obj", [0.14, 0.16, 0.22]);
+    scene.addObj(`Top_${((clothes - 1) % 6) + 1}_Clothes.obj`, [0.18, 0.24, 0.38]);
     scene.addObj(`_E_Head_0${face % 8}.obj`, sc);
     scene.addObj(`_F_Hair_0${((hair - 1) % 8) + 1}_.obj`, hc);
     if (gender === 0 && beard > 0) scene.addObj(`Beard_${beard}.obj`, hc);
     if (glasses > 0) scene.addObj(glasses === 1 ? "Glass_h.obj" : `Glass_h${glasses - 1}.obj`, [0.1, 0.1, 0.1]);
-    if (hat > 0) scene.addObj("Baseball_Hat.obj", [0.12, 0.35, 0.72]);
+    if (hat > 0) scene.addObj("Baseball_Hat.obj", [0.95, 0.55, 0.12]);
   };
 
+  const adj = (k: string, d: number) => {
+    if (k === "gender") gender = gender === 0 ? 1 : 0;
+    if (k === "face") face = (face + d + 8) % 8;
+    if (k === "skin") skin = (skin + d + SKINS.length) % SKINS.length;
+    if (k === "hair") hair = ((hair - 1 + d + 8) % 8) + 1;
+    if (k === "hcol") hairColor = (hairColor + d + HAIRS.length) % HAIRS.length;
+    if (k === "beard") beard = (beard + d + 7) % 7;
+    if (k === "glasses") glasses = (glasses + d + 7) % 7;
+    if (k === "hat") hat = hat === 0 ? 1 : 0;
+    if (k === "clothes") clothes = ((clothes - 1 + d + 6) % 6) + 1;
+  };
+
+  const randomize = () => {
+    face = Math.floor(Math.random() * 8); skin = Math.floor(Math.random() * 5);
+    hair = 1 + Math.floor(Math.random() * 8); hairColor = Math.floor(Math.random() * 5);
+    beard = Math.floor(Math.random() * 7); glasses = Math.floor(Math.random() * 4);
+    clothes = 1 + Math.floor(Math.random() * 6);
+  };
+
+  const finishCareer = async () => {
+    scene?.destroy();
+    window.removeEventListener("keydown", onKey);
+    const s = await callEngine<GameState>("createCareer", {
+      name: mgrName, nationality: mgrNat, age: mgrAge, style: mgrStyle,
+      gender, face: face + 1, hair, clothes, clubId: selectedClubId,
+    });
+    onReady(s);
+  };
+
+  const onKey = (e: KeyboardEvent) => {
+    if (document.activeElement?.tagName === "INPUT") {
+      if (e.key === "Enter") { step = Math.min(4, step + 1); draw(); }
+      return;
+    }
+    if (e.key === "Escape" && step > 1) { step--; draw(); }
+    else if (e.key === "Enter") {
+      if (step < 4) { step++; draw(); }
+      else finishCareer();
+    } else if ((e.key === "r" || e.key === "R") && step === 1) {
+      randomize(); draw();
+    } else if (step === 1 && e.key === "ArrowDown") {
+      e.preventDefault(); focusRow = (focusRow + 1) % ROWS.length; draw();
+    } else if (step === 1 && e.key === "ArrowUp") {
+      e.preventDefault(); focusRow = (focusRow - 1 + ROWS.length) % ROWS.length; draw();
+    } else if (step === 1 && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault(); adj(ROWS[focusRow], e.key === "ArrowRight" ? 1 : -1); draw();
+    }
+  };
+  window.addEventListener("keydown", onKey);
+
   const draw = () => {
-    const steps = ["1. Aparência 3D", "2. Identidade", "3. País", "4. Liga & Clube"];
-    let body = "";
+    const stages = ["01 Aparência 3D", "02 Identidade", "03 País", "04 Liga & Clube"];
+    let content = "";
 
     if (step === 1) {
-      const cyc = (id: string, label: string, val: string) =>
-        `<div class="opt-row"><span>${label}</span><div style="display:flex;gap:6px;align-items:center;"><button class="btn" data-prev="${id}">&lt;</button><strong style="min-width:68px;text-align:center;">${val}</strong><button class="btn" data-next="${id}">&gt;</button></div></div>`;
-      body = `
-        <div class="grid-2" style="align-items:start;">
-          <div class="card" style="text-align:center;">
-            <canvas id="avatar-3d" width="380" height="440" style="width:100%;max-width:380px;height:420px;border-radius:12px;border:1px solid var(--border);cursor:grab;"></canvas>
-            <div style="color:var(--muted);font-size:12px;margin-top:6px;">Arraste para girar o treinador 3D</div>
-            <button id="btn-rand" class="btn" style="margin-top:10px;">Aleatório</button>
+      const cyc = (idx: number, id: string, label: string, val: string) =>
+        `<div class="selector-row ${focusRow === idx ? "focused" : ""}" data-row="${idx}">
+          <span class="selector-label">${label}</span>
+          <div class="selector-ctrl">
+            <button class="arrow-btn" data-prev="${id}">&lt;</button>
+            <span class="selector-val">${val}</span>
+            <button class="arrow-btn" data-next="${id}">&gt;</button>
           </div>
-          <div class="card" style="display:grid;gap:8px;">
-            <h3>Customizar Treinador</h3>
-            ${cyc("gender", "Gênero", gender === 0 ? "Masculino" : "Feminino")}
-            ${cyc("face", "Rosto", `#${face + 1}`)}
-            <div class="opt-row"><span>Pele</span><div class="swatch-row">${SKINS.map((c, i) => `<button class="swatch ${i === skin ? "selected" : ""}" data-skin="${i}" style="background:rgb(${c.map((x) => Math.round(x * 255)).join(",")})"></button>`).join("")}</div></div>
-            ${cyc("hair", "Cabelo", `#${hair}`)}
-            <div class="opt-row"><span>Cor Cabelo</span><div class="swatch-row">${HAIRS.map((c, i) => `<button class="swatch ${i === hairColor ? "selected" : ""}" data-hcol="${i}" style="background:rgb(${c.map((x) => Math.round(x * 255)).join(",")})"></button>`).join("")}</div></div>
-            ${cyc("beard", "Barba", beard === 0 ? "Sem" : `#${beard}`)}
-            ${cyc("glasses", "Óculos", glasses === 0 ? "Sem" : `#${glasses}`)}
-            ${cyc("hat", "Chapéu", hat === 0 ? "Sem" : "Boné")}
-            ${cyc("clothes", "Traje", `#${clothes}`)}
-            <button id="btn-step-next" class="btn btn-primary" style="margin-top:6px;">Próximo: Identidade →</button>
+        </div>`;
+      content = `
+        <div class="scene-grid anim-in">
+          <div class="scene-panel">
+            <div class="hud-tag">ETAPA 01 // ESTÚDIO DE PERSONAGEM</div>
+            <h1 class="scene-title">Criar Treinador</h1>
+            <p class="scene-sub">Defina a aparência do seu técnico em tempo real.</p>
+            <div class="selector-list">
+              ${cyc(0, "gender", "Gênero", gender === 0 ? "Masculino" : "Feminino")}
+              ${cyc(1, "face", "Rosto", `#${face + 1}`)}
+              <div class="selector-row ${focusRow === 2 ? "focused" : ""}" data-row="2">
+                <span class="selector-label">Tom de Pele</span>
+                <div class="swatch-row">${SKINS.map((c, i) => `<button class="swatch ${i === skin ? "selected" : ""}" data-skin="${i}" style="background:rgb(${c.map((x) => Math.round(x * 255)).join(",")})"></button>`).join("")}</div>
+              </div>
+              ${cyc(3, "hair", "Cabelo", `#${hair}`)}
+              <div class="selector-row ${focusRow === 4 ? "focused" : ""}" data-row="4">
+                <span class="selector-label">Cor do Cabelo</span>
+                <div class="swatch-row">${HAIRS.map((c, i) => `<button class="swatch ${i === hairColor ? "selected" : ""}" data-hcol="${i}" style="background:rgb(${c.map((x) => Math.round(x * 255)).join(",")})"></button>`).join("")}</div>
+              </div>
+              ${cyc(5, "beard", "Barba", beard === 0 ? "Sem" : `#${beard}`)}
+              ${cyc(6, "glasses", "Óculos", glasses === 0 ? "Sem" : `#${glasses}`)}
+              ${cyc(7, "hat", "Chapéu", hat === 0 ? "Sem" : "Boné")}
+              ${cyc(8, "clothes", "Traje", `#${clothes}`)}
+            </div>
+          </div>
+          <div class="stage-3d">
+            <canvas id="avatar-3d" width="520" height="680"></canvas>
+            <div class="stage-pedestal"></div>
+            <div class="stage-hint">ARRASTE PARA GIRAR · CÂMERA 360°</div>
           </div>
         </div>`;
     } else if (step === 2) {
-      body = `
-        <div class="card" style="max-width:860px;margin:0 auto;display:grid;gap:14px;">
-          <div class="grid-2">
-            <div><label>Nome do Treinador</label><input id="mgr-name" value="${mgrName}" /></div>
-            <div><label>Idade</label><div class="opt-row"><button id="age-dec" class="btn">-</button><strong>${mgrAge} anos</strong><button id="age-inc" class="btn">+</button></div></div>
+      content = `
+        <div class="full-stage anim-in">
+          <div>
+            <div class="hud-tag">ETAPA 02 // PERFIL TÉCNICO</div>
+            <h1 class="scene-title">Identidade &amp; Filosofia</h1>
+          </div>
+          <div class="split-2">
+            <div><label class="selector-label">Nome do Treinador</label><input id="mgr-name" class="g-input" value="${mgrName}" /></div>
+            <div><label class="selector-label">Idade</label>
+              <div class="selector-row" style="border-bottom:2px solid var(--divider);">
+                <span class="selector-val">${mgrAge} anos</span>
+                <div class="selector-ctrl"><button id="age-dec" class="arrow-btn">-</button><button id="age-inc" class="arrow-btn">+</button></div>
+              </div>
+            </div>
           </div>
           <div>
-            <label>Nacionalidade</label>
+            <div class="selector-label" style="margin-bottom:8px;">Nacionalidade</div>
             <div class="flag-grid">
               ${countries.filter((c) => FLAG_BY_NATION[c.nationId]).map((c) => `
-                <button class="choice-card ${mgrNat === c.name ? "selected" : ""}" data-nat="${c.name}">
-                  ${flagImg(c.nationId)}<span style="font-size:12px;">${c.name}</span>
+                <button class="tile ${mgrNat === c.name ? "selected" : ""}" data-nat="${c.name}">
+                  ${flagImg(c.nationId)}<span>${c.name}</span>
                 </button>`).join("")}
             </div>
           </div>
           <div>
-            <label>Estilo de Gestão</label>
-            <div class="grid-2">
+            <div class="selector-label" style="margin-bottom:8px;">Estilo de Gestão</div>
+            <div class="split-2">
               ${STYLES.map((s) => `
-                <button class="choice-card ${mgrStyle === s.id ? "selected" : ""}" data-style="${s.id}" style="align-items:flex-start;text-align:left;padding:12px;">
-                  <strong>${s.id}</strong><span style="font-size:12px;color:var(--muted);">${s.desc}</span>
+                <button class="tile ${mgrStyle === s.id ? "selected" : ""}" data-style="${s.id}" style="flex-direction:column;align-items:flex-start;gap:4px;">
+                  <strong style="font-family:var(--font-display);font-size:18px;letter-spacing:0.05em;">${s.id.toUpperCase()}</strong>
+                  <span style="font-size:12px;color:var(--muted);">${s.desc}</span>
                 </button>`).join("")}
             </div>
-          </div>
-          <div style="display:flex;justify-content:space-between;">
-            <button id="btn-step-prev" class="btn">← Aparência</button>
-            <button id="btn-step-next" class="btn btn-primary">Próximo: Escolher País →</button>
           </div>
         </div>`;
     } else if (step === 3) {
-      body = `
-        <div class="card" style="max-width:960px;margin:0 auto;">
-          <h3 style="margin-bottom:12px;">Escolha o País da Carreira</h3>
-          <div class="flag-grid" style="margin-bottom:16px;">
-            ${countries.map((c) => `
-              <button class="choice-card ${selectedNation?.nationId === c.nationId ? "selected" : ""}" data-country="${c.nationId}">
-                ${flagImg(c.nationId)}<strong>${c.name}</strong>
-                <span style="font-size:11px;color:var(--muted);">${c.leagues.length} liga(s)</span>
-              </button>`).join("")}
+      content = `
+        <div class="full-stage anim-in">
+          <div>
+            <div class="hud-tag">ETAPA 03 // FEDERAÇÃO</div>
+            <h1 class="scene-title">Selecionar País</h1>
           </div>
-          <div style="display:flex;justify-content:space-between;">
-            <button id="btn-step-prev" class="btn">← Identidade</button>
-            <button id="btn-step-next" class="btn btn-primary">Próximo: Liga & Clube →</button>
+          <div class="flag-grid">
+            ${countries.map((c) => `
+              <button class="tile ${selectedNation?.nationId === c.nationId ? "selected" : ""}" data-country="${c.nationId}">
+                ${flagImg(c.nationId)}
+                <div><strong>${c.name}</strong><div style="font-size:11px;color:var(--muted);">${c.leagues.length} divisão(ões)</div></div>
+              </button>`).join("")}
           </div>
         </div>`;
     } else {
-      body = `
-        <div class="card" style="max-width:980px;margin:0 auto;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+      content = `
+        <div class="full-stage anim-in">
+          <div>
+            <div class="hud-tag">ETAPA 04 // ${selectedNation?.name.toUpperCase()}</div>
+            <h1 class="scene-title">Liga &amp; Clube</h1>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             ${(selectedNation?.leagues ?? []).map((l) => `
-              <button class="btn ${l.division === selectedDiv ? "btn-primary" : ""}" data-div="${l.division}">${l.name}</button>
+              <button class="g-btn ${l.division === selectedDiv ? "g-btn-accent" : ""}" data-div="${l.division}">${l.name}</button>
             `).join("")}
           </div>
-          <div class="flag-grid" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr));max-height:380px;overflow-y:auto;margin-bottom:16px;">
+          <div class="flag-grid" style="grid-template-columns:repeat(auto-fill,minmax(210px,1fr));">
             ${clubs.map((c) => `
-              <button class="choice-card ${c.id === selectedClubId ? "selected" : ""}" data-club="${c.id}" style="align-items:flex-start;text-align:left;padding:12px;">
+              <button class="tile ${c.id === selectedClubId ? "selected" : ""}" data-club="${c.id}" style="flex-direction:column;align-items:flex-start;gap:4px;">
                 <div style="display:flex;gap:6px;align-items:center;">
-                  <span style="width:14px;height:14px;border-radius:3px;background:#${c.colors[0]};border:1px solid #fff4"></span>
-                  <span style="width:14px;height:14px;border-radius:3px;background:#${c.colors[1]};border:1px solid #fff4"></span>
+                  <span style="width:12px;height:12px;background:#${c.colors[0]};border:1px solid #fff5"></span>
+                  <span style="width:12px;height:12px;background:#${c.colors[1]};border:1px solid #fff5"></span>
                   <strong>${c.name}</strong>
                 </div>
                 <span style="font-size:11px;color:var(--muted);">${c.stadium}</span>
               </button>`).join("")}
           </div>
-          <div style="display:flex;justify-content:space-between;">
-            <button id="btn-step-prev" class="btn">← Países</button>
-            <button id="btn-start" class="btn btn-green" style="padding:12px 28px;font-size:15px;">Iniciar Carreira</button>
-          </div>
         </div>`;
     }
 
     root.innerHTML = `
-      <div style="max-width:1080px;margin:16px auto;width:100%;padding:0 20px;overflow-y:auto;">
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-          <img src="${assetUrl("sprites/FCM26logo.png")}" alt="FCM26" style="height:44px;" />
-          <button id="btn-load-save" class="btn">Carregar Save</button>
+      <header class="hud-top">
+        <div class="hud-brand">
+          <img src="${assetUrl("sprites/FCM26logo.png")}" alt="FCM26" />
+          <div class="hud-stages">
+            ${stages.map((lbl, idx) => `<button class="stage-tab ${step === idx + 1 ? "active" : step > idx + 1 ? "done" : ""}" data-go="${idx + 1}">${lbl}</button>`).join("")}
+          </div>
         </div>
-        <div class="stepper">
-          ${steps.map((lbl, idx) => `<button class="step-pill ${step === idx + 1 ? "active" : step > idx + 1 ? "done" : ""}" data-go="${idx + 1}">${lbl}</button>`).join("")}
+        <button id="btn-load-save" class="g-btn">Carregar Save</button>
+      </header>
+      ${content}
+      <footer class="hud-bottom">
+        <div class="key-hints">
+          ${step === 1 ? `<span><span class="keycap">↑↓</span>Selecionar</span><span><span class="keycap">←→</span>Ajustar</span><span><span class="keycap">R</span>Aleatório</span>` : ""}
+          <span><span class="keycap">ESC</span>Voltar</span>
+          <span><span class="keycap">ENTER</span>${step < 4 ? "Avançar" : "Iniciar"}</span>
         </div>
-        ${body}
-      </div>`;
+        <div style="display:flex;gap:10px;">
+          ${step > 1 ? `<button id="btn-prev" class="g-btn">Voltar</button>` : ""}
+          ${step === 1 ? `<button id="btn-rand" class="g-btn">Aleatorizar</button>` : ""}
+          ${step < 4
+            ? `<button id="btn-next" class="g-btn g-btn-accent">Continuar</button>`
+            : `<button id="btn-start" class="g-btn g-btn-green">Iniciar Carreira</button>`}
+        </div>
+      </footer>`;
 
     mount3D();
     root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => { step = Number(b.getAttribute("data-go")); draw(); }));
-    root.querySelector("#btn-step-prev")?.addEventListener("click", () => { step--; draw(); });
-    root.querySelector("#btn-step-next")?.addEventListener("click", () => { step++; draw(); });
+    root.querySelector("#btn-prev")?.addEventListener("click", () => { step--; draw(); });
+    root.querySelector("#btn-next")?.addEventListener("click", () => { step++; draw(); });
+    root.querySelector("#btn-rand")?.addEventListener("click", () => { randomize(); draw(); });
     root.querySelector("#btn-load-save")?.addEventListener("click", async () => {
       const s = await callEngine<GameState>("load");
-      if (s.careerStarted) onReady(s);
+      if (s.careerStarted) { scene?.destroy(); window.removeEventListener("keydown", onKey); onReady(s); }
     });
 
-    const adj = (k: string, d: number) => {
-      if (k === "gender") gender = gender === 0 ? 1 : 0;
-      if (k === "face") face = (face + d + 8) % 8;
-      if (k === "hair") hair = ((hair - 1 + d + 8) % 8) + 1;
-      if (k === "beard") beard = (beard + d + 7) % 7;
-      if (k === "glasses") glasses = (glasses + d + 7) % 7;
-      if (k === "hat") hat = hat === 0 ? 1 : 0;
-      if (k === "clothes") clothes = ((clothes - 1 + d + 6) % 6) + 1;
-      draw();
-    };
-    root.querySelectorAll("[data-prev]").forEach((b) => b.addEventListener("click", () => adj(b.getAttribute("data-prev")!, -1)));
-    root.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => adj(b.getAttribute("data-next")!, 1)));
+    root.querySelectorAll("[data-row]").forEach((r) => r.addEventListener("mouseenter", () => { focusRow = Number(r.getAttribute("data-row")); }));
+    root.querySelectorAll("[data-prev]").forEach((b) => b.addEventListener("click", () => { adj(b.getAttribute("data-prev")!, -1); draw(); }));
+    root.querySelectorAll("[data-next]").forEach((b) => b.addEventListener("click", () => { adj(b.getAttribute("data-next")!, 1); draw(); }));
     root.querySelectorAll("[data-skin]").forEach((b) => b.addEventListener("click", () => { skin = Number(b.getAttribute("data-skin")); draw(); }));
     root.querySelectorAll("[data-hcol]").forEach((b) => b.addEventListener("click", () => { hairColor = Number(b.getAttribute("data-hcol")); draw(); }));
-    root.querySelector("#btn-rand")?.addEventListener("click", () => {
-      face = Math.floor(Math.random() * 8); skin = Math.floor(Math.random() * 5);
-      hair = 1 + Math.floor(Math.random() * 8); hairColor = Math.floor(Math.random() * 5);
-      beard = Math.floor(Math.random() * 7); glasses = Math.floor(Math.random() * 4);
-      clothes = 1 + Math.floor(Math.random() * 6);
-      draw();
-    });
 
     root.querySelector("#mgr-name")?.addEventListener("input", (e) => { mgrName = (e.target as HTMLInputElement).value; });
     root.querySelector("#age-dec")?.addEventListener("click", () => { mgrAge = Math.max(22, mgrAge - 1); draw(); });
@@ -226,14 +298,7 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
       draw();
     }));
     root.querySelectorAll("[data-club]").forEach((b) => b.addEventListener("click", () => { selectedClubId = Number(b.getAttribute("data-club")); draw(); }));
-    root.querySelector("#btn-start")?.addEventListener("click", async () => {
-      scene?.destroy();
-      const s = await callEngine<GameState>("createCareer", {
-        name: mgrName, nationality: mgrNat, age: mgrAge, style: mgrStyle,
-        gender, face: face + 1, hair, clothes, clubId: selectedClubId,
-      });
-      onReady(s);
-    });
+    root.querySelector("#btn-start")?.addEventListener("click", finishCareer);
   };
   draw();
 }
