@@ -1,6 +1,9 @@
 # Builds
 /fcm26
 /fcm26-sdl
+/fcm26-web
+/web/node_modules/
+/web/dist/
 /build/
 /dist/
 *.o

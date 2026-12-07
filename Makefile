@@ -85,8 +85,15 @@ UI_SRC := src/ui/ui.cpp src/ui/screen_shell.cpp src/ui/screen_main.cpp src/ui/sc
 fcm26-sdl: $(GAME_SRC) src/sdl_main.cpp $(UI_SRC) $(HDR)
 	$(CXX) $(CXXFLAGS) $(SDL_CFLAGS) $(GAME_SRC) src/sdl_main.cpp $(UI_SRC) -o $@ $(SDL_LIBS)
 
+WEB_CFLAGS := $(shell pkg-config --cflags gtk+-3.0 webkit2gtk-4.1)
+WEB_LIBS := $(shell pkg-config --libs gtk+-3.0 webkit2gtk-4.1)
+
+# Jogo com interface WebKit2GTK + Web UI (Bun)
+fcm26-web: $(GAME_SRC) src/web_bridge.cpp src/web_main.cpp src/web_bridge.hpp $(HDR)
+	$(CXX) $(CXXFLAGS) $(WEB_CFLAGS) $(GAME_SRC) src/web_bridge.cpp src/web_main.cpp -o $@ $(WEB_LIBS)
+
 clean:
-	rm -f fcm26 fcm26-sdl
+	rm -f fcm26 fcm26-sdl fcm26-web
 
 # Pacote AppImage autocontido para x86_64.
 appimage:
