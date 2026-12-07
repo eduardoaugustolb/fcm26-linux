@@ -60,6 +60,7 @@ venv/
 /.agents/skills/*
 !/.agents/skills/fcm26-implement/
 !/.agents/skills/fcm26-review/
+!/.agents/skills/fcm26-game-ui/
 /.quality/
 
 # Generated technical inventories and extracted research inputs
