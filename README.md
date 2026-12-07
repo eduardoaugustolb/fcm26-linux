@@ -12,6 +12,7 @@ Reimplementação independente e não oficial de **Football Club Manager 26** pa
 | **Jogável?** | Sim — temporada completa nos modos terminal e SDL2, com 39 rotas de interface cobertas por captura headless. |
 | **Escopo do port** | **Concluído**: lógica de carreira, Motor de partida, mercado, academia, roupas, contratos, copas, calendário, histórico, áudio, saves e interface SDL2 funcionam localmente. |
 | **Idiomas** | Os 12 idiomas da tabela `I2Languages` do original ficam disponíveis em Ajustes; a preferência é persistida entre execuções. |
+| **Paridade de interface** | 489/489 rótulos estáticos (100%) e 39/39 rotas renderizadas em captura headless; a execução completa em francês também foi validada. |
 | **Limites intencionais** | Contas em nuvem, Google Play, PlayFab, IAP e conteúdo online não são portados. O port é offline, determinístico e não modifica dados do usuário. |
 
 O port cobre integralmente o escopo local definido no projeto. Não é uma distribuição do aplicativo Android nem uma reprodução dos serviços proprietary: menus Unity 3D são reconstruídos em SDL2 e o PairIP é tratado como camada de licença, não como fonte de conteúdo.

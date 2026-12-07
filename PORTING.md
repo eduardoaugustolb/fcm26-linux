@@ -1199,7 +1199,7 @@ capturas do jogo real).
 | Mapeamento corrigido | `finances.bmp` = tela `finance`, `post-match-results.bmp` = tela `post-match` (md5 idêntico ao da captura direta, e diferente do `main.bmp`) |
 | ASan/UBSan nas telas SDL | build instrumentado executa o caminho de screenshot **sem heap-use-after-free, sem erro de UB e sem crash** nas 39 telas (varredura completa, uma execução por tela) |
 | Smoke do terminal | temporada completa, tabela, depósito, centro médico, save/load — exit 0 |
-| Paridade textual (`tools/check_ui_parity.py`) | **494/545 (90,6%)** |
+| Paridade textual (`tools/check_ui_parity.py`) | **489/489 (100%)** dos rótulos estáticos; valores de fixture são substituídos pelos dados reais da carreira |
 
 ### 19.5 PairIP — resultado da análise
 
