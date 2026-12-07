@@ -115,13 +115,15 @@ export interface NegotiationState {
 let nextReqId = 1;
 const pending = new Map<number, (val: unknown) => void>();
 
-(window as unknown as { __fcm26Resolve?: (id: number, data: unknown) => void }).__fcm26Resolve = (id, data) => {
-  const resolve = pending.get(id);
-  if (resolve) {
-    pending.delete(id);
-    resolve(data);
-  }
-};
+if (typeof window !== "undefined") {
+  (window as unknown as { __fcm26Resolve?: (id: number, data: unknown) => void }).__fcm26Resolve = (id, data) => {
+    const resolve = pending.get(id);
+    if (resolve) {
+      pending.delete(id);
+      resolve(data);
+    }
+  };
+}
 
 export function callEngine<T>(cmd: string, payload: Record<string, unknown> = {}): Promise<T> {
   const id = nextReqId++;
