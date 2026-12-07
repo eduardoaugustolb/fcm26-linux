@@ -98,10 +98,10 @@ export async function renderOfficeTab(
               <button id="btn-ds2" class="btn">Usar DataSet2</button>
             </div>
             <label>Idioma</label>
-            <select id="sel-lang">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
               ${[["pt", "Português"], ["en", "English"], ["es", "Español"], ["fr", "Français"], ["de", "Deutsch"], ["it", "Italiano"]]
-                .map(([code, lbl]) => `<option value="${code}" ${state.language === code ? "selected" : ""}>${lbl}</option>`).join("")}
-            </select>
+                .map(([code, lbl]) => `<button class="btn ${state.language === code ? "btn-primary" : ""}" data-lang="${code}">${lbl}</button>`).join("")}
+            </div>
           </div>
           <div class="card">
             <h2>Depósito Local (Desbloqueio Offline)</h2>
@@ -112,7 +112,9 @@ export async function renderOfficeTab(
         </div>`;
       view.querySelector("#btn-ds1")?.addEventListener("click", async () => onUpdate(await callEngine<GameState>("switchDataset", { choice: 0 })));
       view.querySelector("#btn-ds2")?.addEventListener("click", async () => onUpdate(await callEngine<GameState>("switchDataset", { choice: 1 })));
-      view.querySelector("#sel-lang")?.addEventListener("change", async (e) => onUpdate(await callEngine<GameState>("setLanguage", { code: (e.target as HTMLSelectElement).value })));
+      view.querySelectorAll("[data-lang]").forEach((b) => {
+        b.addEventListener("click", async () => onUpdate(await callEngine<GameState>("setLanguage", { code: b.getAttribute("data-lang") })));
+      });
       view.querySelectorAll("[data-sku]").forEach((b) => {
         b.addEventListener("click", async () => onUpdate(await callEngine<GameState>("grantVaultItem", { sku: b.getAttribute("data-sku") })));
       });

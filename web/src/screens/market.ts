@@ -36,18 +36,17 @@ export function renderMarketTab(view: HTMLElement, state: GameState, onRefresh: 
             </div>
             <div>
               <label>Duração do Contrato</label>
-              <select id="neg-years" ${done ? "disabled" : ""}>
-                ${[1, 2, 3, 4, 5].map((y) => `<option value="${y}" ${y === neg!.contractYears ? "selected" : ""}>${y} ano(s)</option>`).join("")}
-              </select>
+              <div style="display:flex;gap:6px;">
+                ${[1, 2, 3, 4, 5].map((y) => `<button class="btn ${y === neg!.contractYears ? "btn-primary" : ""}" data-years="${y}" ${done ? "disabled" : ""}>${y}a</button>`).join("")}
+              </div>
             </div>
             <div>
               <label>Papel no Elenco</label>
-              <select id="neg-role" ${done ? "disabled" : ""}>
-                <option value="0" ${neg.squadRole === 0 ? "selected" : ""}>Titular Absoluto</option>
-                <option value="1" ${neg.squadRole === 1 ? "selected" : ""}>Time Principal</option>
-                <option value="2" ${neg.squadRole === 2 ? "selected" : ""}>Rotação</option>
-                <option value="3" ${neg.squadRole === 3 ? "selected" : ""}>Jovem Promessa</option>
-              </select>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${[["0", "Titular Abs."], ["1", "Principal"], ["2", "Rotação"], ["3", "Promessa"]].map(([v, lbl]) =>
+                  `<button class="btn ${String(neg!.squadRole) === v ? "btn-primary" : ""}" data-role="${v}" ${done ? "disabled" : ""}>${lbl}</button>`
+                ).join("")}
+              </div>
             </div>
             <div>
               <label>Multa Rescisória</label>
@@ -66,13 +65,19 @@ export function renderMarketTab(view: HTMLElement, state: GameState, onRefresh: 
       `;
       view.querySelector("#btn-back")?.addEventListener("click", () => { neg = undefined; onRefresh(); });
       view.querySelector("#btn-done")?.addEventListener("click", () => { neg = undefined; onRefresh(); });
+      view.querySelectorAll("[data-years]").forEach((b) => {
+        b.addEventListener("click", () => { neg!.contractYears = Number(b.getAttribute("data-years")); draw(); });
+      });
+      view.querySelectorAll("[data-role]").forEach((b) => {
+        b.addEventListener("click", () => { neg!.squadRole = Number(b.getAttribute("data-role")); draw(); });
+      });
       view.querySelector("#btn-offer")?.addEventListener("click", async () => {
         const fee = Number((view.querySelector("#neg-fee") as HTMLInputElement).value) || 0;
         const wage = Number((view.querySelector("#neg-wage") as HTMLInputElement).value) || 0;
-        const years = Number((view.querySelector("#neg-years") as HTMLSelectElement).value) || 3;
-        const squadRole = Number((view.querySelector("#neg-role") as HTMLSelectElement).value) || 1;
         const releaseClause = Number((view.querySelector("#neg-clause") as HTMLInputElement).value) || 0;
-        neg = await callEngine<NegotiationState>("submitOffer", { fee, wage, years, squadRole, releaseClause });
+        neg = await callEngine<NegotiationState>("submitOffer", {
+          fee, wage, years: neg!.contractYears, squadRole: neg!.squadRole, releaseClause,
+        });
         draw();
       });
       return;
