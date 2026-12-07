@@ -136,19 +136,32 @@ int main(int argc, char** argv) {
 
     WebKitWebContext* webCtx = webkit_web_context_get_default();
     webkit_web_context_register_uri_scheme(webCtx, "fcm26", onUriScheme, &ctx, nullptr);
+    WebKitSecurityManager* sec = webkit_web_context_get_security_manager(webCtx);
+    webkit_security_manager_register_uri_scheme_as_local(sec, "fcm26");
+    webkit_security_manager_register_uri_scheme_as_cors_enabled(sec, "fcm26");
+    webkit_security_manager_register_uri_scheme_as_secure(sec, "fcm26");
 
     WebKitUserContentManager* ucm = webkit_user_content_manager_new();
     g_signal_connect(ucm, "script-message-received::fcm26", G_CALLBACK(onScriptMessage), &ctx);
     webkit_user_content_manager_register_script_message_handler(ucm, "fcm26");
 
+    int winW = 1366, winH = 768;
+    if (const char* w = std::getenv("FCM26_WINDOW_WIDTH")) winW = std::max(800, std::atoi(w));
+    if (const char* h = std::getenv("FCM26_WINDOW_HEIGHT")) winH = std::max(600, std::atoi(h));
+
     GtkWidget* win = gtk_window_new(GTK_WINDOW_TOPLEVEL);
     gtk_window_set_title(GTK_WINDOW(win), "FCM26 Linux");
-    gtk_window_set_default_size(GTK_WINDOW(win), 1360, 820);
+    gtk_window_set_default_size(GTK_WINDOW(win), winW, winH);
     gtk_window_set_position(GTK_WINDOW(win), GTK_WIN_POS_CENTER);
     g_signal_connect(win, "destroy", G_CALLBACK(gtk_main_quit), nullptr);
 
     GtkWidget* view = webkit_web_view_new_with_user_content_manager(ucm);
     ctx.webView = WEBKIT_WEB_VIEW(view);
+    WebKitSettings* settings = webkit_web_view_get_settings(ctx.webView);
+    webkit_settings_set_enable_webgl(settings, TRUE);
+    webkit_settings_set_enable_accelerated_2d_canvas(settings, TRUE);
+    GdkRGBA bg{0.063, 0.067, 0.078, 1.0};
+    webkit_web_view_set_background_color(ctx.webView, &bg);
     gtk_container_add(GTK_CONTAINER(win), view);
     webkit_web_view_load_uri(ctx.webView, "fcm26://app/index.html");
 

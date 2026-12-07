@@ -47,15 +47,25 @@ export function loadMesh(file: string): Promise<MeshData | null> {
 const VS = `
 attribute vec3 aPos; attribute vec3 aNorm;
 uniform mat4 uMvp; uniform mat4 uModel;
-varying vec3 vN;
-void main() { vN = mat3(uModel) * aNorm; gl_Position = uMvp * vec4(aPos, 1.0); }`;
+varying vec3 vN; varying vec3 vW;
+void main() {
+  vec4 wp = uModel * vec4(aPos, 1.0);
+  vW = wp.xyz;
+  vN = mat3(uModel) * aNorm;
+  gl_Position = uMvp * vec4(aPos, 1.0);
+}`;
 const FS = `
 precision mediump float;
-varying vec3 vN; uniform vec3 uColor;
+varying vec3 vN; varying vec3 vW; uniform vec3 uColor;
 void main() {
-  vec3 l = normalize(vec3(0.5, 0.8, 0.6));
-  float d = max(dot(normalize(vN), l), 0.0) * 0.75 + 0.25;
-  gl_FragColor = vec4(uColor * d, 1.0);
+  vec3 n = normalize(vN);
+  if (!gl_FrontFacing) n = -n;
+  vec3 key = normalize(vec3(0.55, 0.85, 0.65));
+  vec3 rim = normalize(vec3(-0.7, 0.35, -0.6));
+  float diff = max(dot(n, key), 0.0) * 0.72 + 0.24;
+  float rimL = pow(max(dot(n, rim), 0.0), 2.0) * 0.38;
+  vec3 col = uColor * diff + vec3(1.0, 0.59, 0.12) * rimL;
+  gl_FragColor = vec4(col, 1.0);
 }`;
 
 function matMul(a: Float32Array, b: Float32Array): Float32Array {
@@ -94,6 +104,7 @@ export class Scene3D {
     gl.linkProgram(p);
     this.prog = p;
     gl.enable(gl.DEPTH_TEST);
+    gl.disable(gl.CULL_FACE);
     canvas.addEventListener("mousedown", (e) => { this.dragging = true; this.autoSpin = false; this.lastX = e.clientX; });
     window.addEventListener("mouseup", () => { this.dragging = false; });
     window.addEventListener("mousemove", (e) => {
@@ -121,17 +132,21 @@ export class Scene3D {
     if (this.items[index]) { this.items[index].tx = tx; this.items[index].ty = ty; this.items[index].tz = tz; }
   }
 
+  private tick = 0;
+
   private loop = () => {
     this.raf = requestAnimationFrame(this.loop);
     if (!this.gl || !this.prog) return;
     const gl = this.gl;
-    if (this.autoSpin) this.yaw += 0.006;
+    this.tick += 0.03;
+    if (this.autoSpin) this.yaw += 0.005;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
-    gl.clearColor(0.05, 0.08, 0.14, 1);
+    gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.useProgram(this.prog);
-    const proj = persp(0.8, this.canvas.width / Math.max(1, this.canvas.height), 0.1, 200);
-    const view = modelMat(0, this.camY, -this.camZ, 0, 1);
+    const proj = persp(0.75, this.canvas.width / Math.max(1, this.canvas.height), 0.1, 200);
+    const sway = Math.sin(this.tick) * 0.01;
+    const view = modelMat(0, this.camY + sway, -this.camZ, 0, 1);
     const vp = matMul(proj, view);
     const aPos = gl.getAttribLocation(this.prog, "aPos");
     const aNorm = gl.getAttribLocation(this.prog, "aNorm");
