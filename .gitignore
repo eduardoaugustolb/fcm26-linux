@@ -1,6 +1,8 @@
 # Builds
 /fcm26
 /fcm26-sdl
+/build/
+/dist/
 *.o
 *.a
 *.so

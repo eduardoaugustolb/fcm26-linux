@@ -88,7 +88,11 @@ fcm26-sdl: $(GAME_SRC) src/sdl_main.cpp $(UI_SRC) $(HDR)
 clean:
 	rm -f fcm26 fcm26-sdl
 
-.PHONY: clean
+# Pacote AppImage autocontido para x86_64.
+appimage:
+	./packaging/appimage/build-appimage.sh
+
+.PHONY: clean appimage
 
 check-fast:
 	python3 tools/check_changes.py $(CHECK_ARGS)
