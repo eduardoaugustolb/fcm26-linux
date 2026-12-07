@@ -1,4 +1,5 @@
 import { assetUrl, callEngine, fmtMoney, GameState } from "./bridge";
+import { renderHubTab, renderLeagueTab, renderSquadTab } from "./screens/hub";
 import { renderNewGame } from "./screens/newGame";
 
 type Tab = "hub" | "squad" | "league" | "match" | "market";
@@ -58,15 +59,13 @@ function render() {
   app.querySelector("#btn-save")?.addEventListener("click", () => callEngine("save"));
 
   const view = document.getElementById("view")!;
+  const onUpdate = (next: GameState) => { state = next; render(); };
   if (currentTab === "hub") {
-    view.innerHTML = `
-      <div class="grid-3">
-        <div class="card"><h3>Clube</h3><p>${c.name}</p><p style="color:var(--muted)">${c.stadium}</p></div>
-        <div class="card"><h3>Liga</h3><p>${c.leagueName}</p><p style="color:var(--muted)">Temporada ${c.season}</p></div>
-        <div class="card"><h3>Próximo Jogo</h3><p>${c.nextOpponent}</p><button id="go-match" class="btn btn-green" style="margin-top:10px;">Ir para Partida</button></div>
-      </div>
-    `;
-    view.querySelector("#go-match")?.addEventListener("click", () => { currentTab = "match"; render(); });
+    renderHubTab(view, state, () => { currentTab = "match"; render(); }, onUpdate);
+  } else if (currentTab === "squad") {
+    renderSquadTab(view, state, onUpdate);
+  } else if (currentTab === "league") {
+    renderLeagueTab(view, state);
   } else {
     view.innerHTML = `<div class="card"><p>Aba ${currentTab} pronta para integração.</p></div>`;
   }
