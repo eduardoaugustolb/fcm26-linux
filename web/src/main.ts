@@ -1,5 +1,6 @@
 import { assetUrl, callEngine, fmtMoney, GameState } from "./bridge";
 import { renderHubTab, renderLeagueTab, renderSquadTab } from "./screens/hub";
+import { renderMarketTab } from "./screens/market";
 import { renderMatchTab } from "./screens/match";
 import { renderNewGame } from "./screens/newGame";
 
@@ -69,6 +70,8 @@ function render() {
     renderLeagueTab(view, state);
   } else if (currentTab === "match") {
     renderMatchTab(view, state, (next) => { state = next; currentTab = "hub"; render(); });
+  } else if (currentTab === "market") {
+    renderMarketTab(view, state, refresh);
   } else {
     view.innerHTML = `<div class="card"><p>Aba ${currentTab} pronta para integração.</p></div>`;
   }
