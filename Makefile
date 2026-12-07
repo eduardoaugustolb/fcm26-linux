@@ -98,6 +98,9 @@ check-fast:
 	python3 tools/check_changes.py $(CHECK_ARGS)
 	python3 tools/test_quality.py
 
+responsive-check: fcm26-sdl
+	python3 tools/responsive_ui.py
+
 .quality/test-sdl-audio: tools/test_sdl_audio.cpp src/ui/ui.cpp src/ui/ui.hpp
 	mkdir -p .quality
 	$(CXX) $(CXXFLAGS) -UNDEBUG $(SDL_CFLAGS) tools/test_sdl_audio.cpp src/ui/ui.cpp -o $@ $(SDL_LIBS) -Wl,--wrap=SDL_QueueAudio,--wrap=SDL_CreateTextureFromSurface
