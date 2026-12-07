@@ -31,6 +31,18 @@ PREFIXES = (
     "_F_Hair_0",
     "Beard_",
     "Baseball_Hat",
+    "Glass_h",
+    "_F_Body_Legs",
+    "_F_Shoes",
+    "_M_Trousers_Suit_",
+    "_F_TracksuitTrousers",
+    "_F_Shirt_Closed",
+    "Top_1_Clothes",
+    "Top_2_Clothes",
+    "Top_3_Clothes",
+    "Top_4_Clothes",
+    "Top_5_Clothes",
+    "Top_6_Clothes",
 )
 
 

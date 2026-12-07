@@ -77,11 +77,14 @@ export class Scene3D {
   private gl: WebGLRenderingContext | null;
   private prog: WebGLProgram | null = null;
   private items: Array<{ mesh: MeshData; posBuf: WebGLBuffer; normBuf: WebGLBuffer; color: [number, number, number]; tx: number; ty: number; tz: number; sc: number }> = [];
-  private yaw = 0.4;
+  private yaw = 0.25;
+  private autoSpin = true;
+  private dragging = false;
+  private lastX = 0;
   private raf = 0;
 
-  constructor(private canvas: HTMLCanvasElement, private camZ = 3.2, private camY = -0.3) {
-    this.gl = canvas.getContext("webgl");
+  constructor(private canvas: HTMLCanvasElement, private camZ = 2.6, private camY = -0.95) {
+    this.gl = canvas.getContext("webgl", { alpha: true, antialias: true });
     if (!this.gl) return;
     const gl = this.gl;
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -91,6 +94,13 @@ export class Scene3D {
     gl.linkProgram(p);
     this.prog = p;
     gl.enable(gl.DEPTH_TEST);
+    canvas.addEventListener("mousedown", (e) => { this.dragging = true; this.autoSpin = false; this.lastX = e.clientX; });
+    window.addEventListener("mouseup", () => { this.dragging = false; });
+    window.addEventListener("mousemove", (e) => {
+      if (!this.dragging) return;
+      this.yaw += (e.clientX - this.lastX) * 0.015;
+      this.lastX = e.clientX;
+    });
     this.loop();
   }
 
@@ -115,7 +125,7 @@ export class Scene3D {
     this.raf = requestAnimationFrame(this.loop);
     if (!this.gl || !this.prog) return;
     const gl = this.gl;
-    this.yaw += 0.008;
+    if (this.autoSpin) this.yaw += 0.006;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clearColor(0.05, 0.08, 0.14, 1);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);

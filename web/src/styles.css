@@ -57,8 +57,27 @@ body {
 .btn-red { background: var(--red); border-color: var(--red); }
 input, select {
   width: 100%; padding: 9px 12px; border-radius: 8px;
-  border: 1px solid var(--border); background: #0b1324; color: #fff; font-size: 14px;
+  border: 1px solid var(--border); background: #0b1324; color: #f1f5f9; font-size: 14px;
+  appearance: none;
 }
+select option { background: #0b1324; color: #f1f5f9; }
+.stepper { display: flex; gap: 10px; justify-content: center; margin-bottom: 18px; }
+.step-pill { padding: 7px 14px; border-radius: 999px; font-size: 13px; background: var(--panel); border: 1px solid var(--border); color: var(--muted); }
+.step-pill.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.step-pill.done { border-color: var(--green); color: var(--green); }
+.flag-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(125px, 1fr)); gap: 10px; }
+.choice-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 8px;
+  border-radius: 10px; border: 1px solid var(--border); background: #0d1629;
+  color: var(--text); cursor: pointer; text-align: center; transition: 0.15s;
+}
+.choice-card:hover { border-color: var(--accent); background: var(--panel-alt); }
+.choice-card.selected { border: 2px solid var(--green); background: #132a24; }
+.choice-card img { width: 48px; height: 34px; object-fit: cover; border-radius: 4px; }
+.opt-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: #0d1629; border: 1px solid var(--border); border-radius: 8px; }
+.swatch-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.swatch.selected { border-color: #fff; transform: scale(1.15); }
 label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--border); }
