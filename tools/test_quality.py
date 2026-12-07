@@ -2,6 +2,7 @@
 """Negative controls for the quality harness."""
 
 from pathlib import Path
+import os
 import struct
 import subprocess
 from tempfile import TemporaryDirectory
@@ -35,6 +36,19 @@ class CaptureTest(unittest.TestCase):
             path.write_bytes(header + pixels[:-1])
             with self.assertRaises(ValueError):
                 bitmap(path)
+
+
+class PackagingTest(unittest.TestCase):
+    def test_appimage_builder_has_valid_shell_and_entrypoint(self):
+        root = Path(__file__).resolve().parent.parent
+        script = root / "packaging" / "appimage" / "build-appimage.sh"
+        self.assertTrue(script.is_file())
+        self.assertTrue(os.access(script, os.X_OK))
+        result = subprocess.run(["bash", "-n", str(script)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        makefile = (root / "Makefile").read_text(encoding="utf-8")
+        self.assertIn("appimage:", makefile)
+        self.assertIn("build-appimage.sh", makefile)
 
 
 class CommitBudgetTest(unittest.TestCase):

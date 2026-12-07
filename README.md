@@ -69,6 +69,19 @@ O alvo padrão gera o jogo textual em `fcm26`. Para compilar também a interface
 make fcm26-sdl
 ```
 
+### AppImage
+
+Para gerar um pacote gráfico autocontido para Linux x86_64:
+
+```bash
+make appimage
+```
+
+O arquivo `dist/FCM26-Linux-x86_64.AppImage` é executável diretamente. O
+script baixa e reutiliza o `appimagetool` quando necessário. Databases, saves e
+assets protegidos do jogo original não são incluídos; consulte
+[`packaging/appimage/README.md`](packaging/appimage/README.md).
+
 Para remover os binários gerados:
 
 ```bash
