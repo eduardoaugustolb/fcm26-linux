@@ -92,7 +92,10 @@ clean:
 appimage:
 	./packaging/appimage/build-appimage.sh
 
-.PHONY: clean appimage
+build-from-xapk:
+	python3 tools/build_from_xapk.py --xapk "$(XAPK)"
+
+.PHONY: clean appimage build-from-xapk
 
 check-fast:
 	python3 tools/check_changes.py $(CHECK_ARGS)
