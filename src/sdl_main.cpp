@@ -940,7 +940,7 @@ private:
     }
 
     void draw(fc::Game& game) {
-        (void)game;
+        ctx_.portuguese = game.language() == "pt";
         SDL_Renderer* renderer = ctx_.renderer;
         SDL_SetRenderDrawColor(renderer, ui::kBackground.r, ui::kBackground.g, ui::kBackground.b, 255);
         SDL_RenderClear(renderer);

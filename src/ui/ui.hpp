@@ -161,6 +161,7 @@ public:
     std::map<std::string, int> selection;
     std::string status;
     std::string activeScreen; // id da tela ativa (nav inferior)
+    bool portuguese{false};    // idioma corrente para rótulos estáticos legados
 
     std::string localized(const std::string& value) const;
     void text(const std::string& value, int x, int y, Color color, int size = 0);

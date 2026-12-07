@@ -339,7 +339,7 @@ std::string translateStaticLabel(const std::string& value) {
 } // namespace
 
 std::string UiContext::localized(const std::string& raw) const {
-    return game && game->language() == "pt" ? translateStaticLabel(raw) : raw;
+    return portuguese ? translateStaticLabel(raw) : raw;
 }
 
 void UiContext::text(const std::string& raw, int x, int y, Color color, int size) {
