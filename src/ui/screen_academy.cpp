@@ -15,29 +15,29 @@ namespace {
 
 // Descricao exibida no painel da academia, em portugues.
 constexpr const char* kAcademyInfo =
-    "O nivel da sua academia determina quantos jogadores sao produzidos pela academia para a "
-    "equipe de base a cada ano e o tamanho maximo do elenco juvenil.\n\n"
-    "Os jogadores passam 2 anos na equipe de base com um contrato de bolsa, comecando aos 16 "
-    "anos, ate completarem 18 anos, quando voce deve oferecer um contrato profissional ou eles "
-    "deixarao o clube no fim da temporada.\n\n"
+    "O nível da sua academia determina quantos jogadores são produzidos pela academia para a "
+    "equipe de base a cada ano e o tamanho máximo do elenco juvenil.\n\n"
+    "Os jogadores passam 2 anos na equipe de base com um contrato de bolsa, começando aos 16 "
+    "anos, até completarem 18 anos, quando você deve oferecer um contrato profissional ou eles "
+    "deixarão o clube no fim da temporada.\n\n"
     "A cada temporada novos jogadores da academia recebem bolsas e entram na equipe de base "
-    "desde que o tamanho maximo do elenco juvenil ainda nao tenha sido atingido.\n\n"
-    "Voce pode contratar jogadores de outras academias para a sua academia contratando um "
-    "olheiro da base e procurando talentos nas atribuicoes de olheiros, desde que haja espaco no "
+    "desde que o tamanho máximo do elenco juvenil ainda não tenha sido atingido.\n\n"
+    "Você pode contratar jogadores de outras academias para a sua academia contratando um "
+    "olheiro da base e procurando talentos nas atribuições de olheiros, desde que haja espaço no "
     "elenco juvenil.\n\n"
     "Outros clubes podem fazer propostas para os jogadores da sua equipe de base e essas "
     "propostas seguem as Regras de Jogador Elite (EPR).\n\n"
     "Regras de Jogador Elite (EPR)\n\n"
-    "Sob estas regras, qualquer clube da primeira divisao da liga pode abordar e contratar um "
-    "jogador juvenil de outro time sem a aprovacao do clube do jogador, desde que:-\n\n"
-    "A) O clube que faz a abordagem esta na primeira divisao da liga e o clube do jogador nao "
-    "esta\n\n"
-    "B) O clube que faz a abordagem esta na primeira divisao e o clube do jogador tambem esta, mas "
-    "o clube que faz a abordagem tem um nivel de base maior que o do clube do jogador.\n\n"
-    "Se a Regra do Jogador Elite se aplicar, o clube que fez a abordagem pagara a compensacao "
-    "exigida e o jogador passara a integrar o seu elenco.\n\n"
-    "Se a EPR nao se aplicar, o clube que fez a abordagem offera uma compensacao e o clube do "
-    "jogador podera recusar a proposta.";
+    "Sob estas regras, qualquer clube da primeira divisão da liga pode abordar e contratar um "
+    "jogador juvenil de outro time sem a aprovação do clube do jogador, desde que:\n\n"
+    "A) O clube que faz a abordagem está na primeira divisão da liga e o clube do jogador não "
+    "está\n\n"
+    "B) O clube que faz a abordagem está na primeira divisão e o clube do jogador também está, mas "
+    "o clube que faz a abordagem tem um nível de base maior que o do clube do jogador.\n\n"
+    "Se a Regra do Jogador Elite se aplicar, o clube que fez a abordagem pagará a compensação "
+    "exigida e o jogador passará a integrar o seu elenco.\n\n"
+    "Se a EPR não se aplicar, o clube que fez a abordagem oferecerá uma compensação e o clube do "
+    "jogador poderá recusar a proposta.";
 
 Color specColor(const char* hex, Color fallback) {
     Color color{};

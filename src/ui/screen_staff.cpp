@@ -137,7 +137,7 @@ void hireCandidate(UiContext& ctx, int staffId) {
     }
     const long fee = manager.signingOnFeeFor(post, candidate->skill);
     if (fee > manager.budget()) {
-        ctx.status = "Verba insuficiente: taxa de contratacao de " + staffMoney(fee) +
+        ctx.status = "Verba insuficiente: taxa de contratação de " + staffMoney(fee) +
                      " (orçamento da comissão " + staffMoney(manager.budget()) + ").";
         return;
     }

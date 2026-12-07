@@ -617,7 +617,7 @@ private:
                 if (game.playCupRound(cup)) {
                     ctx_.status = game.lastCupReport();
                 } else {
-                    ctx_.status = "Sua equipe nao disputa esta copa nesta rodada.";
+                    ctx_.status = "Sua equipe não disputa esta copa nesta rodada.";
                 }
                 return;
             }
@@ -800,7 +800,7 @@ private:
             return;
         }
         if (action == "login-email-reset-password") {
-            ctx_.status = "Redefinicao de senha local indisponivel (sem servicos externos).";
+            ctx_.status = "Redefinição de senha local indisponível (sem serviços externos).";
             return;
         }
         if (action == "delete-data") {
@@ -852,7 +852,7 @@ private:
             if (game.promoteYouthPlayer(youthId)) {
                 ctx_.status = "Jovem promovido ao elenco principal.";
             } else {
-                ctx_.status = "Promocao indisponivel para este jogador.";
+                ctx_.status = "Promoção indisponível para este jogador.";
             }
             return;
         }
@@ -869,7 +869,7 @@ private:
             if (game.assignScout(scoutId)) {
                 ctx_.status = "Olheiro atribuido a uma nova busca.";
             } else {
-                ctx_.status = "Olheiro indisponivel.";
+                ctx_.status = "Olheiro indisponível.";
             }
             return;
         }
@@ -887,7 +887,7 @@ private:
         }
         if (action == "budgets-switch" || action == "budgets-financial-budgets" ||
             action == "budgets-annual-budget") {
-            ctx_.status = "Visao de orcamento selecionada.";
+            ctx_.status = "Visão de orçamento selecionada.";
             return;
         }
         if (action == "scout-search") {
@@ -899,7 +899,7 @@ private:
             return;
         }
         if (action == "scout-report") {
-            ctx_.status = "Relatorio do jogador aberto.";
+            ctx_.status = "Relatório do jogador aberto.";
             return;
         }
         if (action == "youth-offer") {
@@ -908,12 +908,12 @@ private:
         }
         if (action == "academy-info" || action == "academy-specialist-training") {
             ctx_.setSelected("academy.info", 1);
-            ctx_.status = "Informacoes da academia.";
+            ctx_.status = "Informações da academia.";
             return;
         }
         if (action == "team-section" || action == "loan-watch" || action == "first-team" ||
             action == "team-selection") {
-            ctx_.status = "Secao selecionada.";
+            ctx_.status = "Seção selecionada.";
             return;
         }
         if (action == "pre-match-substitutes" || action == "pre-match-remaining" ||
@@ -921,7 +921,7 @@ private:
             action == "last-game-tactics" || action == "effective-rating-info" ||
             action == "fixtures-month" || action == "fixtures-country" ||
             action == "fixtures-competition") {
-            ctx_.status = button.label.empty() ? "Opcao selecionada." : button.label;
+            ctx_.status = button.label.empty() ? "Opção selecionada." : button.label;
             return;
         }
         if (action == "raise-finance") {
@@ -929,7 +929,7 @@ private:
             return;
         }
         if (action == "press-conference") {
-            ctx_.status = "Imprensa: declaracao registrada.";
+            ctx_.status = "Imprensa: declaração registrada.";
             return;
         }
         ctx_.status = "Acao: " + button.label;

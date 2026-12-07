@@ -100,7 +100,7 @@ void drawVaultScreen(UiContext& ctx, const SDL_Rect& area) {
     const SDL_Rect footer{area.x + 18, area.y + area.h - 56, area.w - 36, 40};
     shellvis::drawPanel(ctx, footer);
     ctx.text("moedas " + std::to_string(ctx.game->coins()) + "   dinheiro " +
-                 formatMoney(ctx.game->cash()) + "   VIP " + (ctx.game->vip() ? "sim" : "nao") +
+                 formatMoney(ctx.game->cash()) + "   VIP " + (ctx.game->vip() ? "sim" : "não") +
                  "   agentes livres " + std::to_string(ctx.game->freeAgents()),
              footer.x + 14, footer.y + 12, kVaultMuted, 14);
 }

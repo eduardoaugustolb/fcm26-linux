@@ -805,7 +805,7 @@ void drawPreMatchScreen(UiContext& ctx, const SDL_Rect& area) {
         const std::string summary =
             std::string("Plano: ") + fcm::prepEmphasisName(plan.emphasis) + " | pressao " +
             std::to_string(plan.pressingIntensity) + " | linha " + std::to_string(plan.defensiveLine) +
-            " | marcacoes " + std::to_string(plan.markings.size()) + " | quimica " +
+            " | marcações " + std::to_string(plan.markings.size()) + " | química " +
             std::to_string(effects.chemistryBonus);
         drawCentered(ctx, layout, clippedText(ctx, summary, 500, 11), 262, 1128, kTextDim, 11);
     } else if (lastResult.home >= 0 && lastResult.away >= 0) {

@@ -104,7 +104,7 @@ void upgradeSelectedFacility(UiContext& ctx) {
     const auto& facilities = ctx.game->facilities();
     const auto& list = facilities.facilities();
     if (list.empty()) {
-        ctx.status = "Nenhuma instalacao do clube.";
+        ctx.status = "Nenhuma instalação do clube.";
         return;
     }
     const int index = std::clamp(ctx.selected("finance.facility"), 0,
@@ -112,7 +112,7 @@ void upgradeSelectedFacility(UiContext& ctx) {
     const fcm::Facility& facility = list[static_cast<std::size_t>(index)];
     const long cost = facilities.upgradeCost(facility.id, 1);
     if (cost <= 0) {
-        ctx.status = std::string(facility.name) + " ja esta no nivel maximo.";
+        ctx.status = std::string(facility.name) + " já está no nível máximo.";
         return;
     }
     if (!ctx.game->upgradeFacility(facility.id, 1)) {
@@ -120,7 +120,7 @@ void upgradeSelectedFacility(UiContext& ctx) {
                      clubMoney(cost) + " (saldo " + clubMoney(ctx.game->cash()) + ").";
         return;
     }
-    ctx.status = facility.name + " melhorado para o nivel " +
+    ctx.status = facility.name + " melhorado para o nível " +
                  std::to_string(facilities.levelOf(facility.id)) + " por " + clubMoney(cost) + ".";
 }
 
@@ -128,7 +128,7 @@ void applyFinanceCommands(UiContext& ctx, const std::vector<FinanceCommand>& com
     for (const FinanceCommand& command : commands) {
         if (command.verb == "select") {
             ctx.setSelected("finance.facility", command.id);
-            ctx.status = "Instalacao selecionada.";
+            ctx.status = "Instalação selecionada.";
         } else if (command.verb == "upgrade") {
             upgradeSelectedFacility(ctx);
         }

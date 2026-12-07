@@ -174,16 +174,16 @@ void drawSaveLoadScreen(UiContext& ctx, const SDL_Rect& area) {
     SDL_RenderFillRect(ctx.renderer, &localLoad);
     canvas.sprite(ctx, "sprites/WhiteCard_Transparent20_.png", 0, 460, kReferenceWidth, 140);
 
-    canvas.textBold(ctx, "Season " + std::to_string(game.seasonNumber()), 18, 320,
+    canvas.textBold(ctx, "Temporada " + std::to_string(game.seasonNumber()), 18, 320,
                     kOriginalWhite, 20);
     canvas.text(ctx, clubName, 18, 350, kOriginalWhite, 15);
-    canvas.text(ctx, "Squad: " + std::to_string(game.squad().size()), 18, 376, kOriginalGrey, 14);
-    canvas.text(ctx, "Coach: " + coach, 18, 402, kOriginalGrey, 14);
+    canvas.text(ctx, "Elenco: " + std::to_string(game.squad().size()), 18, 376, kOriginalGrey, 14);
+    canvas.text(ctx, "Técnico: " + coach, 18, 402, kOriginalGrey, 14);
 
     canvas.textBold(ctx, "Local save", 18, 480, kOriginalWhite, 20);
     canvas.text(ctx, clubName, 18, 510, kOriginalWhite, 15);
-    canvas.text(ctx, "Next: " + round, 18, 536, kOriginalGrey, 14);
-    canvas.text(ctx, "Squad: " + std::to_string(game.squad().size()), 18, 562, kOriginalGrey, 14);
+    canvas.text(ctx, "Próximo: " + round, 18, 536, kOriginalGrey, 14);
+    canvas.text(ctx, "Elenco: " + std::to_string(game.squad().size()), 18, 562, kOriginalGrey, 14);
 
     const std::filesystem::path saveFile = fcm::defaultSavePath();
     std::string saveInfo = "Save: nenhum arquivo local";

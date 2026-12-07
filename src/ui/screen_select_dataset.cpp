@@ -172,8 +172,8 @@ void drawDatasetCard(UiContext& ctx, const LogicalLayout& layout, const SDL_Rect
     drawCentered(ctx, layout, date, kLogicalWidth / 2.0f, logicalRect.y + 76, kSpecWhite, 24,
                  true);
     drawCentered(ctx, layout,
-                 std::to_string(counts.clubs) + " clubs  |  " + std::to_string(counts.players) +
-                     " players",
+                 std::to_string(counts.clubs) + " clubes  |  " + std::to_string(counts.players) +
+                     " jogadores",
                  kLogicalWidth / 2.0f, logicalRect.y + 108, kSpecWhite, 18);
 
     if (active) {
@@ -220,9 +220,9 @@ void drawSelectDatasetScreen(UiContext& ctx, const SDL_Rect& area) {
     drawCentered(ctx, layout, "SELECT GAME DATA", kLogicalWidth / 2.0f, 741, kSpecWhite, 38,
                  true);
     drawCentered(ctx, layout,
-                 std::string("CURRENT: ") + game.datasetName() + "  |  " +
-                     std::to_string(game.selectableClubs().size()) + " selectable clubs  |  " +
-                     std::to_string(game.squad().size()) + " squad players",
+                 std::string("ATUAL: ") + game.datasetName() + "  |  " +
+                     std::to_string(game.selectableClubs().size()) + " clubes selecionáveis  |  " +
+                     std::to_string(game.squad().size()) + " jogadores no elenco",
                  kLogicalWidth / 2.0f, 790, kSpecWhite, 18);
 
     const SDL_Rect continueRect = layout.rect(142, 855, 240, 74);

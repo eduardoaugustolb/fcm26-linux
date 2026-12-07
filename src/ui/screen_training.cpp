@@ -152,7 +152,7 @@ void applyTrainingCommands(UiContext& ctx) {
                                                       fine);
             ctx.status = ok ? ("Retraining de " + player.name + " para " +
                                 fcm::positionName(position) + " iniciado.")
-                             : "Retraining indisponivel (custo ou posicao).";
+                             : "Retreinamento indisponível (custo ou posição).";
         } else if (command.verb == "spec") {
             const fcm::TrainablePlayer& player = squad[static_cast<std::size_t>(index)];
             fcm::Specialization specialization = fcm::Specialization::Position;
@@ -163,15 +163,15 @@ void applyTrainingCommands(UiContext& ctx) {
             const bool ok = ctx.game->specializePlayer(static_cast<uint16_t>(player.id),
                                                        specialization, level);
             ctx.status = ok ? (player.name + ": " + fcm::specializationName(specialization) +
-                                " nivel " + std::to_string(level) + ".")
-                             : "Especializacao indisponivel.";
+                                " nível " + std::to_string(level) + ".")
+                             : "Especialização indisponível.";
         } else if (command.verb == "treat") {
             const fcm::TrainablePlayer& player = squad[static_cast<std::size_t>(index)];
             fcm::InjurySystem& injuries =
                 const_cast<fcm::InjurySystem&>(ctx.game->injuries());
             const bool ok = injuries.queueTreatment(static_cast<uint16_t>(player.id));
             ctx.status = ok ? (player.name + " entrou na fila do centro medico.")
-                             : "Sem tratamento disponivel para este jogador.";
+                             : "Sem tratamento disponível para este jogador.";
         }
     }
 }
@@ -324,7 +324,7 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
         const int strongestLevel = retraining.specializationLevel(playerId, strongest);
         std::string playerInfo = player.name + " (" + fcm::positionName(player.position) + ") · OVR " +
                                  std::to_string(player.rating) + " · POT " +
-                                 std::to_string(player.potential) + " · Evolucao " +
+                                 std::to_string(player.potential) + " · Evolução " +
                                  std::to_string(static_cast<int>(std::lround(
                                      player.developmentProgress * 100.0))) + "% · " +
                                  fcm::specializationName(strongest) + " " +

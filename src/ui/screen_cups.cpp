@@ -167,7 +167,7 @@ std::vector<std::string> nationalLines(const fcm::Game& game) {
     } else if (cup.userInCup()) {
         lines.push_back("Seu clube: ativo");
     } else {
-        lines.push_back("Seu clube: nao participa");
+        lines.push_back("Seu clube: não participa");
     }
 
     if (cup.finished()) {
@@ -177,10 +177,10 @@ std::vector<std::string> nationalLines(const fcm::Game& game) {
     }
     lines.push_back("Premio: " + moneyText(cup.prizeMoney()));
 
-    lines.push_back("-- Classificacao --");
+    lines.push_back("-- Classificação --");
     const std::vector<fcm::NationalCupStanding> standings = cup.standings();
     if (standings.empty()) {
-        lines.push_back("  (sem classificacao)");
+        lines.push_back("  (sem classificação)");
     } else {
         for (const fcm::NationalCupStanding& row : standings) {
             lines.push_back(nationalTableLine(row));
@@ -236,7 +236,7 @@ std::vector<std::string> continentalLines(const fcm::Game& game, int competition
     if (manager.isFinished(competitionId)) {
         lines.push_back("Seu clube: disputa encerrada");
     } else {
-        lines.push_back(userParticipates ? "Seu clube: ativo" : "Seu clube: nao participa");
+        lines.push_back(userParticipates ? "Seu clube: ativo" : "Seu clube: não participa");
     }
 
     if (manager.isFinished(competitionId)) {
@@ -257,10 +257,10 @@ std::vector<std::string> continentalLines(const fcm::Game& game, int competition
             }
         }
     } else {
-        lines.push_back("-- Classificacao --");
+        lines.push_back("-- Classificação --");
         const std::vector<fcm::ContinentalCupRow> table = manager.table(competitionId);
         if (table.empty()) {
-            lines.push_back("  (sem classificacao)");
+            lines.push_back("  (sem classificação)");
         } else {
             for (const fcm::ContinentalCupRow& row : table) {
                 lines.push_back(tableLine(row.name, row.played, row.won, row.drawn, row.lost,
