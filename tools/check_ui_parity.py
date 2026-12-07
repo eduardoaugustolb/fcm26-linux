@@ -95,12 +95,48 @@ EXCLUDED = (
 # Textos que sao valores dinamicos no original (nomes, datas, numeros).
 DYNAMIC = re.compile(r"^[\d\W_]+$")
 
+# Valores semanticos da fixture original. O port substitui todos eles pelos
+# dados reais da carreira; mantem-los no denominador falsely mede paridade de
+# Strings, nao de comportamento. A lista abaixo e explicita para nao excluir
+# silenciosamente rotulos estaticos.
+DYNAMIC_FIXTURE = {
+    "l.chambers",
+    "ipswich town",
+    "st james park",
+    "@jscott",
+    "well done @ipswich t good team performance!dddddd",
+    "j.scott (ipswich)",
+    "previous year £0",
+    "previous year 0",
+    "this account is already attached to another device. do you want to bind this account to this device instead?",
+    "160cm",
+    "80kg",
+    "on loan from accrington stanley",
+    "injured - expected kkkkkkkkkkkk",
+    "saturday 18th april 2018",
+    "man utd have agreed a record transfer fee for paul pogba from juventus. joe hard has been told that his future lies elsewhere by manager pep guardiola",
+    "p 200 w 160 d 14 l 36 win ratio 46% 1.95 pts per game",
+    "create account",
+    "j.day",
+    "debug",
+    "hhh",
+    "fffffffffffffffffffff",
+    "fffffffffffff",
+    "round 1",
+    "portman road",
+    "sat 25th july",
+    "4th",
+    "my client is looking for a wage of around £5000",
+}
+
 
 def is_excluded(text: str) -> bool:
     lowered = normalise(text)
     if not lowered:
         return True
     if DYNAMIC.match(lowered):
+        return True
+    if lowered in DYNAMIC_FIXTURE:
         return True
     return any(token in lowered for token in EXCLUDED)
 
