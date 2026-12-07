@@ -1,7 +1,6 @@
-// Tela TEAM: squad do clube e visão geral das informações da equipe.
+// Tela TEAM: elenco do clube e visão geral das informações da equipe.
 
 #include <algorithm>
-#include <cmath>
 #include <cstddef>
 #include <string>
 #include <unordered_set>
@@ -29,175 +28,15 @@ void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
 
 namespace {
 
-constexpr int kLogicalWidth = 524;
-constexpr int kLogicalHeight = 1136;
+constexpr int kRowHeight = 36;
 
-constexpr Color kTeamBlue{16, 119, 255};
-constexpr Color kTeamBlueDark{35, 105, 236};
-constexpr Color kTeamPanel{13, 63, 153};
-constexpr Color kTeamPanelAlt{20, 75, 174};
-constexpr Color kTeamBorder{9, 45, 111};
-constexpr Color kTeamGreen{84, 231, 51};
-constexpr Color kTeamOrange{255, 74, 30};
-constexpr Color kTeamWhite{255, 255, 255};
-constexpr Color kTeamBlack{10, 10, 10};
-
-// Textos observados no prefab original do Team Info.
-constexpr const char* kMaxSquadLabel = "Max Squad Size {0}";
-constexpr const char* kEffectiveRatingTooltip = "The effective rating is the rating of the player with fitness, morale, sharpness and other aspects are considered";
-constexpr const char* kLowAvailabilityText = "Available Players For Selection is Low";
-constexpr const char* kSquadDepthText =
-    "The depth of the squad is not good enough. Injuries and suspensions will impact results";
-
-struct TeamLayout {
-    float scale{1.0f};
-    int offsetX{0};
-    int offsetY{0};
-
-    int x(float value) const {
-        return offsetX + static_cast<int>(std::lround(value * scale));
-    }
-
-    int y(float value) const {
-        return offsetY + static_cast<int>(std::lround(value * scale));
-    }
-
-    int length(float value) const {
-        return static_cast<int>(std::lround(value * scale));
-    }
-
-    int font(int value) const {
-        return std::max(8, static_cast<int>(std::lround(value * scale)));
-    }
-
-    SDL_Rect rect(float x, float y, float w, float h) const {
-        return SDL_Rect{this->x(x), this->y(y), length(w), length(h)};
-    }
-};
-
-TeamLayout makeLayout(const SDL_Rect& area) {
-    TeamLayout layout;
-    layout.scale = std::min(static_cast<float>(area.w) / kLogicalWidth,
-                            static_cast<float>(area.h) / kLogicalHeight);
-    layout.scale = std::max(0.1f, layout.scale);
-    layout.offsetX = area.x + (area.w - layout.length(kLogicalWidth)) / 2;
-    layout.offsetY = area.y + (area.h - layout.length(kLogicalHeight)) / 2;
-    return layout;
-}
-
-void fillRect(UiContext& ctx, const TeamLayout& layout, float x, float y, float w, float h,
-              Color color) {
-    const SDL_Rect rect = layout.rect(x, y, w, h);
-    SDL_SetRenderDrawColor(ctx.renderer, color.r, color.g, color.b, 255);
-    SDL_RenderFillRect(ctx.renderer, &rect);
-}
-
-void drawSprite(UiContext& ctx, const char* path, const TeamLayout& layout,
-                float x, float y, float w, float h) {
-    if (ctx.spriteReady(path)) ctx.sprite(path, layout.x(x), layout.y(y), layout.length(w), layout.length(h));
-}
-
-void drawCentered(UiContext& ctx, const TeamLayout& layout, const std::string& value,
-                  float centerX, float y, Color color, int size, bool bold = false) {
-    const int x = layout.x(centerX) - ctx.textWidth(value, layout.font(size)) / 2;
-    if (bold) ctx.textBold(value, x, layout.y(y), color, layout.font(size));
-    else ctx.text(value, x, layout.y(y), color, layout.font(size));
-}
-
-std::string clippedText(UiContext& ctx, const TeamLayout& layout, const std::string& value,
-                        float maxWidth, int size) {
-    const int limit = layout.length(maxWidth);
-    if (ctx.textWidth(value, layout.font(size)) <= limit) return value;
-
-    std::string clipped = value;
-    while (!clipped.empty() && ctx.textWidth(clipped + "…", layout.font(size)) > limit) {
-        clipped.pop_back();
-    }
-    return clipped + "…";
-}
-
-// Substitui o marcador {0} de um rótulo do original pelo valor real.
-std::string formatLabel(const std::string& label, const std::string& value) {
-    std::string out = label;
-    const std::size_t pos = out.find("{0}");
-    if (pos != std::string::npos) out.replace(pos, 3, value);
-    return out;
-}
-
-// Quebra um texto longo em linhas, como os tooltips do original.
-void drawWrappedText(UiContext& ctx, const TeamLayout& layout, const std::string& text,
-                     float x, float y, float width, Color color, int size, int maxLines) {
-    std::string line;
-    int lines = 0;
-    std::size_t pos = 0;
-    const int step = size + 3;
-    while (pos < text.size() && lines < maxLines) {
-        const std::size_t space = text.find(' ', pos);
-        const std::string word = text.substr(pos, space == std::string::npos ? space : space - pos);
-        if (!line.empty() &&
-            ctx.textWidth(line + " " + word, layout.font(size)) > layout.length(width)) {
-            ctx.text(line, layout.x(x), layout.y(y + static_cast<float>(lines) * step), color,
-                     layout.font(size));
-            ++lines;
-            line.clear();
-            if (lines == maxLines) break;
-        }
-        if (!line.empty()) line += " ";
-        line += word;
-        if (space == std::string::npos) break;
-        pos = space + 1;
-    }
-    if (!line.empty() && lines < maxLines) {
-        ctx.text(line, layout.x(x), layout.y(y + static_cast<float>(lines) * step), color,
-                 layout.font(size));
-    }
-}
-
-void addButton(UiContext& ctx, const TeamLayout& layout, const SDL_Rect& logicalRect,
-               const std::string& label, const std::string& action,
-               const std::string& argument, int playerId = -1) {
-    UiButton button;
-    button.rect = layout.rect(logicalRect.x, logicalRect.y, logicalRect.w, logicalRect.h);
-    button.label = label;
-    button.action = action;
-    button.argument = argument;
-    button.playerId = playerId;
-    ctx.addButton(button);
-}
-
-void drawBackButton(UiContext& ctx, const TeamLayout& layout) {
-    const SDL_Rect rect{0, 0, 68, 58};
-    fillRect(ctx, layout, 0, 0, 68, 58, kTeamPanel);
-    drawSprite(ctx, "sprites/backarrow-normal.png", layout, 20, 17, 24, 24);
-    addButton(ctx, layout, rect, "BACK", "tab", "main");
-}
-
-void drawTopNavigation(UiContext& ctx, const TeamLayout& layout) {
-    const struct NavButton {
-        float x;
-        float w;
-        const char* label;
-        const char* action;
-        const char* argument;
-    } buttons[] = {
-        {68, 152, "SQUAD OVERVIEW", "tab", "team"},
-        {220, 151, "LOAN WATCH", "team-section", "loan-watch"},
-        {371, 153, "SQUAD REPORT", "tab", "squad"},
-    };
-
-    fillRect(ctx, layout, 0, 0, 524, 58, kTeamPanel);
-    for (const NavButton& button : buttons) {
-        const SDL_Rect rect{static_cast<int>(button.x), 0, static_cast<int>(button.w), 58};
-        fillRect(ctx, layout, button.x, 0, button.w, 58, kTeamPanel);
-        drawCentered(ctx, layout, button.label, button.x + button.w / 2, 17, kTeamBlack, 18, true);
-        addButton(ctx, layout, rect, button.label, button.action, button.argument);
-    }
-    drawBackButton(ctx, layout);
+const fcm::PlayerRole* roleFor(const fcm::PlayerRoles& roles, uint16_t playerId) {
+    return roles.roleFor(playerId);
 }
 
 std::vector<const fcm::Player*> filteredSquad(const UiContext& ctx,
-                                               const std::vector<fcm::Player>& squad,
-                                               std::unordered_set<int>& firstTeamIds) {
+                                              const std::vector<fcm::Player>& squad,
+                                              std::unordered_set<int>& firstTeamIds) {
     const int filter = ctx.selected("team.filter");
     std::vector<const fcm::Player*> result;
     result.reserve(squad.size());
@@ -210,6 +49,15 @@ std::vector<const fcm::Player*> filteredSquad(const UiContext& ctx,
     return result;
 }
 
+std::string clippedText(UiContext& ctx, const std::string& value, int maxWidth, int size) {
+    if (ctx.textWidth(value, size) <= maxWidth) return value;
+    std::string clipped = value;
+    while (!clipped.empty() && ctx.textWidth(clipped + "…", size) > maxWidth) {
+        clipped.pop_back();
+    }
+    return clipped + "…";
+}
+
 int positionCount(const std::vector<const fcm::Player*>& players, fcm::Position position) {
     return static_cast<int>(std::count_if(players.begin(), players.end(),
                                           [position](const fcm::Player* player) {
@@ -217,262 +65,342 @@ int positionCount(const std::vector<const fcm::Player*>& players, fcm::Position 
                                           }));
 }
 
-const fcm::PlayerRole* roleFor(const fcm::PlayerRoles& roles, uint16_t playerId) {
-    return roles.roleFor(playerId);
+void addButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+               const std::string& action, const std::string& argument, int playerId = -1) {
+    UiButton button;
+    button.rect = rect;
+    button.label = label;
+    button.action = action;
+    button.argument = argument;
+    button.playerId = playerId;
+    ctx.addButton(button);
 }
 
-void drawSquadHeader(UiContext& ctx, const TeamLayout& layout, const fcm::Club& club,
-                      int squadSize) {
-    const SDL_Rect header{52, 58, 420, 53};
-    fillRect(ctx, layout, 52, 58, 420, 53, kTeamWhite);
-    drawSprite(ctx, "sprites/Square_8_.png", layout, 52, 58, 420, 53);
-    drawSprite(ctx, "sprites/Badge7b.png", layout, 55, 60, 48, 48);
-    drawSprite(ctx, "sprites/Badge1F.png", layout, 55, 60, 48, 48);
-    drawCentered(ctx, layout, "Squad", 272, 61, kTeamWhite, 28, true);
-    drawCentered(ctx, layout, club.name, 272, 88, kTeamWhite, 13, true);
-    drawCentered(ctx, layout, formatLabel(kMaxSquadLabel, std::to_string(squadSize)), 272, 101,
-                 kTeamWhite, 12);
-    ctx.kitStrip(layout.x(462), layout.y(61), layout.length(8), layout.length(46), club.kitColors);
-    (void)header;
-}
-
-void drawFilters(UiContext& ctx, const TeamLayout& layout) {
-    struct FilterButton {
-        float x;
-        float w;
+void drawFilterTabs(UiContext& ctx, const SDL_Rect& bar, int selected) {
+    const struct Filter {
         const char* label;
-        const char* argument;
+        const char* action;
+    } filters[] = {
+        {"Todos", "all"},
+        {"Elenco principal", "first-team"},
+        {"Sub-21", "u21"},
     };
-    const FilterButton filters[] = {
-        {0, 84, "ALL", "all"},
-        {84, 215, "1ST TEAM SQUAD", "first-team"},
-        {299, 225, "U21 SQUAD", "u21"},
-    };
-    const int selected = ctx.selected("team.filter");
+    int x = bar.x;
     for (int i = 0; i < 3; ++i) {
-        const FilterButton& filter = filters[i];
-        const SDL_Rect rect{static_cast<int>(filter.x), 111, static_cast<int>(filter.w), 57};
-        fillRect(ctx, layout, filter.x, 111, filter.w, 57,
-                 i == selected ? kTeamBlueDark : kTeamBlue);
-        drawSprite(ctx, "sprites/Square_6_.png", layout, filter.x, 111, filter.w, 57);
-        drawCentered(ctx, layout, filter.label, filter.x + filter.w / 2, 119, kTeamWhite, 16, true);
-        addButton(ctx, layout, rect, filter.label, "team-filter", filter.argument);
+        const int width = ctx.textWidth(filters[i].label, 13) + 34;
+        const SDL_Rect tab{x, bar.y + 6, width, 30};
+        const bool active = i == selected;
+        ctx.button(tab, filters[i].label, false, true,
+                   active ? ButtonStyle::Primary : ButtonStyle::Ghost);
+        addButton(ctx, tab, filters[i].label, "team-filter", filters[i].action);
+        x += width + 8;
     }
 }
 
-void drawToggleButton(UiContext& ctx, const TeamLayout& layout) {
-    const SDL_Rect rect{440, 8, 32, 44};
-    fillRect(ctx, layout, 440, 8, 32, 44, kTeamPanel);
-    drawSprite(ctx, "sprites/menu---normal.png", layout, 432, 10, 50, 42);
-    addButton(ctx, layout, rect, "Toggle View", "team-view", "toggle");
+void drawTopBar(UiContext& ctx, const SDL_Rect& area, const std::string& clubName,
+                const std::string& stadium, int squadSize, int view) {
+    const SDL_Rect back{area.x + 14, area.y + 12, 40, 34};
+    ctx.button(back, "", false, true, ButtonStyle::Secondary);
+    ctx.sprite("sprites/backarrow-normal.png", back.x + 9, back.y + 5, 22, 22);
+    addButton(ctx, back, "Voltar", "tab", "main");
+
+    ctx.textBold("Elenco", area.x + 68, area.y + 8, kText, 22);
+    ctx.text(clippedText(ctx, clubName, area.w / 2, 13), area.x + 68, area.y + 34, kTextDim, 13);
+
+    const std::string summary = std::to_string(squadSize) + " jogadores" +
+                                (stadium.empty() ? std::string() : "  ·  " + stadium);
+    ctx.textRight(summary, area.x + area.w - 190, area.y + 18, kTextDim, 13);
+
+    const SDL_Rect toggle{area.x + area.w - 166, area.y + 12, 152, 34};
+    ctx.button(toggle, view == 1 ? "Lista de jogadores" : "Painel do clube", false, true,
+               ButtonStyle::Secondary);
+    addButton(ctx, toggle, "Alternar visão", "team-view", "toggle");
+
+    const SDL_Rect nav{area.x + area.w - 468, area.y + 12, 286, 34};
+    const struct NavItem {
+        const char* label;
+        const char* action;
+        const char* argument;
+    } items[] = {
+        {"Visão geral", "tab", "team"},
+        {"Empréstimos", "team-section", "loan-watch"},
+        {"Relatório do elenco", "tab", "squad"},
+    };
+    int x = nav.x;
+    for (const NavItem& item : items) {
+        const int width = ctx.textWidth(item.label, 12) + 22;
+        const SDL_Rect button{x, nav.y, width, nav.h};
+        ctx.button(button, item.label, false, true, ButtonStyle::Secondary);
+        addButton(ctx, button, item.label, item.action, item.argument);
+        x += width + 8;
+    }
 }
 
-void drawSquadList(UiContext& ctx, const TeamLayout& layout, const fcm::Game& game,
+struct SquadColumns {
+    int number;
+    int name;
+    int position;
+    int role;
+    int form;
+    int age;
+    int rating;
+    int status;
+};
+
+SquadColumns squadColumns(const SDL_Rect& panel) {
+    SquadColumns columns{};
+    columns.number = panel.x + 16;
+    columns.name = panel.x + 66;
+    columns.position = panel.x + 340;
+    columns.role = panel.x + 520;
+    columns.form = panel.x + 700;
+    columns.age = panel.x + panel.w - 330;
+    columns.rating = panel.x + panel.w - 260;
+    columns.status = panel.x + panel.w - 120;
+    return columns;
+}
+
+void drawSquadHeader(UiContext& ctx, const SDL_Rect& header, const SDL_Rect& panel) {
+    ctx.panel(header, kSurfaceRaised, kPanelBorder);
+    const SquadColumns columns = squadColumns(panel);
+    const int y = header.y + (header.h - 12) / 2;
+    ctx.textRight("#", columns.number + 18, y, kTextDim, 12);
+    ctx.text("Jogador", columns.name, y, kTextDim, 12);
+    ctx.text("Posição", columns.position, y, kTextDim, 12);
+    ctx.text("Perfil", columns.role, y, kTextDim, 12);
+    ctx.textRight("Forma", columns.form + 44, y, kTextDim, 12);
+    ctx.textRight("Idade", columns.age + 30, y, kTextDim, 12);
+    ctx.textRight("OVR", columns.rating + 30, y, kTextDim, 12);
+    ctx.text("Situação", columns.status, y, kTextDim, 12);
+}
+
+void drawSquadTable(UiContext& ctx, const SDL_Rect& panel, const fcm::Game& game,
                     const std::vector<const fcm::Player*>& players,
                     const std::vector<fcm::Suspension>& suspensions) {
-    fillRect(ctx, layout, 52, 168, 420, 952, kTeamBlue);
-    const float rowHeight = 62;
-    const float listTop = 174;
-    const float listBottom = 1112;
-    const int visible = std::max(1, static_cast<int>((listBottom - listTop) / rowHeight));
+    shellvis::drawPanel(ctx, panel);
+    const SDL_Rect header{panel.x + 8, panel.y + 8, panel.w - 16, 30};
+    drawSquadHeader(ctx, header, panel);
+
+    const int listTop = panel.y + 44;
+    const int listBottom = panel.y + panel.h - 12;
+    const int visible = std::max(1, (listBottom - listTop) / kRowHeight);
     const int maxOffset = std::max(0, static_cast<int>(players.size()) - visible);
     const int offset = std::clamp(ctx.scrollOffset("team.players"), 0, maxOffset);
     ctx.setScrollOffset("team.players", offset);
 
     if (players.empty()) {
-        drawCentered(ctx, layout, "No players in this squad", 262, 560, kTeamWhite, 18, true);
+        ctx.text("Nenhum jogador neste elenco.", panel.x + 18, listTop + 16, kTextDim, 14);
         return;
     }
 
+    const auto& club = game.league()[static_cast<std::size_t>(game.userClub())];
     for (int index = offset; index < static_cast<int>(players.size()); ++index) {
         const fcm::Player& player = *players[static_cast<std::size_t>(index)];
-        const float y = listTop + static_cast<float>(index - offset) * rowHeight;
-        if (y + rowHeight > listBottom) break;
+        const int y = listTop + (index - offset) * kRowHeight;
+        if (y + kRowHeight > listBottom) break;
 
-        const SDL_Rect row{56, static_cast<int>(y), 412, 58};
-        fillRect(ctx, layout, 56, y, 412, 58, index % 2 == 0 ? kTeamBlue : kTeamBlueDark);
-        drawSprite(ctx, "sprites/Square_9_.png", layout, 56, y, 412, 58);
+        const SDL_Rect row{panel.x + 8, y, panel.w - 16, kRowHeight - 2};
+        const bool selected = index == ctx.selected("team.player");
+        ctx.panel(row, index % 2 == 0 ? kSurface : kPanel, kPanel);
+        if (selected) ctx.selectionBar(row);
 
-        const bool isSelected = index == ctx.selected("team.player");
-        if (isSelected) {
-            fillRect(ctx, layout, 56, y, 5, 58, kTeamGreen);
-        }
-        ctx.kitStrip(layout.x(64), layout.y(y + 8), layout.length(34), layout.length(12),
-                     game.league()[static_cast<std::size_t>(game.userClub())].kitColors);
-        ctx.textBold(clippedText(ctx, layout, player.name, 190, 15), layout.x(104), layout.y(y + 6),
-                     isSelected ? kTeamGreen : kTeamWhite, layout.font(15));
+        const SquadColumns columns = squadColumns(panel);
+        const int textY = y + 8;
+        ctx.textRight(std::to_string(player.shirtNumber), columns.number + 18, textY, kTextDim, 12);
+        ctx.kitStrip(columns.name - 18, y + 10, 14, 14, club.kitColors);
+        ctx.textBold(clippedText(ctx, player.name, columns.position - columns.name - 24, 14),
+                     columns.name, textY, selected ? kAccent : kText, 14);
 
-        const fcm::PlayerRole* role = roleFor(game.playerRoles(), player.id);
-        const std::string roleText = role ? role->role : "—";
-        ctx.text(clippedText(ctx, layout, roleText, 190, 12), layout.x(104), layout.y(y + 27),
-                 kTeamWhite, layout.font(12));
-        ctx.text(fcm::playerPositionName(player.finePosition), layout.x(104), layout.y(y + 42),
-                 kTeamWhite, layout.font(11));
-
-        ctx.text("#" + std::to_string(player.shirtNumber), layout.x(320), layout.y(y + 5),
-                 kTeamWhite, layout.font(13));
-        ctx.textBold(std::to_string(player.rating), layout.x(320), layout.y(y + 24),
-                     isSelected ? kTeamGreen : kTeamWhite, layout.font(19));
-        ctx.text("Age " + std::to_string(player.age), layout.x(320), layout.y(y + 44),
-                 kTeamWhite, layout.font(11));
+        const auto& roles = game.playerRoles();
+        const fcm::PlayerRole* role = roleFor(roles, player.id);
+        ctx.text(clippedText(ctx, fcm::playerPositionName(player.finePosition),
+                            columns.role - columns.position - 12, 12),
+                 columns.position, textY, kTextDim, 12);
+        ctx.text(clippedText(ctx, role != nullptr ? role->role : "—",
+                            columns.age - columns.role - 12, 12),
+                 columns.role, textY, kTextDim, 12);
+        ctx.textRight(std::to_string(player.form), columns.form + 44, textY, kTextDim, 12);
+        ctx.textRight(std::to_string(player.age), columns.age + 30, textY, kTextDim, 12);
+        ctx.textBold(std::to_string(player.rating), columns.rating + 30, textY,
+                     selected ? kAccent : kText, 14);
 
         const auto suspension = std::find_if(suspensions.begin(), suspensions.end(),
-                                             [player](const fcm::Suspension& item) {
+                                             [&player](const fcm::Suspension& item) {
                                                  return item.playerId == player.id;
                                              });
         if (suspension != suspensions.end()) {
-            ctx.textRight("SUSPENDED", layout.x(460), layout.y(y + 8), kTeamOrange,
-                          layout.font(11));
-            ctx.textRight(std::to_string(suspension->matchesRemaining) + " match(es)",
-                          layout.x(460), layout.y(y + 27), kTeamWhite, layout.font(11));
+            ctx.text("Suspenso (" + std::to_string(suspension->matchesRemaining) + ")",
+                     columns.status, textY, kBad, 12);
+        } else if (!game.playerAvailable(player.id)) {
+            ctx.text("Indisponível", columns.status, textY, kWarning, 12);
         } else {
-            ctx.textRight("AVAILABLE", layout.x(460), layout.y(y + 8), kTeamGreen,
-                          layout.font(11));
+            ctx.text("Disponível", columns.status, textY, kGood, 12);
         }
 
-        addButton(ctx, layout, row, player.name, "team-player", std::to_string(player.id),
+        addButton(ctx, row, player.name, "team-player", std::to_string(player.id),
                   static_cast<int>(player.id));
     }
-    ctx.scrollbar(layout.rect(52, 168, 420, 952), offset, static_cast<int>(players.size()), visible);
+    ctx.scrollbar(panel, offset, static_cast<int>(players.size()), visible);
 }
 
-void drawInfoPanel(UiContext& ctx, const TeamLayout& layout, const fcm::Game& game,
-                    const fcm::Club& club, int leagueIndex,
-                    const std::vector<const fcm::Player*>& players,
-                    const std::vector<fcm::Suspension>& suspensions) {
-    fillRect(ctx, layout, 10, 64, 504, 1056, kTeamPanel);
-    drawSprite(ctx, "sprites/white---frame-256px.png", layout, 10, 64, 504, 1056);
+void drawMetricCard(UiContext& ctx, const SDL_Rect& rect, const std::string& label,
+                    const std::string& value, Color color) {
+    ctx.panel(rect, kSurface, kPanelBorder);
+    ctx.text(label, rect.x + 14, rect.y + 10, kTextDim, 12);
+    ctx.textBold(value, rect.x + 14, rect.y + 30, color, 17);
+}
 
-    drawSprite(ctx, "sprites/Badge7b.png", layout, 18, 72, 46, 46);
-    drawSprite(ctx, "sprites/Badge1F.png", layout, 18, 72, 46, 46);
-    drawCentered(ctx, layout, club.name, 262, 73, kTeamWhite, 24, true);
-    drawCentered(ctx, layout, "Squad", 262, 102, kTeamWhite, 18, true);
-    ctx.kitStrip(layout.x(462), layout.y(73), layout.length(8), layout.length(44), club.kitColors);
+void drawInfoPanel(UiContext& ctx, const fcm::Game& game, const fcm::Club& club,
+                   int leagueIndex, const std::vector<const fcm::Player*>& players,
+                   const std::vector<fcm::Suspension>& suspensions, const SDL_Rect& area) {
+    const int gap = 14;
+    const int columnWidth = std::min(460, std::max(340, area.w / 3));
+    const int gridWidth = area.w - columnWidth - gap;
+    const SDL_Rect clubPanel{area.x, area.y, gridWidth, 108};
+    ctx.panel(clubPanel, kPanel, kPanelBorder);
+    ctx.textBold("Clube", clubPanel.x + 16, clubPanel.y + 12, kAccent, 16);
+    ctx.textBold(clippedText(ctx, club.name, gridWidth - 40, 16), clubPanel.x + 16,
+                 clubPanel.y + 38, kText, 16);
+    ctx.text(clippedText(ctx, club.stadium.empty() ? "Estádio não informado" : club.stadium,
+                         gridWidth - 40, 12),
+             clubPanel.x + 16, clubPanel.y + 62, kTextDim, 12);
+    ctx.textRight(std::to_string(players.size()) + " jogadores", clubPanel.x + gridWidth - 16,
+                  clubPanel.y + 12, kTextDim, 12);
 
-    float y = 132;
-    fillRect(ctx, layout, 20, y, 484, 132, kTeamPanelAlt);
-    drawSprite(ctx, "sprites/Square_9_.png", layout, 20, y, 484, 132);
-    ctx.textBold("CLUB", layout.x(34), layout.y(y + 10), kTeamWhite, layout.font(18));
-    ctx.text(club.name, layout.x(34), layout.y(y + 35), kTeamWhite, layout.font(15));
-    ctx.text(club.stadium.empty() ? "Stadium unavailable" : club.stadium, layout.x(34),
-             layout.y(y + 57), kTeamWhite, layout.font(13));
-    ctx.text("Nation ID: " + std::to_string(club.nationId), layout.x(34), layout.y(y + 80),
-             kTeamWhite, layout.font(12));
-    ctx.textBold("COACH", layout.x(286), layout.y(y + 10), kTeamWhite, layout.font(18));
-    ctx.text(game.coachName(leagueIndex), layout.x(286), layout.y(y + 35), kTeamWhite,
-             layout.font(15));
-    ctx.text("Skill " + std::to_string(game.coachSkill(leagueIndex)), layout.x(286),
-             layout.y(y + 57), kTeamWhite, layout.font(13));
+    const SDL_Rect coachPanel{clubPanel.x + gridWidth + gap, area.y, columnWidth, 108};
+    ctx.panel(coachPanel, kPanel, kPanelBorder);
+    ctx.textBold("Técnico", coachPanel.x + 16, coachPanel.y + 12, kAccent, 16);
+    ctx.text(clippedText(ctx, game.coachName(leagueIndex), columnWidth - 32, 15),
+             coachPanel.x + 16, coachPanel.y + 38, kText, 15);
+    ctx.text(std::to_string(game.clubStaff().staff().size()) + " membros na comissão",
+             coachPanel.x + 16, coachPanel.y + 62, kTextDim, 12);
 
-    const fcm::StaffMember* headCoach = fcm::headCoach(game.staff(), club.id);
-    if (headCoach) {
-        ctx.text("Staff: " + headCoach->name, layout.x(286), layout.y(y + 80), kTeamWhite,
-                 layout.font(12));
-    }
-
-    y += 146;
-    ctx.textBold("Position Breakdown", layout.x(24), layout.y(y), kTeamWhite, layout.font(18));
-    y += 27;
+    const int secondRow = area.y + 120;
+    const int tileWidth = (gridWidth - gap * 4) / 5;
     const struct PositionCount {
         const char* label;
         fcm::Position position;
     } counts[] = {
-        {"GK", fcm::Position::Goalkeeper},
+        {"GOL", fcm::Position::Goalkeeper},
         {"DEF", fcm::Position::Defender},
-        {"MID", fcm::Position::Midfielder},
-        {"ATT", fcm::Position::Forward},
-        {"TOTAL", fcm::Position::Goalkeeper},
+        {"MEI", fcm::Position::Midfielder},
+        {"ATA", fcm::Position::Forward},
     };
-    const float countWidth = 92;
-    for (int i = 0; i < 5; ++i) {
-        const float x = 20 + static_cast<float>(i) * countWidth;
-        const int value = i == 4 ? static_cast<int>(players.size())
-                                  : positionCount(players, counts[i].position);
-        fillRect(ctx, layout, x, y, 88, 54, kTeamBlue);
-        drawSprite(ctx, "sprites/Square_6_.png", layout, x, y, 88, 54);
-        drawCentered(ctx, layout, counts[i].label, x + 44, y + 7, kTeamWhite, 15, true);
-        drawCentered(ctx, layout, std::to_string(value), x + 44, y + 28, kTeamWhite, 18, true);
+    for (int i = 0; i < 4; ++i) {
+        const SDL_Rect tile{area.x + i * (tileWidth + gap), secondRow, tileWidth, 74};
+        drawMetricCard(ctx, tile, counts[i].label,
+                       std::to_string(positionCount(players, counts[i].position)), kText);
     }
+    const SDL_Rect total{area.x + 4 * (tileWidth + gap), secondRow,
+                         gridWidth - 4 * (tileWidth + gap), 74};
+    drawMetricCard(ctx, total, "Total", std::to_string(players.size()), kAccent);
 
-    y += 70;
-    ctx.textBold("Suspensions", layout.x(24), layout.y(y), kTeamWhite, layout.font(18));
-    y += 26;
-    fillRect(ctx, layout, 20, y, 484, 88, kTeamPanelAlt);
+    int y = secondRow + 88;
+    const int cardHeight = std::max(120, area.y + area.h - y - 132);
+    const SDL_Rect suspensionsCard{area.x, y, gridWidth / 2 - gap / 2, cardHeight};
+    ctx.panel(suspensionsCard, kPanel, kPanelBorder);
+    ctx.textBold("Suspensões", suspensionsCard.x + 16, suspensionsCard.y + 12, kAccent, 15);
     if (suspensions.empty()) {
-        ctx.text("No suspended players", layout.x(34), layout.y(y + 12), kTeamWhite,
-                 layout.font(14));
+        ctx.text("Nenhum jogador suspenso.", suspensionsCard.x + 16, suspensionsCard.y + 42,
+                 kTextDim, 13);
     } else {
         int row = 0;
         for (const fcm::Suspension& suspension : suspensions) {
-            if (row == 4) break;
-            ctx.text(suspension.playerName + " — " + std::to_string(suspension.matchesRemaining) +
-                         " match(es)",
-                     layout.x(34), layout.y(y + 8 + static_cast<float>(row) * 19), kTeamWhite,
-                     layout.font(12));
+            if (row == 6) break;
+            const int rowY = suspensionsCard.y + 40 + row * 22;
+            ctx.text(clippedText(ctx, suspension.playerName, suspensionsCard.w - 120, 13),
+                     suspensionsCard.x + 16, rowY, kText, 13);
+            ctx.textRight(std::to_string(suspension.matchesRemaining) + " jogo(s)",
+                          suspensionsCard.x + suspensionsCard.w - 16, rowY, kBad, 12);
             ++row;
         }
     }
 
-    y += 104;
-    ctx.textBold("Player Roles", layout.x(24), layout.y(y), kTeamWhite, layout.font(18));
-    y += 26;
-    fillRect(ctx, layout, 20, y, 484, 126, kTeamPanelAlt);
-    const auto& roles = game.playerRoles().roles();
+    const SDL_Rect rolesCard{area.x + gridWidth / 2 + gap / 2, y, gridWidth / 2 - gap / 2,
+                             cardHeight};
+    ctx.panel(rolesCard, kPanel, kPanelBorder);
+    ctx.textBold("Perfis dos jogadores", rolesCard.x + 16, rolesCard.y + 12, kAccent, 15);
     int row = 0;
-    for (const fcm::PlayerRole& role : roles) {
+    for (const fcm::PlayerRole& role : game.playerRoles().roles()) {
         if (row == 6) break;
         const bool belongsToClub = std::any_of(players.begin(), players.end(),
                                                [&role](const fcm::Player* player) {
                                                    return player->id == role.playerId;
                                                });
         if (!belongsToClub) continue;
-        ctx.text(role.playerName + " — " + role.role, layout.x(34),
-                 layout.y(y + 8 + static_cast<float>(row) * 19), kTeamWhite, layout.font(12));
+        const int rowY = rolesCard.y + 40 + row * 22;
+        ctx.text(clippedText(ctx, role.playerName, rolesCard.w - 160, 13), rolesCard.x + 16, rowY,
+                 kText, 13);
+        ctx.textRight(clippedText(ctx, role.role, 120, 12), rolesCard.x + rolesCard.w - 16, rowY,
+                      kTextDim, 12);
         ++row;
     }
     if (row == 0) {
-        ctx.text("No player roles assigned", layout.x(34), layout.y(y + 12), kTeamWhite,
-                 layout.font(14));
+        ctx.text("Nenhum perfil atribuído.", rolesCard.x + 16, rolesCard.y + 42, kTextDim, 13);
     }
 
-    y += 142;
-    const SDL_Rect fullSquad{20, static_cast<int>(y), 236, 52};
-    const SDL_Rect expiring{264, static_cast<int>(y), 236, 52};
-    fillRect(ctx, layout, 20, y, 236, 52, kTeamBlue);
-    fillRect(ctx, layout, 264, y, 236, 52, kTeamBlue);
-    drawSprite(ctx, "sprites/Square_6_.png", layout, 20, y, 236, 52);
-    drawSprite(ctx, "sprites/Square_6_.png", layout, 264, y, 236, 52);
-    drawCentered(ctx, layout, "See Full Squad", 138, y + 14, kTeamWhite, 18, true);
-    drawCentered(ctx, layout, "Expiring", 382, y + 14, kTeamWhite, 18, true);
-    addButton(ctx, layout, fullSquad, "See Full Squad", "tab", "squad");
-    addButton(ctx, layout, expiring, "Expiring", "team-section", "expiring");
+    const int actionsY = area.y + area.h - 112;
+    const int actionWidth = (gridWidth - gap * 2) / 3;
+    const struct Action {
+        const char* label;
+        const char* action;
+        const char* argument;
+    } actions[] = {
+        {"Ver elenco completo", "tab", "squad"},
+        {"Contratos a vencer", "team-section", "expiring"},
+        {"Comissão técnica", "tab", "staff"},
+    };
+    for (int i = 0; i < 3; ++i) {
+        const SDL_Rect button{area.x + i * (actionWidth + gap), actionsY, actionWidth, 38};
+        ctx.button(button, actions[i].label, false, true, ButtonStyle::Secondary);
+        addButton(ctx, button, actions[i].label, actions[i].action, actions[i].argument);
+    }
 
-    y += 64;
-    const SDL_Rect staffRect{20, static_cast<int>(y), 236, 52};
-    fillRect(ctx, layout, 20, y, 236, 52, kTeamBlue);
-    drawSprite(ctx, "sprites/Square_6_.png", layout, 20, y, 236, 52);
-    drawCentered(ctx, layout, "STAFF", 138, y + 14, kTeamWhite, 18, true);
-    addButton(ctx, layout, staffRect, "STAFF", "tab", "staff");
-
-    // Diagnóstico do elenco com dados reais: profundidade, jogadores
-    // indisponíveis (lesões/suspensões) e o tooltip da avaliação efetiva.
-    const auto& allPlayers = game.squad();
+    const SDL_Rect diagnostics{area.x, actionsY + 50, gridWidth, 52};
+    ctx.panel(diagnostics, kSurface, kPanelBorder);
     int available = 0;
-    for (const fcm::Player& player : allPlayers) {
-        if (game.playerAvailable(player.id)) ++available;
+    for (const fcm::Player* player : players) {
+        if (game.playerAvailable(player->id)) ++available;
     }
     const int needed = static_cast<int>(game.startingXI().size()) + 4;
-    float infoY = y + 70;
+    std::string message = std::to_string(available) + " jogadores disponíveis de " +
+                          std::to_string(players.size()) + " no elenco.";
     if (available < needed) {
-        ctx.text(kLowAvailabilityText, layout.x(24), layout.y(infoY), kTeamOrange,
-                 layout.font(13));
-        infoY += 20;
+        message += "  ·  Elenco curto: lesões e suspensões afetam os resultados.";
     }
-    if (available < needed + 3) {
-        drawWrappedText(ctx, layout, kSquadDepthText, 24, infoY, 480, kTeamOrange, 13, 2);
-        infoY += 38;
-    }
-    drawWrappedText(ctx, layout, kEffectiveRatingTooltip, 24, infoY + 6, 480, kTeamWhite, 12, 3);
+    ctx.text(clippedText(ctx, message, diagnostics.w - 32, 12), diagnostics.x + 16,
+             diagnostics.y + 18, available < needed ? kWarning : kTextDim, 12);
+
+    const SDL_Rect right{area.x + gridWidth + gap, secondRow, columnWidth,
+                         area.y + area.h - secondRow};
+    ctx.panel(right, kPanel, kPanelBorder);
+    ctx.textBold("Saúde do elenco", right.x + 16, right.y + 12, kAccent, 15);
+    int line = 0;
+    const auto card = [&](const std::string& label, const std::string& value, Color color) {
+        const int rowY = right.y + 44 + line * 30;
+        ctx.text(label, right.x + 16, rowY, kTextDim, 12);
+        ctx.textRight(clippedText(ctx, value, right.w - 140, 13), right.x + right.w - 16, rowY,
+                      color, 13);
+        ++line;
+    };
+    card("Disponíveis", std::to_string(available) + " / " + std::to_string(players.size()),
+         available >= needed ? kGood : kWarning);
+    card("Suspensos", std::to_string(suspensions.size()), suspensions.empty() ? kText : kBad);
+    card("Média de idade",
+         players.empty() ? "—"
+                         : std::to_string([&players] {
+                               int sum = 0;
+                               for (const fcm::Player* player : players) sum += player->age;
+                               return sum / static_cast<int>(players.size());
+                           }()) + " anos",
+         kText);
+    int ratingSum = 0;
+    for (const fcm::Player* player : players) ratingSum += player->rating;
+    card("Média OVR",
+         players.empty() ? "—"
+                         : std::to_string(ratingSum / static_cast<int>(players.size())),
+         kText);
+    card("Elenco ideal", std::to_string(needed) + " jogadores", kTextDim);
 }
 
 } // namespace
@@ -481,20 +409,18 @@ void drawTeamScreen(UiContext& ctx, const SDL_Rect& area) {
     const auto& league = ctx.game->league();
     if (league.empty()) return;
 
-    const TeamLayout layout = makeLayout(area);
     const int leagueIndex = std::clamp(ctx.game->userClub(), 0, static_cast<int>(league.size()) - 1);
     const fcm::Club& club = league[static_cast<std::size_t>(leagueIndex)];
-    // No capture original o clube do usuário era "Ipswich Town"; aqui o nome
-    // e os demais dados vêm sempre do elenco real do motor.
     const auto& squad = ctx.game->squad();
 
     shellvis::drawBackground(ctx, area);
-    drawSprite(ctx, "sprites/gradientheader.png", layout, 0, 0, 524, 112);
+    const SDL_Rect inner{area.x + 16, area.y + 10, area.w - 32, area.h - 22};
 
-    drawTopNavigation(ctx, layout);
-    drawSquadHeader(ctx, layout, club, static_cast<int>(squad.size()));
-    drawFilters(ctx, layout);
-    drawToggleButton(ctx, layout);
+    drawTopBar(ctx, inner, club.name, club.stadium, static_cast<int>(squad.size()),
+               ctx.selected("team.view"));
+
+    const SDL_Rect bar{inner.x, inner.y + 62, inner.w, 42};
+    drawFilterTabs(ctx, bar, std::clamp(ctx.selected("team.filter"), 0, 2));
 
     std::unordered_set<int> firstTeamIds;
     for (const fcm::TrainablePlayer& player : ctx.game->startingXI()) {
@@ -511,11 +437,11 @@ void drawTeamScreen(UiContext& ctx, const SDL_Rect& area) {
         if (belongsToClub) suspensions.push_back(suspension);
     }
 
-    const int view = ctx.selected("team.view");
-    if (view == 1) {
-        drawInfoPanel(ctx, layout, *ctx.game, club, leagueIndex, players, suspensions);
+    const SDL_Rect content{inner.x, bar.y + bar.h + 10, inner.w, inner.y + inner.h - (bar.y + bar.h + 10)};
+    if (ctx.selected("team.view") == 1) {
+        drawInfoPanel(ctx, *ctx.game, club, leagueIndex, players, suspensions, content);
     } else {
-        drawSquadList(ctx, layout, *ctx.game, players, suspensions);
+        drawSquadTable(ctx, content, *ctx.game, players, suspensions);
     }
 }
 
