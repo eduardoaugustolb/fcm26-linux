@@ -255,8 +255,7 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // "Header Fixture"/"Next match base" e o bloco preexistente PROXIMO JOGO.
     fillRect(ctx, layout, 10, 90, 504, 244, kHubMuted);
-    drawSprite(ctx, "sprites/Square_7_.png", layout, 10, 90, 504, 244);
-    drawSprite(ctx, "sprites/gradientheader.png", layout, 10, 90, 504, 42);
+    fillRect(ctx, layout, 10, 90, 504, 42, kBar);
     drawCentered(ctx, layout, label("PRÓXIMO JOGO", "NEXT MATCH"), 262, 102, kHubAmber, 18, true);
     const std::string opponent = game.nextOpponent();
     if (opponent.empty()) {
@@ -324,7 +323,6 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // "Objectives", "Sponsor Offers" e "Boosts holder" observados no prefab.
     fillRect(ctx, layout, 10, 520, 236, 126, kHubMuted);
-    drawSprite(ctx, "sprites/Square_8_.png", layout, 10, 520, 236, 126);
     drawCentered(ctx, layout, label("DESAFIOS", "CHALLENGES"), 128, 531, kHubAmberDark, 15, true);
     drawCentered(ctx, layout, label("Novo desafio", "New challenge"), 128, 558, kHubAmberDark, 12, true);
     drawSprite(ctx, "sprites/star-_grey_.png", layout, 24, 580, 18, 18);
@@ -337,7 +335,6 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
     addTab(ctx, layout, collectRect, label("Coletar", "Collect"), "vault");
 
     fillRect(ctx, layout, 256, 520, 258, 126, kHubMuted);
-    drawSprite(ctx, "sprites/Square_8_.png", layout, 256, 520, 258, 126);
     drawCentered(ctx, layout, label("Ofertas", "Offers"), 385, 531, kHubAmberDark, 15, true);
     drawCentered(ctx, layout, label("Patrocínio", "Sponsorship"), 385, 554, kHubAmberDark, 10);
     drawSprite(ctx, "sprites/coin_stack_01-512.png", layout, 362, 575, 46, 46);
@@ -346,7 +343,6 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
     addTab(ctx, layout, SDL_Rect{256, 520, 258, 126}, label("Patrocínio", "Sponsorship"), "finance");
 
     fillRect(ctx, layout, 10, 656, 158, 92, kHubMuted);
-    drawSprite(ctx, "sprites/Square_7_.png", layout, 10, 656, 158, 92);
     drawSprite(ctx, "sprites/SquadRecoveryCamp.png", layout, 42, 682, 93, 44);
     drawCentered(ctx, layout, label("Bônus", "Boosts"), 89, 662, kHubAmberDark, 14, true);
     drawCentered(ctx, layout, label("Disponível", "Available"), 89, 682, kHubAmberDark, 9);
@@ -398,7 +394,6 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // "Team Bar" e "New Form" na base da composição original.
     fillRect(ctx, layout, 10, 934, 504, 76, kHubMuted);
-    drawSprite(ctx, "sprites/Square_8_.png", layout, 10, 934, 504, 76);
     const SDL_Rect teamKit = layout.rect(18, 946, 30, 30);
     ctx.kitStrip(teamKit.x, teamKit.y, teamKit.w, teamKit.h, club.kitColors);
     drawCentered(ctx, layout, label("Seu clube", "Your club"), 82, 938, kHubClubText, 12);
