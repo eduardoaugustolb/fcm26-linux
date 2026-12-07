@@ -67,14 +67,8 @@ int weekdayIndex(int year, int month, int day) {
 }
 
 std::string ordinalSuffix(int value) {
-    const int mod100 = value % 100;
-    if (mod100 >= 11 && mod100 <= 13) return "th";
-    switch (value % 10) {
-    case 1: return "st";
-    case 2: return "nd";
-    case 3: return "rd";
-    default: return "th";
-    }
+    (void)value;
+    return " de";
 }
 
 std::string matchDateLabel(const fcm::Game& game) {
@@ -85,14 +79,14 @@ std::string matchDateLabel(const fcm::Game& game) {
     const IsoDate date = parseIsoDate(calendar[static_cast<std::size_t>(round)].date);
     if (!date.valid) return calendar[static_cast<std::size_t>(round)].date;
 
-    static const char* weekdays[7] = {"Sunday",   "Monday", "Tuesday", "Wednesday",
-                                      "Thursday", "Friday", "Saturday"};
-    static const char* months[12] = {"January", "February", "March",    "April",
-                                     "May",     "June",     "July",     "August",
-                                     "September", "October", "November", "December"};
+    static const char* weekdays[7] = {"Domingo", "Segunda", "Terça",   "Quarta",
+                                      "Quinta",  "Sexta",   "Sábado"};
+    static const char* months[12] = {"Janeiro", "Fevereiro", "Março",   "Abril",
+                                     "Maio",    "Junho",     "Julho",   "Agosto",
+                                     "Setembro", "Outubro",  "Novembro", "Dezembro"};
     return std::string(weekdays[weekdayIndex(date.year, date.month, date.day)]) + " " +
            std::to_string(date.day) + ordinalSuffix(date.day) + " " +
-           months[date.month - 1] + " " + std::to_string(date.year);
+           months[date.month - 1] + " de " + std::to_string(date.year);
 }
 
 std::string clubName(const fcm::Game& game, int index) {

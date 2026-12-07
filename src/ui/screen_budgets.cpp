@@ -308,13 +308,13 @@ void drawBudgetsScreen(UiContext& ctx, const SDL_Rect& area) {
     const int reinvestY = 848;
     ctx.panel(canvas.rect(52, reinvestY, 420, 92), kOriginalPanelAlt, kOriginalBorder);
     canvas.text(ctx,
-                "The board will allow 00% of all transfer fee's recieved, to be used as additional funds to be spent on transfers or developments",
+                "A diretoria libera 00% de todas as taxas de transferência recebidas para gastar em contratações ou desenvolvimento",
                 62, reinvestY + 10, kOriginalWhite, 16);
 
     const int objectivesY = 946;
     const int objectivesHeight = 96;
     drawSection(ctx, canvas, 52, objectivesY, 420, objectivesHeight, "BOARD OBJECTIVES");
-    canvas.textRight(ctx, "Board confidence: " + std::to_string(board.confidence()) + "%", 462,
+    canvas.textRight(ctx, "Confiança da diretoria: " + std::to_string(board.confidence()) + "%", 462,
                      objectivesY + 9, kOriginalBlue, 13);
     const auto& targets = board.targets();
     const int targetRowHeight = 21;

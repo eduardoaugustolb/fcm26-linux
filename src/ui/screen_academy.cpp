@@ -220,10 +220,10 @@ void drawAcademyScreen(UiContext& ctx, const SDL_Rect& area) {
 
     ctx.kitStrip(header.x + 78, header.y + 15, 46, 14, club.kitColors);
     ctx.textBold(club.name, header.x + 78, header.y + 34, white, 16);
-    centeredText(ctx, "ACADEMY", header, white, 28, true);
-    centeredText(ctx, "Max Squad Size {0}", SDL_Rect{header.x, header.y + 38, header.w, 28},
+    centeredText(ctx, "ACADEMIA", header, white, 28, true);
+    centeredText(ctx, "Tamanho máximo do elenco", SDL_Rect{header.x, header.y + 38, header.w, 28},
                  white, 18);
-    centeredText(ctx, "Youth Squad: " + std::to_string(youth.size()) + " players",
+    centeredText(ctx, "Elenco juvenil: " + std::to_string(youth.size()) + " jogadores",
                  SDL_Rect{header.x, header.y + 58, header.w, 18},
                  specColor("#D6D6D6", kTextDim), 12);
 

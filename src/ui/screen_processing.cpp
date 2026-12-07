@@ -139,10 +139,10 @@ void drawProcessingScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // "Text (1)" do painel Image: aviso legal com quebra de linha no prefab.
     const std::string legal =
-        "Football Club Management allows users to take part in a real world soccer environment and recreate events in a real world soccer environment.\n  \n"
-        "Third party names are used only to describe actual involvement in such events and for no other reason. No third party (player, club, organisation or other) endorses or is associated with Football Club Management and Go Play Games Ltd makes no representation of any kind.\n  \n"
-        "No proprietary image or likeness of any third party (player, club, organisation, stadium or other) is intentionally used in this software product and any similarity with any graphical element of this software product is co-incidental and does not imply any endorsement or association with Football Club Management. \n  \n"
-        "All third party trademarks are the property of their respective owners and Go Play Games Ltd makes no warranty or representations in respect of them.";
+        "Football Club Management permite participar de um ambiente de futebol do mundo real e recriar eventos desse ambiente.\n  \n"
+        "Nomes de terceiros são usados apenas para descrever o envolvimento real nesses eventos, sem outra finalidade. Nenhum terceiro (jogador, clube, organização ou outro) endossa ou é associado ao Football Club Management, e a Go Play Games Ltd não faz qualquer representação.\n  \n"
+        "Nenhuma imagem ou semelhança proprietária de terceiros (jogador, clube, organização, estádio ou outro) é usada intencionalmente neste produto, e qualquer semelhança com elementos gráficos é coincidência, sem implicar endosso ou associação.\n  \n"
+        "Todas as marcas de terceiros pertencem aos seus respectivos donos, e a Go Play Games Ltd não oferece garantias ou representações sobre elas.";
     const int legalSize = layout.font(22);
     const auto legalLines = wrapText(ctx, legal, layout.length(500), legalSize);
     int legalY = 240;
@@ -152,11 +152,11 @@ void drawProcessingScreen(UiContext& ctx, const SDL_Rect& area) {
     }
 
     // Textos de carregamento ancorados à parte inferior da tela.
-    shellvis::drawTitle(ctx, "LOADING GAME...",
-                        layout.x(262) - shellvis::titleWidth(ctx, "LOADING GAME...", layout.font(32)) / 2,
+    shellvis::drawTitle(ctx, "CARREGANDO JOGO...",
+                        layout.x(262) - shellvis::titleWidth(ctx, "CARREGANDO JOGO...", layout.font(32)) / 2,
                         layout.y(867), kProcessingOrange, layout.font(32));
     const std::string loadingNote =
-        "Please note: Loading times can take longer on older devices.";
+        "Aviso: o carregamento pode demorar mais em dispositivos antigos.";
     const auto loadingNoteLines = wrapText(ctx, loadingNote, layout.length(484), layout.font(24));
     int loadingNoteY = 934;
     for (const auto& line : loadingNoteLines) {

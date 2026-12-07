@@ -262,9 +262,9 @@ void drawSmallButton(UiContext& ctx, const PreMatchLayout& layout, float x, floa
 void drawReportColumns(UiContext& ctx, const PreMatchLayout& layout,
                        const fcm::OpponentReport& report) {
     std::vector<std::string> lines;
-    lines.push_back("Adversario: " + report.clubName);
-    lines.push_back("Sistema provavel: " + report.probableSystem);
-    lines.push_back("Confianca " + std::to_string(report.confidence) + "% | conhecimento " +
+    lines.push_back("Adversário: " + report.clubName);
+    lines.push_back("Sistema provável: " + report.probableSystem);
+    lines.push_back("Confiança " + std::to_string(report.confidence) + "% | conhecimento " +
                     std::to_string(report.averageKnowledge) + "%");
     lines.push_back("Rodadas observadas: " + std::to_string(report.roundsObserved));
     lines.push_back("");
@@ -304,7 +304,7 @@ void drawPlanColumns(UiContext& ctx, const PreMatchLayout& layout, const fcm::Ma
     drawColumnPanel(ctx, layout, 10, 811, 246, 245, "Plano de partida");
     // Relatório do técnico (MANAGERS REPORT) no topo do painel do plano.
     drawWrappedText(ctx, layout, managerReport, 18, 843, 230, kTextDim, 9, 4);
-    ctx.textBold("Enfase", layout.x(18), layout.y(890), kTextDim, layout.font(11));
+    ctx.textBold("Ênfase", layout.x(18), layout.y(890), kTextDim, layout.font(11));
     float y = 898;
     for (std::size_t i = 0; i < kPrepEmphases.size(); ++i) {
         drawSmallButton(ctx, layout, 16, y, 234, 13, fcm::prepEmphasisName(kPrepEmphases[i]),
@@ -313,7 +313,7 @@ void drawPlanColumns(UiContext& ctx, const PreMatchLayout& layout, const fcm::Ma
         y += 15;
     }
 
-    ctx.textBold("Pressao", layout.x(18), layout.y(1006), kTextDim, layout.font(11));
+    ctx.textBold("Pressão", layout.x(18), layout.y(1006), kTextDim, layout.font(11));
     ctx.textBold(std::to_string(plan.pressingIntensity), layout.x(96), layout.y(1006), kText,
                  layout.font(12));
     drawSmallButton(ctx, layout, 126, 1002, 40, 18, "-", std::to_string(kCmdPressingDown), false);
@@ -325,7 +325,7 @@ void drawPlanColumns(UiContext& ctx, const PreMatchLayout& layout, const fcm::Ma
     drawSmallButton(ctx, layout, 126, 1024, 40, 18, "-", std::to_string(kCmdDefenceDown), false);
     drawSmallButton(ctx, layout, 172, 1024, 40, 18, "+", std::to_string(kCmdDefenceUp), false);
 
-    drawColumnPanel(ctx, layout, 268, 811, 246, 245, "Marcacoes");
+    drawColumnPanel(ctx, layout, 268, 811, 246, 245, "Marcações");
     const fcm::Player* marker =
         markers.empty() ? nullptr : markers[static_cast<std::size_t>(markerIndex)];
     const std::string markerName = marker != nullptr ? marker->name : "-";
@@ -597,7 +597,7 @@ void drawPreMatchScreen(UiContext& ctx, const SDL_Rect& area) {
         };
         if (command == kCmdToggleReport) {
             view = view == kPrepViewReport ? kPrepViewSquad : kPrepViewReport;
-            ctx.status = view == kPrepViewReport ? "Relatorio do adversario aberto."
+            ctx.status = view == kPrepViewReport ? "Relatório do adversário aberto."
                                                  : "Elenco exibido.";
         } else if (command == kCmdTogglePlan) {
             if (view == kPrepViewPlan) {
@@ -617,7 +617,7 @@ void drawPreMatchScreen(UiContext& ctx, const SDL_Rect& area) {
                 plan.focusOpponentPlayerId = keyPlayers.front().playerId;
             }
             prep.setPlan(opponentId, plan);
-            ctx.status = std::string("Enfase: ") + fcm::prepEmphasisName(plan.emphasis) + ".";
+            ctx.status = std::string("Ênfase: ") + fcm::prepEmphasisName(plan.emphasis) + ".";
         } else if (command == kCmdPressingDown || command == kCmdPressingUp ||
                    command == kCmdDefenceDown || command == kCmdDefenceUp) {
             ensurePlan();
@@ -627,7 +627,7 @@ void drawPreMatchScreen(UiContext& ctx, const SDL_Rect& area) {
             if (command == kCmdDefenceDown) plan.defensiveLine = std::max(1, plan.defensiveLine - 1);
             if (command == kCmdDefenceUp) plan.defensiveLine = std::min(20, plan.defensiveLine + 1);
             prep.setPlan(opponentId, plan);
-            ctx.status = "Plano atualizado: pressao " + std::to_string(plan.pressingIntensity) +
+            ctx.status = "Plano atualizado: pressão " + std::to_string(plan.pressingIntensity) +
                          ", linha defensiva " + std::to_string(plan.defensiveLine) + ".";
         } else if (command == kCmdMarkerPrev || command == kCmdMarkerNext) {
             const int count = static_cast<int>(markers.size());
@@ -645,16 +645,16 @@ void drawPreMatchScreen(UiContext& ctx, const SDL_Rect& area) {
                 const int markerIndex = std::clamp(ctx.selected("pre-match.marker"), 0, count - 1);
                 const fcm::Player* marker = markers[static_cast<std::size_t>(markerIndex)];
                 if (marker != nullptr &&
-                    prep.addMarking(opponentId, marker->id, keyPlayers[index].playerId, "Marcacao")) {
+                    prep.addMarking(opponentId, marker->id, keyPlayers[index].playerId, "Marcação")) {
                     if (prep.planFor(opponentId).emphasis == fcm::PrepEmphasis::MarkStarPlayer) {
                         prep.adjustPlan(opponentId, fcm::PrepEmphasis::MarkStarPlayer,
                                         keyPlayers[index].playerId,
                                         prep.planFor(opponentId).pressingIntensity,
                                         prep.planFor(opponentId).defensiveLine);
                     }
-                    ctx.status = "Marcacao: " + marker->name + " contra " + keyPlayers[index].name + ".";
+                    ctx.status = "Marcação: " + marker->name + " contra " + keyPlayers[index].name + ".";
                 } else {
-                    ctx.status = "Marcacao indisponivel.";
+                    ctx.status = "Marcação indisponível.";
                 }
             }
         } else if (command == kCmdClearMarkings) {
@@ -662,7 +662,7 @@ void drawPreMatchScreen(UiContext& ctx, const SDL_Rect& area) {
             for (const fcm::MarkingInstruction& marking : plan.markings) {
                 prep.removeMarking(opponentId, marking.ourPlayerId);
             }
-            ctx.status = "Marcacoes removidas.";
+            ctx.status = "Marcações removidas.";
         }
     }
     ctx.setSelected("pre-match.view", view);

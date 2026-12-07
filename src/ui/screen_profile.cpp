@@ -185,13 +185,13 @@ void drawStatistics(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game
     canvas.textCenter(ctx, std::to_string(game.relegationsCount()), x + 240 + statWidth / 2,
                       statY + 34, kProfileWhite, 13);
 
-    canvas.text(ctx, "Season " + std::to_string(game.seasonNumber()), x + 8, 205,
+    canvas.text(ctx, "Temporada " + std::to_string(game.seasonNumber()), x + 8, 205,
                 kProfileWhite, 13);
     canvas.text(ctx, club.stadium.empty() ? "Stadium unavailable" : club.stadium,
                 x + 8, 226, kProfileMuted, 12);
-    canvas.textRight(ctx, "Squad " + std::to_string(game.squad().size()), x + width - 8,
+    canvas.textRight(ctx, "Elenco " + std::to_string(game.squad().size()), x + width - 8,
                      205, kProfileWhite, 13);
-    canvas.textRight(ctx, "Board confidence " + std::to_string(game.board().confidence()) + "%",
+    canvas.textRight(ctx, "Confiança da diretoria " + std::to_string(game.board().confidence()) + "%",
                      x + width - 8, 226, kProfileMuted, 12);
 }
 
@@ -207,7 +207,7 @@ void drawContract(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& 
     canvas.sprite(ctx, "sprites/Badge1F.png", 395, y, 44, 44);
     canvas.textCenter(ctx, club.name, x + width / 2, y + 51, kProfileWhite, 14);
     canvas.textCenter(ctx, "CURRENT PHILOSOPHY", x + width / 2, y + 92, kProfileWhite, 11);
-    canvas.textCenter(ctx, "Coach skill " + std::to_string(game.coachSkill(leagueIndex)),
+    canvas.textCenter(ctx, "Habilidade do técnico " + std::to_string(game.coachSkill(leagueIndex)),
                       x + width / 2, y + 108, kProfileMuted, 11);
 
     const int infoY = y + 188;
@@ -399,7 +399,7 @@ void drawRecords(UiContext& ctx, const ProfileCanvas& canvas, const fcm::Game& g
     for (const fcm::Player& player : game.squad()) {
         rows.push_back(player.name + "   " + std::to_string(player.rating));
     }
-    rows.push_back("Board confidence: " + std::to_string(game.board().confidence()) + "%");
+    rows.push_back("Confiança da diretoria: " + std::to_string(game.board().confidence()) + "%");
     for (const fcm::BoardTarget& target : game.board().targets()) {
         const std::string state = target.achieved ? "Met" : (target.failed ? "Failed" : "Pending");
         rows.push_back("[" + state + "] " + target.description);
