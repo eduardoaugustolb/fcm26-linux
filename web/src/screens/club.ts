@@ -21,17 +21,17 @@ export async function renderClubExtras(view: HTMLElement, sub: "academy" | "scou
   const draw = () => {
     if (sub === "academy") {
       view.innerHTML = `
-        <div class="card">
+        <div class="panel panel-accent">
           <h2>Academia de Base (${ex.academy.length} jovens)</h2>
           <table>
             <thead><tr><th>Pos</th><th>Jogador</th><th>Idade</th><th>OVR</th><th>Potencial</th><th></th></tr></thead>
             <tbody>
               ${ex.academy.map((y) => `
                 <tr>
-                  <td><span class="badge">${y.pos}</span></td>
+                  <td><span class="tag">${y.pos}</span></td>
                   <td><strong>${y.name}</strong></td>
-                  <td>${y.age}</td><td>${y.rating}</td><td><strong>${y.potential}</strong></td>
-                  <td><button class="btn btn-green" data-promote="${y.id}">Promover ao Principal</button></td>
+                  <td>${y.age}</td><td>${y.rating}</td><td><strong style="color:var(--accent)">${y.potential}</strong></td>
+                  <td><button class="g-btn g-btn-green" data-promote="${y.id}">Promover</button></td>
                 </tr>`).join("")}
             </tbody>
           </table>
@@ -44,24 +44,24 @@ export async function renderClubExtras(view: HTMLElement, sub: "academy" | "scou
       });
     } else if (sub === "scouts") {
       view.innerHTML = `
-        <div class="card">
+        <div class="panel panel-accent">
           <h2>Central de Olheiros</h2>
           <table>
             <thead><tr><th>Pos</th><th>Jogador</th><th>Clube</th><th>Idade</th><th>OVR</th><th>Conhecimento</th></tr></thead>
             <tbody>
               ${ex.scouts.map((s) => `
                 <tr>
-                  <td><span class="badge">${s.pos}</span></td>
+                  <td><span class="tag">${s.pos}</span></td>
                   <td><strong>${s.name}</strong></td>
                   <td style="color:var(--muted)">${s.club}</td>
-                  <td>${s.age}</td><td><strong>${s.rating}</strong></td><td>${s.knowledge}%</td>
+                  <td>${s.age}</td><td><strong style="color:var(--accent)">${s.rating}</strong></td><td>${s.knowledge}%</td>
                 </tr>`).join("")}
             </tbody>
           </table>
         </div>`;
     } else if (sub === "staff") {
       view.innerHTML = `
-        <div class="card">
+        <div class="panel panel-accent">
           <h2>Comissão Técnica</h2>
           <table>
             <thead><tr><th>Nome</th><th>Habilidade</th><th>Salário Anual</th></tr></thead>
@@ -72,7 +72,7 @@ export async function renderClubExtras(view: HTMLElement, sub: "academy" | "scou
         </div>`;
     } else {
       view.innerHTML = `
-        <div class="card">
+        <div class="panel panel-accent">
           <h2>Instalações do Clube (Saldo: ${fmtMoney(ex.cash)})</h2>
           <table>
             <thead><tr><th>Instalação</th><th>Nível</th><th>Condição</th><th>Custo Upgrade</th><th></th></tr></thead>
@@ -83,7 +83,7 @@ export async function renderClubExtras(view: HTMLElement, sub: "academy" | "scou
                   <td>Nível ${f.level}/20</td>
                   <td>${f.cond}%</td>
                   <td>${fmtMoney(f.cost)}</td>
-                  <td><button class="btn btn-primary" data-up="${f.id}">Melhorar +1</button></td>
+                  <td><button class="g-btn g-btn-accent" data-up="${f.id}">Melhorar +1</button></td>
                 </tr>`).join("")}
             </tbody>
           </table>

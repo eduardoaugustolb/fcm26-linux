@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cstdlib>
+#include <filesystem>
+#include <fstream>
 #include <map>
 #include <set>
 #include <sstream>
@@ -66,6 +68,16 @@ long extractNum(const std::string& json, const std::string& key, long fallback =
 WebBridge::WebBridge(Game& game) : game_(game) {}
 
 std::string WebBridge::handle(const std::string& cmd, const std::string& payload) {
+    if (cmd == "getMesh") {
+        const std::string file = extractStr(payload, "file");
+        const std::filesystem::path base("assets/extracted/meshes");
+        const std::filesystem::path full = (base / file).lexically_normal();
+        std::ifstream in(full);
+        if (!in) return "{\"obj\":\"\"}";
+        std::ostringstream buf;
+        buf << in.rdbuf();
+        return "{\"obj\":" + q(buf.str()) + "}";
+    }
     if (cmd == "getCountries") return jsonCountries();
     if (cmd == "getClubs") {
         const auto nation = static_cast<uint16_t>(extractNum(payload, "nationId", 0));

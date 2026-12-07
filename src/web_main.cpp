@@ -102,6 +102,10 @@ void onScriptMessage(WebKitUserContentManager*, WebKitJavascriptResult* res, gpo
                                         nullptr, nullptr);
 }
 
+void onLoadFailed(WebKitWebView*, WebKitLoadEvent, gchar* uri, GError* err, gpointer) {
+    std::fprintf(stderr, "[web] falha ao carregar %s: %s\n", uri ? uri : "", err ? err->message : "");
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -137,7 +141,6 @@ int main(int argc, char** argv) {
     WebKitWebContext* webCtx = webkit_web_context_get_default();
     webkit_web_context_register_uri_scheme(webCtx, "fcm26", onUriScheme, &ctx, nullptr);
     WebKitSecurityManager* sec = webkit_web_context_get_security_manager(webCtx);
-    webkit_security_manager_register_uri_scheme_as_local(sec, "fcm26");
     webkit_security_manager_register_uri_scheme_as_cors_enabled(sec, "fcm26");
     webkit_security_manager_register_uri_scheme_as_secure(sec, "fcm26");
 
@@ -157,6 +160,7 @@ int main(int argc, char** argv) {
 
     GtkWidget* view = webkit_web_view_new_with_user_content_manager(ucm);
     ctx.webView = WEBKIT_WEB_VIEW(view);
+    g_signal_connect(view, "load-failed", G_CALLBACK(onLoadFailed), nullptr);
     WebKitSettings* settings = webkit_web_view_get_settings(ctx.webView);
     webkit_settings_set_enable_webgl(settings, TRUE);
     webkit_settings_set_enable_accelerated_2d_canvas(settings, TRUE);

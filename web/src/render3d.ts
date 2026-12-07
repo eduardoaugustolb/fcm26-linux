@@ -1,4 +1,4 @@
-import { assetUrl } from "./bridge";
+import { callEngine } from "./bridge";
 
 interface MeshData {
   positions: Float32Array;
@@ -39,7 +39,12 @@ export function parseObj(text: string): MeshData {
 
 export function loadMesh(file: string): Promise<MeshData | null> {
   if (!meshCache.has(file)) {
-    meshCache.set(file, fetch(assetUrl(`meshes/${file}`)).then((r) => (r.ok ? r.text() : "")).then((t) => (t ? parseObj(t) : null)).catch(() => null));
+    meshCache.set(
+      file,
+      callEngine<{ obj?: string }>("getMesh", { file })
+        .then((res) => (res?.obj ? parseObj(res.obj) : null))
+        .catch(() => null),
+    );
   }
   return meshCache.get(file)!;
 }
