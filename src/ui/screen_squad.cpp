@@ -165,26 +165,26 @@ uint16_t bestBenchFor(const fcm::LineupSlot slot, const std::vector<fcm::Player>
 // Promove o jogador selecionado para o onze (o titular anterior vai para o banco).
 bool promoteSelected(UiContext& ctx, const fcm::Player& player, std::string& message) {
     if (!ctx.game->playerAvailable(player.id)) {
-        message = player.name + " is injured and cannot be selected.";
+        message = player.name + " está lesionado e não pode ser selecionado.";
         return false;
     }
     const auto& lineup = ctx.game->lineup();
     const int currentSlot = lineup.slotOfPlayer(player.id);
     if (currentSlot >= 0) {
-        message = player.name + " already starts (" +
+        message = player.name + " já é titular (" +
                   fcm::lineupSlotName(static_cast<fcm::LineupSlot>(currentSlot)) + ").";
         return false;
     }
     fcm::LineupSlot slot = fcm::LineupSlot::GK;
     if (!bestSlotFor(player, ctx.game->squad(), lineup, slot)) {
-        message = "No compatible slot for " + player.name + ".";
+        message = "Nenhuma posição compatível para " + player.name + ".";
         return false;
     }
     if (!ctx.game->setLineupPlayer(player.id, slot)) {
-        message = "Could not select " + player.name + ".";
+        message = "Não foi possível selecionar " + player.name + ".";
         return false;
     }
-    message = player.name + " selected as " + fcm::lineupSlotName(slot) + ".";
+    message = player.name + " selecionado como " + fcm::lineupSlotName(slot) + ".";
     return true;
 }
 
@@ -196,15 +196,15 @@ bool swapSelected(UiContext& ctx, const fcm::Player& player, std::string& messag
         const auto slot = static_cast<fcm::LineupSlot>(slotIndex);
         const uint16_t replacement = bestBenchFor(slot, ctx.game->squad(), lineup, ctx);
         if (replacement == 0) {
-            message = "No bench player available for " + std::string(fcm::lineupSlotName(slot)) + ".";
+            message = "Nenhum reserva disponível para " + std::string(fcm::lineupSlotName(slot)) + ".";
             return false;
         }
         if (!ctx.game->setLineupPlayer(replacement, slot)) {
-            message = "Could not swap " + player.name + ".";
+            message = "Não foi possível trocar " + player.name + ".";
             return false;
         }
         const fcm::Player* incoming = findPlayer(ctx.game->squad(), replacement);
-        message = std::string(incoming ? incoming->name : "Reserve") + " replaces " + player.name +
+        message = std::string(incoming ? incoming->name : "Reserva") + " substituiu " + player.name +
                   " (" + fcm::lineupSlotName(slot) + ").";
         return true;
     }
@@ -217,9 +217,9 @@ std::string statusText(UiContext& ctx, const fcm::Player& player, Color& color) 
         const fcm::Injury injury = ctx.game->injuries().injuryOf(player.id);
         color = kBad;
         if (injury.weeksRemaining > 0) {
-            return "Injured " + std::to_string(injury.weeksRemaining) + "w";
+            return "Lesão " + std::to_string(injury.weeksRemaining) + " sem";
         }
-        return "Injured";
+        return "Lesionado";
     }
     int fitness = player.form;
     if (const fcm::TrainablePlayer* trained =
@@ -227,7 +227,7 @@ std::string statusText(UiContext& ctx, const fcm::Player& player, Color& color) 
         fitness = trained->fitness;
     }
     color = fitness >= 85 ? kGood : (fitness >= 70 ? kText : kBad);
-    return "Fit " + std::to_string(fitness) + "%";
+    return "Apto " + std::to_string(fitness) + "%";
 }
 
 // Etiqueta de escalação do jogador (titular com slot ou reserva).
@@ -270,19 +270,19 @@ void drawSquadScreen(UiContext& ctx, const SDL_Rect& area) {
         ctx.panel(card, kBar, kPanelBorder);
     }
 
-    centeredText(ctx, "Squad Dynamic", card.x + card.w / 2, card.y + 4, kText, 12);
+    centeredText(ctx, "Dinâmica do elenco", card.x + card.w / 2, card.y + 4, kText, 12);
 
     // Estado real do elenco: quantos jogadores estão no centro médico.
     int injuredCount = 0;
     for (const auto& player : squad) {
         if (!ctx.game->playerAvailable(player.id)) ++injuredCount;
     }
-    centeredText(ctx, injuredCount > 0 ? std::to_string(injuredCount) + " Injured" : "Supportive",
-                 card.x + card.w / 2, card.y + 21, injuredCount > 0 ? kBad : kText, 18, true);
+    centeredText(ctx, injuredCount > 0 ? std::to_string(injuredCount) + " lesionados" : "Time saudável",
+                 card.x + card.w / 2, card.y + 21, injuredCount > 0 ? kBad : kText, 16, true);
 
     // Química do grupo, força efetiva e química do onze escalado.
-    const std::string chemistry = "Chemistry " + std::to_string(ctx.game->chemistry().chemistry()) +
-                                  "%  |  Strength " +
+    const std::string chemistry = "Química " + std::to_string(ctx.game->chemistry().chemistry()) +
+                                  "%  |  Força " +
                                   std::to_string(static_cast<int>(ctx.game->teamStrength())) +
                                   "  |  XI " +
                                   std::to_string(ctx.game->lineup().chemistryScore());
@@ -293,10 +293,10 @@ void drawSquadScreen(UiContext& ctx, const SDL_Rect& area) {
     const SDL_Rect swapButton{area.x + 136, area.y + 8, 104, 28};
     const bool promoteHovered = hit(mouse, promoteButton);
     const bool swapHovered = hit(mouse, swapButton);
-    shellvis::drawButton(ctx, promoteButton, "PROMOTE", promoteHovered);
-    shellvis::drawBlueButton(ctx, swapButton, "SWAP", swapHovered);
-    ctx.addButton(UiButton{promoteButton, "PROMOTE", "squad-promote", "", -1, promoteHovered});
-    ctx.addButton(UiButton{swapButton, "SWAP", "squad-swap", "", -1, swapHovered});
+    shellvis::drawButton(ctx, promoteButton, "PROMOVER", promoteHovered);
+    shellvis::drawBlueButton(ctx, swapButton, "TROCAR", swapHovered);
+    ctx.addButton(UiButton{promoteButton, "PROMOVER", "squad-promote", "", -1, promoteHovered});
+    ctx.addButton(UiButton{swapButton, "TROCAR", "squad-swap", "", -1, swapHovered});
 
     const int selectedIndex = std::clamp(ctx.selected("squad"), 0,
                                          std::max(0, static_cast<int>(squad.size()) - 1));
@@ -333,14 +333,14 @@ void drawSquadScreen(UiContext& ctx, const SDL_Rect& area) {
     const SDL_Rect tableHeader{tableX - 8, tableTop - 4, area.w - 48, 24};
     shellvis::drawHeaderBand(ctx, tableHeader);
 
-    ctx.text("Player", nameX, tableTop, kTextDim, 13);
-    ctx.text("Position", positionX, tableTop, kTextDim, 13);
+    ctx.text("Jogador", nameX, tableTop, kTextDim, 13);
+    ctx.text("Posição", positionX, tableTop, kTextDim, 13);
     ctx.text("#", shirtX, tableTop, kTextDim, 13);
-    ctx.text("OVR", ovrX, tableTop, kTextDim, 13);
-    ctx.text("Age", ageX, tableTop, kTextDim, 13);
-    ctx.text("Contract Expiry", contractX, tableTop, kTextDim, 13);
-    ctx.text("Status", statusX, tableTop, kTextDim, 13);
-    ctx.text("XI", lineupX, tableTop, kTextDim, 13);
+    ctx.text("GER", ovrX, tableTop, kTextDim, 13);
+    ctx.text("Idade", ageX, tableTop, kTextDim, 13);
+    ctx.text("Fim do contrato", contractX, tableTop, kTextDim, 13);
+    ctx.text("Condição", statusX, tableTop, kTextDim, 13);
+    ctx.text("Titularidade", lineupX, tableTop, kTextDim, 13);
 
     int y = tableTop + 26;
     for (std::size_t index = static_cast<std::size_t>(offset);
@@ -351,7 +351,7 @@ void drawSquadScreen(UiContext& ctx, const SDL_Rect& area) {
         const SDL_Rect row{tableX - 8, y - 4, area.w - 48, rowHeight - 2};
         if (selected) ctx.selectionBar(row);
 
-        const Color nameColor = selected ? kAccent : kText;
+        const Color nameColor = selected ? kText : kText;
         ctx.textBold(clippedText(ctx, player.name, 300, 15), nameX, y, nameColor, 15);
         ctx.text(clippedText(ctx, fcm::playerPositionName(player.finePosition), 190, 14),
                  positionX, y + 1, kTextDim, 14);
@@ -360,7 +360,7 @@ void drawSquadScreen(UiContext& ctx, const SDL_Rect& area) {
         ctx.text(std::to_string(player.age), ageX, y + 1, kTextDim, 14);
         ctx.text(std::to_string(player.contractYear), contractX, y + 1, kTextDim, 14);
         if (listed) {
-            ctx.text("Transfer Listed", listedX, y + 1, kGood, 13);
+            ctx.text("Em lista", listedX, y + 1, kGood, 13);
         }
         Color statusColor = kTextDim;
         const std::string status = statusText(ctx, player, statusColor);

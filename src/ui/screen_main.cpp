@@ -36,14 +36,14 @@ constexpr int kRightColumnStart = 520;
 constexpr int kDashboardHeight = 628;
 
 // Cores observadas no prefab (Unity linear 0..1 -> sRGB 0..255).
-constexpr Color kHubNavy{7, 25, 37};
-constexpr Color kHubAmber{241, 178, 35};
-constexpr Color kHubAmberDark{132, 73, 4};
-constexpr Color kHubOrange{255, 122, 0};
-constexpr Color kHubMuted{214, 214, 214};
-constexpr Color kHubClubText{51, 51, 51};
-constexpr Color kHubGreen{41, 166, 0};
-constexpr Color kHubBrown{181, 95, 30};
+constexpr Color kHubNavy{16, 24, 36};
+constexpr Color kHubAmber{222, 171, 71};
+constexpr Color kHubAmberDark{232, 237, 244};
+constexpr Color kHubOrange{211, 94, 103};
+constexpr Color kHubMuted{32, 41, 56};
+constexpr Color kHubClubText{232, 237, 244};
+constexpr Color kHubGreen{91, 183, 128};
+constexpr Color kHubBrown{116, 130, 149};
 
 struct HubLayout {
     float scale{1.0f};
@@ -323,12 +323,12 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
     layout.offsetY -= layout.length(kRightColumnStart - 12);
 
     // "Objectives", "Sponsor Offers" e "Boosts holder" observados no prefab.
-    fillRect(ctx, layout, 10, 520, 236, 126, kHubAmber);
+    fillRect(ctx, layout, 10, 520, 236, 126, kHubMuted);
     drawSprite(ctx, "sprites/Square_8_.png", layout, 10, 520, 236, 126);
     drawCentered(ctx, layout, label("DESAFIOS", "CHALLENGES"), 128, 531, kHubAmberDark, 15, true);
     drawCentered(ctx, layout, label("Novo desafio", "New challenge"), 128, 558, kHubAmberDark, 12, true);
     drawSprite(ctx, "sprites/star-_grey_.png", layout, 24, 580, 18, 18);
-    fillRect(ctx, layout, 46, 584, 174, 7, kHubAmberDark);
+    fillRect(ctx, layout, 46, 584, 174, 7, kPanelBorder);
     fillRect(ctx, layout, 46, 584, 88, 7, kHubGreen);
     drawCentered(ctx, layout, label("Disponível", "Available"), 128, 608, kHubAmberDark, 10);
     // "COLLECT": recolhimento do desafio disponível (leva ao cofre de recompensas).
@@ -336,7 +336,7 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.button(layout.rect(collectRect.x, collectRect.y, collectRect.w, collectRect.h), label("Coletar", "Collect"), false);
     addTab(ctx, layout, collectRect, label("Coletar", "Collect"), "vault");
 
-    fillRect(ctx, layout, 256, 520, 258, 126, kHubAmber);
+    fillRect(ctx, layout, 256, 520, 258, 126, kHubMuted);
     drawSprite(ctx, "sprites/Square_8_.png", layout, 256, 520, 258, 126);
     drawCentered(ctx, layout, label("Ofertas", "Offers"), 385, 531, kHubAmberDark, 15, true);
     drawCentered(ctx, layout, label("Patrocínio", "Sponsorship"), 385, 554, kHubAmberDark, 10);
@@ -345,7 +345,7 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
     drawCentered(ctx, layout, formatMoney(game.cash()), 385, 620, kHubAmberDark, 11, true);
     addTab(ctx, layout, SDL_Rect{256, 520, 258, 126}, label("Patrocínio", "Sponsorship"), "finance");
 
-    fillRect(ctx, layout, 10, 656, 158, 92, kHubAmber);
+    fillRect(ctx, layout, 10, 656, 158, 92, kHubMuted);
     drawSprite(ctx, "sprites/Square_7_.png", layout, 10, 656, 158, 92);
     drawSprite(ctx, "sprites/SquadRecoveryCamp.png", layout, 42, 682, 93, 44);
     drawCentered(ctx, layout, label("Bônus", "Boosts"), 89, 662, kHubAmberDark, 14, true);
@@ -407,8 +407,8 @@ void drawMainScreen(UiContext& ctx, const SDL_Rect& area) {
     drawSprite(ctx, "sprites/Button_blank.png", layout, 432, 940, 40, 40);
     drawCentered(ctx, layout, std::to_string(averageRating(game)), 452, 947, kText, 18, true);
     const int position = leaguePosition(game);
-    ctx.textRight(std::to_string(position) + (portuguese ? "º" : ordinalSuffix(position)), layout.x(430),
-                  layout.y(966), kHubClubText, layout.font(11));
+    ctx.textRight(std::to_string(position) + (portuguese ? "º" : ordinalSuffix(position)), layout.x(422),
+                  layout.y(966), kTextDim, layout.font(11));
     const std::string date = game.nextRoundDate();
     if (!date.empty()) drawCentered(ctx, layout, longDateLabel(date, portuguese), 262, 987, kHubClubText, 13);
     for (int i = 0; i < 6; ++i) {

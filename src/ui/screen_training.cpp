@@ -14,6 +14,7 @@ namespace shellvis {
 void drawBackground(UiContext& ctx, const SDL_Rect& area);
 void drawPanel(UiContext& ctx, const SDL_Rect& rect);
 void drawButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label, bool hovered);
+bool isHovered(const SDL_Rect& rect);
 } // namespace shellvis
 
 namespace {
@@ -34,12 +35,7 @@ void centeredText(UiContext& ctx, const std::string& value, const SDL_Rect& rect
 }
 
 void drawSpriteButton(UiContext& ctx, const SDL_Rect& rect, const std::string& label) {
-    if (ctx.spriteReady("sprites/button-h100---normal.png")) {
-        ctx.sprite("sprites/button-h100---normal.png", rect.x, rect.y, rect.w, rect.h);
-    } else {
-        ctx.panel(rect, kPlannerButton, kPanelBorder);
-    }
-    centeredText(ctx, label, rect, kPlannerDark, 15, true);
+    ctx.button(rect, label, shellvis::isHovered(rect), true, ButtonStyle::Secondary);
 }
 
 void drawKeyCap(UiContext& ctx, const std::string& key, int x, int y) {
@@ -49,14 +45,23 @@ void drawKeyCap(UiContext& ctx, const std::string& key, int x, int y) {
     centeredText(ctx, key, cap, kText, 12, true);
 }
 
+const char* localizedIntensityName(fcm::TrainingIntensity intensity) {
+    switch (intensity) {
+    case fcm::TrainingIntensity::Light: return "Leve";
+    case fcm::TrainingIntensity::Normal: return "Normal";
+    case fcm::TrainingIntensity::Intense: return "Intenso";
+    }
+    return "Normal";
+}
+
 const char* focusName(fcm::TrainingFocus focus) {
     switch (focus) {
-    case fcm::TrainingFocus::Fitness: return "Fitness";
-    case fcm::TrainingFocus::Attacking: return "Attacking";
-    case fcm::TrainingFocus::Defending: return "Defending";
-    case fcm::TrainingFocus::Passing: return "Passing";
-    case fcm::TrainingFocus::Goalkeeping: return "Goalkeeping";
-    case fcm::TrainingFocus::Recovery: return "Recovery";
+    case fcm::TrainingFocus::Fitness: return "Condição";
+    case fcm::TrainingFocus::Attacking: return "Ataque";
+    case fcm::TrainingFocus::Defending: return "Defesa";
+    case fcm::TrainingFocus::Passing: return "Passes";
+    case fcm::TrainingFocus::Goalkeeping: return "Goleiro";
+    case fcm::TrainingFocus::Recovery: return "Recuperação";
     }
     return "Fitness";
 }
@@ -209,7 +214,7 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
     } else {
         ctx.panel(header, kBar, kPanelBorder);
     }
-    centeredText(ctx, "Training Planner", header, kText, 22, true);
+    centeredText(ctx, "Planejador de treino", header, kText, 22, true);
     if (ctx.spriteReady("sprites/Training_Icon.png")) {
         ctx.sprite("sprites/Training_Icon.png", header.x + header.w - 54, header.y + 5, 48, 30);
     }
@@ -219,7 +224,7 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
     if (ctx.spriteReady("sprites/gradientheader.png")) {
         ctx.sprite("sprites/gradientheader.png", planner.x + 1, planner.y + 1, planner.w - 2, 28);
     }
-    ctx.textBold("Training Intensity", planner.x + 12, planner.y + 7, kPlannerDark, 15);
+    ctx.textBold("Intensidade do treino", planner.x + 12, planner.y + 7, kText, 15);
     drawKeyCap(ctx, "I", planner.x + planner.w - 36, planner.y + 5);
 
     const std::array<fcm::TrainingIntensity, 3> intensities{
@@ -231,16 +236,16 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
                       planner.y + 34, intensityWidth, 28};
         const bool selected = intensities[i] == ctx.game->trainingIntensity();
         ctx.panel(item, selected ? kPlannerGreen : kPanelAlt, kPanelBorder);
-        centeredText(ctx, fcm::intensityName(intensities[i]), item,
+        centeredText(ctx, localizedIntensityName(intensities[i]), item,
                      selected ? kText : kTextDim, 14, selected);
     }
 
     const std::string planInfo = "Foco atual: " + std::string(focusName(ctx.game->trainingFocus())) +
                                  " · Intensidade: " +
-                                 fcm::intensityName(ctx.game->trainingIntensity());
+                                 localizedIntensityName(ctx.game->trainingIntensity());
     ctx.text(planInfo, planner.x + 372, planner.y + 42, kTextDim, 12);
 
-    ctx.textBold("Training Focus", planner.x + planner.w - 172, planner.y + 7, kPlannerDark, 15);
+    ctx.textBold("Foco do treino", planner.x + planner.w - 172, planner.y + 7, kText, 15);
     drawKeyCap(ctx, "1-6", planner.x + planner.w - 44, planner.y + 5);
 
     const std::array<fcm::TrainingFocus, 6> focuses{
@@ -262,11 +267,7 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
 
     const int footerHeight = 58;
     SDL_Rect footer{panel.x + 1, panel.y + panel.h - footerHeight - 1, panel.w - 2, footerHeight};
-    if (ctx.spriteReady("sprites/gradientheader.png")) {
-        ctx.sprite("sprites/gradientheader.png", footer.x, footer.y, footer.w, footer.h);
-    } else {
-        ctx.panel(footer, kBar, kPanelBorder);
-    }
+    ctx.panel(footer, kSurfaceRaised, kPanelBorder);
 
     const int backWidth = 68;
     const int submitWidth = (footer.w - backWidth) * 45 / 100;
@@ -278,8 +279,8 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
     if (ctx.spriteReady("sprites/backarrow-normal.png")) {
         ctx.sprite("sprites/backarrow-normal.png", back.x + 14, back.y + 9, 40, 40);
     }
-    drawSpriteButton(ctx, tactical, "Tactical Effectiveness");
-    drawSpriteButton(ctx, submit, "Submit");
+    drawSpriteButton(ctx, tactical, "Eficácia tática");
+    ctx.button(submit, "Confirmar plano", shellvis::isHovered(submit), true, ButtonStyle::Primary);
     drawKeyCap(ctx, "Enter", submit.x + submit.w - 54, submit.y + 18);
     ctx.addButton(UiButton{back, "", "tab", "main", -1, false});
 
@@ -297,7 +298,7 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
     const int evolutionTop = planner.y + planner.h + 10;
     SDL_Rect evolution{panel.x + 12, evolutionTop, panel.w - 24, 158};
     ctx.panel(evolution, kPanel, kPanelBorder);
-    ctx.textBold("EVOLUCAO DO ELENCO", evolution.x + 10, evolution.y + 6, kText, 15);
+    ctx.textBold("EVOLUÇÃO DO ELENCO", evolution.x + 10, evolution.y + 6, kText, 15);
 
     const std::vector<uint16_t> treatmentQueue = injuries.treatmentQueue();
     std::string queueNames;
@@ -309,7 +310,7 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
             break;
         }
     }
-    std::string medicalInfo = "Centro medico nivel " +
+    std::string medicalInfo = "Centro médico nível " +
                                std::to_string(injuries.medicalCenterLevel()) + " · " +
                                std::to_string(treatmentQueue.size()) + " em tratamento";
     if (!queueNames.empty()) medicalInfo += " · fila: " + queueNames;
@@ -368,10 +369,10 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
             const char* argument;
         };
         static const TrainingAction actions[] = {
-            {"RETR. GK", "fcm26.training.retrain.gk"},
-            {"RETR. DEF", "fcm26.training.retrain.def"},
-            {"RETR. MID", "fcm26.training.retrain.mid"},
-            {"RETR. FWD", "fcm26.training.retrain.fwd"},
+            {"RETREINAR GOLEIRO", "fcm26.training.retrain.gk"},
+            {"RETREINAR DEFESA", "fcm26.training.retrain.def"},
+            {"RETREINAR MEIO", "fcm26.training.retrain.mid"},
+            {"RETREINAR ATAQUE", "fcm26.training.retrain.fwd"},
             {"TRATAR", "fcm26.training.treat"},
         };
         const int actionGap = 6;
@@ -387,12 +388,12 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
         }
 
         static const TrainingAction specializations[] = {
-            {"ESP. POS", "fcm26.training.spec.pos"},
-            {"ESP. FIN", "fcm26.training.spec.fin"},
-            {"ESP. DEF", "fcm26.training.spec.def"},
-            {"ESP. FIS", "fcm26.training.spec.fis"},
-            {"ESP. LID", "fcm26.training.spec.lid"},
-            {"ESP. CRE", "fcm26.training.spec.cre"},
+            {"ESP. POSIÇÃO", "fcm26.training.spec.pos"},
+            {"ESP. FINALIZAÇÃO", "fcm26.training.spec.fin"},
+            {"ESP. DEFESA", "fcm26.training.spec.def"},
+            {"ESP. FÍSICO", "fcm26.training.spec.fis"},
+            {"ESP. LIDERANÇA", "fcm26.training.spec.lid"},
+            {"ESP. CRIATIVIDADE", "fcm26.training.spec.cre"},
         };
         const int specGap = 6;
         const int specW = (evolution.w - 20 - 5 * specGap) / 6;
@@ -411,7 +412,7 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
     const int listBottom = footer.y - 8;
     SDL_Rect list{panel.x + 12, listTop, panel.w - 24, std::max(40, listBottom - listTop)};
     shellvis::drawPanel(ctx, list);
-    ctx.textBold("Squad", list.x + 10, list.y + 6, kText, 15);
+    ctx.textBold("Elenco", list.x + 10, list.y + 6, kText, 15);
     drawKeyCap(ctx, "R", list.x + list.w - 62, list.y + 3);
     ctx.text("descanso", list.x + list.w - 35, list.y + 7, kTextDim, 12);
 
@@ -423,21 +424,21 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.setScrollOffset("training", offset);
 
     const int nameX = list.x + 10;
-    const int positionX = list.x + 205;
-    const int ovrX = list.x + 255;
-    const int potentialX = list.x + 305;
-    const int evolutionX = list.x + 360;
-    const int fitnessX = list.x + 420;
-    const int moraleX = list.x + 495;
-    const int specializationX = list.x + 570;
+    const int positionX = list.x + 190;
+    const int ovrX = list.x + 278;
+    const int potentialX = list.x + 322;
+    const int evolutionX = list.x + 368;
+    const int fitnessX = list.x + 425;
+    const int moraleX = list.x + 485;
+    const int specializationX = list.x + 535;
     const int injuryX = list.x + list.w - 38;
     ctx.text("POS", positionX, columnY, kTextDim, 12);
     ctx.text("OVR", ovrX, columnY, kTextDim, 12);
     ctx.text("POT", potentialX, columnY, kTextDim, 12);
-    ctx.text("Evol", evolutionX, columnY, kTextDim, 12);
-    ctx.text("Fitness", fitnessX, columnY, kTextDim, 12);
-    ctx.text("Morale", moraleX, columnY, kTextDim, 12);
-    ctx.text("Esp", specializationX, columnY, kTextDim, 12);
+    ctx.text("Evol.", evolutionX, columnY, kTextDim, 12);
+    ctx.text("Condição", fitnessX, columnY, kTextDim, 12);
+    ctx.text("Moral", moraleX, columnY, kTextDim, 12);
+    ctx.text("Esp.", specializationX, columnY, kTextDim, 12);
 
     for (std::size_t i = static_cast<std::size_t>(offset); i < squad.size(); ++i) {
         const int y = columnY + 18 + static_cast<int>(i - static_cast<std::size_t>(offset)) * rowHeight;
@@ -448,7 +449,8 @@ void drawTrainingScreen(UiContext& ctx, const SDL_Rect& area) {
         if (selected) {
             ctx.selectionBar(rowRect);
         }
-        ctx.text(player.name, nameX, y, player.injured ? kBad : (selected ? kAccent : kText), 14);
+        ctx.text(clippedText(ctx, player.name, 170, 14), nameX, y,
+                 player.injured ? kBad : (selected ? kText : kText), 14);
         ctx.text(fcm::positionName(player.position), positionX, y, kTextDim, 12);
         ctx.text(std::to_string(player.rating), ovrX, y, kText, 14);
         ctx.text(std::to_string(player.potential), potentialX, y, kText, 14);
