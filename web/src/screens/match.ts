@@ -1,8 +1,16 @@
-import { callEngine, GameState, LiveMatchState } from "../bridge";
+import { assetUrl, callEngine, GameState, LiveMatchState } from "../bridge";
+import { Scene3D } from "../render3d";
 
 let timer: number | null = null;
 let playing = false;
 let speedMs = 450;
+let mode3d = false;
+let scene3d: Scene3D | null = null;
+const replayFrames: Array<{ minute: number; zone: number; channel: number }> = [];
+
+function playAudio(file: string) {
+  try { new Audio(assetUrl(`audio/${file}`)).play().catch(() => {}); } catch {}
+}
 
 function stopTimer() {
   if (timer !== null) {
@@ -28,7 +36,9 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
         </div>
       `;
       view.querySelector("#btn-kickoff")?.addEventListener("click", async () => {
+        replayFrames.length = 0;
         lm = await callEngine<LiveMatchState>("startMatch");
+        playAudio("whistle.wav");
         draw();
       });
       return;
@@ -53,11 +63,18 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
 
       <div class="grid-2">
         <div class="card">
-          <div class="pitch">
-            <div class="pitch-midline"></div>
-            <div class="pitch-circle"></div>
-            <div class="ball-dot" style="left:${ballX}%;top:${ballY}%;"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-size:12px;color:var(--muted);">Visualização da Partida</span>
+            <button id="btn-mode3d" class="btn">${mode3d ? "Modo 2D Tático" : "Modo 3D Estádio"}</button>
           </div>
+          ${mode3d
+            ? `<canvas id="match-3d" width="640" height="340" style="width:100%;height:340px;border-radius:8px;border:2px solid var(--border);"></canvas>`
+            : `<div class="pitch"><div class="pitch-midline"></div><div class="pitch-circle"></div><div class="ball-dot" style="left:${ballX}%;top:${ballY}%;"></div></div>`}
+          ${replayFrames.length > 1 ? `
+            <div style="margin-top:8px;">
+              <label>Replay 3D / Lances (${replayFrames.length} frames)</label>
+              <input id="replay-scrub" type="range" min="0" max="${replayFrames.length - 1}" value="${replayFrames.length - 1}" />
+            </div>` : ""}
           <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
             ${lm.half === 2
               ? `<button id="btn-resume" class="btn btn-green">Iniciar 2º Tempo</button>`
@@ -98,9 +115,28 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
       </div>
     `;
 
+    scene3d?.destroy();
+    scene3d = null;
+    if (mode3d) {
+      const cv = view.querySelector("#match-3d") as HTMLCanvasElement | null;
+      if (cv) {
+        scene3d = new Scene3D(cv, 42, -8);
+        scene3d.addObj("Pitch.obj", [0.12, 0.55, 0.22], 0, 0, 0, 0.6);
+        scene3d.addObj("STD_PremierLeagueHigher_Stadium.obj", [0.45, 0.5, 0.6], 0, 0, 0, 0.6);
+        scene3d.addObj("Ball_NFlight_L.obj", [1, 1, 1], (lm.ballZone - 1) * 10, 1.5, (lm.ballChannel - 1) * 6, 40);
+      }
+    }
+    view.querySelector("#btn-mode3d")?.addEventListener("click", () => { mode3d = !mode3d; draw(); });
+    view.querySelector("#replay-scrub")?.addEventListener("input", (e) => {
+      const f = replayFrames[Number((e.target as HTMLInputElement).value)];
+      if (f && scene3d) scene3d.setItemPos(2, (f.zone - 1) * 10, 1.5, (f.channel - 1) * 6);
+    });
     const step = async (m: number) => {
+      const prevGoals = (lm?.homeGoals ?? 0) + (lm?.awayGoals ?? 0);
       lm = await callEngine<LiveMatchState>("stepMatch", { minutes: m });
-      if (lm.half === 2 || lm.half === 4) stopTimer();
+      replayFrames.push({ minute: lm.minute, zone: lm.ballZone, channel: lm.ballChannel });
+      if (lm.homeGoals + lm.awayGoals > prevGoals) playAudio("crowd_cheer.wav");
+      if (lm.half === 2 || lm.half === 4) { stopTimer(); playAudio("whistle.wav"); }
       draw();
     };
     view.querySelector("#btn-step1")?.addEventListener("click", () => step(1));
