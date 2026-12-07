@@ -65,8 +65,11 @@ def extract_unity_assets(force: bool = False) -> None:
     manifest = ROOT / "assets" / "extracted" / "manifest.json"
     if manifest.is_file() and not force:
         print("[assets] assets/extracted/manifest.json já existe; pulando extração (--force para refazer).")
-        return
-    subprocess.run([sys.executable, str(ROOT / "tools" / "extract_assets.py")], cwd=ROOT, check=True)
+    else:
+        subprocess.run([sys.executable, str(ROOT / "tools" / "extract_assets.py")], cwd=ROOT, check=True)
+    meshes_index = ROOT / "assets" / "extracted" / "meshes" / "index.json"
+    if not meshes_index.is_file() or force:
+        subprocess.run([sys.executable, str(ROOT / "tools" / "extract_3d.py")], cwd=ROOT, check=True)
 
 
 def build_web_and_binaries() -> None:
