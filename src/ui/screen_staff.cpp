@@ -210,14 +210,15 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     // No capture original o clube do usuário era "Ipswich Town"; aqui o nome
     // vem sempre do elenco real (game.league()).
     SDL_Rect staffHeader{staffPanel.x + 10, staffPanel.y + 8, staffPanel.w - 20, 84};
-    ctx.textBold("KEY STAFF", staffHeader.x + 58, staffHeader.y + 4, kText, 18);
+    ctx.textBold("COMISSÃO PRINCIPAL", staffHeader.x + 58, staffHeader.y + 4, kText, 18);
     ctx.text(userClub.name, staffHeader.x + 58, staffHeader.y + 30, kAccent, 16);
     ctx.kitStrip(staffHeader.x + 8, staffHeader.y + 40, 42, 16, userClub.kitColors);
     if (ctx.spriteReady("sprites/Staff2_Icon.png")) {
         ctx.sprite("sprites/Staff2_Icon.png", staffHeader.x + 4, staffHeader.y + 2, 48, 48);
     }
     if (ctx.spriteReady("sprites/CoachingBadge2.png")) {
-        ctx.sprite("sprites/CoachingBadge2.png", staffHeader.x + 62, staffHeader.y + 48, 54, 54);
+        ctx.sprite("sprites/CoachingBadge2.png", staffHeader.x + staffHeader.w - 214,
+                   staffHeader.y + 30, 36, 36);
     }
 
     const fcm::ClubStaffMember* managerMember = nullptr;
@@ -229,7 +230,8 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     }
     const fcm::StaffMember* userHeadCoach = fcm::headCoach(ctx.game->staff(), userClub.id);
     if (ctx.spriteReady("sprites/Male_Avatar_Coach_001.png")) {
-        ctx.sprite("sprites/Male_Avatar_Coach_001.png", staffHeader.x + 76, staffHeader.y + 42, 54, 54);
+        ctx.sprite("sprites/Male_Avatar_Coach_001.png", staffHeader.x + staffHeader.w - 164,
+                   staffHeader.y + 26, 44, 44);
     }
     const std::string headCoachName = managerMember != nullptr
                                           ? managerMember->name
@@ -258,7 +260,7 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     drawBackButton(ctx, SDL_Rect{staffHeader.x + staffHeader.w - 44, staffHeader.y, 40, 40});
 
     const int rowHeight = 25;
-    const int listTop = staffPanel.y + 100;
+    const int listTop = staffPanel.y + 112;
     const int listBottom = staffPanel.y + staffPanel.h - 92;
     const int visible = std::max(1, (listBottom - listTop) / rowHeight);
     const bool hiringMode = ctx.selected("staff.view") == 1;
