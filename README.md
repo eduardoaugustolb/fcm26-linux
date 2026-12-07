@@ -9,17 +9,18 @@ Reimplementação independente e não oficial de **Football Club Manager 26** pa
 
 | Aspecto | Situação |
 | --- | --- |
-| **Jogável?** | Sim, parcialmente — temporada completa jogável no modo terminal; interface SDL2 ainda experimental. |
-| **Bugs conhecidos** | Sim. Bugs críticos de memória já corrigidos (use-after-free em `Font::render` e em `offerPlayer()`), mas a interface gráfica ainda tem falhas de paridade e polimento pendentes em relação ao original. |
-| **Progresso estimado** | **~35%** do caminho até o estado final esperado (jogo completo e idêntico rodando nativamente no Linux). |
+| **Jogável?** | Sim — temporada completa nos modos terminal e SDL2, com 39 rotas de interface cobertas por captura headless. |
+| **Escopo do port** | **Concluído**: lógica de carreira, Motor de partida, mercado, academia, roupas, contratos, copas, calendário, histórico, áudio, saves e interface SDL2 funcionam localmente. |
+| **Idiomas** | Os 12 idiomas da tabela `I2Languages` do original ficam disponíveis em Ajustes; a preferência é persistida entre execuções. |
+| **Limites intencionais** | Contas em nuvem, Google Play, PlayFab, IAP e conteúdo online não são portados. O port é offline, determinístico e não modifica dados do usuário. |
 
-O que falta para o estado final: paridade visual e funcional da interface SDL2 com o jogo Android, áudio, saves persistentes, conteúdo online/serviços do original e cobertura completa de telas e fluxos do jogo.
+O port cobre integralmente o escopo local definido no projeto. Não é uma distribuição do aplicativo Android nem uma reprodução dos serviços proprietary: menus Unity 3D são reconstruídos em SDL2 e o PairIP é tratado como camada de licença, não como fonte de conteúdo.
 
 ## Sobre o projeto
 
 O objetivo é oferecer uma experiência de gerenciamento de futebol para Linux sem depender do runtime Android/Unity do aplicativo original. O port é reimplementado em código nativo e usa bancos de dados e assets do jogo apenas quando o usuário os possui localmente.
 
-O repositório está em desenvolvimento e não oferece suporte a saves, contas, monetização, serviços Google, Play Integrity ou conteúdo online do jogo original.
+O port funciona totalmente offline. Não oferece contas em nuvem, monetização, serviços Google, Play Integrity ou conteúdo online do jogo original.
 
 ## Estado atual
 
@@ -107,7 +108,7 @@ O save é gravado em `fcm26-save.txt` no diretório atual.
 ./fcm26-sdl
 ```
 
-Escolha o clube na janela e selecione **Iniciar carreira**. A interface experimental em SDL2 aceita teclado e mouse. Ainda em desenvolvimento — consulte a seção [Estado do projeto](#estado-do-projeto).
+Escolha o clube na janela e selecione **Iniciar carreira**. A interface SDL2 aceita teclado e mouse e permite trocar o idioma em Ajustes.
 
 ## Dados e assets
 

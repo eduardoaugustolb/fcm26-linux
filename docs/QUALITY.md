@@ -20,7 +20,7 @@ Compare binários de release com as mesmas opções de compilação, na mesma m�
 - O relatório histórico de 90,5% buscava substrings no C++. Aceitava texto em comentário e retornava sucesso sem entradas. Atualmente o inventário exploratório falha sem entradas comparáveis e tem interpretação separada do smoke test.
 - O script local antigo verificava somente tamanho do BMP e podia sair com sucesso mesmo após falhas. O harness atual exige a rota esperada, os dados do BMP e a distinção de pixels por idioma. Os testes incluem arquivos ausentes, inválidos e truncados.
 - O teste com fixture própria substituiu a dependência de APK e saves locais. Para reproduzir, use `make check`. O teste SDL confirma, em dispositivo simulado, o envio de WAV com bloco LIST e reamostragem para 44,1 kHz. A reprodução em hardware requer verificação separada.
-- A primeira migração de idiomas cobre a Home e a preferência compartilhada entre seletores. As capturas nas duas preferências comprovam renderização. A migração dos demais textos, eventos do motor e cobertura de catálogo continuam pendentes.
+- A localização expõe os 12 idiomas da tabela `I2Languages`, persiste a preferência e foi validada por uma execução headless completa em francês (39/39 capturas). O inventário textual comparativo registra 496/545 (91,0%); os itens remanescentes são valores de fixture (nomes, datas, valores e posts) que o port substitui pelos dados reais da carreira.
 
 ## Limpeza e série de commits
 

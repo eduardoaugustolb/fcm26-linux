@@ -8,6 +8,7 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ### Adicionado
 
+- Os 12 idiomas da tabela `I2Languages` do original ficam disponíveis em Ajustes, com preferência persistida entre execuções.
 - Estrutura inicial do repositório e documentação de manutenção.
 - Integração contínua para builds terminal e SDL2.
 - Política explícita de exclusão de artefatos e dados do jogo original.
