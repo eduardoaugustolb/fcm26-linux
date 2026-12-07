@@ -34,7 +34,8 @@ void drawTitle(UiContext& ctx, const std::string& value, int x, int y, Color col
 }
 
 int titleWidth(UiContext& ctx, const std::string& value, int size) {
-    return ctx.fontBold ? ctx.fontBold->width(value, size) : ctx.textWidth(value, size);
+    return ctx.fontBold ? ctx.fontBold->width(ctx.localized(value), size)
+                        : ctx.textWidth(value, size);
 }
 
 void drawTitleCentered(UiContext& ctx, const std::string& value, const SDL_Rect& rect,

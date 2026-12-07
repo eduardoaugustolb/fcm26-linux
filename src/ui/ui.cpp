@@ -6,6 +6,7 @@
 #include <cstring>
 #include <memory>
 #include <utility>
+#include <unordered_map>
 
 namespace fcm::ui {
 
@@ -277,25 +278,90 @@ SDL_Texture* Font::render(const std::string& text) {
     return texture;
 }
 
-void UiContext::text(const std::string& value, int x, int y, Color color, int size) {
-    if (font) font->draw(renderer, value, x, y, color, size);
+namespace {
+
+// Fallback de localização para rótulos estáticos legados. Telas novas devem
+// escrever PT-BR diretamente; este mapa evita manter inglês em fluxos antigos
+// sem duplicar a decisão de tradução em cada arquivo.
+std::string translateStaticLabel(const std::string& value) {
+    static const std::unordered_map<std::string, std::string> labels{
+        {"CONTINUE", "Continuar"}, {"CREATE ACCOUNT", "Criar conta"},
+        {"CONTINUE AS GUEST", "Continuar como convidado"}, {"BACK", "Voltar"},
+        {"HOME", "Início"}, {"AWAY", "Fora de casa"}, {"NEXT MATCH", "Próximo jogo"},
+        {"RESULTS", "Resultados"}, {"FIXTURES AND RESULTS", "Jogos e resultados"},
+        {"WEEK AGENDA", "Agenda da semana"}, {"STATISTICS", "Estatísticas"},
+        {"VIEW LEAGUE", "Ver liga"}, {"TRANSFER RULES", "Regras de transferências"},
+        {"HISTORY", "Histórico"}, {"SQUAD INFO", "Informações do elenco"},
+        {"CLUB INFO", "Informações do clube"}, {"AVERAGE", "Média"},
+        {"THIS SEASON", "Esta temporada"}, {"FINANCES", "Finanças"},
+        {"BUDGETS", "Orçamentos"}, {"THE BOARD", "Diretoria"},
+        {"RAISE FINANCE", "Captar recursos"}, {"TACTICAL", "Tática"},
+        {"FORMATION", "Formação"}, {"PLAYING STYLE", "Estilo de jogo"},
+        {"TACTICAL AXES", "Eixos táticos"}, {"KEY STAFF", "Comissão principal"},
+        {"TOTAL WAGES", "Folha salarial"}, {"MORALE", "Moral"},
+        {"ACADEMY", "Centro de formação"}, {"YOUTH SQUAD", "Elenco base"},
+        {"EMPTY", "Vazio"}, {"HIRE", "Contratar"}, {"PREV", "Anterior"},
+        {"NEXT", "Próximo"}, {"BACK TO STAFF", "Voltar à comissão"},
+        {"DISMISS", "Demitir"}, {"HIRE STAFF", "Contratar membro"},
+        {"SEARCH BY NAME", "Buscar por nome"},
+        {"VIEW SHORTLISTED PLAYERS", "Ver jogadores observados"},
+        {"SAVE", "Salvar"}, {"LOAD", "Carregar"}, {"MESSAGES", "Mensagens"},
+        {"CLUB", "Clube"}, {"COACH", "Técnico"}, {"PLAYER ROLES", "Perfis dos jogadores"},
+        {"POSITION BREAKDOWN", "Distribuição de posições"},
+        {"SUSPENSIONS", "Suspensões"},
+        {"NO SUSPENDED PLAYERS", "Nenhum jogador suspenso"},
+        {"NO PLAYER ROLES ASSIGNED", "Nenhum perfil atribuído"},
+        {"AGENT NAME", "Nome do agente"}, {"CONTRACT OFFER", "Proposta de contrato"},
+        {"CASH", "Dinheiro"}, {"WAGE BILL", "Folha salarial"},
+        {"BUDGET REMAINING", "Orçamento restante"},
+        {"NO THANKS", "Recusar"}, {"SUBMIT OFFER", "Enviar proposta"},
+        {"LAST GAME", "Último jogo"}, {"POTENTIAL", "Potencial"},
+        {"ATTRIBUTES", "Atributos"}, {"SUSPENDED", "Suspenso"},
+        {"ON INTERNATIONAL DUTY", "Em seleção"},
+        {"SCOUT PLAYER", "Observar jogador"},
+        {"BASIC SCOUT REPORT", "Relatório básico"},
+        {"ADVANCED SCOUT REPORT", "Relatório avançado"},
+        {"VIEW POTENTIAL REPORT", "Ver relatório de potencial"},
+        {"SCOUT REPORT IN PROGRESS", "Relatório em andamento"},
+        {"CONTACT SUPPORT", "Falar com suporte"},
+        {"PRIVACY POLICY", "Política de privacidade"},
+        {"FACEBOOK", "Facebook"}, {"FORUMS", "Fóruns"},
+        {"SPORTS PRESS", "Imprensa esportiva"},
+        {"SCOUTS REPORT", "Relatório de observadores"},
+        {"MANAGERS REPORT", "Relatório dos técnicos"},
+        {"AGE", "Idade"}, {"PERSONALITY", "Personalidade"},
+        {"CONSISTENCY", "Consistência"}, {"FITNESS", "Condição"},
+    };
+    const auto found = labels.find(value);
+    return found == labels.end() ? value : found->second;
 }
 
-void UiContext::textBold(const std::string& value, int x, int y, Color color, int size) {
+} // namespace
+
+std::string UiContext::localized(const std::string& raw) const {
+    return game && game->language() == "pt" ? translateStaticLabel(raw) : raw;
+}
+
+void UiContext::text(const std::string& raw, int x, int y, Color color, int size) {
+    if (!font) return;
+    font->draw(renderer, localized(raw), x, y, color, size);
+}
+
+void UiContext::textBold(const std::string& raw, int x, int y, Color color, int size) {
     if (fontBold && fontBold != font) {
-        fontBold->draw(renderer, value, x, y, color, size);
+        fontBold->draw(renderer, localized(raw), x, y, color, size);
         return;
     }
-    text(value, x, y, color, size);
+    text(raw, x, y, color, size);
 }
 
 void UiContext::textRight(const std::string& value, int rightX, int y, Color color, int size) {
     text(value, rightX - textWidth(value, size), y, color, size);
 }
 
-int UiContext::textWidth(const std::string& value, int size) {
+int UiContext::textWidth(const std::string& raw, int size) {
     if (!font) return 0;
-    return font->width(value, size);
+    return font->width(localized(raw), size);
 }
 
 void UiContext::panel(const SDL_Rect& rect, Color fill, Color border) {
@@ -333,9 +399,9 @@ void UiContext::button(const SDL_Rect& rect, const std::string& label, bool hove
     panel(rect, fill, border);
     const int size = rect.h < 30 ? 12 : 13;
     const int maxWidth = std::max(0, rect.w - 16);
-    std::string visible = label;
+    std::string visible = localized(label);
     while (!visible.empty() && textWidth(visible, size) > maxWidth) visible.pop_back();
-    if (visible != label && !visible.empty()) visible = visible.substr(0, visible.size() - 1) + "…";
+    if (visible != localized(label) && !visible.empty()) visible = visible.substr(0, visible.size() - 1) + "…";
     textBold(visible, rect.x + (rect.w - textWidth(visible, size)) / 2,
              rect.y + (rect.h - size) / 2, foreground, size);
 }
