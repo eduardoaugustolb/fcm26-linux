@@ -198,8 +198,8 @@ void drawSelectDatasetScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // Aviso observado em "SelectDataSetPanel/WHITE  INFO BAR/Image/Text (1)".
     const std::string restartWarning =
-        "Starting a new game will reset any reputation and coins you have.\n  \n"
-        "If you wish to keep these, then load your game save and use the restart option";
+        "Iniciar um novo jogo zera sua reputação e suas moedas.\n  \n"
+        "Para mantê-las, carregue um save e use a opção de reiniciar";
     const int warningFont = layout.font(18);
     const auto warningLines = wrapText(ctx, restartWarning, layout.length(484), warningFont);
     int warningY = 296;

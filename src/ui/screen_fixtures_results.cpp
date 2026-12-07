@@ -109,9 +109,9 @@ std::string monthName(const std::string& isoDate) {
         month > 12) {
         return isoDate;
     }
-    static const char* months[12] = {"January", "February", "March",     "April",
-                                     "May",     "June",     "July",      "August",
-                                     "September", "October", "November", "December"};
+    static const char* months[12] = {"Janeiro", "Fevereiro", "Março",    "Abril",
+                                     "Maio",    "Junho",     "Julho",    "Agosto",
+                                     "Setembro", "Outubro",  "Novembro", "Dezembro"};
     return months[month - 1];
 }
 

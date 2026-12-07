@@ -256,12 +256,12 @@ void drawHeader(UiContext& ctx, const HalfTimeLayout& layout, const fcm::Game& g
                headerWidth, 23.0f);
     fillRect(ctx, layout, headerX, headerY + 57.0f, headerWidth, 23.0f, headerBlue, 235);
 
-    drawCentered(ctx, layout, "Premier League", 262.0f, headerY + 5.0f, white, kHeaderFontSize,
+    drawCentered(ctx, layout, "Liga Nacional", 262.0f, headerY + 5.0f, white, kHeaderFontSize,
                  true);
     ctx.text("0", layout.x(headerX + 5.0f), layout.y(headerY + 61.0f), white,
              layout.font(kHeaderFontSize));
     const std::string dateLabel = game.nextRoundDate();
-    ctx.textRight(dateLabel.empty() ? "Sat 25th July" : dateLabel,
+    ctx.textRight(dateLabel.empty() ? "Data a definir" : dateLabel,
                   layout.x(headerX + headerWidth - 5.0f),
                   layout.y(headerY + 61.0f), white, layout.font(kHeaderFontSize));
 
@@ -273,7 +273,7 @@ void drawHeader(UiContext& ctx, const HalfTimeLayout& layout, const fcm::Game& g
     drawCentered(ctx, layout, score, 262.0f, 182.0f, black, 24, true);
 
     const std::string ground = clubStadium(game, report.home);
-    drawCentered(ctx, layout, ground.empty() ? "Portman Road" : ground, 262.0f, 230.0f, white,
+    drawCentered(ctx, layout, ground.empty() ? "Estádio" : ground, 262.0f, 230.0f, white,
                  kHeaderFontSize);
 }
 
@@ -316,7 +316,7 @@ void drawSportsPress(UiContext& ctx, const HalfTimeLayout& layout, const fcm::Ga
     fillRect(ctx, layout, panelX, panelY, panelWidth, 30.0f, specColor("#3A6687", kAccent), 235);
 
     const Color white = specColor("#FFFFFF", kText);
-    ctx.text("Sports Press", layout.x(panelX + 5.0f), layout.y(panelY + 6.0f), white,
+    ctx.text("Imprensa esportiva", layout.x(panelX + 5.0f), layout.y(panelY + 6.0f), white,
              layout.font(16));
     ctx.textRight("Manager", layout.x(panelX + panelWidth - 5.0f), layout.y(panelY + 6.0f),
                   white, layout.font(16));
@@ -337,7 +337,7 @@ void drawSportsPress(UiContext& ctx, const HalfTimeLayout& layout, const fcm::Ga
         ++shown;
     }
     if (shown == 0) {
-        ctx.text("They will feel they deserved more from that half and will come at us second half hoping to put that right, concentrate on the things we have worked on and we will be fine",
+        ctx.text("Eles vão sentir que mereciam mais no primeiro tempo e virão com tudo no segundo. Mantenha a concentração no que treinamos e tudo vai dar certo.",
                  layout.x(panelX + 20.0f), layout.y(rowY), white, layout.font(13));
     }
 }

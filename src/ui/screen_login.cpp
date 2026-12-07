@@ -34,17 +34,16 @@ constexpr int kLogicalWidth = 524;
 constexpr int kLogicalHeight = 1136;
 
 constexpr char kLegalText[] =
-    "Football Club Management allows users to take part in a real world soccer environment and "
-    "recreate events in a real world soccer environment.\n  \n"
-    "Third party names are used only to describe actual involvement in such events and for no "
-    "other reason. No third party (player, club, organisation or other) endorses or is associated "
-    "with Football Club Management and Go Play Games Ltd makes no representation of any kind.\n  \n"
-    "No proprietary image or likeness of any third party (player, club, organisation, stadium or "
-    "other) is intentionally used in this software product and any similarity with any graphical "
-    "element of this software product is co-incidental and does not imply any endorsement or "
-    "association with Football Club Management. \n  \n"
-    "All third party trademarks are the property of their respective owners and Go Play Games Ltd "
-    "makes no warranty or representations in respect of them.";
+    "Football Club Management permite participar de um ambiente de futebol do mundo real e "
+    "recriar eventos desse ambiente.\n  \n"
+    "Nomes de terceiros são usados apenas para descrever o envolvimento real nesses eventos, sem "
+    "outra finalidade. Nenhum terceiro (jogador, clube, organização ou outro) endossa ou é "
+    "associado ao Football Club Management, e a Go Play Games Ltd não faz qualquer representação.\n  \n"
+    "Nenhuma imagem ou semelhança proprietária de terceiros (jogador, clube, organização, estádio "
+    "ou outro) é usada intencionalmente neste produto, e qualquer semelhança com elementos "
+    "gráficos é coincidência, sem implicar endosso ou associação.\n  \n"
+    "Todas as marcas de terceiros pertencem aos seus respectivos donos, e a Go Play Games Ltd não "
+    "oferece garantias ou representações sobre elas.";
 
 struct LoginLayout {
     float scale{1.0f};

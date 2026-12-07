@@ -111,7 +111,7 @@ std::vector<Message> buildMessages(const fcm::Game& game, const fcm::InboxFilter
     const std::string roundDate = game.nextRoundDate();
     if (!roundLabel.empty()) {
         Message message;
-        message.title = "Next fixture: " + roundLabel;
+        message.title = "Próximo jogo: " + roundLabel;
         message.body = roundDate;
         message.category = "Sistema";
         message.dateLabel = game.nextRoundDate();
@@ -426,8 +426,8 @@ void drawMessagesScreen(UiContext& ctx, const SDL_Rect& area) {
     const int unreadCount = game.inbox().unreadCount();
     const int urgentCount = game.inbox().urgentCount();
     const std::string filterLabel =
-        filterIndex < 0 ? "FILTER: ALL"
-                        : std::string("FILTER: ") +
+        filterIndex < 0 ? "FILTRO: TODAS"
+                        : std::string("FILTRO: ") +
                               fcm::InboxSystem::categoryName(
                                   kInboxCategories[static_cast<std::size_t>(filterIndex)]);
 
@@ -444,12 +444,12 @@ void drawMessagesScreen(UiContext& ctx, const SDL_Rect& area) {
                      offset < maxOffset);
 
     const std::string unreadLabel =
-        unreadOnly ? "NAO LIDAS: ON" : "NAO LIDAS (" + std::to_string(unreadCount) + ")";
+        unreadOnly ? "NÃO LIDAS: SIM" : "NÃO LIDAS (" + std::to_string(unreadCount) + ")";
     const SDL_Rect unreadRect{footerRect.x + 18, footerRect.y + 38, 90, 26};
     addCommandButton(ctx, unreadRect, unreadLabel, kCmdToggleUnread,
                      hoveredRect(mouseX, mouseY, unreadRect));
 
-    const std::string clearLabel = urgentCount > 0 ? "CLEAR READ MESSAGES !" : "CLEAR READ MESSAGES";
+    const std::string clearLabel = urgentCount > 0 ? "LIMPAR MENSAGENS LIDAS !" : "LIMPAR MENSAGENS LIDAS";
     const SDL_Rect clearRect{footerRect.x + 112, footerRect.y + 38, 125, 26};
     addCommandButton(ctx, clearRect, clearLabel, kCmdClearRead,
                      hoveredRect(mouseX, mouseY, clearRect), unreadCount > 0);
