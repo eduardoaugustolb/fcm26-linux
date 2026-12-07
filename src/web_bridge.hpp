@@ -23,6 +23,7 @@ private:
     std::string jsonClubs(uint16_t nationId, uint16_t division) const;
     std::string jsonLiveMatch() const;
     std::string jsonNegotiation() const;
+    std::string jsonExtras() const;
 };
 
 } // namespace fcm

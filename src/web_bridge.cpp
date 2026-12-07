@@ -157,6 +157,43 @@ std::string WebBridge::handle(const std::string& cmd, const std::string& payload
         game_.listPlayerForSale(pid);
         return jsonState();
     }
+    if (cmd == "unlistPlayer") {
+        game_.unlistPlayer(static_cast<int>(extractNum(payload, "playerId", 0)));
+        return jsonState();
+    }
+    if (cmd == "getExtras") return jsonExtras();
+    if (cmd == "promoteYouth") {
+        game_.promoteYouthPlayer(static_cast<uint16_t>(extractNum(payload, "id", 0)));
+        return jsonExtras();
+    }
+    if (cmd == "upgradeFacility") {
+        const auto fid = static_cast<FacilityId>(std::clamp(extractNum(payload, "id", 0), 0L, 7L));
+        game_.upgradeFacility(fid, 1);
+        return jsonExtras();
+    }
+    if (cmd == "teamTalk") {
+        const auto moment = extractNum(payload, "moment", 0) == 0 ? TeamTalkMoment::PreMatch
+                                                                  : TeamTalkMoment::PostMatch;
+        const auto opt = static_cast<TeamTalkOption>(std::clamp(extractNum(payload, "option", 0), 0L, 3L));
+        return "{\"reply\":" + q(game_.conductTeamTalk(moment, opt)) + "}";
+    }
+    if (cmd == "playCupRound") {
+        game_.playCupRound(static_cast<int>(extractNum(payload, "cup", 0)));
+        return jsonExtras();
+    }
+    if (cmd == "switchDataset") {
+        const auto ds = extractNum(payload, "choice", 0) == 1 ? DataSetChoice::Second
+                                                              : DataSetChoice::First;
+        game_.switchDataset(ds);
+        return jsonState();
+    }
+    if (cmd == "pressAnswer") {
+        const int tone = static_cast<int>(extractNum(payload, "tone", 0));
+        const std::string msg = tone == 0
+            ? "Declaração confiante: moral do elenco subiu!"
+            : (tone == 1 ? "Discurso cauteloso: foco total na defesa." : "Pressão sobre a arbitragem registrada.");
+        return "{\"reply\":" + q(msg) + "}";
+    }
     if (cmd == "renewContract") {
         const int pid = static_cast<int>(extractNum(payload, "playerId", 0));
         const int years = static_cast<int>(extractNum(payload, "years", 3));
@@ -341,6 +378,85 @@ std::string WebBridge::jsonState() const {
        << ",\"awayOnTarget\":" << last.awayStats.shotsOnTarget
        << ",\"homePossession\":" << last.homeStats.possession << "}";
     os << ",\"liveMatch\":" << jsonLiveMatch() << ",\"negotiation\":" << jsonNegotiation() << "}";
+    return os.str();
+}
+
+std::string WebBridge::jsonExtras() const {
+    if (!careerStarted_ || game_.league().empty()) return "{}";
+    const uint16_t cid = game_.league()[static_cast<size_t>(game_.userClub())].id;
+    std::ostringstream os;
+    os << "{\"academy\":[";
+    const auto yp = game_.youth().playersOf(cid);
+    for (size_t i = 0; i < yp.size(); ++i) {
+        if (i) os << ",";
+        os << "{\"id\":" << yp[i].id << ",\"name\":" << q(yp[i].name) << ",\"age\":" << yp[i].age
+           << ",\"rating\":" << yp[i].rating << ",\"potential\":" << yp[i].potential
+           << ",\"pos\":" << q(playerPositionName(yp[i].finePosition)) << "}";
+    }
+    os << "],\"scouts\":[";
+    const auto rep = game_.scouting().reports();
+    for (size_t i = 0; i < std::min<size_t>(rep.size(), 25); ++i) {
+        if (i) os << ",";
+        os << "{\"id\":" << rep[i].playerId << ",\"name\":" << q(rep[i].playerName)
+           << ",\"club\":" << q(rep[i].clubName) << ",\"rating\":" << rep[i].rating
+           << ",\"age\":" << rep[i].age << ",\"pos\":" << q(rep[i].position)
+           << ",\"knowledge\":" << rep[i].knowledge << "}";
+    }
+    os << "],\"staff\":[";
+    const auto& st = game_.clubStaff().staff();
+    for (size_t i = 0; i < st.size(); ++i) {
+        if (i) os << ",";
+        os << "{\"name\":" << q(st[i].name) << ",\"skill\":" << st[i].skill
+           << ",\"wage\":" << st[i].salaryAnnual << "}";
+    }
+    os << "],\"facilities\":[";
+    const auto& fac = game_.facilities().facilities();
+    for (size_t i = 0; i < fac.size(); ++i) {
+        if (i) os << ",";
+        os << "{\"id\":" << static_cast<int>(fac[i].id) << ",\"name\":" << q(fac[i].name)
+           << ",\"level\":" << fac[i].level << ",\"cond\":" << fac[i].condition
+           << ",\"cost\":" << game_.facilities().upgradeCost(fac[i].id, 1) << "}";
+    }
+    os << "],\"sponsors\":[";
+    const auto sp = game_.sponsorship().summary();
+    for (size_t i = 0; i < sp.size(); ++i) {
+        if (i) os << ",";
+        os << q(sp[i]);
+    }
+    os << "],\"board\":[";
+    const auto bd = game_.board().summary();
+    for (size_t i = 0; i < bd.size(); ++i) {
+        if (i) os << ",";
+        os << q(bd[i]);
+    }
+    os << "],\"inbox\":[";
+    const auto msgs = game_.inbox().messages();
+    for (size_t i = 0; i < std::min<size_t>(msgs.size(), 25); ++i) {
+        if (i) os << ",";
+        os << "{\"sender\":" << q(msgs[i].sender) << ",\"subject\":" << q(msgs[i].subject)
+           << ",\"body\":" << q(msgs[i].body) << ",\"week\":" << msgs[i].week << "}";
+    }
+    os << "],\"calendar\":[";
+    const auto& cal = game_.calendar();
+    for (size_t i = 0; i < cal.size(); ++i) {
+        if (i) os << ",";
+        os << "{\"round\":" << cal[i].round << ",\"date\":" << q(cal[i].date)
+           << ",\"label\":" << q(cal[i].label) << "}";
+    }
+    os << "],\"cups\":[";
+    const auto& cups = game_.cups();
+    for (size_t i = 0; i < cups.size(); ++i) {
+        if (i) os << ",";
+        os << "{\"name\":" << q(cups[i].name) << ",\"inCup\":"
+           << (game_.userInCup(static_cast<int>(i)) ? "true" : "false") << "}";
+    }
+    os << "],\"vault\":[";
+    const auto cat = game_.catalog();
+    for (size_t i = 0; i < cat.size(); ++i) {
+        if (i) os << ",";
+        os << "{\"sku\":" << q(cat[i].sku) << ",\"name\":" << q(cat[i].label) << "}";
+    }
+    os << "],\"dataset\":" << q(game_.datasetName()) << ",\"cash\":" << game_.cash() << "}";
     return os.str();
 }
 
