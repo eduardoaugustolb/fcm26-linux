@@ -85,8 +85,11 @@ if [[ -d "$HERE/usr/share/fcm26/assets" ]]; then
     export FCM26_ASSETS="$HERE/usr/share/fcm26/assets"
 fi
 
-# Keep saves and local data out of the read-only AppImage mount. Resolve a
-# relative data-directory argument before changing the working directory.
+# Keep saves and local data out of the read-only AppImage mount. Remember the
+# launch directory so an AppImage started from a project checkout can still
+# find its local extracted/datasets/assets tree.
+launch_dir=$PWD
+# Resolve a relative data-directory argument before changing the working directory.
 data_argument=${1:-}
 if [[ -n "$data_argument" && -d "$data_argument" ]]; then
     data_argument=$(readlink -f -- "$data_argument")
@@ -98,6 +101,8 @@ cd "$runtime_dir"
 data_dir=""
 for candidate in \
     "$runtime_dir/extracted/datasets/assets" \
+    "$launch_dir/extracted/datasets/assets" \
+    "$launch_dir/extracted/assets/assets" \
     "$HOME/extracted/datasets/assets" \
     "$HOME/extracted/assets/assets"; do
     if [[ -f "$candidate/ClubsBinary.csd" ]]; then
