@@ -123,30 +123,30 @@ void hireCandidate(UiContext& ctx, int staffId) {
     const auto& manager = ctx.game->clubStaff();
     const fcm::ClubStaffCandidate* candidate = manager.candidate(staffId);
     if (candidate == nullptr) {
-        ctx.status = "Candidato nao encontrado.";
+        ctx.status = "Candidato não encontrado.";
         return;
     }
     const fcm::StaffPost post = candidate->suggestedPost;
     if (!candidate->available) {
-        ctx.status = candidate->name + " nao esta disponivel para contratacao.";
+        ctx.status = candidate->name + " não está disponível para contratação.";
         return;
     }
     if (manager.staffCount(post) >= fcm::staffPostCapacity(post)) {
-        ctx.status = std::string("Nao ha vaga no posto de ") + fcm::staffPostName(post) + ".";
+        ctx.status = std::string("Não há vaga no posto de ") + fcm::staffPostName(post) + ".";
         return;
     }
     const long fee = manager.signingOnFeeFor(post, candidate->skill);
     if (fee > manager.budget()) {
         ctx.status = "Verba insuficiente: taxa de contratacao de " + staffMoney(fee) +
-                     " (orcamento da comissao " + staffMoney(manager.budget()) + ").";
+                     " (orçamento da comissão " + staffMoney(manager.budget()) + ").";
         return;
     }
     const long salary = manager.expectedSalaryFor(post, candidate->skill);
     if (!ctx.game->hireStaff(staffId, post)) {
-        ctx.status = "Nao foi possivel contratar " + candidate->name + ".";
+        ctx.status = "Não foi possível contratar " + candidate->name + ".";
         return;
     }
-    ctx.status = candidate->name + " contratado como " + fcm::staffPostName(post) + " (salario anual " +
+    ctx.status = candidate->name + " contratado como " + fcm::staffPostName(post) + " (salário anual " +
                  staffMoney(salary) + ").";
 }
 
@@ -155,7 +155,7 @@ void dismissMember(UiContext& ctx, int staffId) {
     const fcm::ClubStaffMember* member = manager.findStaff(staffId);
     const std::string name = member != nullptr ? member->name : std::string("tecnico");
     if (!ctx.game->dismissStaff(staffId)) {
-        ctx.status = "Nao foi possivel dispensar " + name + ".";
+        ctx.status = "Não foi possível dispensar " + name + ".";
         return;
     }
     ctx.status = name + " dispensado.";
@@ -165,16 +165,16 @@ void applyStaffCommands(UiContext& ctx, const std::vector<StaffCommand>& command
     for (const StaffCommand& command : commands) {
         if (command.verb == "select") {
             ctx.setSelected("staff.member", command.id);
-            ctx.status = "Tecnico selecionado.";
+            ctx.status = "Membro selecionado.";
         } else if (command.verb == "view") {
             const int view = ctx.selected("staff.view") == 0 ? 1 : 0;
             ctx.setSelected("staff.view", view);
             ctx.setSelected("staff.page", 0);
-            ctx.status = view == 1 ? "Lista de candidatos disponiveis." : "Comissao tecnica.";
+            ctx.status = view == 1 ? "Lista de candidatos disponíveis." : "Comissão técnica.";
         } else if (command.verb == "page") {
             const int page = std::max(0, ctx.selected("staff.page") + command.id);
             ctx.setSelected("staff.page", page);
-            ctx.status = "Pagina " + std::to_string(page + 1) + " dos candidatos.";
+            ctx.status = "Página " + std::to_string(page + 1) + " dos candidatos.";
         } else if (command.verb == "hire") {
             hireCandidate(ctx, command.id);
         } else if (command.verb == "dismiss") {
@@ -240,18 +240,18 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     if (managerMember != nullptr || userHeadCoach != nullptr) {
         const std::string postLabel = managerMember != nullptr
                                           ? std::string(fcm::staffPostName(managerMember->post))
-                                          : std::string("Head Coach");
+                                          : std::string("Treinador");
         ctx.text(postLabel, staffHeader.x + 140, staffHeader.y + 64, kTextDim, 12);
         ctx.textRight(std::to_string(headCoachRating), staffHeader.x + 340, staffHeader.y + 42,
                       ratingColor(headCoachRating), 22);
-        ctx.textRight("Rating", staffHeader.x + 340, staffHeader.y + 68, kTextDim, 11);
+        ctx.textRight("Nota", staffHeader.x + 340, staffHeader.y + 68, kTextDim, 11);
     }
     // Colunas do card KEY STAFF do original: folha salarial total e moral da
     // comissão (valores reais de game.clubStaff()).
-    ctx.textBold("Total Wages", staffHeader.x + 420, staffHeader.y + 16, kTextDim, 12);
+    ctx.textBold("Folha salarial", staffHeader.x + 420, staffHeader.y + 16, kTextDim, 12);
     ctx.textBold(staffMoney(manager.payrollTotal()), staffHeader.x + 420, staffHeader.y + 36,
                  kText, 15);
-    ctx.textBold("Morale", staffHeader.x + 580, staffHeader.y + 16, kTextDim, 12);
+    ctx.textBold("Moral", staffHeader.x + 580, staffHeader.y + 16, kTextDim, 12);
     ctx.textBold(std::to_string(manager.averageSatisfaction()), staffHeader.x + 580,
                  staffHeader.y + 36, kText, 15);
 
@@ -272,7 +272,7 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
                                       : std::clamp(ctx.selected("staff.member"), 0,
                                                    static_cast<int>(members.size()) - 1);
         if (members.empty()) {
-            ctx.text("Sem membros na comissao tecnica.", staffPanel.x + 20, listTop + 4, kTextDim, 14);
+            ctx.text("Sem membros na comissão técnica.", staffPanel.x + 20, listTop + 4, kTextDim, 14);
         }
         for (int rowIndex = 0; rowIndex < static_cast<int>(members.size()) && rowIndex < visible;
              ++rowIndex) {
@@ -284,10 +284,10 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
             ctx.text(member.name, staffPanel.x + 20, y, isSelected ? kAccent : kText, 14);
             ctx.text(fcm::staffPostName(member.post), staffPanel.x + 260, y, kTextDim, 12);
             const std::string contract = member.contractEndSeason > 0
-                                             ? "Contrato ate S" + std::to_string(member.contractEndSeason)
+                                             ? "Contrato até S" + std::to_string(member.contractEndSeason)
                                              : std::string("Contrato N/A");
             ctx.text(contract, staffPanel.x + 440, y, kTextDim, 11);
-            ctx.text("Satisfacao " + std::to_string(member.satisfaction) + "%", staffPanel.x + 580, y,
+            ctx.text("Satisfação " + std::to_string(member.satisfaction) + "%", staffPanel.x + 580, y,
                      kTextDim, 11);
             ctx.textRight(std::to_string(member.skill * 5), staffPanel.x + staffPanel.w - 130, y,
                           ratingColor(member.skill * 5), 14);
@@ -349,9 +349,9 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     // Folha salarial da comissão e avisos do módulo de comissão técnica.
     const long payroll = manager.payrollTotal();
     const bool withinBudget = manager.payrollWithinBudget();
-    ctx.text("Folha da comissao: " + staffMoney(payroll) + "/ano", staffPanel.x + 14,
+    ctx.text("Folha da comissão: " + staffMoney(payroll) + "/ano", staffPanel.x + 14,
              staffPanel.y + staffPanel.h - 88, withinBudget ? kGood : kBad, 13);
-    ctx.text(withinBudget ? "Dentro do orcamento salarial" : "Acima do orcamento salarial",
+    ctx.text(withinBudget ? "Dentro do orçamento salarial" : "Acima do orçamento salarial",
              staffPanel.x + 14, staffPanel.y + staffPanel.h - 70, kTextDim, 11);
     const auto warnings = manager.warnings();
     if (!warnings.empty()) {
@@ -365,18 +365,18 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     if (hiringMode) {
         const SDL_Rect prevRect{staffPanel.x + 14, buttonY, 72, buttonH};
         shellvis::drawButton(ctx, prevRect, "PREV", hovered(prevRect));
-        ctx.addButton(UiButton{prevRect, "Pagina anterior", "options.cmd", "fcm26.staff.page.-1", -1,
+        ctx.addButton(UiButton{prevRect, "Página anterior", "options.cmd", "fcm26.staff.page.-1", -1,
                                 hovered(prevRect)});
         const SDL_Rect nextRect{staffPanel.x + 92, buttonY, 72, buttonH};
         shellvis::drawButton(ctx, nextRect, "NEXT", hovered(nextRect));
-        ctx.addButton(UiButton{nextRect, "Proxima pagina", "options.cmd", "fcm26.staff.page.1", -1,
+        ctx.addButton(UiButton{nextRect, "Próxima página", "options.cmd", "fcm26.staff.page.1", -1,
                                 hovered(nextRect)});
-        ctx.text("Pagina " + std::to_string(ctx.selected("staff.page") + 1) + "/" +
+        ctx.text("Página " + std::to_string(ctx.selected("staff.page") + 1) + "/" +
                      std::to_string(candidatePageCount),
                  staffPanel.x + 176, buttonY + 8, kTextDim, 12);
         const SDL_Rect backRect{staffPanel.x + staffPanel.w - 142, buttonY, 132, buttonH};
         shellvis::drawButton(ctx, backRect, "BACK TO STAFF", hovered(backRect));
-        ctx.addButton(UiButton{backRect, "Voltar para a comissao", "options.cmd", "fcm26.staff.view", -1,
+        ctx.addButton(UiButton{backRect, "Voltar para a comissão", "options.cmd", "fcm26.staff.view", -1,
                                 hovered(backRect)});
     } else {
         const auto& members = manager.staff();
@@ -395,7 +395,7 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
         }
         const SDL_Rect hireRect{staffPanel.x + staffPanel.w - 142, buttonY, 132, buttonH};
         shellvis::drawButton(ctx, hireRect, "HIRE STAFF", hovered(hireRect));
-        ctx.addButton(UiButton{hireRect, "Contratar tecnico", "options.cmd", "fcm26.staff.view", -1,
+        ctx.addButton(UiButton{hireRect, "Contratar membro", "options.cmd", "fcm26.staff.view", -1,
                                 hovered(hireRect)});
     }
 
@@ -404,7 +404,7 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     if (ctx.spriteReady("sprites/AcademyIcon.png")) {
         ctx.sprite("sprites/AcademyIcon.png", academyHeader.x + 4, academyHeader.y + 4, 58, 58);
     }
-    ctx.textBold("ACADEMY", academyHeader.x + 72, academyHeader.y + 4, kText, 22);
+    ctx.textBold("CENTRO DE FORMAÇÃO", academyHeader.x + 72, academyHeader.y + 4, kText, 22);
     ctx.text(userClub.name, academyHeader.x + 72, academyHeader.y + 34, kAccent, 15);
     ctx.kitStrip(academyHeader.x + 8, academyHeader.y + 52, 44, 14, userClub.kitColors);
     drawBackButton(ctx, SDL_Rect{academyHeader.x + academyHeader.w - 44, academyHeader.y, 40, 40});
@@ -413,22 +413,22 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     const int academyContentW = academyPanel.w - 28;
     int academyY = academyPanel.y + 100;
 
-    ctx.text("Max Squad Size {0}", academyContentX, academyY, kText, 14);
+    ctx.text("Tamanho máximo do elenco", academyContentX, academyY, kText, 14);
     if (ctx.spriteReady("sprites/Info_002_Icon.png")) {
         ctx.sprite("sprites/Info_002_Icon.png", academyPanel.x + academyPanel.w - 36, academyY - 2,
                    20, 20);
     }
     academyY += 22;
-    ctx.text("Academy Level " + std::to_string(ctx.game->facilities().levelOf(fcm::FacilityId::Academy)) +
-                 "  Condition " +
+    ctx.text("Nível " + std::to_string(ctx.game->facilities().levelOf(fcm::FacilityId::Academy)) +
+                 "  ·  Condição " +
                  std::to_string(ctx.game->facilities().conditionOf(fcm::FacilityId::Academy)) + "%",
              academyContentX, academyY, kTextDim, 12);
     academyY += 26;
 
     // Primeiro parágrafo original de AcademyInfo, apresentado no painel de informação.
     const std::string academyInfo =
-        "Your Academy Level will determine the amount of players that are produced through the "
-        "academy to the Youth Team each year and the maximum size of your Youth Squad.";
+        "O nível do centro de formação determina quantos jogadores são promovidos ao elenco de "
+        "base a cada temporada e o tamanho máximo desse elenco.";
     SDL_Rect infoRect{academyContentX, academyY, academyContentW, 92};
     shellvis::drawPanel(ctx, infoRect);
     drawWrapped(ctx, academyInfo, SDL_Rect{infoRect.x + 10, infoRect.y + 10, infoRect.w - 20,
@@ -437,7 +437,7 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
     academyY += 104;
 
     // O motor não possui elenco base/juvenil.
-    ctx.textBold("Youth Squad", academyContentX, academyY, kText, 17);
+    ctx.textBold("Elenco de base", academyContentX, academyY, kText, 17);
     academyY += 28;
     const SDL_Rect emptyRect{academyContentX, academyY, academyContentW,
                              academyPanel.y + academyPanel.h - 62 - academyY};
@@ -446,7 +446,7 @@ void drawStaffScreen(UiContext& ctx, const SDL_Rect& area) {
         ctx.sprite("sprites/AcademyIcon.png", emptyRect.x + (emptyRect.w - 54) / 2,
                    emptyRect.y + 24, 54, 54);
     }
-    ctx.textBold("Empty", emptyRect.x + (emptyRect.w - ctx.textWidth("Empty", 18)) / 2,
+    ctx.textBold("Vazio", emptyRect.x + (emptyRect.w - ctx.textWidth("Vazio", 18)) / 2,
                  emptyRect.y + 92, kTextDim, 18);
 }
 

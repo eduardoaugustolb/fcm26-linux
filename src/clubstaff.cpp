@@ -144,16 +144,16 @@ long postMultiplier(StaffPost post) {
 
 const char* staffPostName(StaffPost post) noexcept {
     switch (post) {
-    case StaffPost::Manager: return "Manager/Head Coach";
-    case StaffPost::AssistantManager: return "Assistant Manager";
-    case StaffPost::Scout: return "Scout";
-    case StaffPost::Physio: return "Physio/Treinador Físico";
-    case StaffPost::SetPieceCoach: return "Set Piece Coach";
-    case StaffPost::GoalkeepingCoach: return "Goalkeeping Coach";
-    case StaffPost::YouthManager: return "Youth Manager";
-    case StaffPost::SportsScientist: return "Sports Scientist";
+    case StaffPost::Manager: return "Treinador";
+    case StaffPost::AssistantManager: return "Auxiliar técnico";
+    case StaffPost::Scout: return "Olheiro";
+    case StaffPost::Physio: return "Preparador físico";
+    case StaffPost::SetPieceCoach: return "Treinador de bolas paradas";
+    case StaffPost::GoalkeepingCoach: return "Treinador de goleiros";
+    case StaffPost::YouthManager: return "Treinador da base";
+    case StaffPost::SportsScientist: return "Cientista do esporte";
     }
-    return "Staff";
+    return "Comissão";
 }
 
 const char* staffPostEffect(StaffPost post) noexcept {
