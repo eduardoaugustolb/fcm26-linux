@@ -1,0 +1,9 @@
+{
+  "name": "fcm26-web",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "bun build src/main.ts --outdir dist --minify && cp index.html dist/index.html && cp src/styles.css dist/styles.css",
+    "test": "bun test"
+  }
+}
