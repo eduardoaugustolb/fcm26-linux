@@ -258,6 +258,92 @@ void drawError(UiContext& ctx, const CreateAccountLayout& layout) {
     drawCentered(ctx, layout, "Passwords don't match", 262, kErrorY, kBad, 20);
 }
 
+void drawChoosingClubDesktop(UiContext& ctx, const SDL_Rect& area,
+                             const std::vector<ClubEntry>& clubs, int selected) {
+    shellvis::drawBackground(ctx, area);
+    const bool pt = ctx.game->language() == "pt";
+    const int margin = std::max(28, area.w / 14);
+    const int headerHeight = 64;
+    const int footerHeight = 72;
+    const SDL_Rect header{area.x + margin, area.y + 18, area.w - margin * 2, headerHeight};
+    ctx.card(header, true);
+    const std::string title = pt ? "ESCOLHA SEU CLUBE" : "CHOOSE YOUR CLUB";
+    ctx.textBold(title, header.x + 20, header.y + 18, kText, 24);
+
+    const int gap = 20;
+    const int listWidth = (area.w - margin * 2 - gap) * 55 / 100;
+    const int detailWidth = area.w - margin * 2 - gap - listWidth;
+    const int contentTop = header.y + header.h + gap;
+    const int contentBottom = area.y + area.h - footerHeight - gap;
+    const SDL_Rect list{area.x + margin, contentTop, listWidth, contentBottom - contentTop};
+    const SDL_Rect detail{list.x + list.w + gap, contentTop, detailWidth, contentBottom - contentTop};
+    ctx.card(list);
+    ctx.card(detail, true);
+
+    const int rowHeight = 48;
+    const int visible = std::max(1, (list.h - 16) / rowHeight);
+    const int maxOffset = std::max(0, static_cast<int>(clubs.size()) - visible);
+    const int offset = std::clamp(ctx.scrollOffset(kScrollKey), 0, maxOffset);
+    ctx.setScrollOffset(kScrollKey, offset);
+    if (clubs.empty()) {
+        ctx.text(pt ? "Nenhum clube disponível" : "No clubs available", list.x + 18,
+                 list.y + 24, kTextDim, 14);
+    }
+    for (int i = offset; i < static_cast<int>(clubs.size()); ++i) {
+        const int y = list.y + 8 + (i - offset) * rowHeight;
+        if (y + rowHeight > list.y + list.h - 8) break;
+        const SDL_Rect row{list.x + 8, y, list.w - 16, rowHeight - 4};
+        const bool isSelected = i == selected;
+        ctx.card(row, isSelected);
+        if (isSelected) {
+            SDL_SetRenderDrawColor(ctx.renderer, kAccent.r, kAccent.g, kAccent.b, 255);
+            SDL_Rect marker{row.x, row.y, 3, row.h};
+            SDL_RenderFillRect(ctx.renderer, &marker);
+        }
+        ctx.textBold(clubs[static_cast<std::size_t>(i)].club->name, row.x + 14, row.y + 8,
+                     isSelected ? kText : kTextDim, 15);
+        ctx.textRight(std::to_string(clubs[static_cast<std::size_t>(i)].players) + " jogadores",
+                      row.x + row.w - 14, row.y + 12, kTextDim, 11);
+        UiButton button{row, clubs[static_cast<std::size_t>(i)].club->name, "account-club",
+                        std::to_string(i), -1, shellvis::isHovered(row)};
+        ctx.addButton(button);
+    }
+    ctx.scrollbar(SDL_Rect{list.x, list.y, list.w - 10, list.h}, offset,
+                  static_cast<int>(clubs.size()), visible);
+
+    if (selected >= 0 && selected < static_cast<int>(clubs.size())) {
+        const ClubEntry& entry = clubs[static_cast<std::size_t>(selected)];
+        const int rating = entry.players == 0 ? 0 : [&] {
+            int total = 0;
+            for (const fcm::Player& player : entry.club->players) total += player.rating;
+            return total / entry.players;
+        }();
+        ctx.textBold(entry.club->name, detail.x + 24, detail.y + 28, kText, 22);
+        ctx.kitStrip(detail.x + 24, detail.y + 70, 66, 46, entry.club->kitColors);
+        ctx.text(pt ? "Técnico" : "Manager", detail.x + 110, detail.y + 74, kTextDim, 11);
+        ctx.text(entry.coach, detail.x + 110, detail.y + 92, kText, 14);
+        ctx.text(pt ? "Estádio" : "Stadium", detail.x + 24, detail.y + 144, kTextDim, 11);
+        ctx.text(entry.club->stadium, detail.x + 24, detail.y + 162, kText, 14);
+        ctx.text(pt ? "Liga" : "League", detail.x + 24, detail.y + 202, kTextDim, 11);
+        ctx.text(pt ? "Campeonato nacional" : "National league", detail.x + 24,
+                 detail.y + 220, kText, 14);
+        ctx.text(pt ? "Força do elenco" : "Squad strength", detail.x + 24,
+                 detail.y + 270, kTextDim, 11);
+        ctx.textBold(std::to_string(rating), detail.x + 24, detail.y + 290, kAccent, 24);
+        ctx.text(pt ? "Efetivo" : "Squad size", detail.x + 150, detail.y + 270,
+                 kTextDim, 11);
+        ctx.textBold(std::to_string(entry.players), detail.x + 150, detail.y + 290, kText, 24);
+    }
+
+    const SDL_Rect action{area.x + margin, area.y + area.h - footerHeight,
+                          area.w - margin * 2, footerHeight - 12};
+    ctx.button(action, pt ? "INICIAR CARREIRA" : "START CAREER", shellvis::isHovered(action),
+               !clubs.empty(), ButtonStyle::Primary);
+    UiButton button{action, pt ? "INICIAR CARREIRA" : "START CAREER", "account-create",
+                    std::to_string(selected), -1, shellvis::isHovered(action)};
+    ctx.addButton(button);
+}
+
 void drawActions(UiContext& ctx, const CreateAccountLayout& layout, int selected, bool choosingClub) {
     const SDL_Rect createRect = layout.rect(kListX, kCreateButtonY, kListW, kButtonH);
     const bool pt = ctx.game->language() == "pt";
@@ -281,17 +367,21 @@ void drawActions(UiContext& ctx, const CreateAccountLayout& layout, int selected
 void drawCreateAccountScreen(UiContext& ctx, const SDL_Rect& area, bool choosingClub) {
     if (!ctx.game) return;
 
-    const CreateAccountLayout layout = makeLayout(area);
     const std::vector<ClubEntry> clubs = collectClubs(*ctx.game);
-
     int selected = ctx.selected(kSelectionKey);
     if (selected < 0 || selected >= static_cast<int>(clubs.size())) selected = 0;
     ctx.setSelected(kSelectionKey, selected);
 
+    if (choosingClub) {
+        drawChoosingClubDesktop(ctx, area, clubs, selected);
+        return;
+    }
+
+    const CreateAccountLayout layout = makeLayout(area);
     drawCard(ctx, layout, area);
     drawHeader(ctx, layout, choosingClub);
     drawClubList(ctx, layout, clubs, selected, choosingClub);
-    if (!choosingClub) drawError(ctx, layout);
+    drawError(ctx, layout);
     drawActions(ctx, layout, selected, choosingClub);
 }
 
