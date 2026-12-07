@@ -123,7 +123,7 @@ def main():
 
     for selector, click, expected_language, expected_home in (
         ("settings-hub", "720,342", "en", en),
-        ("settings", "80,519", "pt", pt),
+        ("settings", "100,600", "pt", pt),
     ):
         result = capture(run, f"choose-{expected_language}", selector,
                          FCM26_SHOT_SCREEN=selector, FCM26_SHOT_CLICK=click)
