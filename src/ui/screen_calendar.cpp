@@ -3,7 +3,7 @@
 // Recriação do layout observado em analysis/ui/screens/calendar.json e
 // analysis/ui/screens/fixtures-results.json (original Unity 524x1136).
 // Textos usados são os exatos do original (analysis/ui/strings.json):
-// "Next Match", "RESULTS", "Fixtures And Results", "Back", "STATISTICS",
+// "Próximo jogo", "RESULTS", "Jogos e resultados", "Back", "STATISTICS",
 // "VIEW LEAGUE", "Home", "Away", "League", "Country", "Month".
 
 #include "screens.hpp"
@@ -62,32 +62,21 @@ int weekdayIndex(int year, int month, int day) {
     return index;
 }
 
-std::string ordinalSuffix(int value) {
-    const int mod100 = value % 100;
-    if (mod100 >= 11 && mod100 <= 13) return "th";
-    switch (value % 10) {
-    case 1: return "st";
-    case 2: return "nd";
-    case 3: return "rd";
-    default: return "th";
-    }
-}
-
 // Formato do card de calendário observado no original: "Wed 1st".
 std::string originalDateLabel(const std::string& iso) {
     const IsoDate date = parseIsoDate(iso);
     if (!date.valid) return iso;
-    static const char* weekdays[7] = {"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+    static const char* weekdays[7] = {"dom", "seg", "ter", "qua", "qui", "sex", "sáb"};
     const char* weekday = weekdays[weekdayIndex(date.year, date.month, date.day)];
-    return std::string(weekday) + " " + std::to_string(date.day) + ordinalSuffix(date.day);
+    return std::string(weekday) + " " + std::to_string(date.day);
 }
 
 std::string monthLabel(const std::string& iso) {
     const IsoDate date = parseIsoDate(iso);
     if (!date.valid) return iso;
-    static const char* months[12] = {"January", "February", "March",     "April",
-                                     "May",     "June",     "July",      "August",
-                                     "September", "October", "November", "December"};
+    static const char* months[12] = {"Janeiro", "Fevereiro", "Março",    "Abril",
+                                     "Maio",    "Junho",     "Julho",    "Agosto",
+                                     "Setembro", "Outubro",  "Novembro", "Dezembro"};
     return months[date.month - 1];
 }
 
@@ -142,7 +131,7 @@ void drawCalendarCard(UiContext& ctx, const SDL_Rect& card, const fcm::SeasonRou
                                                     : clubName(game, fixture->home))
                 : std::string();
     const int titleY = dateStrip.y + dateStrip.h + 4;
-    const int nextTagWidth = isNext ? ctx.textWidth("Next Match", 13) + 12 : 0;
+    const int nextTagWidth = isNext ? ctx.textWidth("Próximo jogo", 13) + 12 : 0;
     const int titleWidth = ctx.textWidth(opponent.empty() ? round.label : opponent, 17);
     const bool titleFits = titleWidth <= card.w - 24 - nextTagWidth;
     const int titleSize = titleFits ? 17 : 14;
@@ -152,7 +141,7 @@ void drawCalendarCard(UiContext& ctx, const SDL_Rect& card, const fcm::SeasonRou
         ctx.textBold(round.label, card.x + 12, titleY, kSpecTitleBlue, titleSize);
     }
     if (isNext) {
-        ctx.textBold("Next Match", card.x + card.w - 12 - ctx.textWidth("Next Match", 13),
+        ctx.textBold("Próximo jogo", card.x + card.w - 12 - ctx.textWidth("Próximo jogo", 13),
                      titleY + 2, kSpecHeaderBlue, 13);
     }
 
@@ -326,7 +315,7 @@ void drawCalendarScreen(UiContext& ctx, const SDL_Rect& area) {
     if (ctx.spriteReady("sprites/NewCalender.png")) {
         ctx.sprite("sprites/NewCalender.png", nextRect.x + 10, nextRect.y + 10, 44, 44);
     }
-    ctx.textBold("Next Match", nextRect.x + 64, nextRect.y + 10, kSpecTitleBlue, 18);
+    ctx.textBold("Próximo jogo", nextRect.x + 64, nextRect.y + 10, kSpecTitleBlue, 18);
     ctx.text(game.nextRoundLabel(), nextRect.x + 64, nextRect.y + 34, kSpecBlue, 14);
     const std::string nextDate = game.nextRoundDate();
     if (!nextDate.empty()) {
@@ -343,7 +332,7 @@ void drawCalendarScreen(UiContext& ctx, const SDL_Rect& area) {
         if (const fcm::Fixture* fixture = userFixture(nextRound, userClub)) {
             const bool home = fixture->home == userClub;
             opponentName = clubName(game, home ? fixture->away : fixture->home);
-            venue = home ? "Home" : "Away";
+            venue = home ? "Casa" : "Fora";
         }
     }
     if (!opponentName.empty()) {
@@ -427,7 +416,7 @@ void drawCalendarScreen(UiContext& ctx, const SDL_Rect& area) {
     SDL_RenderFillRect(ctx.renderer, &rightPanel);
 
     const SDL_Rect titleBar{rightX, area.y + 10, rightW, 52};
-    ctx.textBold("Fixtures And Results", titleBar.x + 16, titleBar.y + 12, kSpecWhite, 22);
+    ctx.textBold("Jogos e resultados", titleBar.x + 16, titleBar.y + 12, kSpecWhite, 22);
 
     // Sidebar: três dropdowns do original (competição, país, mês).
     const int dropdownTop = titleBar.y + titleBar.h + 10;
@@ -572,8 +561,8 @@ void drawCalendarScreen(UiContext& ctx, const SDL_Rect& area) {
     ctx.sprite("sprites/WhiteCard_Transparent90_.png", fixtureList.x, fixtureList.y,
                fixtureList.w, fixtureList.h);
 
-    ctx.textBold("Home", fixtureList.x + 14, fixtureList.y + 8, kSpecTitleBlue, 14);
-    ctx.textBold("Away", fixtureList.x + fixtureList.w - 14 - ctx.textWidth("Away", 14),
+    ctx.textBold("Casa", fixtureList.x + 14, fixtureList.y + 8, kSpecTitleBlue, 14);
+    ctx.textBold("Fora", fixtureList.x + fixtureList.w - 14 - ctx.textWidth("Fora", 14),
                  fixtureList.y + 8, kSpecTitleBlue, 14);
 
     const int rowHeight = 26;
