@@ -28,11 +28,11 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
     if (!lm || !lm.active) {
       stopTimer();
       view.innerHTML = `
-        <div class="card" style="max-width:640px;margin:20px auto;text-align:center;">
-          <h2>Dia de Jogo — ${state.club?.leagueName ?? ""}</h2>
-          <p style="margin:10px 0;font-size:18px;"><strong>${state.club?.name}</strong> vs <strong>${state.club?.nextOpponent}</strong></p>
-          <p style="color:var(--muted);margin-bottom:18px;">${state.club?.stadium} · ${state.club?.nextDate}</p>
-          <button id="btn-kickoff" class="btn btn-green" style="padding:12px 28px;font-size:16px;">Iniciar Partida Ao Vivo</button>
+        <div class="panel panel-accent" style="max-width:680px;margin:28px auto;text-align:center;">
+          <div class="hud-tag">MATCHDAY // ${state.club?.leagueName ?? ""}</div>
+          <h2 style="font-size:32px;margin:10px 0;">${state.club?.name} <span style="color:var(--accent)">VS</span> ${state.club?.nextOpponent}</h2>
+          <p style="color:var(--muted);margin-bottom:20px;">${state.club?.stadium} · ${state.club?.nextDate}</p>
+          <button id="btn-kickoff" class="g-btn g-btn-green" style="padding:14px 36px;font-size:17px;">Iniciar Partida Ao Vivo</button>
         </div>
       `;
       view.querySelector("#btn-kickoff")?.addEventListener("click", async () => {
@@ -49,56 +49,56 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
     const phaseLabel = lm.half === 1 ? "1º Tempo" : lm.half === 2 ? "Intervalo" : lm.half === 3 ? "2º Tempo" : "Fim de Jogo";
 
     view.innerHTML = `
-      <div class="card" style="margin-bottom:14px;">
+      <div class="panel panel-accent" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-size:18px;"><strong>${lm.homeName}</strong></div>
+          <div style="font-family:var(--font-display);font-size:24px;">${lm.homeName.toUpperCase()}</div>
           <div style="text-align:center;">
-            <span class="badge">${phaseLabel} · ${lm.minute}'</span>
-            <div style="font-size:28px;font-weight:800;">${lm.homeGoals} x ${lm.awayGoals}</div>
+            <span class="tag">${phaseLabel} · ${lm.minute}'</span>
+            <div style="font-family:var(--font-display);font-size:38px;line-height:1;">${lm.homeGoals} <span style="color:var(--accent)">-</span> ${lm.awayGoals}</div>
           </div>
-          <div style="font-size:18px;"><strong>${lm.awayName}</strong></div>
+          <div style="font-family:var(--font-display);font-size:24px;">${lm.awayName.toUpperCase()}</div>
         </div>
-        <div style="text-align:center;color:var(--amber);margin-top:6px;font-size:13px;">${lm.lastAction}</div>
+        <div style="text-align:center;color:var(--accent);margin-top:6px;font-family:var(--font-mono);font-size:12px;">${lm.lastAction}</div>
       </div>
 
-      <div class="grid-2">
-        <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <span style="font-size:12px;color:var(--muted);">Visualização da Partida</span>
-            <button id="btn-mode3d" class="btn">${mode3d ? "Modo 2D Tático" : "Modo 3D Estádio"}</button>
+      <div class="split-2">
+        <div class="panel">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span class="hud-tag">TRANSMISSÃO DA PARTIDA</span>
+            <button id="btn-mode3d" class="g-btn">${mode3d ? "Modo 2D Tático" : "Modo 3D Estádio"}</button>
           </div>
           ${mode3d
-            ? `<canvas id="match-3d" width="640" height="340" style="width:100%;height:340px;border-radius:8px;border:2px solid var(--border);"></canvas>`
+            ? `<canvas id="match-3d" width="640" height="340" style="width:100%;height:340px;border:1px solid var(--divider);"></canvas>`
             : `<div class="pitch"><div class="pitch-midline"></div><div class="pitch-circle"></div><div class="ball-dot" style="left:${ballX}%;top:${ballY}%;"></div></div>`}
           ${replayFrames.length > 1 ? `
-            <div style="margin-top:8px;">
-              <label>Replay 3D / Lances (${replayFrames.length} frames)</label>
+            <div style="margin-top:10px;">
+              <label class="selector-label">Replay 3D / Lances (${replayFrames.length} frames)</label>
               <input id="replay-scrub" type="range" min="0" max="${replayFrames.length - 1}" value="${replayFrames.length - 1}" />
             </div>` : ""}
           <div style="display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;">
             ${lm.half === 2
-              ? `<button id="btn-resume" class="btn btn-green">Iniciar 2º Tempo</button>`
+              ? `<button id="btn-resume" class="g-btn g-btn-green">Iniciar 2º Tempo</button>`
               : lm.half === 4
-              ? `<button id="btn-finish" class="btn btn-primary">Concluir Partida</button>`
+              ? `<button id="btn-finish" class="g-btn g-btn-accent">Concluir Partida</button>`
               : `
-                <button id="btn-toggle" class="btn btn-green">${playing ? "Pausar" : "Play"}</button>
-                <button id="btn-step1" class="btn">+1 min</button>
-                <button id="btn-step5" class="btn">+5 min</button>
-                <button id="btn-speed" class="btn">Vel: ${speedMs === 450 ? "1x" : speedMs === 200 ? "2x" : "5x"}</button>
+                <button id="btn-toggle" class="g-btn g-btn-green">${playing ? "Pausar" : "Play"}</button>
+                <button id="btn-step1" class="g-btn">+1 min</button>
+                <button id="btn-step5" class="g-btn">+5 min</button>
+                <button id="btn-speed" class="g-btn">Vel: ${speedMs === 450 ? "1x" : speedMs === 200 ? "2x" : "5x"}</button>
               `}
           </div>
-          <div style="margin-top:12px;border-top:1px solid var(--border);padding-top:10px;">
-            <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Substituição (${lm.subsUsed}/5)</div>
+          <div style="margin-top:12px;border-top:1px solid var(--divider);padding-top:10px;">
+            <div class="selector-label" style="margin-bottom:6px;">Substituição (${lm.subsUsed}/5)</div>
             <div style="display:flex;gap:6px;">
-              <select id="sub-out">${squad.slice(0, 11).map((p) => `<option value="${p.id}">Sai: ${p.name} (${p.pos})</option>`).join("")}</select>
-              <select id="sub-in">${squad.slice(11).map((p) => `<option value="${p.id}">Entra: ${p.name} (${p.pos})</option>`).join("")}</select>
-              <button id="btn-sub" class="btn">Trocar</button>
+              <select id="sub-out" class="g-input">${squad.slice(0, 11).map((p) => `<option value="${p.id}">Sai: ${p.name} (${p.pos})</option>`).join("")}</select>
+              <select id="sub-in" class="g-input">${squad.slice(11).map((p) => `<option value="${p.id}">Entra: ${p.name} (${p.pos})</option>`).join("")}</select>
+              <button id="btn-sub" class="g-btn">Trocar</button>
             </div>
           </div>
         </div>
 
-        <div class="card">
-          <h3>Estatísticas & Lances</h3>
+        <div class="panel">
+          <h3>Estatísticas &amp; Lances</h3>
           <table style="margin-bottom:12px;">
             <tbody>
               <tr><td>${lm.homeShots} (${lm.homeOnTarget})</td><td style="text-align:center;color:var(--muted)">Chutes (Alvo)</td><td style="text-align:right">${lm.awayShots} (${lm.awayOnTarget})</td></tr>
@@ -109,7 +109,7 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
             </tbody>
           </table>
           <div style="max-height:170px;overflow-y:auto;font-size:12px;display:flex;flex-direction:column-reverse;gap:4px;">
-            ${lm.events.map((e) => `<div><span class="badge">${e.minute}'</span> ${e.text}</div>`).join("")}
+            ${lm.events.map((e) => `<div><span class="tag">${e.minute}'</span> ${e.text}</div>`).join("")}
           </div>
         </div>
       </div>

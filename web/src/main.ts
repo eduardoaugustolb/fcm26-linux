@@ -29,34 +29,34 @@ function render() {
   }
   const c = state.club;
   app.innerHTML = `
-    <header class="topbar">
-      <div class="topbar-brand">
+    <header class="hud-top">
+      <div class="hud-brand">
         <img src="${assetUrl("sprites/FCM26logo.png")}" alt="FCM26" />
         <div>
-          <strong>${c.name}</strong>
-          <div style="font-size:12px;color:var(--muted)">${c.leagueName} (${c.countryName}) · Técnico: ${state.manager.name}</div>
+          <div style="font-family:var(--font-display);font-size:20px;letter-spacing:0.04em;">${c.name.toUpperCase()}</div>
+          <div class="hud-tag">${c.leagueName} · ${c.countryName} · TEC. ${state.manager.name}</div>
         </div>
       </div>
-      <div class="topbar-stats">
-        <span>Caixa: <strong>${fmtMoney(c.cash)}</strong></span>
-        <span>Rodada: <strong>${c.round}/${c.totalRounds}</strong></span>
-        <span>Próx: <strong>${c.nextOpponent}</strong></span>
-        <button id="btn-save" class="btn">Salvar</button>
+      <div style="display:flex;align-items:center;gap:20px;font-family:var(--font-mono);font-size:12px;">
+        <span>CAIXA <strong style="color:var(--green)">${fmtMoney(c.cash)}</strong></span>
+        <span>RODADA <strong>${c.round}/${c.totalRounds}</strong></span>
+        <span>PRÓX <strong style="color:var(--accent)">${c.nextOpponent}</strong></span>
+        <button id="btn-save" class="g-btn">Salvar</button>
       </div>
     </header>
-    <div class="shell">
-      <aside class="sidebar" style="overflow-y:auto;">
+    <div class="game-shell">
+      <aside class="rail">
         ${([
-          ["hub", "Início"], ["squad", "Elenco & Tática"], ["match", "Jogar Partida"],
+          ["hub", "Início"], ["squad", "Elenco & Tática"], ["match", "Dia de Jogo"],
           ["league", "Classificação"], ["cups", "Copas"], ["calendar", "Calendário"],
           ["market", "Mercado"], ["scouts", "Olheiros"], ["academy", "Academia Base"],
-          ["staff", "Comissão"], ["facilities", "Instalações"], ["finance", "Diretoria & Finanças"],
-          ["inbox", "Caixa & Imprensa"], ["settings", "Ajustes & Depósito"],
+          ["staff", "Comissão"], ["facilities", "Instalações"], ["finance", "Diretoria"],
+          ["inbox", "Imprensa & Caixa"], ["settings", "Ajustes"],
         ] as Array<[Tab, string]>).map(([id, label]) =>
-          `<button class="nav-btn ${currentTab === id ? "active" : ""}" data-tab="${id}">${label}</button>`
+          `<button class="rail-btn ${currentTab === id ? "active" : ""}" data-tab="${id}">${label}</button>`
         ).join("")}
       </aside>
-      <main id="view" class="main"></main>
+      <main id="view" class="viewport anim-in"></main>
     </div>
   `;
   app.querySelectorAll("[data-tab]").forEach((el) => {
