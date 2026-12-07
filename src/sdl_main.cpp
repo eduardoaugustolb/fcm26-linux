@@ -957,8 +957,9 @@ private:
         SDL_GetRendererOutputSize(renderer, &outputWidth, &outputHeight);
         ctx_.viewportWidth = std::max(1024, outputWidth);
         ctx_.viewportHeight = std::max(640, outputHeight);
-        ctx_.uiScale = std::clamp(ctx_.viewportWidth / static_cast<float>(ui::kWindowWidth),
-                                  0.95f, 1.25f);
+        // Mantém a tipografia no tamanho nativo: escalar a fonte bitmap acima de
+        // 1x a deixa borrada e reduz a legibilidade em telas grandes.
+        ctx_.uiScale = 1.0f;
         SDL_RenderSetLogicalSize(renderer, ctx_.viewportWidth, ctx_.viewportHeight);
         SDL_SetRenderDrawColor(renderer, ui::kBackground.r, ui::kBackground.g, ui::kBackground.b, 255);
         SDL_RenderClear(renderer);
