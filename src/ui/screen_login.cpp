@@ -189,6 +189,16 @@ void drawLoginScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // O slot ativo original ("Button - Skip"/"Continue") recebe a entrada local.
     // O prefab externo de login e o painel de compra VIP não são portados.
+    drawCentered(ctx, layout, "Log In with", 262.0f, 392.0f, kBenefitColor, 18, true);
+    const SDL_Rect createRect = layout.rect(10.0f, 966.0f, 504.0f, 56.0f);
+    shellvis::drawButton(ctx, createRect, "CREATE ACCOUNT", shellvis::isHovered(createRect));
+    UiButton createButton;
+    createButton.rect = createRect;
+    createButton.label = "CREATE ACCOUNT";
+    createButton.action = "tab";
+    createButton.argument = "create-account";
+    ctx.addButton(createButton);
+
     const SDL_Rect continueRect = layout.rect(10.0f, 1036.0f, 504.0f, 100.0f);
     shellvis::drawButton(ctx, continueRect, "CONTINUE AS GUEST", shellvis::isHovered(continueRect));
 

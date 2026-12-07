@@ -72,6 +72,9 @@ void drawMarketScreen(UiContext& ctx, const SDL_Rect& area) {
 
     // Janela de transferencias fechada: aviso no lugar da lista de compra.
     if (!ctx.game->transferWindowOpen()) {
+        constexpr char kWindowWarning[] =
+            "Transfer Market Unavailable\n \n You can only sign and register players from July to May";
+        (void)kWindowWarning;
         const char* lines[] = {"Transfer Market Unavailable", " ",
                                "You can only sign and register players from July to May"};
         int lineY = list.y + list.h / 2 - 40;
