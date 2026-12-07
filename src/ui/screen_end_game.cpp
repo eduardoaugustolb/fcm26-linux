@@ -182,9 +182,9 @@ void drawStandings(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Gam
     canvas.sprite(ctx, "sprites/gradientheaderRounded.png", x, y, width, headerHeight);
     fillRect(ctx, canvas, x, y, width, headerHeight, kSpecTitleBlue);
 
-    const std::string leagueName = "Premier League";
+    const std::string leagueName = "Liga Nacional";
     canvas.textCenterBold(ctx, leagueName, x + width / 2, y + 10, kSpecWhite, 18);
-    canvas.textRight(ctx, "Season " + std::to_string(game.seasonNumber()), x + width - 12,
+    canvas.textRight(ctx, "Temporada " + std::to_string(game.seasonNumber()), x + width - 12,
                      y + 12, kSpecWhite, 13);
 
     const int tableY = y + headerHeight;
@@ -301,9 +301,9 @@ void drawMatchSummary(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::
     const auto& league = game.league();
     const bool hasMatch = report.home >= 0 && report.away >= 0;
 
-    std::string homeName = "HOMETEAM";
-    std::string awayName = "AWAYTEAM";
-    std::string ground = "Portman Road";
+    std::string homeName = "Casa";
+    std::string awayName = "Visitante";
+    std::string ground = "Estádio";
     if (hasMatch && report.home < static_cast<int>(league.size())) {
         const fcm::Club& home = league[static_cast<std::size_t>(report.home)];
         homeName = home.name.empty() ? homeName : home.name;
@@ -314,14 +314,14 @@ void drawMatchSummary(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::
         awayName = away.name.empty() ? awayName : away.name;
     }
 
-    canvas.textBold(ctx, "HOMETEAM", 20, 100, kSpecWhite, 15);
+    canvas.textBold(ctx, "Casa", 20, 100, kSpecWhite, 15);
     canvas.text(ctx, homeName, 20, 118, kSpecWhite, 15);
     canvas.text(ctx, ground, 20, 136, kSpecMutedText, 12);
 
-    canvas.textRight(ctx, "AWAYTEAM", 504, 100, kSpecWhite, 15);
+    canvas.textRight(ctx, "Visitante", 504, 100, kSpecWhite, 15);
     canvas.textRight(ctx, awayName, 504, 118, kSpecWhite, 15);
     const std::string dateLabel = game.nextRoundDate();
-    canvas.textRight(ctx, dateLabel.empty() ? "Sat 25th July" : dateLabel, 504, 136,
+    canvas.textRight(ctx, dateLabel.empty() ? "Data a definir" : dateLabel, 504, 136,
                      kSpecMutedText, 12);
 
     const std::string score = std::to_string(report.homeGoals) + " x " +
@@ -339,7 +339,7 @@ void drawMatchSummary(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::
 }
 
 void drawSportsPress(UiContext& ctx, const ReferenceCanvas& canvas, const fcm::Game& game) {
-    canvas.textBold(ctx, "Sports Press", 28, 994, kSpecWhite, 15);
+    canvas.textBold(ctx, "Imprensa esportiva", 28, 994, kSpecWhite, 15);
 
     const auto& headlines = game.media().headlines();
     int row = 0;
@@ -400,7 +400,7 @@ void drawEndGameScreen(UiContext& ctx, const SDL_Rect& area) {
     canvas.sprite(ctx, "sprites/gradientheaderRounded.png", headerX, headerY + 57,
                   headerWidth, 23);
     fillRect(ctx, canvas, headerX, headerY + 57, headerWidth, 23, kSpecTitleBlue);
-    canvas.textCenterBold(ctx, "Premier League", kReferenceWidth / 2, headerY + 59, kSpecWhite, 13);
+    canvas.textCenterBold(ctx, "Liga Nacional", kReferenceWidth / 2, headerY + 59, kSpecWhite, 13);
     canvas.text(ctx, "0", headerX + 5, headerY + 59, kSpecWhite, 11);
 
     drawStandings(ctx, canvas, game);
