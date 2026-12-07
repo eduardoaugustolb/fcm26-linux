@@ -11,7 +11,6 @@ export function renderMarketTab(view: HTMLElement, state: GameState, onRefresh: 
         <div class="panel panel-accent" style="max-width:780px;margin:0 auto;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div>
-              <div class="hud-tag">SALA DE NEGOCIAÇÃO</div>
               <h2>${neg.playerName}</h2>
               <div style="color:var(--muted);font-size:12px;">${neg.clubName || "Sem clube"} · OVR ${neg.rating} · ${neg.age} anos · Valor: ${fmtMoney(neg.valuation)}</div>
             </div>
@@ -19,9 +18,9 @@ export function renderMarketTab(view: HTMLElement, state: GameState, onRefresh: 
           </div>
 
           <div style="background:var(--bg);border-left:3px solid var(--accent);padding:12px;margin-bottom:14px;">
-            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--muted);margin-bottom:6px;">
-              <span>HUMOR DO AGENTE: <strong style="color:${neg.mood > 50 ? "var(--green)" : "var(--accent)"}">${neg.mood}%</strong></span>
-              <span>RODADA ${neg.round}/5 · ${neg.status.toUpperCase()}</span>
+            <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px;">
+              <span>Humor do agente: <strong style="color:${neg.mood > 50 ? "var(--green)" : "var(--accent)"}">${neg.mood}%</strong></span>
+              <span>Rodada ${neg.round}/5 · ${neg.status}</span>
             </div>
             <p style="font-size:14px;">"${neg.agentMessage}"</p>
           </div>

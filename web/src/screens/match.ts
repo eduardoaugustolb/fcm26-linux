@@ -29,9 +29,8 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
       stopTimer();
       view.innerHTML = `
         <div class="panel panel-accent" style="max-width:680px;margin:28px auto;text-align:center;">
-          <div class="hud-tag">MATCHDAY // ${state.club?.leagueName ?? ""}</div>
-          <h2 style="font-size:32px;margin:10px 0;">${state.club?.name} <span style="color:var(--accent)">VS</span> ${state.club?.nextOpponent}</h2>
-          <p style="color:var(--muted);margin-bottom:20px;">${state.club?.stadium} · ${state.club?.nextDate}</p>
+          <h2 style="font-size:32px;margin:10px 0;">${state.club?.name} <span style="color:var(--accent)">vs</span> ${state.club?.nextOpponent}</h2>
+          <p style="color:var(--muted);margin-bottom:20px;">${state.club?.leagueName ?? ""} · ${state.club?.stadium} · ${state.club?.nextDate}</p>
           <button id="btn-kickoff" class="g-btn g-btn-green" style="padding:14px 36px;font-size:17px;">Iniciar Partida Ao Vivo</button>
         </div>
       `;
@@ -51,14 +50,14 @@ export function renderMatchTab(view: HTMLElement, state: GameState, onFinished: 
     view.innerHTML = `
       <div class="panel panel-accent" style="margin-bottom:16px;">
         <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="font-family:var(--font-display);font-size:24px;">${lm.homeName.toUpperCase()}</div>
+          <div style="font-family:var(--font-display);font-size:24px;">${lm.homeName}</div>
           <div style="text-align:center;">
             <span class="tag">${phaseLabel} · ${lm.minute}'</span>
             <div style="font-family:var(--font-display);font-size:38px;line-height:1;">${lm.homeGoals} <span style="color:var(--accent)">-</span> ${lm.awayGoals}</div>
           </div>
-          <div style="font-family:var(--font-display);font-size:24px;">${lm.awayName.toUpperCase()}</div>
+          <div style="font-family:var(--font-display);font-size:24px;">${lm.awayName}</div>
         </div>
-        <div style="text-align:center;color:var(--accent);margin-top:6px;font-family:var(--font-mono);font-size:12px;">${lm.lastAction}</div>
+        <div style="text-align:center;color:var(--accent);margin-top:6px;font-size:13px;">${lm.lastAction}</div>
       </div>
 
       <div class="split-2">

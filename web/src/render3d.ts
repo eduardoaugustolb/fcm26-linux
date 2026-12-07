@@ -10,8 +10,7 @@ const meshCache = new Map<string, Promise<MeshData | null>>();
 
 export function parseObj(text: string): MeshData {
   const verts: number[] = [];
-  const outPos: number[] = [];
-  const outNorm: number[] = [];
+  const tris: number[] = [];
   for (const raw of text.split("\n")) {
     const line = raw.trim();
     if (line.startsWith("v ")) {
@@ -19,22 +18,26 @@ export function parseObj(text: string): MeshData {
       verts.push(Number(p[1]) || 0, Number(p[2]) || 0, Number(p[3]) || 0);
     } else if (line.startsWith("f ")) {
       const tok = line.split(/\s+/).slice(1).map((t) => (parseInt(t.split("/")[0], 10) || 1) - 1);
-      for (let i = 1; i + 1 < tok.length; i++) {
-        const ids = [tok[0], tok[i], tok[i + 1]];
-        const p = ids.map((id) => [verts[id * 3] || 0, verts[id * 3 + 1] || 0, verts[id * 3 + 2] || 0]);
-        const ux = p[1][0] - p[0][0], uy = p[1][1] - p[0][1], uz = p[1][2] - p[0][2];
-        const vx = p[2][0] - p[0][0], vy = p[2][1] - p[0][1], vz = p[2][2] - p[0][2];
-        let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
-        const len = Math.hypot(nx, ny, nz) || 1;
-        nx /= len; ny /= len; nz /= len;
-        for (const v of p) {
-          outPos.push(v[0], v[1], v[2]);
-          outNorm.push(nx, ny, nz);
-        }
-      }
+      for (let i = 1; i + 1 < tok.length; i++) tris.push(tok[0], tok[i], tok[i + 1]);
     }
   }
-  return { positions: new Float32Array(outPos), normals: new Float32Array(outNorm), count: outPos.length / 3 };
+  const acc = new Float32Array(verts.length);
+  for (let i = 0; i < tris.length; i += 3) {
+    const a = tris[i] * 3, b = tris[i + 1] * 3, c = tris[i + 2] * 3;
+    const ux = verts[b] - verts[a], uy = verts[b + 1] - verts[a + 1], uz = verts[b + 2] - verts[a + 2];
+    const vx = verts[c] - verts[a], vy = verts[c + 1] - verts[a + 1], vz = verts[c + 2] - verts[a + 2];
+    const nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    for (const k of [a, b, c]) { acc[k] += nx; acc[k + 1] += ny; acc[k + 2] += nz; }
+  }
+  const outPos = new Float32Array(tris.length * 3);
+  const outNorm = new Float32Array(tris.length * 3);
+  for (let i = 0; i < tris.length; i++) {
+    const k = tris[i] * 3;
+    outPos[i * 3] = verts[k]; outPos[i * 3 + 1] = verts[k + 1]; outPos[i * 3 + 2] = verts[k + 2];
+    const len = Math.hypot(acc[k], acc[k + 1], acc[k + 2]) || 1;
+    outNorm[i * 3] = acc[k] / len; outNorm[i * 3 + 1] = acc[k + 1] / len; outNorm[i * 3 + 2] = acc[k + 2] / len;
+  }
+  return { positions: outPos, normals: outNorm, count: tris.length };
 }
 
 export function loadMesh(file: string): Promise<MeshData | null> {
@@ -98,7 +101,7 @@ export class Scene3D {
   private lastX = 0;
   private raf = 0;
 
-  constructor(private canvas: HTMLCanvasElement, private camZ = 2.6, private camY = -0.95) {
+  constructor(private canvas: HTMLCanvasElement, private camZ = 2.85, private camY = -0.96) {
     this.gl = canvas.getContext("webgl", { alpha: true, antialias: true });
     if (!this.gl) return;
     const gl = this.gl;

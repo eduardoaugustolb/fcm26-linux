@@ -54,8 +54,8 @@ body {
 .hud-stages { display: flex; gap: 4px; }
 .stage-tab {
   padding: 8px 16px; background: transparent; border: none; border-bottom: 2px solid transparent;
-  color: var(--muted); font-family: var(--font-display); font-size: 15px;
-  letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; transition: color 0.15s, border-color 0.15s;
+  color: var(--muted); font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer; transition: color 0.15s, border-color 0.15s;
 }
 .stage-tab:hover { color: var(--text); }
 .stage-tab.active { color: var(--text); border-bottom-color: var(--accent); }
@@ -73,12 +73,11 @@ body {
   overflow-y: auto;
 }
 .scene-title {
-  font-family: var(--font-display); font-size: 40px; line-height: 0.95;
-  letter-spacing: 0.04em; text-transform: uppercase; color: var(--text);
+  font-family: var(--font-display); font-size: 38px; line-height: 1;
+  letter-spacing: 0.01em; color: var(--text);
 }
 .scene-sub {
-  font-size: 13px; color: var(--muted); margin: 8px 0 18px;
-  border-left: 3px solid var(--accent); padding-left: 10px;
+  font-size: 14px; color: var(--muted); margin: 8px 0 20px;
 }
 
 /* Studio 3D Stage (Right Protagonist — No Card!) */
@@ -98,7 +97,7 @@ body {
 }
 .stage-hint {
   position: absolute; bottom: 20px; right: 28px;
-  font-family: var(--font-mono); font-size: 11px; color: var(--muted); letter-spacing: 0.1em;
+  font-size: 12px; color: var(--muted);
 }
 
 /* Angular Broadcast Controls */
@@ -112,12 +111,12 @@ body {
   background: var(--surface); border-left-color: var(--accent); transform: translateX(3px);
 }
 .selector-label {
-  font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted);
+  font-size: 13px; color: var(--muted);
 }
 .selector-ctrl { display: flex; align-items: center; gap: 10px; }
 .selector-val {
-  min-width: 82px; text-align: center; font-family: var(--font-display);
-  font-size: 16px; letter-spacing: 0.05em; color: var(--text);
+  min-width: 82px; text-align: center; font-weight: 600;
+  font-size: 14px; font-variant-numeric: tabular-nums; color: var(--text);
 }
 .arrow-btn {
   width: 28px; height: 28px; background: var(--elevated); border: 1px solid var(--divider);
@@ -134,9 +133,8 @@ body {
 /* Game Buttons & Inputs */
 .g-btn {
   padding: 10px 20px; background: var(--elevated); border: 1px solid var(--divider);
-  color: var(--text); font-family: var(--font-display); font-size: 15px;
-  letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
-  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  color: var(--text); font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  cursor: pointer; clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
   transition: background 0.15s, color 0.15s, transform 0.12s;
 }
 .g-btn:hover { background: #2D3139; transform: translateY(-1px); }
@@ -184,8 +182,8 @@ body {
 }
 .rail-btn {
   padding: 10px 18px; background: transparent; border: none; border-left: 3px solid transparent;
-  color: var(--muted); font-family: var(--font-display); font-size: 15px;
-  letter-spacing: 0.05em; text-transform: uppercase; text-align: left; cursor: pointer;
+  color: var(--muted); font-family: var(--font-body); font-size: 14px; font-weight: 600;
+  text-align: left; cursor: pointer;
 }
 .rail-btn:hover { color: var(--text); background: var(--surface); }
 .rail-btn.active { color: var(--text); background: var(--accent-dim); border-left-color: var(--accent); }
@@ -195,12 +193,11 @@ body {
 .panel { background: var(--surface); border-top: 2px solid var(--divider); padding: 16px 18px; }
 .panel-accent { border-top-color: var(--accent); }
 .panel h2, .panel h3 {
-  font-family: var(--font-display); font-size: 20px; letter-spacing: 0.05em;
-  text-transform: uppercase; margin-bottom: 12px;
+  font-family: var(--font-display); font-size: 20px; letter-spacing: 0.02em; margin-bottom: 12px;
 }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
 th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid var(--divider); }
-th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; color: var(--muted); }
+th { font-size: 12px; font-weight: 600; color: var(--muted); }
 .tag {
   display: inline-block; padding: 2px 8px; font-family: var(--font-mono); font-size: 11px;
   background: var(--elevated); border: 1px solid var(--divider); color: var(--accent);

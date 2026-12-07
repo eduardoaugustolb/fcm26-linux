@@ -29,6 +29,9 @@ PREFIXES = (
     "PRP_Goal_NonLeague",
     "_E_Head_0",
     "_F_Hair_0",
+    "_F_Hair_10",
+    "_F_Hair_11",
+    "_F_Hair_12",
     "Beard_",
     "Baseball_Hat",
     "Glass_h",
@@ -43,6 +46,14 @@ PREFIXES = (
     "Top_4_Clothes",
     "Top_5_Clothes",
     "Top_6_Clothes",
+    "Top_1_Skin",
+    "Top_2_Skin",
+    "Top_3_Skin",
+    "Top_4_Skin_",
+    "Top_5_Skin",
+    "Top_6_Skin",
+    "Skin_Kit_Arms",
+    "Skin_Kit_Hands",
 )
 
 
@@ -54,6 +65,34 @@ def want_mesh(name: str, export_all: bool) -> bool:
     if name.endswith("b") and (name.startswith("_E_Head_") or name.startswith("Beard_")):
         return False
     return any(name == p or name.startswith(p) for p in PREFIXES)
+
+
+def relax_arms(obj_text: str) -> str:
+    """Rotaciona suavemente os braços da bind-pose (T/A-pose) para pose relaxada."""
+    out = []
+    pivot_x, pivot_y, angle = 0.16, 1.46, 0.96  # ~55 graus para baixo
+    ca, sa = __import__("math").cos(angle), __import__("math").sin(angle)
+    for line in obj_text.splitlines():
+        if line.startswith("v "):
+            _, sx, sy, sz = line.split()
+            x, y, z = float(sx), float(sy), float(sz)
+            ax = abs(x)
+            if ax > pivot_x and y > 1.05:
+                t = min(1.0, (ax - pivot_x) / 0.10)
+                sign = 1.0 if x > 0 else -1.0
+                lx = ax - pivot_x
+                ly = y - pivot_y
+                rx = lx * ca + ly * sa
+                ry = -lx * sa + ly * ca
+                nx = sign * (pivot_x + rx)
+                ny = pivot_y + ry
+                x = x + (nx - x) * t
+                y = y + (ny - y) * t
+                z = z + 0.04 * t
+            out.append(f"v {x:.6f} {y:.6f} {z:.6f}")
+        else:
+            out.append(line)
+    return "\n".join(out)
 
 
 def main() -> int:
@@ -81,6 +120,8 @@ def main() -> int:
             continue
         if not obj_text or "v " not in obj_text:
             continue
+        if name.startswith("Top_"):
+            obj_text = relax_arms(obj_text)
         safe = "".join(c if c.isalnum() or c in "._-" else "_" for c in name) + ".obj"
         (args.out / safe).write_text(obj_text, encoding="utf-8")
         exported[name] = safe

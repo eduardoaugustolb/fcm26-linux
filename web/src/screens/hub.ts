@@ -31,7 +31,7 @@ export function renderHubTab(view: HTMLElement, state: GameState, onMatch: () =>
         <h3>Próximo Confronto</h3>
         ${c.seasonFinished
           ? `<p>Temporada encerrada!</p><button id="btn-new-season" class="g-btn g-btn-accent" style="margin-top:10px;">Iniciar Nova Temporada</button>`
-          : `<p style="font-family:var(--font-display);font-size:22px;">${c.nextOpponent.toUpperCase()}</p>
+          : `<p style="font-family:var(--font-display);font-size:22px;">${c.nextOpponent}</p>
              <div style="color:var(--muted);font-size:12px;">Rodada ${c.round}/${c.totalRounds} · ${c.nextDate}</div>
              <button id="btn-play-match" class="g-btn g-btn-green" style="margin-top:12px;width:100%;">Ir para Partida (Ao Vivo)</button>`}
       </div>

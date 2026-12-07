@@ -49,13 +49,14 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
     scene = null;
     const cv = root.querySelector("#avatar-3d") as HTMLCanvasElement | null;
     if (!cv) return;
-    scene = new Scene3D(cv, 2.35, -0.95);
+    scene = new Scene3D(cv, 2.85, -0.96);
     const sc = SKINS[skin];
     const hc = HAIRS[hairColor];
-    scene.addObj("_F_Body_Legs.obj", sc);
+    const topIdx = ((clothes - 1) % 6) + 1;
     scene.addObj("_F_Shoes.obj", [0.12, 0.12, 0.14]);
     scene.addObj(gender === 0 ? "_M_Trousers_Suit_.obj" : "_F_TracksuitTrousers.obj", [0.14, 0.16, 0.22]);
-    scene.addObj(`Top_${((clothes - 1) % 6) + 1}_Clothes.obj`, [0.18, 0.24, 0.38]);
+    scene.addObj(`Top_${topIdx}_Skin${topIdx === 4 ? "_" : ""}.obj`, sc);
+    scene.addObj(`Top_${topIdx}_Clothes.obj`, [0.18, 0.24, 0.38]);
     scene.addObj(`_E_Head_0${face % 8}.obj`, sc);
     scene.addObj(`_F_Hair_0${((hair - 1) % 8) + 1}_.obj`, hc);
     if (gender === 0 && beard > 0) scene.addObj(`Beard_${beard}.obj`, hc);
@@ -114,7 +115,7 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
   window.addEventListener("keydown", onKey);
 
   const draw = () => {
-    const stages = ["01 Aparência 3D", "02 Identidade", "03 País", "04 Liga & Clube"];
+    const stages = ["Aparência 3D", "Identidade", "País", "Liga e Clube"];
     let content = "";
 
     if (step === 1) {
@@ -130,19 +131,18 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
       content = `
         <div class="scene-grid anim-in">
           <div class="scene-panel">
-            <div class="hud-tag">ETAPA 01 // ESTÚDIO DE PERSONAGEM</div>
             <h1 class="scene-title">Criar Treinador</h1>
-            <p class="scene-sub">Defina a aparência do seu técnico em tempo real.</p>
+            <p class="scene-sub">Personalize o visual do seu técnico em tempo real.</p>
             <div class="selector-list">
               ${cyc(0, "gender", "Gênero", gender === 0 ? "Masculino" : "Feminino")}
               ${cyc(1, "face", "Rosto", `#${face + 1}`)}
               <div class="selector-row ${focusRow === 2 ? "focused" : ""}" data-row="2">
-                <span class="selector-label">Tom de Pele</span>
+                <span class="selector-label">Tom de pele</span>
                 <div class="swatch-row">${SKINS.map((c, i) => `<button class="swatch ${i === skin ? "selected" : ""}" data-skin="${i}" style="background:rgb(${c.map((x) => Math.round(x * 255)).join(",")})"></button>`).join("")}</div>
               </div>
               ${cyc(3, "hair", "Cabelo", `#${hair}`)}
               <div class="selector-row ${focusRow === 4 ? "focused" : ""}" data-row="4">
-                <span class="selector-label">Cor do Cabelo</span>
+                <span class="selector-label">Cor do cabelo</span>
                 <div class="swatch-row">${HAIRS.map((c, i) => `<button class="swatch ${i === hairColor ? "selected" : ""}" data-hcol="${i}" style="background:rgb(${c.map((x) => Math.round(x * 255)).join(",")})"></button>`).join("")}</div>
               </div>
               ${cyc(5, "beard", "Barba", beard === 0 ? "Sem" : `#${beard}`)}
@@ -152,20 +152,17 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
             </div>
           </div>
           <div class="stage-3d">
-            <canvas id="avatar-3d" width="520" height="680"></canvas>
+            <canvas id="avatar-3d" width="540" height="680"></canvas>
             <div class="stage-pedestal"></div>
-            <div class="stage-hint">ARRASTE PARA GIRAR · CÂMERA 360°</div>
+            <div class="stage-hint">Arraste para girar</div>
           </div>
         </div>`;
     } else if (step === 2) {
       content = `
         <div class="full-stage anim-in">
-          <div>
-            <div class="hud-tag">ETAPA 02 // PERFIL TÉCNICO</div>
-            <h1 class="scene-title">Identidade &amp; Filosofia</h1>
-          </div>
+          <h1 class="scene-title">Identidade e Filosofia</h1>
           <div class="split-2">
-            <div><label class="selector-label">Nome do Treinador</label><input id="mgr-name" class="g-input" value="${mgrName}" /></div>
+            <div><label class="selector-label">Nome do treinador</label><input id="mgr-name" class="g-input" value="${mgrName}" /></div>
             <div><label class="selector-label">Idade</label>
               <div class="selector-row" style="border-bottom:2px solid var(--divider);">
                 <span class="selector-val">${mgrAge} anos</span>
@@ -183,11 +180,11 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
             </div>
           </div>
           <div>
-            <div class="selector-label" style="margin-bottom:8px;">Estilo de Gestão</div>
+            <div class="selector-label" style="margin-bottom:8px;">Estilo de gestão</div>
             <div class="split-2">
               ${STYLES.map((s) => `
                 <button class="tile ${mgrStyle === s.id ? "selected" : ""}" data-style="${s.id}" style="flex-direction:column;align-items:flex-start;gap:4px;">
-                  <strong style="font-family:var(--font-display);font-size:18px;letter-spacing:0.05em;">${s.id.toUpperCase()}</strong>
+                  <strong style="font-size:16px;">${s.id}</strong>
                   <span style="font-size:12px;color:var(--muted);">${s.desc}</span>
                 </button>`).join("")}
             </div>
@@ -196,10 +193,7 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
     } else if (step === 3) {
       content = `
         <div class="full-stage anim-in">
-          <div>
-            <div class="hud-tag">ETAPA 03 // FEDERAÇÃO</div>
-            <h1 class="scene-title">Selecionar País</h1>
-          </div>
+          <h1 class="scene-title">Selecionar País</h1>
           <div class="flag-grid">
             ${countries.map((c) => `
               <button class="tile ${selectedNation?.nationId === c.nationId ? "selected" : ""}" data-country="${c.nationId}">
@@ -211,10 +205,7 @@ export async function renderNewGame(root: HTMLElement, onReady: (state: GameStat
     } else {
       content = `
         <div class="full-stage anim-in">
-          <div>
-            <div class="hud-tag">ETAPA 04 // ${selectedNation?.name.toUpperCase()}</div>
-            <h1 class="scene-title">Liga &amp; Clube</h1>
-          </div>
+          <h1 class="scene-title">Liga e Clube — ${selectedNation?.name}</h1>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             ${(selectedNation?.leagues ?? []).map((l) => `
               <button class="g-btn ${l.division === selectedDiv ? "g-btn-accent" : ""}" data-div="${l.division}">${l.name}</button>

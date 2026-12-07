@@ -33,14 +33,14 @@ function render() {
       <div class="hud-brand">
         <img src="${assetUrl("sprites/FCM26logo.png")}" alt="FCM26" />
         <div>
-          <div style="font-family:var(--font-display);font-size:20px;letter-spacing:0.04em;">${c.name.toUpperCase()}</div>
-          <div class="hud-tag">${c.leagueName} · ${c.countryName} · TEC. ${state.manager.name}</div>
+          <div style="font-family:var(--font-display);font-size:20px;">${c.name}</div>
+          <div style="font-size:12px;color:var(--muted);">${c.leagueName} · ${c.countryName} · Téc. ${state.manager.name}</div>
         </div>
       </div>
-      <div style="display:flex;align-items:center;gap:20px;font-family:var(--font-mono);font-size:12px;">
-        <span>CAIXA <strong style="color:var(--green)">${fmtMoney(c.cash)}</strong></span>
-        <span>RODADA <strong>${c.round}/${c.totalRounds}</strong></span>
-        <span>PRÓX <strong style="color:var(--accent)">${c.nextOpponent}</strong></span>
+      <div style="display:flex;align-items:center;gap:20px;font-size:13px;font-variant-numeric:tabular-nums;">
+        <span>Caixa <strong style="color:var(--green)">${fmtMoney(c.cash)}</strong></span>
+        <span>Rodada <strong>${c.round}/${c.totalRounds}</strong></span>
+        <span>Próximo <strong style="color:var(--accent)">${c.nextOpponent}</strong></span>
         <button id="btn-save" class="g-btn">Salvar</button>
       </div>
     </header>
