@@ -72,3 +72,8 @@ venv/
 /analysis/pairip-blobs/sections/*.bin
 /analysis/pairip-blobs/sections/*.out
 /analysis/pairip-blobs/sections/*-strings.txt
+
+# Local Unity rebuild tools, ripped project, and Linux Unity builds
+/.tools/
+/unity-project/
+/unity-build/
