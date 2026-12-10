@@ -85,7 +85,12 @@ class SceneRefCycleTest(unittest.TestCase):
             self.assertIn(f"m_LocalizeTarget: {{fileID: {new_id}}}", text)
             self.assertIn(f"--- !u!114 &{new_id}", text)
             self.assertIn("mTarget: {fileID: 1002}", text)
-            self.assertIn(f"- component: {{fileID: {new_id}}}", text)
+            self.assertIn(
+                f"  - component: {{fileID: {new_id}}}\n"
+                "  - component: {fileID: 1002}\n"
+                "  m_Name: Label\n",
+                text,
+            )
             self.assertIn("m_GameObject: {fileID: 1000}", text)
 
     def test_apply_removes_asset_and_is_idempotent(self) -> None:

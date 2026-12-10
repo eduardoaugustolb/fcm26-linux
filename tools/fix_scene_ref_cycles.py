@@ -112,7 +112,7 @@ def game_object_component_positions(text: str) -> dict[int, tuple[int, int]]:
         for entry in COMPONENT_RE.finditer(text, start, end):
             last = entry
         if last is not None:
-            positions[file_id] = (last.end(), len(last.group("indent")))
+            positions[file_id] = (last.start(), len(last.group("indent")))
     return positions
 
 
