@@ -1,6 +1,8 @@
-# FCM26 Linux
+# FCM26 Linux — Rebuild Nativo Unity 6 (`6000.0.63f1`)
 
-- Use Make para compilar C++ e Bun para ferramentas JavaScript. Use fixtures próprias nos testes e preserve saves e dados locais.
-- Leia [o protocolo de qualidade](docs/QUALITY.md) e a skill de [implementação](.agents/skills/fcm26-implement/SKILL.md). Para revisar, use a skill de [revisão](.agents/skills/fcm26-review/SKILL.md).
-- **Versionamento serial obrigatório.** Faça um commit por responsabilidade, na ordem de dependência, com até 400 linhas alteradas em 10 arquivos. Execute `make check-fast` no staged. Use a exceção `Quality-Exception: <motivo>` apenas com justificativa e revisão explícita. Preserve alterações de terceiros e confira o staged antes de cada commit.
-- Rode `make check` na revisão final. Vincule progresso ao resultado observado. Informe etapas que falharam ou ficaram sem execução. Leia o histórico antes de repetir uma tentativa.
+- Objetivo: reconstruir o FCM26 nativamente para Linux usando os assets/cenas reais extraídos em `unity-project/` no Unity `6000.0.63f1`, validando fórmulas de gameplay em `libil2cpp.so` via oráculo diferencial ARMv7 (sem *drift* de LLM). *(O port legado em C++/SDL2/Web está arquivado na branch `archive/cpp-port` e tag `v0-cpp-port-archive`.)*
+- Leia [`docs/QUALITY.md`](docs/QUALITY.md), [`.agents/skills/fcm26-implement/SKILL.md`](.agents/skills/fcm26-implement/SKILL.md), [`.agents/skills/fcm26-review/SKILL.md`](.agents/skills/fcm26-review/SKILL.md) e [`.agents/skills/fcm26-roadmap-issues/SKILL.md`](.agents/skills/fcm26-roadmap-issues/SKILL.md).
+- **Governança de Roadmap:** todo novo step técnico, sub-step ou bloqueio de recomp/rebuild detectado deve ser analisado, validado contra critérios rígidos de aceite e documentado como issue ordenada no GitHub via `gh` CLI seguindo `fcm26-roadmap-issues`.
+- **Nunca versione conteúdo original:** jamais adicione `*.xapk`, `*.apk`, `unity-project/`, `unity-build/`, `.tools/`, `extracted/`, `*.unity`, `*.prefab`, `*.asset` ou `fcm26-save.txt`. Preserve saves locais.
+- **Anti-drift obrigatório:** não invente fórmulas de simulação, mercado, finanças ou idade a partir de prosa; valide cada rotina reconstruída contra o binário `libil2cpp.so` via oráculo Unicorn ARMv7 e fixtures sintéticas.
+- **Versionamento serial obrigatório:** um commit por responsabilidade, na ordem de dependência, com até 400 linhas alteradas em 10 arquivos. Execute `make check-fast` no staged antes de commitar. Use `Quality-Exception: <motivo>` apenas com justificativa explícita. Rode `make check` na revisão final.

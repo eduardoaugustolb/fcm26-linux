@@ -1,8 +1,12 @@
 ---
 name: fcm26-review
-description: Revise de forma independente uma mudança no FCM26 Linux, com foco em regressões, custo de execução e evidência verificável.
+description: Revise de forma independente uma mudança no rebuild Unity 6 do FCM26 Linux, com foco em regressões, anti-drift IL2CPP e evidência verificável.
 ---
 
-Leia o diff contra a base e confirme que os testes realmente exercitam os caminhos afetados. Procure estados legados, falhas parciais, trabalho repetido por frame e recursos que precisam de encerramento. Em SDL, verifique rota, interação e apresentação nos idiomas afetados.
+Leia o diff contra a base e confirme que os testes e verificações realmente exercitam o caminho afetado sem depender de arquivos protegidos ou dados ausentes em CI.
 
-Reporte cada achado com arquivo, cenário, impacto e modo de reproduzir. Inspeção por modelo complementa os testes. Registre separadamente os cenários que dependem de julgamento visual ou hardware.
+- Verifique risco de **drift**: fórmulas alteradas sem referência a `libil2cpp.so`/oráculo ARMv7, testes tautológicos ou stubs que silenciosamente quebram fluxo de cena.
+- Verifique **segurança de repositório**: nenhum asset, cena, prefab ou binário do XAPK vazou para o staged.
+- Verifique **governança de roadmap**: novos steps ou bloqueios descobertos na revisão devem virar issues padronizadas via `fcm26-roadmap-issues`.
+
+Reporte cada achado com arquivo, cenário, impacto e comando para reproduzir.
