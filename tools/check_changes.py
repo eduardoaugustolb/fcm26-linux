@@ -8,6 +8,7 @@ import sys
 
 FORBIDDEN = (
     "*.apk", "*.xapk", "extracted/*", "assets/extracted/*", "assets/bin/*",
+    "unity-project/*", "unity-build/*", ".tools/*", "*.unity", "*.prefab", "*.asset",
     "analysis/ui/*", "*.bmp", "*.o", "*.so", "*.pyc", "fcm26", "fcm26-sdl",
     "fcm26-save.txt", "vault/*", "last_chat.md", "evidence-bundle*.json",
 )

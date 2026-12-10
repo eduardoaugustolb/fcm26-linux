@@ -10,9 +10,9 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 10
 
     steps:
       - name: Checkout
@@ -20,17 +20,12 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Install dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            pkg-config \
-            libsdl2-dev \
-            libsdl2-image-dev \
-            libfreetype6-dev
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
-      - name: Check staged rules and test the harness
+      - name: Check commit rules and run tests
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
@@ -42,19 +37,4 @@ jobs:
           elif [ -n "$PUSH_BEFORE" ] && git cat-file -e "$PUSH_BEFORE^{commit}"; then
             python3 tools/check_changes.py --range "$PUSH_BEFORE..HEAD"
           fi
-
-      - name: Build and exercise both binaries
-        run: make -j2 check
-
-      - name: Preserve verification evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: quality-evidence
-          path: |
-            .quality/**/report.json
-            .quality/**/*.log
-            .quality/**/pt-main.bmp
-            .quality/**/en-main.bmp
-            .quality/**/startup.bmp
-          include-hidden-files: true
+          make check
