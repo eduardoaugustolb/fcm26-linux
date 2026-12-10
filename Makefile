@@ -1,4 +1,5 @@
 UNITY_PROJECT ?= unity-project
+UNITY_LOG ?= unity-build/import.log
 AUDIT_JSON ?= .quality/unity-audit.json
 CHECK_ARGS ?=
 
@@ -19,7 +20,10 @@ fix-scene-cycles:
 verify-scene-cycles:
 	python3 tools/fix_scene_ref_cycles.py "$(UNITY_PROJECT)" --verify
 
+verify-import-log:
+	python3 tools/unity_log_check.py "$(UNITY_LOG)"
+
 clean:
 	rm -rf .quality
 
-.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles
+.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles verify-import-log
