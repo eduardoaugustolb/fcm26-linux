@@ -1,53 +1,23 @@
-# Arquitetura
+# Arquitetura — Rebuild Unity 6 + Oráculo IL2CPP
 
-O port separa a simulação do jogo, a leitura dos dados e a apresentação. O núcleo é C++20 sem dependência de runtime Unity.
-
-## Visão geral
+A reconstrução separa o **projeto Unity local (`unity-project/`, não versionado)** das **ferramentas de análise, auditoria, oráculo e governança (versionadas no Git)**.
 
 ```text
-Dados CSD locais ──> data/csd ──> estado do jogo ──> terminal
-                                        │
-                                        └──> camada SDL2
+XAPK local ──> AssetRipper ──> unity-project/ (cenas, prefabs, scripts C# locais)
+                                      ▲
+                                      │ valida fórmulas 1:1
+libil2cpp.so + global-metadata.dat ──> Oráculo ARMv7 (Unicorn) + tools/il2cpp_*.py
 ```
 
-- `src/data.*` e `src/csd.*` carregam clubes, jogadores, commissions e tabelas binárias.
-- `src/game.*` mantém o estado da temporada e coordena as operações do domínio.
-- `src/season.*`, `src/match.*`, `src/training.*`, `src/market.*` e módulos afins implementam regras da simulação.
-- `src/competition.*`, `src/cups.*` e `src/transferwindow.*` tratam calendários, competições e janelas.
-- `src/ui/*` contém as telas da interface SDL2.
-- `src/main.cpp` e `src/sdl_main.cpp` são os pontos de entrada terminal e gráfico.
+## Camadas do repositório
 
-## Estado do jogo
+- `tools/unity_audit.py`: audita `ProjectVersion.txt`, `EditorBuildSettings.asset`, `.cs.meta` GUIDs, cenas `.unity` (referências `m_Script` válidas vs ausentes), shaders e plugins.
+- `tools/il2cpp_metadata.py`, `tools/il2cpp_codemap.py`, `tools/il2cpp_disasm.py`: inspeção de `global-metadata.dat` v31 e mapeamento/desassembly ARMv7 de `libil2cpp.so`.
+- `tools/parse_csd.py`, `tools/csd_dump.py`, `tools/decode_*.py`: leitura e verificação dos bancos binários locais (`ClubsBinary.csd`, `PlayerBinary.csd`, `StaffBinary.csd`).
+- `analysis/il2cpp/`: inventário de RVAs verificados, lacunas e referências de comportamento.
+- `docs/` e `.agents/skills/`: protocolo de qualidade, plano de reconstrução (`UNITY_REBUILD_PLAN.md`) e governança de roadmap via GitHub Issues (`fcm26-roadmap-issues`).
 
-O estado é atualizado por operações de domínio, não diretamente pelas telas. Assim, a interface terminal e a SDL2 podem compartilhar as mesmas regras.
+## Limites intencionais
 
-A persistência ainda está em evolução. Arquivos de save existentes pertencem ao jogo original e não fazem parte da licença deste projeto.
-
-## Dados
-
-Os loaders procure arquivos CSD nos diretórios locais esperados. O código não depende de um caminho absoluto e registra mensagens de erro claras quando o dataset não está presente.
-
-Formato e detalhes de placement estão documentados em [`DATASETS.md`](DATASETS.md).
-
-## Interface
-
-A camada SDL2 é organizada por telas. Cada módulo expõe funções de criação, atualização, entrada e desenho. A navegação e o estado compartilhado ficam fora das telas para reduzir dependências entre elas.
-
-## Ferramentas
-
-`tools/` contém utilitários Python para:
-
-- inventariar e extrair bundles UnityFS;
-- decodificar campos e registros de jogadores;
-- mapear sprites, strings e recursos de interface;
-- produzir os índices de análise usados durante o desenvolvimento.
-
-Os scripts esperam arquivos locais e não devem ser usados para distribuir conteúdo original.
-
-## Limites atuais
-
-- Não há servidor, contas, nuvem ou sincronização.
-- Não há integração com Google Play, PlayFab ou compras.
-- Não há suporte a save oficial.
-- A interface gráfica ainda é experimental.
-- O dataset original é uma dependência local opcional.
+- Nuvem, PlayFab, Google Play Games, IAP e verificações Android/PairIP não são portados e são substituídos por implementações locais/offline ou stubs compiláveis no Linux.
+- Nenhum conteúdo protegido ou gerado a partir do `.xapk` é versionado no Git.
