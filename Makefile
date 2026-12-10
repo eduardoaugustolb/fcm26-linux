@@ -13,7 +13,13 @@ check:
 audit:
 	python3 tools/unity_audit.py "$(UNITY_PROJECT)" --json-out "$(AUDIT_JSON)"
 
+fix-scene-cycles:
+	python3 tools/fix_scene_ref_cycles.py "$(UNITY_PROJECT)" --apply
+
+verify-scene-cycles:
+	python3 tools/fix_scene_ref_cycles.py "$(UNITY_PROJECT)" --verify
+
 clean:
 	rm -rf .quality
 
-.PHONY: check-fast check audit clean
+.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles

@@ -12,6 +12,7 @@ libil2cpp.so + global-metadata.dat ──> Oráculo ARMv7 (Unicorn) + tools/il2c
 ## Camadas do repositório
 
 - `tools/unity_audit.py`: audita `ProjectVersion.txt`, `EditorBuildSettings.asset`, `.cs.meta` GUIDs, cenas `.unity` (referências `m_Script` válidas vs ausentes), shaders e plugins.
+- `tools/fix_scene_ref_cycles.py`: repara o ciclo de importação do AssetRipper reintegrando componentes extraídos (`LocalizeTarget`) que apontam para objetos de cena de volta para a cena que os possuía.
 - `tools/il2cpp_metadata.py`, `tools/il2cpp_codemap.py`, `tools/il2cpp_disasm.py`: inspeção de `global-metadata.dat` v31 e mapeamento/desassembly ARMv7 de `libil2cpp.so`.
 - `tools/parse_csd.py`, `tools/csd_dump.py`, `tools/decode_*.py`: leitura e verificação dos bancos binários locais (`ClubsBinary.csd`, `PlayerBinary.csd`, `StaffBinary.csd`).
 - `analysis/il2cpp/`: inventário de RVAs verificados, lacunas e referências de comportamento.
