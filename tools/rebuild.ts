@@ -1,0 +1,146 @@
+import { access, copyFile, mkdir, mkdtemp, realpath, stat } from "node:fs/promises";
+import { constants } from "node:fs";
+import { dirname, extname, isAbsolute, join, resolve } from "node:path";
+
+const root = resolve(import.meta.dir, "..");
+const version = "6000.0.63f1";
+const usage = "Uso: bun tools/rebuild.ts [--export-only] <jogo.xapk|jogo.apk>";
+
+async function exportProject(input: string, run: string) {
+  const ripper = resolve(process.env.ASSETRIPPER ?? join(root, ".tools/assetripper/AssetRipper.GUI.Free"));
+  const log = join(run, "assetripper.log");
+  await access(ripper, constants.X_OK);
+
+  const server = Bun.spawn(
+    [ripper, "--headless", "--port", "0", "--log-path", log],
+    { cwd: run, stdout: "pipe", stderr: "inherit" },
+  );
+  const ready = Promise.withResolvers<string>();
+  let output = "";
+  const drain = (async () => {
+    for await (const chunk of server.stdout.pipeThrough(new TextDecoderStream())) {
+      output = (output + chunk).slice(-4096);
+      const url = output.match(/Now listening on: (http:\/\/127\.0\.0\.1:\d+)/)?.[1];
+      if (url) ready.resolve(url);
+    }
+    ready.reject(new Error(`AssetRipper encerrou antes de responder. Log: ${log}`));
+  })();
+  const startupTimeout = setTimeout(
+    () => ready.reject(new Error(`AssetRipper não iniciou. Log: ${log}`)), 30_000,
+  );
+
+  try {
+    const url = await ready.promise;
+    const post = async (route: string, path: string) => {
+      const response = await fetch(url + route, {
+        method: "POST",
+        body: new URLSearchParams({ Path: path }),
+        redirect: "manual",
+      });
+      if (!response.ok && response.status !== 302 && response.status !== 303) {
+        throw new Error(`AssetRipper ${route}: HTTP ${response.status}. Log: ${log}`);
+      }
+      await response.body?.cancel();
+    };
+    await post("/LoadFile", input);
+    const destination = join(run, "export");
+    await post("/Export/UnityProject", destination);
+    const project = join(destination, "ExportedProject");
+    const projectVersion = Bun.file(join(project, "ProjectSettings/ProjectVersion.txt"));
+    if (!(await projectVersion.exists()) ||
+        !(await projectVersion.text()).split(/\r?\n/).includes(`m_EditorVersion: ${version}`)) {
+      throw new Error(`Exportação incompleta ou versão diferente de ${version}. Log: ${log}`);
+    }
+    return project;
+  } finally {
+    clearTimeout(startupTimeout);
+    server.kill();
+    await Promise.all([server.exited, drain]);
+  }
+}
+
+async function main(args: string[]) {
+  if (args.length === 1 && args[0] === "--help") {
+    console.log(usage);
+    return;
+  }
+
+  const exportOnly = args[0] === "--export-only";
+  const packages = exportOnly ? args.slice(1) : args;
+  if (packages.length !== 1 || ![".apk", ".xapk"].includes(extname(packages[0]).toLowerCase())) {
+    throw new Error(usage);
+  }
+  const input = await realpath(packages[0]);
+  if (!(await stat(input)).isFile()) throw new Error(`Pacote inválido: ${input}`);
+
+  const unityPath = process.env.UNITY ?? join(process.env.HOME ?? "", "Unity/Hub/Editor", version, "Editor/Unity");
+  const unity = isAbsolute(unityPath) ? unityPath : Bun.which(unityPath);
+  if (!exportOnly) {
+    if (!unity) throw new Error("Defina UNITY com o caminho do Editor.");
+    await access(unity, constants.X_OK);
+    const check = Bun.spawnSync([unity, "-version"]);
+    if (check.exitCode !== 0 || check.stdout.toString().trim() !== version) {
+      throw new Error(`O build requer Unity ${version}.`);
+    }
+  }
+
+  const outputRoot = join(root, "unity-build");
+  await mkdir(outputRoot, { recursive: true });
+  const run = await mkdtemp(join(outputRoot, "rebuild-"));
+  console.log(`Execução local: ${run}`);
+  const project = await exportProject(input, run);
+  if (exportOnly) {
+    console.log(`Projeto exportado: ${project}`);
+    return;
+  }
+
+  // AssetRipper emits this internal DOTS attribute on a generated registration class.
+  const scripts = join(project, "Assets/Scripts/Assembly-CSharp");
+  for await (const name of new Bun.Glob("__JobReflectionRegistrationOutput__*.cs").scan({ cwd: scripts })) {
+    const path = join(scripts, name);
+    const original = await Bun.file(path).text();
+    const patched = original.replace(/^\[Unity\.Jobs\.DOTSCompilerGenerated\][ \t]*\r?\n/m, "");
+    if (original !== patched) await Bun.write(path, patched);
+  }
+
+  const helper = join(project, "Assets/Editor/Fcm26LocalBuild.cs");
+  await mkdir(dirname(helper), { recursive: true });
+  await copyFile(join(import.meta.dir, "Fcm26LocalBuild.cs"), helper, constants.COPYFILE_EXCL);
+  const player = join(run, "linux", "FCM26.x86_64");
+  const log = join(run, "unity.log");
+  let importCycle = false;
+  const builder = Bun.spawn(
+    [unity!, "-batchmode", "-nographics", "-quit", "-buildTarget", "Linux64",
+      "-projectPath", project, "-executeMethod", "Fcm26LocalBuild.Build", "-logFile", log],
+    { env: { ...process.env, FCM26_LINUX_PLAYER: player }, stdout: "inherit", stderr: "inherit" },
+  );
+  const monitor = setInterval(async () => {
+    const contents = await Bun.file(log).text().catch(() => "");
+    const repetitions = contents.match(/Do not use ReadObjectThreaded on scene objects!/g)?.length ?? 0;
+    if (repetitions >= 3) {
+      importCycle = true;
+      builder.kill(15);
+    }
+  }, 2_000);
+  const timeout = setTimeout(() => builder.kill(9), 60 * 60 * 1000);
+  try {
+    const code = await builder.exited;
+    if (importCycle) {
+      throw new Error(`Unity encontrou um ciclo de importação de referências entre cenas. Log: ${log}`);
+    }
+    if (code !== 0 || !(await Bun.file(player).exists())) {
+      throw new Error(`Build Linux falhou (Unity: ${code}). Log: ${log}`);
+    }
+  } finally {
+    clearTimeout(timeout);
+    clearInterval(monitor);
+  }
+  console.log(`Player Linux: ${player}`);
+}
+
+try {
+  await main(Bun.argv.slice(2));
+} catch (error) {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+}

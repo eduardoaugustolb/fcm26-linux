@@ -17,12 +17,25 @@ Reconstrução nativa para Linux de **Football Club Manager 26** em **Unity `600
 ## Requisitos e ferramentas no repositório
 
 - Python 3.10+ (stdlib para auditoria/testes; `unicorn` + `capstone` para o oráculo IL2CPP)
+- Bun para executar o pipeline de recomp e os testes sintéticos
+- AssetRipper GUI Free em `.tools/assetripper/AssetRipper.GUI.Free`
 - Unity Hub + Unity Editor `6000.0.63f1` com **Linux Build Support (IL2CPP/Mono)** (instalado localmente pelo usuário)
 - `gh` CLI autenticado para rastreamento ordenado do roadmap
 
 ## Comandos principais
 
 ```bash
+bun tools/rebuild.ts /caminho/jogo.xapk
+bun tools/rebuild.ts /caminho/jogo.apk
+bun tools/rebuild.ts --export-only /caminho/jogo.xapk
+```
+
+Use um XAPK ou APK completo com os dados Unity. Cada execução cria um diretório ignorado em `unity-build/rebuild-*/`. O projeto exportado fica em `export/ExportedProject/` e o player, quando o build termina, em `linux/FCM26.x86_64`. Os logs `assetripper.log` e `unity.log` ficam no diretório da execução. Defina `ASSETRIPPER` ou `UNITY` para usar outros caminhos de instalação.
+
+O pipeline aplica a correção DOTS antes do build. O pacote atual ainda depende da correção do ciclo de importação da cena. Use `--export-only` para verificar a extração. [Bloqueio de importação](https://github.com/eduardoaugustolb/fcm26-linux/issues/12)
+
+```bash
+bun test tools/rebuild.test.ts
 make check-fast   # valida regras de staged/commit e roda os testes Python
 make check        # suíte completa de testes unitários com Fixtures sintéticas
 make audit        # audita cenas, scripts, shaders e plugins em unity-project/
