@@ -7,6 +7,8 @@ As issues do GitHub registram as dependências, os critérios de aceite e as evi
 | M0.1 Exportação e auditoria | [#1](https://github.com/eduardoaugustolb/fcm26-linux/issues/1) |
 | M1.1 Importação no Unity Editor Linux | [#2](https://github.com/eduardoaugustolb/fcm26-linux/issues/2) |
 | M1.1a Referências de script no startup | [#10](https://github.com/eduardoaugustolb/fcm26-linux/issues/10) |
+| M1.1b Anotação DOTS na compilação | [#11](https://github.com/eduardoaugustolb/fcm26-linux/issues/11) |
+| M1.1c Ciclo de importação entre localização e cena | [#12](https://github.com/eduardoaugustolb/fcm26-linux/issues/12) |
 | M1.2 Player Linux offline | [#3](https://github.com/eduardoaugustolb/fcm26-linux/issues/3) |
 | M2.1 Loaders CSD | [#4](https://github.com/eduardoaugustolb/fcm26-linux/issues/4) |
 | M2.2 Carreira, hub e save offline | [#5](https://github.com/eduardoaugustolb/fcm26-linux/issues/5) |
@@ -29,3 +31,9 @@ make check
 ```
 
 O Unity Editor Linux é necessário para verificar a importação, a compilação e o boot. O auditor estático só inspeciona os arquivos exportados.
+
+## Primeira importação no Editor Linux
+
+O Unity Editor 6000.0.63f1, com Linux Build Support instalado, chegou à compilação no modo batch. A primeira execução falhou com CS0122 para `DOTSCompilerGeneratedAttribute`. No projeto local, removemos a linha `[Unity.Jobs.DOTSCompilerGenerated]` de `__JobReflectionRegistrationOutput__1221673671587648887.cs` em `Assets/Scripts/Assembly-CSharp/`. A execução seguinte gerou `Library/ScriptAssemblies/Assembly-CSharp.dll` sem erros C#.
+
+A importação ficou presa em `MonoBehaviour_2727.asset`. O asset de localização aponta para um objeto na cena `FTM - Game Hub`, que também referencia o asset. A execução foi encerrada após milhares de repetições de `Do not use ReadObjectThreaded on scene objects!`. Os logs locais são `.quality/editor.log` e `.quality/editor-dots.log`.
