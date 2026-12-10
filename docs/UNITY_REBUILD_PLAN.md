@@ -6,6 +6,7 @@ As issues do GitHub registram as dependências, os critérios de aceite e as evi
 | --- | --- |
 | M0.1 Exportação e auditoria | [#1](https://github.com/eduardoaugustolb/fcm26-linux/issues/1) |
 | M1.1 Importação no Unity Editor Linux | [#2](https://github.com/eduardoaugustolb/fcm26-linux/issues/2) |
+| M1.1a Referências de script no startup | [#10](https://github.com/eduardoaugustolb/fcm26-linux/issues/10) |
 | M1.2 Player Linux offline | [#3](https://github.com/eduardoaugustolb/fcm26-linux/issues/3) |
 | M2.1 Loaders CSD | [#4](https://github.com/eduardoaugustolb/fcm26-linux/issues/4) |
 | M2.2 Carreira, hub e save offline | [#5](https://github.com/eduardoaugustolb/fcm26-linux/issues/5) |
@@ -14,17 +15,16 @@ As issues do GitHub registram as dependências, os critérios de aceite e as evi
 | M4.1 Match Day | [#8](https://github.com/eduardoaugustolb/fcm26-linux/issues/8) |
 | M5.1 Smoke e build Linux | [#9](https://github.com/eduardoaugustolb/fcm26-linux/issues/9) |
 
-## Auditoria inicial
+## Auditoria da exportação
 
-O AssetRipper identificou Unity 6000.0.63f1 na entrada, mas o log da primeira tentativa parou durante a exportação dos scripts. O projeto parcial em `unity-project/ExportedProject/` não continha `ProjectSettings/ProjectVersion.txt`.
+O log da primeira tentativa parou durante a exportação dos scripts. O projeto parcial foi preservado em `unity-project/ExportedProject.partial/`. A nova tentativa completou os 8.785 itens e gravou `ProjectSettings/ProjectVersion.txt` com Unity 6000.0.63f1. O projeto completo está em `unity-project/ExportedProject/`.
 
-`make audit` encontrou 66 cenas, 19 shaders e zero scripts C# indexados. Das 95.815 referências a MonoBehaviour, 95.811 foram classificadas como externas e quatro como ausentes. As referências externas precisam ser verificadas após concluir a exportação. `make check` passou com quatro testes sintéticos.
+`make audit` encontrou 67 cenas, 23 shaders e 745 GUIDs de scripts C# indexados. Das 96.745 referências a MonoBehaviour, 30.623 correspondem a scripts e 66.116 a metadados de DLL. Restam quatro referências nulas e duas referências com o mesmo GUID sem correspondência local, nas cenas `FCM - StartUp` e `FTM - StartUp`. A validação no Editor deve verificar os componentes carregados e os tipos referenciados nas DLLs. `make check` passou com quatro testes sintéticos.
 
-Para comparar uma nova exportação com a inicial:
+Para verificar a extração atual:
 
 ```bash
 make audit
-make audit UNITY_PROJECT=unity-project/retry AUDIT_JSON=.quality/unity-audit-retry.json
 make check
 ```
 
