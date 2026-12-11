@@ -37,3 +37,9 @@ O Unity Editor Linux é necessário para verificar a importação, a compilaçã
 O Unity Editor 6000.0.63f1, com Linux Build Support instalado, chegou à compilação no modo batch. A primeira execução falhou com CS0122 para `DOTSCompilerGeneratedAttribute`. No projeto local, removemos a linha `[Unity.Jobs.DOTSCompilerGenerated]` de `__JobReflectionRegistrationOutput__1221673671587648887.cs` em `Assets/Scripts/Assembly-CSharp/`. A execução seguinte gerou `Library/ScriptAssemblies/Assembly-CSharp.dll` sem erros C#.
 
 A importação ficou presa em `MonoBehaviour_2727.asset`. O asset de localização aponta para um objeto na cena `FTM - Game Hub`, que também referencia o asset. A execução foi encerrada após milhares de repetições de `Do not use ReadObjectThreaded on scene objects!`. Os logs locais são `.quality/editor.log` e `.quality/editor-dots.log`.
+
+## Reparo do ciclo de importação (M1.1c)
+
+`make fix-scene-cycles` reinseriu cada MonoBehaviour extraído que apontava para a cena de volta no bloco YAML da cena dona do alvo, reconfigurou as referências (`mLocalizeTarget`/`mTarget`) para os novos fileIDs locais e removeu os assets órfãos. O `make verify-scene-cycles` confirma zero ciclos restantes.
+
+Com cache `Library/` novo, a importação em batchmode terminou com `Exiting batchmode successfully now!` e o verificador `make verify-import-log` passou: zero ocorrências de `Do not use ReadObjectThreaded`, zero erros de compilação e zero exceções (`.quality/editor-12-clean.log`). Na cena `FTM - Game Hub`, os 1.673 alvos de `mTarget` e os 1.674 alvos não nulos de `mLocalizeTarget` resolvem para componentes na própria cena; o asset `MonoBehaviour_2727.asset` não existe mais.
