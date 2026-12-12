@@ -59,6 +59,32 @@ async function exportProject(input: string, run: string) {
   }
 }
 
+// AssetRipper may export assets pointing into scenes, which Unity rejects with
+// repeated ReadObjectThreaded errors. Re-inline those components before import.
+async function repairSceneCycles(project: string, run: string) {
+  const python = Bun.which("python3");
+  if (!python) throw new Error("python3 é necessário para o reparo de ciclos de cena.");
+  const script = join(import.meta.dir, "fix_scene_ref_cycles.py");
+  const report = join(run, "scene-cycles.json");
+
+  const apply = Bun.spawnSync([python, script, project, "--apply", "--json-out", report],
+    { stdout: "inherit", stderr: "inherit" });
+  if (apply.exitCode !== 0) {
+    throw new Error(`Reparo de ciclos de cena falhou (exit ${apply.exitCode}). Relatório: ${report}`);
+  }
+  const verifyRun = Bun.spawnSync([python, script, project, "--verify"],
+    { stdout: "inherit", stderr: "inherit" });
+  if (verifyRun.exitCode !== 0) {
+    throw new Error(`Ciclos de referência de cena restantes após o reparo. Relatório: ${report}`);
+  }
+  const parsed = JSON.parse(await Bun.file(report).text()) as
+    { cycles_found: number; assets_inlined: number };
+  console.log(
+    `Ciclos de cena: ${parsed.cycles_found} encontrados, ${parsed.assets_inlined} inlineados, 0 restantes.`,
+  );
+  console.log(`Relatório de ciclos: ${report}`);
+}
+
 async function main(args: string[]) {
   if (args.length === 1 && args[0] === "--help") {
     console.log(usage);
@@ -89,6 +115,7 @@ async function main(args: string[]) {
   const run = await mkdtemp(join(outputRoot, "rebuild-"));
   console.log(`Execução local: ${run}`);
   const project = await exportProject(input, run);
+  await repairSceneCycles(project, run);
   if (exportOnly) {
     console.log(`Projeto exportado: ${project}`);
     return;

@@ -8,9 +8,52 @@ afterAll(() => rm(root, { recursive: true }));
 
 const tools = join(root, "tools");
 await mkdir(tools);
-for (const file of ["rebuild.ts", "Fcm26LocalBuild.cs"]) {
+for (const file of ["rebuild.ts", "Fcm26LocalBuild.cs", "fix_scene_ref_cycles.py"]) {
   await cp(join(import.meta.dir, file), join(tools, file));
 }
+
+// Synthetic scene-reference cycle (mirrors tools/test_fix_scene_ref_cycles.py):
+// an extracted asset points into the scene object 1002 owned by GameObject 1000.
+const SCENE_GUID = "11111111111111111111111111111111";
+const ASSET_GUID = "22222222222222222222222222222222";
+const SCENE_YAML = `%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1000
+GameObject:
+  m_ObjectHideFlags: 0
+  m_Component:
+  - component: {fileID: 1001}
+  - component: {fileID: 1002}
+  m_Name: Label
+--- !u!114 &1001
+MonoBehaviour:
+  m_GameObject: {fileID: 1000}
+  m_Script: {fileID: 11500000, guid: 44444444444444444444444444444444, type: 3}
+  m_LocalizeTarget: {fileID: 11400000, guid: ${ASSET_GUID}, type: 2}
+--- !u!114 &1002
+MonoBehaviour:
+  m_GameObject: {fileID: 1000}
+  m_Script: {fileID: 11500000, guid: 44444444444444444444444444444444, type: 3}
+`;
+const ASSET_YAML = `%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 33333333333333333333333333333333, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  mTarget: {fileID: 1002, guid: ${SCENE_GUID}, type: 2}
+`;
+await Bun.write(join(root, "cycle-fixture.json"), JSON.stringify({
+  sceneYaml: SCENE_YAML, assetYaml: ASSET_YAML, sceneGuid: SCENE_GUID, assetGuid: ASSET_GUID,
+}));
 
 const ripper = join(root, "fake-ripper");
 await Bun.write(ripper, `#!/usr/bin/env bun
@@ -30,6 +73,11 @@ const server = Bun.serve({
         await mkdir(path + "/ExportedProject/ProjectSettings", { recursive: true });
         await Bun.write(path + "/ExportedProject/ProjectSettings/ProjectVersion.txt", "m_EditorVersion: 6000.0.63f1\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/__JobReflectionRegistrationOutput__1.cs", "[Unity.Jobs.DOTSCompilerGenerated]\\nclass Registration {}\\n");
+        const fx = await Bun.file(import.meta.dir + "/cycle-fixture.json").json();
+        await Bun.write(path + "/ExportedProject/Assets/Scenes/Main.unity", fx.sceneYaml);
+        await Bun.write(path + "/ExportedProject/Assets/Scenes/Main.unity.meta", "guid: " + fx.sceneGuid + "\\n");
+        await Bun.write(path + "/ExportedProject/Assets/MonoBehaviour/MonoBehaviour_1.asset", fx.assetYaml);
+        await Bun.write(path + "/ExportedProject/Assets/MonoBehaviour/MonoBehaviour_1.asset.meta", "guid: " + fx.assetGuid + "\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -46,6 +94,8 @@ if (Bun.argv.includes("-version")) {
   const project = Bun.argv[Bun.argv.indexOf("-projectPath") + 1];
   const script = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/__JobReflectionRegistrationOutput__1.cs").text();
   if (script.includes("DOTSCompilerGenerated") || !(await Bun.file(project + "/Assets/Editor/Fcm26LocalBuild.cs").exists())) process.exit(7);
+  const scene = await Bun.file(project + "/Assets/Scenes/Main.unity").text();
+  if (await Bun.file(project + "/Assets/MonoBehaviour/MonoBehaviour_1.asset").exists() || scene.includes("22222222222222222222222222222222")) process.exit(7);
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
 }
@@ -77,6 +127,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
 
   const built = await run([apk]);
   expect(built.code).toBe(0);
+  expect(built.stdout).toContain("Ciclos de cena: 1 encontrados, 1 inlineados, 0 restantes.");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
