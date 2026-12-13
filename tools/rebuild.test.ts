@@ -257,6 +257,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: Staff.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: StaffCareerStats.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: FinanceController.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: FinancialSnapshotPanel.RefreshPanel");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
