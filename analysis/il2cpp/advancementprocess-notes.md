@@ -155,3 +155,43 @@ preservar esse invariante (data +1 por ADVANCE) — gate de regressao.
   lista `[singleton,#0x1c]`, compara indice r6 com `[lista,#0xc]`
   (count) -> loop de clubes irmao do estado 9, saida em `0xf773ec`
   (nao despejado) provavelmente para o yield do estado 8.
+
+## Decodes incrementais (terceira leva)
+
+- **Estado 5 (fechado)**: apos a mensagem de estagio (call `0x1e8cff4`),
+  `0xf766b4`: `_haltAdvancement=true` (`strb [sb,#0x24]`), `current=null`,
+  yield -> estado 6. Ou seja, `_haltAdvancement` e ligado no meio do
+  processamento e so e religado na saida (exit zera +0x24) ou via loop
+  de reentrada em `0xf76f80` quando falso.
+- **Reentrada/loop diario**: `0xf76f80` (de 12-else/13-null):
+  `_haltAdvancement==0` -> cai no corpo do estado 1 (`0xf76f98`);
+  `!=0` -> exit. `0xf76f28` (12-else): se `tomorrow.Day==1 &&
+  tomorrow.Month==7` -> `0xf76244` (ramo do estado 12 que chama
+  `ShowStaffEditorPanel`), senao -> `0xf76f80`.
+- **Estado 8 (entrada `0xf767f8`)**: se `date.Month==5 && date.Day==25 &&
+  _myClub!=null && singleton[+0x14].field+0xf0 >= 2 &&
+  !DateManager.IsFinalSeasonOfCareerMode()` (bl `0xf25084`) ->
+  bloco `0xf76900` (nao despejado); senao -> `0xf769c0` (nao despejado).
+  Multiplos ramos internos convergem para `0xf77628` (loop mensal),
+  `0xf78c00` (yield -> estado 7) ou `0xf799e0` (bloco AdvanceDate).
+- **Loop mensal (`0xf77628`)**: gate `monthlyProcessingDay` (+0x20);
+  se falso -> `0xf79070`; se verdadeiro: lista do singleton campo
+  +0x28, indice r7, `List.get_Item` -> `Player.ApplyGrowth()`
+  (bl `0x1077808`), `r7++`, loop `0xf77660`. Fim do loop (`0xf77730`):
+  call `0xf0e6e8` (label deslocada `StaffAndPlayerRecycling`), objeto
+  campo +0x17c, check `Object` via `0x1e7b9e4` — continuacao nao despejada.
+  Entrada compartilhada `0xf78c08` (de rumours `0xf78c14`:
+  call `0xf73d7c` rotulado `CheckForStaffAndPlayerRumours`) zera
+  `[sp,#0x38]` (indice) e cai em `0xf7763c`.
+- **Ramo semanal (`0xf79070`)**: se `DayOfWeek(date)==4` (quinta) e
+  (Month==5 -> `0xf79100` | Month!=5 -> continua em `0xf790ec`);
+  demais casos -> `0xf79290` (nao despejado). Provavel janela de
+  rumours/transferencias semanais.
+- **Predecessor do bloco AdvanceDate**: bloco `0xf78bc0` chama
+  `0xf50e68` (label deslocada `GenerateWinnersCups`), le `[res,#0xc]`;
+  se `< 1` -> `0xf799e0` (DismissProcessingMessage,
+  `_newSeasonProcessing=true`, yield `StartCoroutine(AdvanceDate())`
+  -> estado 4); senao `_haltAdvancement=true` -> yield null -> estado 7.
+  Ramos para `0xf77628` tambem vem de `0xf79930/0xf799d8/0xf79aa4`
+  (bloco de noticias/budgets em `0xf79968..0xf799cc`:
+  `ScriptLocalization.get_Budgets` + `PanelManager.GetNewsPapers`).
