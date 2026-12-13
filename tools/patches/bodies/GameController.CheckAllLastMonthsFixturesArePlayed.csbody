@@ -1,0 +1,72 @@
+	public IEnumerator CheckAllLastMonthsFixturesArePlayed(DateTime today)
+	{
+		// Transcribed from <CheckAllLastMonthsFixturesArePlayed>d__60::MoveNext
+		// at 0xf7c7fc (see analysis/il2cpp/advancementprocess-notes.md).
+		// Filters the static fixture list (FixtureManager.AllFixtures,
+		// statics field 0) via a cached delegate (FindAll at
+		// 0x240af1c), then quick-sims each remaining fixture with
+		// (forceLoss=false, forceDebugSkip=true,
+		// simmingMissedFixture=true) by argument shape at 0xf7cb44,
+		// yielding null every 20 simmed matches.
+		// DEVIATIONS: (1) the FindAll predicate body is not
+		// isolated; it is reproduced as unplayed fixtures older
+		// than one month before today (the real code filters on
+		// the cached delegate created at 0xf7c998); (2) the
+		// MatchEngine teardown calls 0xec656c/0xec657c on exit
+		// are skipped (identities unresolved, same as d__59);
+		// (3) a no-progress guard breaks the loop when
+		// QuickSimFixture does not mark fixtures played (its
+		// body is still a stub).
+		List<Fixture> unplayedFixtures = null;
+		bool done = false;
+		int matchesSimmed = 0;
+		MatchEngine matchEngine = null;
+		int idx = 0;
+		System.DateTime cutoff = today.AddMonths(-1);
+		while (!done)
+		{
+			unplayedFixtures = FixtureManager.GetAllFixturesBetweenDates(System.DateTime.MinValue, today.AddDays(-1));
+			if (unplayedFixtures != null)
+				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f.GetMatchDate() < cutoff; });
+			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
+			{
+				done = true;
+				break;
+			}
+			if (matchEngine == null)
+			{
+				matchEngine = UnityEngine.Object.FindObjectOfType<MatchEngine>();
+				if (matchEngine == null)
+				{
+					UnityEngine.GameObject go = new UnityEngine.GameObject();
+					matchEngine = go.AddComponent<MatchEngine>();
+				}
+			}
+			int playedBefore = 0;
+			foreach (Fixture fixture in unplayedFixtures)
+			{
+				if (fixture._played)
+					playedBefore++;
+			}
+			while (idx < unplayedFixtures.Count)
+			{
+				matchEngine.QuickSimFixture(unplayedFixtures[idx], false, true, true);
+				matchesSimmed++;
+				if (matchesSimmed >= 20)
+				{
+					matchesSimmed = 0;
+					yield return null;
+				}
+				idx++;
+			}
+			int playedAfter = 0;
+			foreach (Fixture fixture in unplayedFixtures)
+			{
+				if (fixture._played)
+					playedAfter++;
+			}
+			if (playedAfter <= playedBefore)
+				break;
+			idx = 0;
+		}
+	}
