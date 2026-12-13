@@ -159,6 +159,23 @@ async function applyBodyPatches(project: string, run: string) {
   for (const item of parsed.applied) console.log(`Corpo de método aplicado: ${item}`);
 }
 
+// The dataset .csd binaries ship as APK assets (asset-pack APK inside the
+// XAPK) and never reach the AssetRipper export. Embed them under
+// Assets/StreamingAssets so the Linux player can copy/load them at runtime
+// exactly like the Android build does from its APK assets.
+async function ensureDatasetStreamingAssets(project: string, input: string) {
+  const python = Bun.which("python3");
+  if (!python) throw new Error("python3 é necessário para embutir os datasets.");
+  const script = join(import.meta.dir, "copy_datasets.py");
+  const run = Bun.spawnSync([python, script, input, project], { stdout: "pipe", stderr: "inherit" });
+  if (run.exitCode !== 0) {
+    throw new Error(`Cópia de datasets falhou (exit ${run.exitCode}).`);
+  }
+  const count = run.stdout.toString().trim();
+  console.log(`Datasets copiados para StreamingAssets: ${count} arquivos.`);
+}
+
+
 async function main(args: string[]) {
   if (args.length === 1 && args[0] === "--help") {
     console.log(usage);
@@ -193,6 +210,7 @@ async function main(args: string[]) {
   await rebindUgui(project, run);
   await applyScriptPatches(project);
   await applyBodyPatches(project, run);
+  await ensureDatasetStreamingAssets(project, input);
   if (exportOnly) {
     console.log(`Projeto exportado: ${project}`);
     return;

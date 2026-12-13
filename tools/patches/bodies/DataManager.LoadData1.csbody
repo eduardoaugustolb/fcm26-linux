@@ -1,15 +1,106 @@
 	private IEnumerator LoadData1(bool loadLocal, int saveVersion, int saveSlot)
 	{
+		// Reconstructed from the <LoadData1>d__119 MoveNext body in
+		// libil2cpp.so (labels shifted in that cluster; anchored by the
+		// File.ReadAllBytes + Deserialize call sites). Phases decoded:
+		// ensure lists, build file prefix, then per phase (staff,
+		// players, clubs): clear list, obtain bytes (loadLocal: file
+		// under the slot path prefix; dataset: provider byte[] keyed by
+		// filename, yielding while not ready and ResetData on null),
+		// loop Deserialize/Add while index < bytes.Length, set the
+		// phase init flag, GC.Collect, yield between phases.
 		GameController.ProcessingStageChanged?.Invoke(0);
 		if (Clubs == null)
 			Clubs = new List<Club>();
 		if (Staffs == null)
 			Staffs = new List<Staff>();
+		if (_managersOrdered == null)
+			_managersOrdered = new List<Staff>();
 		if (Players == null)
 			Players = new List<Player>();
-		_clubsInit = true;
+		if (EmptyPlayers == null)
+			EmptyPlayers = new List<Player>();
+		string basePath = persistentDataPath;
+		if (string.IsNullOrEmpty(basePath))
+			basePath = Application.persistentDataPath;
+		string prefix;
+		string datasetFolder;
+		if (loadLocal)
+		{
+			prefix = System.IO.Path.Combine(basePath, "LastSave" + saveSlot) + "/";
+			datasetFolder = prefix;
+		}
+		else
+		{
+			prefix = basePath + "/";
+			datasetFolder = System.IO.Path.Combine(basePath, "DataSet" + _dataSet) + "/";
+		}
+
+		byte[] ReadBytes(string relativePath)
+		{
+			string candidate = System.IO.Path.Combine(basePath, relativePath);
+			if (System.IO.File.Exists(candidate))
+				return System.IO.File.ReadAllBytes(candidate);
+			string streaming = System.IO.Path.Combine(Application.streamingAssetsPath, relativePath);
+			if (System.IO.File.Exists(streaming))
+				return System.IO.File.ReadAllBytes(streaming);
+			return null;
+		}
+
+		Staffs.Clear();
+		byte[] staffBytes = loadLocal ? ReadBytes(prefix + staffBinary) : ReadBytes("DataSet" + _dataSet + "/" + staffBinary);
+		if (staffBytes == null)
+		{
+			ResetData(true, true);
+			yield break;
+		}
+		int staffIndex = 0;
+		while (staffIndex < staffBytes.Length)
+		{
+			Staff staff = new Staff();
+			staffIndex = staff.Deserialize(staffBytes, staffIndex, saveVersion);
+			Staffs.Add(staff);
+		}
 		_staffInit = true;
+		System.GC.Collect();
+		yield return null;
+
+		Players.Clear();
+		byte[] playerBytes = loadLocal ? ReadBytes(prefix + playersBinary) : ReadBytes("DataSet" + _dataSet + "/" + playersBinary);
+		if (playerBytes == null)
+		{
+			ResetData(true, true);
+			yield break;
+		}
+		int playerIndex = 0;
+		while (playerIndex < playerBytes.Length)
+		{
+			Player player = new Player();
+			playerIndex = player.Deserialize(playerBytes, playerIndex, saveVersion);
+			Players.Add(player);
+		}
 		_playersInit = true;
+		System.GC.Collect();
+		yield return null;
+
+		Clubs.Clear();
+		byte[] clubBytes = loadLocal ? ReadBytes(prefix + clubsBinary) : ReadBytes(clubsBinary);
+		if (clubBytes == null)
+		{
+			ResetData(true, true);
+			yield break;
+		}
+		int clubIndex = 0;
+		while (clubIndex < clubBytes.Length)
+		{
+			Club club = new Club();
+			clubIndex = club.Deserialize(clubBytes, clubIndex, saveVersion);
+			Clubs.Add(club);
+		}
+		_clubsInit = true;
+		System.GC.Collect();
+		yield return null;
+
 		_fixturesInit = true;
 		DataLoaded = true;
 		yield return null;

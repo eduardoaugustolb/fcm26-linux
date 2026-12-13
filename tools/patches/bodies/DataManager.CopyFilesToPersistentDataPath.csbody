@@ -1,0 +1,28 @@
+	private void CopyFilesToPersistentDataPath(int dataSet)
+	{
+		// Port of the copy step the Login coroutine runs before
+		// LoadData1(false, ...): on Android the dataset .csd files are
+		// copied from StreamingAssets into the persistent data path
+		// (CopyFilesToPersistentDataPathAndroid coroutine). On the
+		// Linux build the same files are embedded in StreamingAssets
+		// by the pipeline and copied here so LoadData1 finds them at
+		// the persistent root / DataSet<dataSet>/ subfolder.
+		persistentDataPath = Application.persistentDataPath;
+		string[] files =
+		{
+			clubsBinary,
+			"DataSet" + dataSet + "/" + staffBinary,
+			"DataSet" + dataSet + "/" + playersBinary
+		};
+		foreach (string relative in files)
+		{
+			string source = System.IO.Path.Combine(Application.streamingAssetsPath, relative);
+			string destination = System.IO.Path.Combine(persistentDataPath, relative);
+			if (!System.IO.File.Exists(source) || System.IO.File.Exists(destination))
+				continue;
+			string directory = System.IO.Path.GetDirectoryName(destination);
+			if (!string.IsNullOrEmpty(directory))
+				System.IO.Directory.CreateDirectory(directory);
+			System.IO.File.Copy(source, destination);
+		}
+	}
