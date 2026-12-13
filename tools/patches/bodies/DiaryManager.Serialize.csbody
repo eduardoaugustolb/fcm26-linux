@@ -5,6 +5,16 @@
 		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
 		void AddEntries(System.Collections.Generic.List<DiaryEntry> entries)
 		{
+			// Null guard: diary lists carry field initializers in
+			// the original source (dropped by the exporter and
+			// not allocated by any reconstructed ctor), so a
+			// fresh career serializes them as empty; Deserialize
+			// already allocates on read.
+			if (entries == null)
+			{
+				bytes.AddRange(System.BitConverter.GetBytes((short)0));
+				return;
+			}
 			bytes.AddRange(System.BitConverter.GetBytes((short)entries.Count));
 			foreach (DiaryEntry entry in entries)
 			{
