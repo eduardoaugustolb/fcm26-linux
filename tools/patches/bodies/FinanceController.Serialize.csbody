@@ -80,6 +80,11 @@
 		bytes.AddRange(BitConverter.GetBytes(_thisYearsHomeAttendance));
 		bytes.AddRange(BitConverter.GetBytes(_lastYearsHomeAttendance));
 		bytes.AddRange(BitConverter.GetBytes(_payHitSeasonTargetBonus));
+		if (_sponsorshipIds == null) _sponsorshipIds = new int[8];
+		if (_sponsorshipExpiryYears == null) _sponsorshipExpiryYears = new int[8];
+		if (_sponsorshipRevenueWeekly == null) _sponsorshipRevenueWeekly = new int[8];
+		if (_stadiumAdvertisingIds == null) _stadiumAdvertisingIds = new int[10];
+		if (_stadiumAdvertisingRevenue == null) _stadiumAdvertisingRevenue = new int[10];
 		for (int i = 0; i < _sponsorshipIds.Length; i++)
 			bytes.AddRange(BitConverter.GetBytes(_sponsorshipIds[i]));
 		for (int i = 0; i < _sponsorshipExpiryYears.Length; i++)

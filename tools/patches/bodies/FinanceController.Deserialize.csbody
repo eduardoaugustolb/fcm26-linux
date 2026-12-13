@@ -153,6 +153,11 @@
 		index += 4;
 		_lastYearsHomeAttendance = BitConverter.ToInt32(data, index);
 		index += 4;
+		if (_sponsorshipIds == null) _sponsorshipIds = new int[8];
+		if (_sponsorshipExpiryYears == null) _sponsorshipExpiryYears = new int[8];
+		if (_sponsorshipRevenueWeekly == null) _sponsorshipRevenueWeekly = new int[8];
+		if (_stadiumAdvertisingIds == null) _stadiumAdvertisingIds = new int[10];
+		if (_stadiumAdvertisingRevenue == null) _stadiumAdvertisingRevenue = new int[10];
 		_payHitSeasonTargetBonus = BitConverter.ToBoolean(data, index);
 		index += 1;
 		for (int i = 0; i < _sponsorshipIds.Length; i++)
