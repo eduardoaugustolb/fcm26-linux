@@ -1,0 +1,26 @@
+	public void SetClub(Club club, int term, bool customClub = false, bool anyClubMode = false, CSDUser.UserRole userRole = CSDUser.UserRole.Director)
+	{
+		// Shape-based reconstruction. The sync block decoded in the
+		// advancement process (0xf70400 region) writes
+		// user._prefCountry = _myClub._countryID (via the country
+		// getter at 0x1035b58) and user._club = _myClub._clubID
+		// (ldrsh [club,#8] -> str [user,#0x2c]), with -100 when there
+		// is no club. The severance/mail sequence in the candidate
+		// body at 0xf84050 (PaySeverance + GetNewMailID calls) is not
+		// reproduced: amounts and mail-kind constants are unresolved.
+		_myClub = club;
+		if (_currentUser != null)
+		{
+			_currentUser.userRole = userRole;
+			_currentUser.playingAnyClubMode = anyClubMode;
+			if (club != null)
+			{
+				_currentUser._prefCountry = club._countryID;
+				_currentUser._club = club._clubID;
+			}
+			else
+				_currentUser._club = -100;
+		}
+		if (ClubChanged != null)
+			ClubChanged();
+	}

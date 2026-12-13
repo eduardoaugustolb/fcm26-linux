@@ -1,0 +1,10 @@
+	public void SelectClub(Club club)
+	{
+		// Shape-based reconstruction (exact body not isolated among
+		// the shifted labels in this cluster): remember the chosen
+		// club and hand it to the GameController, preserving the
+		// role/any-club choices made in RoleSelectionPanel.
+		_selectedClub = club;
+		CSDUser user = DataManager.Instance.CurrentUser;
+		GameController.Instance.SetClub(club, 0, false, user.playingAnyClubMode, user.userRole);
+	}
