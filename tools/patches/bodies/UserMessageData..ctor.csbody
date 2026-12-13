@@ -22,4 +22,21 @@
 		LastMatchShirtSponsor = -1;
 		LastMatchKitSponsor = -1;
 		matchdayPressAvatar = -1;
+		// Remaining collections carry field initializers in the
+		// original source (dropped by the exporter; the decoded
+		// ctor body above only covers the sized arrays and the
+		// collections allocated in the ctor proper). Allocate
+		// them empty so Serialize() never dereferences null on
+		// a fresh career; Deserialize replaces them from the
+		// written counts on load.
+		PlayersApprovedForNextU23Match = new System.Collections.Generic.List<short>();
+		newspaperData = new System.Collections.Generic.List<NewspaperData>();
+		staffTalkedOutOfRetirement = new System.Collections.Generic.List<int>();
+		playersTalkedOutOfRetirement = new System.Collections.Generic.List<int>();
+		PlayerPsychologyBoostsThisSeason = new System.Collections.Generic.List<int>();
+		playersTrainedThisSeason = new System.Collections.Generic.List<int>();
+		playersComplainedAboutPlayTimeThisSeason = new System.Collections.Generic.List<int>();
+		playersUsedInPressConfPlInj1 = new System.Collections.Generic.List<int>();
+		playersUsedInPressConfPlayerNotInSquadInjury = new System.Collections.Generic.List<int>();
+		lastMatchLineup = new System.Collections.Generic.List<int>();
 	}
