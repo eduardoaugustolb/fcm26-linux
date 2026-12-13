@@ -62,5 +62,43 @@ class BodyPatchTest(unittest.TestCase):
             self.assertEqual(verify(root, bodies)["missing"], ["PanelManager.Awake"])
 
 
+STUB_PROP = """public class DataManager : MonoBehaviour
+{
+\tpublic static DataManager Instance
+\t{
+\t\tget
+\t\t{
+\t\t\treturn null;
+\t\t}
+\t\tprivate set
+\t\t{
+\t\t}
+\t}
+}
+"""
+
+FRAGMENT_GET = """get
+{
+\t\t\treturn _instance;
+\t\t}
+"""
+
+
+class AccessorPatchTest(unittest.TestCase):
+    def test_accessor_replaces_trivial_getter(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "DataManager.cs", STUB_PROP)
+            bodies = root / "bodies"
+            write(bodies / "DataManager.Instance.get.csbody", FRAGMENT_GET)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["DataManager.Instance.get"])
+            text = (assets / "DataManager.cs").read_text(encoding="utf-8")
+            self.assertIn("return _instance;", text)
+            self.assertEqual(verify(root, bodies)["missing"], [])
+
+
 if __name__ == "__main__":
     unittest.main()

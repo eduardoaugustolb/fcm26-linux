@@ -1,0 +1,9 @@
+	public void PostLogin(bool loadLocal, int saveVersion, int saveSlot, int dataSet)
+	{
+		_dataSet = dataSet;
+		currentSaveSlot = saveSlot;
+		if (loadLocal && loadSaveGamePanel != null)
+			loadSaveGamePanel.BringIn();
+		else if (loginPanel != null)
+			loginPanel.BringIn(true);
+	}

@@ -1,0 +1,16 @@
+	private IEnumerator LoadData1(bool loadLocal, int saveVersion, int saveSlot)
+	{
+		GameController.ProcessingStageChanged?.Invoke(0);
+		if (Clubs == null)
+			Clubs = new List<Club>();
+		if (Staffs == null)
+			Staffs = new List<Staff>();
+		if (Players == null)
+			Players = new List<Player>();
+		_clubsInit = true;
+		_staffInit = true;
+		_playersInit = true;
+		_fixturesInit = true;
+		DataLoaded = true;
+		yield return null;
+	}

@@ -92,7 +92,13 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/BasePanel.cs", "// STUB_BP\\npublic class BasePanel {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PanelGroup.cs", "// STUB_PG\\npublic class PanelGroup {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/UIManager.cs", "// STUB_UI\\npublic class UIManager {}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PanelManager.cs", "public class PanelManager : MonoBehaviour\\n{\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PanelManager.cs", "public class PanelManager : MonoBehaviour\\n{\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n\\n\\tpublic void GoToLoginPanel()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/LoginPanel.cs", "// STUB_LOGINPANEL\\npublic class LoginPanel {}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/ProcessingPanel.cs", "// STUB_PROCESSINGPANEL\\npublic class ProcessingPanel {}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CSDButton.cs", "// STUB_CSDBUTTON\\npublic class CSDButton {}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FontUtility.cs", "// STUB_FONTUTILITY\\npublic class FontUtility {}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DataManager.cs", "public class DataManager : MonoBehaviour\\n{\\n\\tprivate static DataManager _instance;\\n\\tpublic static DataManager Instance\\n\\t{\\n\\t\\tget\\n\\t\\t{\\n\\t\\t\\treturn null;\\n\\t\\t}\\n\\t\\tprivate set\\n\\t\\t{\\n\\t\\t}\\n\\t}\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n\\tprivate void Start()\\n\\t{\\n\\t}\\n\\tprivate System.Collections.IEnumerator Login()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator LoadData1(bool loadLocal, int saveVersion, int saveSlot)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic void PostLogin(bool loadLocal, int saveVersion, int saveSlot, int dataSet)\\n\\t{\\n\\t}\\n\\tprivate bool AllDataInitialised()\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CloudDataManager.cs", "public class CloudDataManager : MonoBehaviour\\n{\\n\\tprivate static CloudDataManager _instance;\\n\\tpublic static CloudDataManager Instance\\n\\t{\\n\\t\\tget\\n\\t\\t{\\n\\t\\t\\treturn null;\\n\\t\\t}\\n\\t\\tprivate set\\n\\t\\t{\\n\\t\\t}\\n\\t}\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n\\tpublic bool ReadyForLogin()\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n\\tpublic void LoginStarted()\\n\\t{\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -129,6 +135,17 @@ if (Bun.argv.includes("-version")) {
   if (ui.includes("STUB_UI") || !ui.includes("UnlockDelay")) fail("uimanager patch");
   const pm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/PanelManager.cs").text();
   if (!pm.includes("SetParentGroup")) fail("panelmanager awake patch");
+  if (!pm.includes("GoToLoginPanel") || !pm.includes("FindObjectOfType<LoginPanel>")) fail("panelmanager gotologin patch");
+  const lp = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/LoginPanel.cs").text();
+  if (lp.includes("STUB_LOGINPANEL") || !lp.includes("SkipLogin")) fail("loginpanel patch");
+  const pp = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/ProcessingPanel.cs").text();
+  if (pp.includes("STUB_PROCESSINGPANEL") || !pp.includes("StageUpdated")) fail("processingpanel patch");
+  const cb = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/CSDButton.cs").text();
+  if (cb.includes("STUB_CSDBUTTON") || !cb.includes("AttachParentCanvas")) fail("csdbutton patch");
+  const fu = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/FontUtility.cs").text();
+  if (fu.includes("STUB_FONTUTILITY") || !fu.includes("SetupFont")) fail("fontutility patch");
+  const dm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/DataManager.cs").text();
+  if (!dm.includes("return _instance;") || !dm.includes("StartCoroutine(Login())")) fail("datamanager patches");
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
 }
@@ -168,7 +185,16 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Patch de script aplicado: BasePanel.cs");
   expect(built.stdout).toContain("Patch de script aplicado: PanelGroup.cs");
   expect(built.stdout).toContain("Patch de script aplicado: UIManager.cs");
+  expect(built.stdout).toContain("Patch de script aplicado: LoginPanel.cs");
+  expect(built.stdout).toContain("Patch de script aplicado: ProcessingPanel.cs");
+  expect(built.stdout).toContain("Patch de script aplicado: CSDButton.cs");
+  expect(built.stdout).toContain("Patch de script aplicado: FontUtility.cs");
   expect(built.stdout).toContain("Corpo de método aplicado: PanelManager.Awake");
+  expect(built.stdout).toContain("Corpo de método aplicado: PanelManager.GoToLoginPanel");
+  expect(built.stdout).toContain("Corpo de método aplicado: DataManager.Awake");
+  expect(built.stdout).toContain("Corpo de método aplicado: DataManager.Login");
+  expect(built.stdout).toContain("Corpo de método aplicado: DataManager.Instance.get");
+  expect(built.stdout).toContain("Corpo de método aplicado: CloudDataManager.ReadyForLogin");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);

@@ -18,25 +18,64 @@ from pathlib import Path
 import sys
 
 
+_TRIVIAL_BODY = re.compile(r"^\s*(return\s+(null|default|0|false)\s*;)?\s*$")
+
+
+def _brace_span(text: str, brace: int) -> tuple[int, str] | None:
+    depth = 0
+    i = brace
+    while i < len(text):
+        if text[i] == "{":
+            depth += 1
+        elif text[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return i + 1, text[brace + 1:i]
+        i += 1
+    return None
+
+
+def find_accessor_stub(text: str, prop: str, accessor: str) -> tuple[int, int] | None:
+    """Span of ``accessor`` block inside property ``prop`` stub."""
+    match = re.search(r"(?m)^[ \t]*[^\n;{}]*\b" + re.escape(prop) + r"\s*\{", text)
+    if not match:
+        return None
+    brace = text.index("{", match.start())
+    span = _brace_span(text, brace)
+    if span is None:
+        return None
+    prop_end = span[0]
+    acc = re.search(r"(?m)^[ \t]*(?:(?:private|public|protected)\s+)?\b" + accessor + r"\b\s*\{", text[match.start():prop_end])
+    if not acc:
+        return None
+    acc_brace = text.index("{", match.start() + acc.start())
+    acc_span = _brace_span(text, acc_brace)
+    if acc_span is None:
+        return None
+    # span from the accessor line start (keeps any private/public modifier)
+    kw = text.rfind("\n", 0, match.start() + acc.start()) + 1
+    return kw, acc_span[0]
+
+
 def find_stub(text: str, method: str) -> tuple[int, int] | None:
-    """Return (start, end) span of the unique empty stub for ``method``."""
+    """Return (start, end) span of the unique empty/trivial stub for ``method``.
+
+    ``method`` may be ``Name`` (method), ``Prop.get``/``Prop.set`` (accessor).
+    """
+    if "." in method:
+        prop, _, accessor = method.rpartition(".")
+        if accessor in ("get", "set"):
+            return find_accessor_stub(text, prop, accessor)
+        method = method.rpartition(".")[2]
     matches = list(re.finditer(r"(?m)^[ \t]*(?:[^\n;{}]*\b" + re.escape(method) + r"\s*\([^)]*\)\s*\{)", text))
     candidates = []
     for match in matches:
         start = match.start()
         brace = text.index("{", start)
-        depth = 0
-        i = brace
-        while i < len(text):
-            if text[i] == "{":
-                depth += 1
-            elif text[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    candidates.append((start, i + 1, text[brace + 1:i]))
-                    break
-            i += 1
-    empty = [c for c in candidates if not re.search(r"[^\s]", c[2])]
+        span = _brace_span(text, brace)
+        if span is not None:
+            candidates.append((start, span[0], span[1]))
+    empty = [c for c in candidates if _TRIVIAL_BODY.match(c[2])]
     if len(empty) == 1:
         return empty[0][0], empty[0][1]
     return None

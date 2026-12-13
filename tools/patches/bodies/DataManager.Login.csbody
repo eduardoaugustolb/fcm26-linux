@@ -1,0 +1,12 @@
+	private IEnumerator Login()
+	{
+		float showSplashTime = 2f;
+		yield return new WaitForSeconds(showSplashTime);
+		if (!filesCopied)
+		{
+			CopyFilesToPersistentDataPath(_dataSet);
+			filesCopied = true;
+		}
+		yield return StartCoroutine(LoadData1(false, SAVE_VERSION, 0));
+		PostLogin(false, SAVE_VERSION, 0, _dataSet);
+	}
