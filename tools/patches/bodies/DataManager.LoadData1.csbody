@@ -103,6 +103,26 @@
 		System.GC.Collect();
 		yield return null;
 
+		// User phase (decoded LoadData1 helper at 0xf1e920; labels
+		// shifted there): when loading locally, reads
+		// GlobalFilePath + "UserBinary.csd", assigns a fresh CSDUser
+		// to CurrentUser (DataManager+0x14) and tail-calls
+		// CSDUser.Deserialize(bytes, saveVersion); otherwise assigns
+		// a fresh default CSDUser.
+		if (loadLocal)
+		{
+			byte[] userBytes = ReadBytes(prefix + "UserBinary.csd");
+			if (userBytes != null)
+			{
+				CurrentUser = new CSDUser();
+				CurrentUser.Deserialize(userBytes, saveVersion);
+			}
+			else
+				CurrentUser = new CSDUser();
+		}
+		else
+			CurrentUser = new CSDUser();
+
 		if (GameController.Instance != null)
 			GameController.Instance.Initialise();
 		_fixturesInit = true;
