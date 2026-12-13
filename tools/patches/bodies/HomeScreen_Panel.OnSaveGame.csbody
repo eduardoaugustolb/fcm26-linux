@@ -1,0 +1,11 @@
+	public void OnSaveGame()
+	{
+		// Decoded at 0x117e81c: weekly-target expiration check, then
+		// DataManager save started from a display-class callback and
+		// a static saving flag set. The advancing guard (icall
+		// 0x1e8d054 on the GameController singleton), the static
+		// flag identity, and UpdateManagerToggleBtnText call are not
+		// reproduced; only their visible effects (check + save).
+		DataManager.Instance.CurrentUser.weeklyTargets.CheckForChallengeExpirationAndGeneration();
+		DataManager.Instance.SaveGame();
+	}

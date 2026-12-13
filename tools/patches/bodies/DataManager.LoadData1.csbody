@@ -35,7 +35,7 @@
 		else
 		{
 			prefix = basePath + "/";
-			datasetFolder = System.IO.Path.Combine(basePath, "DataSet" + _dataSet) + "/";
+			datasetFolder = System.IO.Path.Combine(basePath, "DataSet" + (_dataSet == 0 ? 1 : _dataSet)) + "/";
 		}
 
 		byte[] ReadBytes(string relativePath)
@@ -50,7 +50,7 @@
 		}
 
 		Staffs.Clear();
-		byte[] staffBytes = loadLocal ? ReadBytes(prefix + staffBinary) : ReadBytes("DataSet" + _dataSet + "/" + staffBinary);
+		byte[] staffBytes = loadLocal ? ReadBytes(prefix + staffBinary) : ReadBytes("DataSet" + (_dataSet == 0 ? 1 : _dataSet) + "/" + staffBinary);
 		if (staffBytes == null)
 		{
 			ResetData(true, true);
@@ -68,7 +68,7 @@
 		yield return null;
 
 		Players.Clear();
-		byte[] playerBytes = loadLocal ? ReadBytes(prefix + playersBinary) : ReadBytes("DataSet" + _dataSet + "/" + playersBinary);
+		byte[] playerBytes = loadLocal ? ReadBytes(prefix + playersBinary) : ReadBytes("DataSet" + (_dataSet == 0 ? 1 : _dataSet) + "/" + playersBinary);
 		if (playerBytes == null)
 		{
 			ResetData(true, true);
@@ -116,6 +116,8 @@
 			{
 				CurrentUser = new CSDUser();
 				CurrentUser.Deserialize(userBytes, saveVersion);
+				if (!string.IsNullOrEmpty(CurrentUser._gameDate))
+					DateManager.SetDate(CurrentUser._gameDate);
 			}
 			else
 				CurrentUser = new CSDUser();

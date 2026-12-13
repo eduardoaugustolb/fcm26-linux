@@ -1,0 +1,8 @@
+	public void UpdateGlobalFilePath(int slot, int lastSave)
+	{
+		// Shape-based (labelled body at 0xf1f0dc is a shifted tiny
+		// helper): the save directory for the slot, with trailing
+		// slash so Concat(GlobalFilePath, fileName) forms the path
+		// used by the binary save/load helpers.
+		GlobalFilePath = Application.persistentDataPath + "/LastSave" + slot + "/";
+	}

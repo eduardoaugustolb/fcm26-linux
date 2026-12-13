@@ -95,31 +95,41 @@
 		for (int i = 0; i < constructionJobCount; i++)
 		{
 			ConstructionJob job = new ConstructionJob();
-			index = job.Deserialize(data, index);
+			index = System.Math.Max(index, job.Deserialize(data, index));
 			constructionJobs.Add(job);
 		}
 
 		if (_currentManagerRecords == null)
 			_currentManagerRecords = new ClubRecord();
-		index = _currentManagerRecords.Deserialize(data, index, saveVersion);
+		index = System.Math.Max(index, _currentManagerRecords.Deserialize(data, index, saveVersion));
 		if (_currentClubRecords == null)
 			_currentClubRecords = new ClubRecord();
-		index = _currentClubRecords.Deserialize(data, index, saveVersion);
+		index = System.Math.Max(index, _currentClubRecords.Deserialize(data, index, saveVersion));
 		if (_playerClubRecords == null)
 			_playerClubRecords = new System.Collections.Generic.List<ClubRecord>();
 		int playerClubRecordCount = ReadInt16();
 		for (int i = 0; i < playerClubRecordCount; i++)
 		{
 			ClubRecord record = new ClubRecord();
-			index = record.Deserialize(data, index, saveVersion);
+			index = System.Math.Max(index, record.Deserialize(data, index, saveVersion));
 			_playerClubRecords.Add(record);
 		}
 
-		index = targets.Deserialize(data, index);
+		index = System.Math.Max(index, targets.Deserialize(data, index));
 		champsWinner = ReadInt16();
 		uefaWinner = ReadInt16();
 		copaWinner = ReadInt16();
 		europaConfWinner = ReadInt16();
+		int domCupWinnerCount = data[index++];
+		for (int i = 0; i < domCupWinnerCount; i++)
+		{
+			CompetitionID key = (CompetitionID)data[index++];
+			int value = ReadInt32();
+			if (domCupWinners.ContainsKey(key))
+				domCupWinners[key] = value;
+			else
+				domCupWinners.Add(key, value);
+		}
 		currentAgent = ReadInt32();
 		LastPromotionYear = ReadInt32();
 		PlayersSigned = ReadInt32();
@@ -184,23 +194,23 @@
 		int qualifierCount = ReadInt32();
 		for (int i = 0; i < qualifierCount; i++)
 			IntTournamentQualifiers.Add((Country)ReadInt32());
-		index = campaignController.Deserialize(data, index);
-		index = competitionHistoryManager.Deserialize(data, index);
+		index = System.Math.Max(index, campaignController.Deserialize(data, index));
+		index = System.Math.Max(index, competitionHistoryManager.Deserialize(data, index));
 		leaveAddBoardsToStaff = ReadBoolean();
 		leaveLoaningOutPlayersToStaff = ReadBoolean();
 		matchSpeed = (MatchSpeed)ReadInt32();
 		highlightMode = (ActiveMatch_Panel.HighlightMode)ReadInt32();
 		reviewScoreOneYearAgo = ReadInt32();
 		reviewScoreTwoYearsAgo = ReadInt32();
-		index = userMessageData.Deserialize(data, index, saveVersion);
-		index = userMoraleData.Deserialize(data, index, saveVersion);
+		index = System.Math.Max(index, userMessageData.Deserialize(data, index, saveVersion));
+		index = System.Math.Max(index, userMoraleData.Deserialize(data, index, saveVersion));
 
 		loanedPlayerData = new System.Collections.Generic.List<LoanedPlayerData>();
 		int loanedPlayerCount = ReadInt32();
 		for (int i = 0; i < loanedPlayerCount; i++)
 		{
 			LoanedPlayerData loaned = new LoanedPlayerData();
-			index = loaned.Deserialize(data, index, saveVersion);
+			index = System.Math.Max(index, loaned.Deserialize(data, index, saveVersion));
 			loanedPlayerData.Add(loaned);
 		}
 		loanOffers = new System.Collections.Generic.List<LoanOffer>();
@@ -208,7 +218,7 @@
 		for (int i = 0; i < loanOfferCount; i++)
 		{
 			LoanOffer offer = new LoanOffer();
-			index = offer.Deserialize(data, index, saveVersion);
+			index = System.Math.Max(index, offer.Deserialize(data, index, saveVersion));
 			loanOffers.Add(offer);
 		}
 		monthlyLeagueAwards = new System.Collections.Generic.List<MonthlyLeagueAwards>();
@@ -216,7 +226,7 @@
 		for (int i = 0; i < monthlyAwardCount; i++)
 		{
 			MonthlyLeagueAwards award = new MonthlyLeagueAwards();
-			index = award.Deserialize(data, index, saveVersion);
+			index = System.Math.Max(index, award.Deserialize(data, index, saveVersion));
 			monthlyLeagueAwards.Add(award);
 		}
 
@@ -224,10 +234,10 @@
 		{
 			if (achievementProgress[i] == null)
 				achievementProgress[i] = new CSDAchievement();
-			index = achievementProgress[i].Deserialize(data, index, saveVersion);
+			index = System.Math.Max(index, achievementProgress[i].Deserialize(data, index, saveVersion));
 		}
 
-		index = diary.Deserialize(data, index, saveVersion);
+		index = System.Math.Max(index, diary.Deserialize(data, index, saveVersion));
 		coinsEarnedTodayViaAds = ReadInt32();
 		coinsPurchased = ReadInt32();
 		lastDividend = ReadInt32();
@@ -264,17 +274,17 @@
 		lastMatchExploitTactic = (ExploitTactic)data[index++];
 		lastMatchMentality = (Mentality)data[index++];
 		lastMatchDefTactic = (DefensiveTactic)data[index++];
-		index = weeklyTargets.Deserialize(data, index, saveVersion);
+		index = System.Math.Max(index, weeklyTargets.Deserialize(data, index, saveVersion));
 		lastMatchAggTactic = (AgressionTactic)data[index++];
 		lastMatchBuildTactic = (BuildTactic)data[index++];
 		lastMatchCreateTactic = (CreateTactic)data[index++];
 		limitedTimeCoinOfferStartDate = new System.DateTime(BitConverter.ToInt64(data, index));
 		_limitedTimeCoinOfferStartDate = limitedTimeCoinOfferStartDate.Ticks;
 		index += 8;
-		index = customFormationManager.Deserialize(data, index, saveVersion);
+		index = System.Math.Max(index, customFormationManager.Deserialize(data, index, saveVersion));
 		hireSupportStaff = ReadBoolean();
 		hireMinorStaff = ReadBoolean();
 		leaveFriendliesToAssistant = ReadBoolean();
-		index = preContractManager.Deserialize(data, index, saveVersion);
-		index = loanAgreementManager.Deserialize(data, index, saveVersion);
+		index = System.Math.Max(index, preContractManager.Deserialize(data, index, saveVersion));
+		index = System.Math.Max(index, loanAgreementManager.Deserialize(data, index, saveVersion));
 	}

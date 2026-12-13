@@ -22,6 +22,11 @@
 		void WriteSingle(float value) => bytes.AddRange(BitConverter.GetBytes(value));
 		void WriteInt16(short value) => bytes.AddRange(BitConverter.GetBytes(value));
 		void WriteBoolean(bool value) => bytes.AddRange(BitConverter.GetBytes(value));
+		void AddSub(byte[] sub)
+		{
+			if (sub != null)
+				bytes.AddRange(sub);
+		}
 
 		WriteString(_firstName);
 		WriteString(_lastName);
@@ -61,13 +66,16 @@
 
 		bytes.Add((byte)constructionJobs.Count);
 		foreach (ConstructionJob job in constructionJobs)
-			bytes.AddRange(job.Serialize());
-		bytes.AddRange(_currentManagerRecords.Serialize());
-		bytes.AddRange(_currentClubRecords.Serialize());
-		WriteInt16((short)_playerClubRecords.Count);
+			AddSub(job.Serialize());
+		if (_currentManagerRecords != null)
+			AddSub(_currentManagerRecords.Serialize());
+		if (_currentClubRecords != null)
+			AddSub(_currentClubRecords.Serialize());
+		WriteInt16((short)(_playerClubRecords != null ? _playerClubRecords.Count : 0));
+		if (_playerClubRecords != null)
 		foreach (ClubRecord record in _playerClubRecords)
-			bytes.AddRange(record.Serialize());
-		bytes.AddRange(targets.Serialize());
+			AddSub(record.Serialize());
+		AddSub(targets.Serialize());
 		WriteInt16(champsWinner);
 		WriteInt16(uefaWinner);
 		WriteInt16(copaWinner);
@@ -115,32 +123,34 @@
 			WriteBoolean(upgraded);
 		WriteInt32((int)userRole);
 		WriteInt32(LastSeasonTargetRankDiff);
-		WriteInt32(IntTournamentQualifiers.Count);
+		WriteInt32(IntTournamentQualifiers != null ? IntTournamentQualifiers.Count : 0);
+		if (IntTournamentQualifiers != null)
 		foreach (Country qualifier in IntTournamentQualifiers)
 			WriteInt32((int)qualifier);
-		bytes.AddRange(campaignController.Serialize());
-		bytes.AddRange(competitionHistoryManager.Serialize());
+		AddSub(campaignController.Serialize());
+		AddSub(competitionHistoryManager.Serialize());
 		WriteBoolean(leaveAddBoardsToStaff);
 		WriteBoolean(leaveLoaningOutPlayersToStaff);
 		WriteInt32((int)matchSpeed);
 		WriteInt32((int)highlightMode);
 		WriteInt32(reviewScoreOneYearAgo);
 		WriteInt32(reviewScoreTwoYearsAgo);
-		bytes.AddRange(userMessageData.Serialize());
-		bytes.AddRange(userMoraleData.Serialize());
+		AddSub(userMessageData.Serialize());
+		AddSub(userMoraleData.Serialize());
 
 		WriteInt32(loanedPlayerData.Count);
 		foreach (LoanedPlayerData loaned in loanedPlayerData)
-			bytes.AddRange(loaned.Serialize());
+			AddSub(loaned.Serialize());
 		WriteInt32(loanOffers.Count);
 		foreach (LoanOffer offer in loanOffers)
-			bytes.AddRange(offer.Serialize());
+			AddSub(offer.Serialize());
 		WriteInt32(monthlyLeagueAwards.Count);
 		foreach (MonthlyLeagueAwards award in monthlyLeagueAwards)
-			bytes.AddRange(award.Serialize());
+			AddSub(award.Serialize());
 		for (int i = 4; i < achievementProgress.Length; i++)
-			bytes.AddRange(achievementProgress[i].Serialize());
-		bytes.AddRange(diary.Serialize());
+			if (achievementProgress[i] != null)
+				AddSub(achievementProgress[i].Serialize());
+		AddSub(diary.Serialize());
 		WriteInt32(coinsEarnedTodayViaAds);
 		WriteInt32(coinsPurchased);
 		WriteInt32(lastDividend);
@@ -176,16 +186,16 @@
 		bytes.Add((byte)lastMatchExploitTactic);
 		bytes.Add((byte)lastMatchMentality);
 		bytes.Add((byte)lastMatchDefTactic);
-		bytes.AddRange(weeklyTargets.Serialize());
+		AddSub(weeklyTargets.Serialize());
 		bytes.Add((byte)lastMatchAggTactic);
 		bytes.Add((byte)lastMatchBuildTactic);
 		bytes.Add((byte)lastMatchCreateTactic);
 		bytes.AddRange(BitConverter.GetBytes(_limitedTimeCoinOfferStartDate));
-		bytes.AddRange(customFormationManager.Serialize());
+		AddSub(customFormationManager.Serialize());
 		WriteBoolean(hireSupportStaff);
 		WriteBoolean(hireMinorStaff);
 		WriteBoolean(leaveFriendliesToAssistant);
-		bytes.AddRange(preContractManager.Serialize());
-		bytes.AddRange(loanAgreementManager.Serialize());
+		AddSub(preContractManager.Serialize());
+		AddSub(loanAgreementManager.Serialize());
 		return bytes.ToArray();
 	}
