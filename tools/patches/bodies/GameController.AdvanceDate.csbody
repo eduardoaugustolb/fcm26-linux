@@ -1,0 +1,14 @@
+	private IEnumerator AdvanceDate()
+	{
+		// Minimal reconstructed advance cycle: the full day processing
+		// (fixtures, fitness, emails) lives in AdvancementProcess and the
+		// <AdvanceDate> state machine in libil2cpp.so, not yet decoded.
+		_advancing = true;
+		if (AdvanceStarted != null)
+			AdvanceStarted();
+		yield return null;
+		_advancing = false;
+		_haltAdvancement = false;
+		if (AdvanceFinished != null)
+			AdvanceFinished();
+	}

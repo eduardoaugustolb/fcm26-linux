@@ -2,4 +2,5 @@
 	{
 		Instance = this;
 		DontDestroyOnLoad(gameObject);
+		GameController.Create();
 	}

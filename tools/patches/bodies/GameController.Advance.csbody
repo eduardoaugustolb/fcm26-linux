@@ -1,0 +1,7 @@
+	public void Advance()
+	{
+		if (_pauseAdvance || _advancing)
+			return;
+		_haltAdvancement = false;
+		StartCoroutine(AdvanceDate());
+	}
