@@ -1,0 +1,4 @@
+	public Club GetMyClub()
+	{
+		return _myClub;
+	}

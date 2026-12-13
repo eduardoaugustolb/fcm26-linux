@@ -1,0 +1,10 @@
+	private void OnEnable()
+	{
+		// Decoded at 0x012458c8: subscribes RefeshPanel to two static
+		// Actions (DateManager.DateChanged at statics+8 and
+		// GameController.AdvanceStarted at statics+8), then tail-calls
+		// RefeshPanel for the initial refresh.
+		DateManager.DateChanged += RefeshPanel;
+		GameController.AdvanceStarted += RefeshPanel;
+		RefeshPanel();
+	}

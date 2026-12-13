@@ -1,0 +1,6 @@
+	private void OnDisable()
+	{
+		// Decoded at 0x01245fd4: removes the two OnEnable subscriptions.
+		DateManager.DateChanged -= RefeshPanel;
+		GameController.AdvanceStarted -= RefeshPanel;
+	}

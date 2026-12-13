@@ -10,6 +10,8 @@
 		// loop Deserialize/Add while index < bytes.Length, set the
 		// phase init flag, GC.Collect, yield between phases.
 		GameController.ProcessingStageChanged?.Invoke(0);
+		if (!loadLocal)
+			DateManager.HardReset();
 		if (Clubs == null)
 			Clubs = new List<Club>();
 		if (Staffs == null)
