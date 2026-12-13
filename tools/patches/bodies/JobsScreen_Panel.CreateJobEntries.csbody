@@ -1,0 +1,105 @@
+	private void CreateJobEntries(System.Collections.Generic.List<Club> teams, bool sortFirst, bool doListInReverse = false, int maxJobOffers = -1)
+	{
+		// Shape-based reconstruction (exact body not isolated in
+		// the shifted JobsScreen cluster): optionally sort by club
+		// name, cap the count, instantiate one job button per club
+		// under jobsParent labelled with the club name, each wired
+		// to SelectClub(club).
+		if (teams == null)
+			return;
+		if (sortFirst)
+		{
+			teams.Sort(delegate (Club a, Club b)
+			{
+				return doListInReverse
+					? string.Compare(b._clubName, a._clubName, System.StringComparison.Ordinal)
+					: string.Compare(a._clubName, b._clubName, System.StringComparison.Ordinal);
+			});
+		}
+		int count = teams.Count;
+		if (maxJobOffers >= 0 && count > maxJobOffers)
+			count = maxJobOffers;
+		float offsetY = 0f;
+		for (int i = 0; i < count; i++)
+		{
+			Club club = teams[i];
+			UnityEngine.GameObject entry = UnityEngine.Object.Instantiate(jobBtnPrefab, jobsParent);
+			entry.SetActive(true);
+			// Layout (deviation): the real code adds items through
+			// ScrollList (jobList.AddItem), whose stub is empty in
+			// this export and never lays entries out, so position
+			// them manually from the top of jobsParent.
+			UnityEngine.RectTransform rect = entry.transform as UnityEngine.RectTransform;
+			float height = rect != null && rect.sizeDelta.y > 0f ? rect.sizeDelta.y : 40f;
+			if (rect != null)
+			{
+				rect.anchorMin = new UnityEngine.Vector2(0f, 1f);
+				rect.anchorMax = new UnityEngine.Vector2(1f, 1f);
+				rect.pivot = new UnityEngine.Vector2(0.5f, 1f);
+				rect.sizeDelta = new UnityEngine.Vector2(0f, height);
+				rect.anchoredPosition = new UnityEngine.Vector2(0f, -offsetY);
+			}
+			offsetY += height + jobGap;
+			UnityEngine.UI.Text label = entry.GetComponentInChildren<UnityEngine.UI.Text>(true);
+			if (label != null)
+				label.text = club._clubName;
+			// Real wiring (decoded JobButton body at 0x1113e34):
+			// the entry root carries a JobButton whose Toggle
+			// reports the selection to the parent JobsPanel via
+			// OnToggle -> SelectClub(team). The SEE MORE /
+			// ClubOverviewPanel.OnAcceptJob step is not wired:
+			// OnAcceptJob is absent from the exported stub and
+			// from the metadata method list, and its scene
+			// persistent calls have m_Target fileID 0 in this
+			// export, so SelectClub remains the completion step.
+			JobButton jobButton = entry.GetComponent<JobButton>();
+			if (jobButton == null)
+				jobButton = entry.GetComponentInChildren<JobButton>(true);
+			if (jobButton != null)
+			{
+				jobButton.SetTeam(club);
+				jobButton.SetParentPanel(this);
+				UnityEngine.UI.Toggle toggle = jobButton.GetToggle();
+				if (toggle == null)
+					toggle = entry.GetComponent<UnityEngine.UI.Toggle>();
+				if (toggle != null)
+				{
+					JobButton capturedButton = jobButton;
+					toggle.onValueChanged.AddListener(delegate (bool isOn)
+					{
+						if (isOn)
+							capturedButton.OnToggle();
+					});
+				}
+			}
+			// Real wiring: the prefab root carries a JobButton +
+			// CSDToggle (no Button). JobButton.OnToggle (decoded
+			// at 0x1113e34) dispatches SelectClub(team) to the
+			// parent JobsPanel when its Toggle switches on.
+			JobButton jobButton = entry.GetComponent<JobButton>();
+			if (jobButton != null)
+			{
+				jobButton.SetTeam(club);
+				jobButton.SetParentPanel(this);
+				UnityEngine.UI.Toggle toggle = jobButton.GetToggle();
+				if (toggle == null)
+					toggle = entry.GetComponent<UnityEngine.UI.Toggle>();
+				if (toggle != null)
+				{
+					JobButton capturedButton = jobButton;
+					toggle.onValueChanged.AddListener(delegate (bool on) { if (on) capturedButton.OnToggle(); });
+				}
+			}
+			else
+			{
+				UnityEngine.UI.Button button = entry.GetComponent<UnityEngine.UI.Button>();
+				if (button == null)
+					button = entry.GetComponentInChildren<UnityEngine.UI.Button>(true);
+				if (button != null)
+				{
+					Club captured = club;
+					button.onClick.AddListener(delegate { SelectClub(captured); });
+				}
+			}
+		}
+	}

@@ -4,7 +4,27 @@
 		// the shifted labels in this cluster): remember the chosen
 		// club and hand it to the GameController, preserving the
 		// role/any-club choices made in RoleSelectionPanel.
+		if (club == null)
+			return;
 		_selectedClub = club;
-		CSDUser user = DataManager.Instance.CurrentUser;
-		GameController.Instance.SetClub(club, 0, false, user.playingAnyClubMode, user.userRole);
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		if (GameController.Instance == null)
+			GameController.Create();
+		// The GameController._currentUser reference is resolved
+		// once by Initialise at LoadData1 time; DataManager.
+		// CurrentUser is the record that SaveUserBinary persists
+		// and that hub-side Initialise re-resolves, so sync the
+		// club fields there as well (idempotent when both hold
+		// the same object).
+		if (user != null)
+		{
+			user._club = club._clubID;
+			user._prefCountry = club._countryID;
+		}
+		GameController.Instance.SetClub(club, 0, false, user != null && user.playingAnyClubMode, user != null ? user.userRole : CSDUser.UserRole.Director);
+		// Shape-based completion: club selection is the last step
+		// before the hub (RoleSelectionPanel.OnFTM/OnFCM load the
+		// hub scenes from this same User Creation scene).
+		string sceneName = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager ? "FTM - Game Hub" : "FCM - Game Hub";
+		UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
 	}

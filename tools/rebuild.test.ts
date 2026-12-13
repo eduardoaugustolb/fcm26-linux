@@ -116,7 +116,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FinancialSnapshotPanel.cs", "public class FinancialSnapshotPanel : MonoBehaviour\\n{\\n\\tpublic void RefreshPanel()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/LeagueSnapshotPanel.cs", "public class LeagueSnapshotPanel : MonoBehaviour\\n{\\n\\tpublic void RefreshPanel(int country, int tier)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FansSnapshotPanel.cs", "public class FansSnapshotPanel : MonoBehaviour\\n{\\n\\tpublic void RefreshPanel()\\n\\t{\\n\\t}\\n\\tprivate int GetFansConfidenceInYou()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tprivate int GetFansConfidenceInManager()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/JobsScreen_Panel.cs", "public class JobsScreen_Panel : MonoBehaviour\\n{\\n\\tpublic void SelectClub(int club)\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/JobsScreen_Panel.cs", "public class JobsScreen_Panel : MonoBehaviour\\n{\\n\\tpublic void SelectClub(int club)\\n\\t{\\n\\t}\\n\\tpublic void BringIn(bool calledByManager)\\n\\t{\\n\\t}\\n\\tprivate void PopulateJobsList()\\n\\t{\\n\\t}\\n\\tprivate void CreateJobEntries(System.Collections.Generic.List<Club> teams, bool sortFirst, bool doListInReverse, int maxJobOffers)\\n\\t{\\n\\t}\\n\\tprivate void ClearPreviousJobs()\\n\\t{\\n\\t}\\n\\tpublic void BringInCompleteEvent()\\n\\t{\\n\\t}\\n\\n\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/UserMoraleData.cs", "public class UserMoraleData\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/ConstructionJob.cs", "public class ConstructionJob\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic void Expedite()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PreContractAgreement.cs", "public class PreContractAgreement\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
@@ -314,6 +314,16 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: HomeScreen_Panel.OnSaveGame");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.SetClub");
   expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.SelectClub");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.BringIn");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.PopulateJobsList");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.CreateJobEntries");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.ClearPreviousJobs");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.BringInCompleteEvent");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.BringInCompleteEvent");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.BringIn");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.PopulateJobsList");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.CreateJobEntries");
+  expect(built.stdout).toContain("Corpo de método aplicado: JobsScreen_Panel.ClearPreviousJobs");
   expect(built.stdout).toContain("Corpo de método aplicado: UserMoraleData.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: UserMoraleData.Deserialize");
   expect(built.stdout).toContain("Corpo de método aplicado: UserMoraleData..ctor");

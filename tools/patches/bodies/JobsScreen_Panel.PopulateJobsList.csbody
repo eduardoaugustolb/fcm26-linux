@@ -1,0 +1,13 @@
+	private void PopulateJobsList()
+	{
+		// Shape-based reconstruction (exact body not isolated in
+		// the shifted JobsScreen cluster; the display update at
+		// 0x119e45c tail-calls the population path with a mode):
+		// clear previous entries and create one entry per club
+		// from the loaded dataset.
+		ClearPreviousJobs();
+		if (DataManager.Instance == null || DataManager.Instance.Clubs == null || jobBtnPrefab == null || jobsParent == null)
+			return;
+		System.Collections.Generic.List<Club> clubs = new System.Collections.Generic.List<Club>(DataManager.Instance.Clubs);
+		CreateJobEntries(clubs, true);
+	}

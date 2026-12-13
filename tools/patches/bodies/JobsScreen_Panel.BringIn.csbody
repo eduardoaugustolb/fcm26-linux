@@ -1,0 +1,19 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Decoded at 0x119e230 (labelled in the shifted JobsScreen
+		// cluster): base.BringIn(calledByManager); when false it
+		// returns. The true branch formats a localized finance
+		// title into a Text field (chain DataManager->CurrentUser->
+		// finance getter->ColorToHex->Format, callees around
+		// 0x119e2e2c..0x119e390, identities unresolved in the
+		// shifted cluster) and optionally a club-name text, then
+		// tail-calls the display update at 0x119e45c with mode 0.
+		// DEVIATION: the finance/club title texts are not reproduced
+		// (field identities at +0x48/+0x4c unresolved against the
+		// stub field order); PopulateJobsList is called directly,
+		// which is what the display update's tail does.
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		PopulateJobsList();
+	}

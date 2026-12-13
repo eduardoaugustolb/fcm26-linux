@@ -1,0 +1,8 @@
+	public override void BringInCompleteEvent()
+	{
+		// The exported stub override is empty, which drops the
+		// base completion (UnlockInput + BringInComplete action)
+		// and leaks one input lock per showing — clicks on job
+		// entries then register nothing. Forward to base.
+		base.BringInCompleteEvent();
+	}

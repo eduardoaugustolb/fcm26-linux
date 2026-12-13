@@ -1,0 +1,9 @@
+	private void ClearPreviousJobs()
+	{
+		// Shape-based reconstruction: remove previously created
+		// job entries from jobsParent.
+		if (jobsParent == null)
+			return;
+		for (int i = jobsParent.childCount - 1; i >= 0; i--)
+			UnityEngine.Object.Destroy(jobsParent.GetChild(i).gameObject);
+	}
