@@ -1,0 +1,134 @@
+		public int Deserialize(byte[] data, int index, int saveVersion)
+		{
+			// Decoded at 0x10a06f8 (store sequence: 9 Int32, 2 strings,
+			// 4 Int32, gated longs, attendance/record ints, string
+			// names interleaved, final float). Strings are
+			// Int16-length UTF8 (empty -> string.Empty). The two
+			// transfer-value longs are version-gated: saveVersion>1
+			// reads Int64 (0x29906f4), otherwise Int32 sign-extended
+			// (asr #0x1f in the dump at 0x10a0950).
+			string ReadString()
+			{
+				short length = System.BitConverter.ToInt16(data, index);
+				index += 2;
+				if (length < 1)
+					return string.Empty;
+				string value = System.Text.Encoding.UTF8.GetString(data, index, length);
+				index += length;
+				return value;
+			}
+
+			_played = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_won = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_drawn = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_lost = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_goalsFor = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_goalsAgainst = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_leaguePlayed = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_points = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_clubID = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			_startDate = ReadString();
+			_endDate = ReadString();
+			leagueTitles = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			cupWins = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			promotions = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			relegations = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			if (saveVersion > 1)
+			{
+				transfersInValue = System.BitConverter.ToInt64(data, index);
+				index += 8;
+				transfersOutValue = System.BitConverter.ToInt64(data, index);
+				index += 8;
+			}
+			else
+			{
+				transfersInValue = System.BitConverter.ToInt32(data, index);
+				index += 4;
+				transfersOutValue = System.BitConverter.ToInt32(data, index);
+				index += 4;
+			}
+			highestAttendanceAmount = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			highestAttendanceSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			highestAttendanceOpponent = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordWinOpponent = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordWinHomeScore = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordWinAwayScore = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordWinSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordLossOpponent = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordLossHomeScore = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordLossAwayScore = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordLossSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			leadingScorerAvatar = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			leadingScorerName = ReadString();
+			leadingScorerGoals = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			leadingScorerSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			mostGoalsScoredAmount = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			mostGoalsScoredSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			leastGoalsConceededAmount = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			leastGoalsConceededSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			mostPlayedGamesAvatar = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			mostPlayedGamesName = ReadString();
+			mostPlayedGamesAmount = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			longestManagerAvatar = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			longestManagerName = ReadString();
+			longestManagerGames = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordSigningAvatar = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordSigningName = ReadString();
+			recordSigningFee = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordSaleAvatar = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			recordSaleName = ReadString();
+			recordSaleFee = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			longestwinningStreak = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			longestwinningStreakSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			longestUnbeatenStreak = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			longestUnbeatenStreakSeason = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			mostSuccessfulManagerAvatar = System.BitConverter.ToInt32(data, index);
+			index += 4;
+			mostSuccessfulManagerName = ReadString();
+			mostSuccessfulManagerPtsPerGame = System.BitConverter.ToSingle(data, index);
+			index += 4;
+			return index;
+		}

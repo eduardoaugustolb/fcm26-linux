@@ -1,0 +1,15 @@
+		public byte[] Serialize()
+		{
+			// Mirror of Deserialize at 0x109edfc.
+			System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+			bytes.AddRange(System.BitConverter.GetBytes(playerID));
+			bytes.AddRange(System.BitConverter.GetBytes(clubID));
+			bytes.AddRange(System.BitConverter.GetBytes(daysRemaining));
+			bytes.AddRange(System.BitConverter.GetBytes(expiryMonth));
+			bytes.AddRange(System.BitConverter.GetBytes(baseWage));
+			bytes.AddRange(System.BitConverter.GetBytes(increments));
+			bytes.AddRange(System.BitConverter.GetBytes(maxOffer));
+			bytes.Add((byte)loanType);
+			bytes.AddRange(System.BitConverter.GetBytes(buyNowFee));
+			return bytes.ToArray();
+		}

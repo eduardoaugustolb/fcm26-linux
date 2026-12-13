@@ -1,0 +1,75 @@
+		public byte[] Serialize()
+		{
+			// Mirror of Deserialize at 0x10a06f8 in the latest format:
+			// transfer-value longs written as Int64, strings as
+			// Int16-length UTF8.
+			System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+			void WriteString(string value)
+			{
+				if (string.IsNullOrEmpty(value))
+				{
+					bytes.AddRange(System.BitConverter.GetBytes((short)0));
+					return;
+				}
+				byte[] utf8 = System.Text.Encoding.UTF8.GetBytes(value);
+				bytes.AddRange(System.BitConverter.GetBytes((short)utf8.Length));
+				bytes.AddRange(utf8);
+			}
+
+			bytes.AddRange(System.BitConverter.GetBytes(_played));
+			bytes.AddRange(System.BitConverter.GetBytes(_won));
+			bytes.AddRange(System.BitConverter.GetBytes(_drawn));
+			bytes.AddRange(System.BitConverter.GetBytes(_lost));
+			bytes.AddRange(System.BitConverter.GetBytes(_goalsFor));
+			bytes.AddRange(System.BitConverter.GetBytes(_goalsAgainst));
+			bytes.AddRange(System.BitConverter.GetBytes(_leaguePlayed));
+			bytes.AddRange(System.BitConverter.GetBytes(_points));
+			bytes.AddRange(System.BitConverter.GetBytes(_clubID));
+			WriteString(_startDate);
+			WriteString(_endDate);
+			bytes.AddRange(System.BitConverter.GetBytes(leagueTitles));
+			bytes.AddRange(System.BitConverter.GetBytes(cupWins));
+			bytes.AddRange(System.BitConverter.GetBytes(promotions));
+			bytes.AddRange(System.BitConverter.GetBytes(relegations));
+			bytes.AddRange(System.BitConverter.GetBytes(transfersInValue));
+			bytes.AddRange(System.BitConverter.GetBytes(transfersOutValue));
+			bytes.AddRange(System.BitConverter.GetBytes(highestAttendanceAmount));
+			bytes.AddRange(System.BitConverter.GetBytes(highestAttendanceSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(highestAttendanceOpponent));
+			bytes.AddRange(System.BitConverter.GetBytes(recordWinOpponent));
+			bytes.AddRange(System.BitConverter.GetBytes(recordWinHomeScore));
+			bytes.AddRange(System.BitConverter.GetBytes(recordWinAwayScore));
+			bytes.AddRange(System.BitConverter.GetBytes(recordWinSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(recordLossOpponent));
+			bytes.AddRange(System.BitConverter.GetBytes(recordLossHomeScore));
+			bytes.AddRange(System.BitConverter.GetBytes(recordLossAwayScore));
+			bytes.AddRange(System.BitConverter.GetBytes(recordLossSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(leadingScorerAvatar));
+			WriteString(leadingScorerName);
+			bytes.AddRange(System.BitConverter.GetBytes(leadingScorerGoals));
+			bytes.AddRange(System.BitConverter.GetBytes(leadingScorerSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(mostGoalsScoredAmount));
+			bytes.AddRange(System.BitConverter.GetBytes(mostGoalsScoredSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(leastGoalsConceededAmount));
+			bytes.AddRange(System.BitConverter.GetBytes(leastGoalsConceededSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(mostPlayedGamesAvatar));
+			WriteString(mostPlayedGamesName);
+			bytes.AddRange(System.BitConverter.GetBytes(mostPlayedGamesAmount));
+			bytes.AddRange(System.BitConverter.GetBytes(longestManagerAvatar));
+			WriteString(longestManagerName);
+			bytes.AddRange(System.BitConverter.GetBytes(longestManagerGames));
+			bytes.AddRange(System.BitConverter.GetBytes(recordSigningAvatar));
+			WriteString(recordSigningName);
+			bytes.AddRange(System.BitConverter.GetBytes(recordSigningFee));
+			bytes.AddRange(System.BitConverter.GetBytes(recordSaleAvatar));
+			WriteString(recordSaleName);
+			bytes.AddRange(System.BitConverter.GetBytes(recordSaleFee));
+			bytes.AddRange(System.BitConverter.GetBytes(longestwinningStreak));
+			bytes.AddRange(System.BitConverter.GetBytes(longestwinningStreakSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(longestUnbeatenStreak));
+			bytes.AddRange(System.BitConverter.GetBytes(longestUnbeatenStreakSeason));
+			bytes.AddRange(System.BitConverter.GetBytes(mostSuccessfulManagerAvatar));
+			WriteString(mostSuccessfulManagerName);
+			bytes.AddRange(System.BitConverter.GetBytes(mostSuccessfulManagerPtsPerGame));
+			return bytes.ToArray();
+		}
