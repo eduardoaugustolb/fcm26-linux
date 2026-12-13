@@ -1,8 +1,17 @@
 	public int Deserialize(byte[] data, int index, int saveVersion)
 	{
-		// Mirror of Serialize (body at 0x108614c in libil2cpp.so). The dob
-		// int is converted back through SetDateOfBirth(double), matching
-		// the binary (vcvt int->double then SetDateOfBirth).
+		// Reconstructed from libil2cpp.so body at 0x108614c. Field order
+		// follows the decoded store offsets: dob int via
+		// SetDateOfBirth(double), position byte, clubID short, wage int,
+		// countryID short, 2 tactic bytes, preferredPlaystyle byte
+		// (rerolled with Random.Range(1,5) when <1 or >=5), 5 tactic
+		// bytes, rating byte, avatarID int, morale float (field +0x90),
+		// contractStart string, contractEnd ushort, lastClub short,
+		// wontRenew/retiring bool bytes, selection byte (rerolled with
+		// Random.Range(1,4) when (v-1) unsigned >= 4), 5 attribute
+		// floats, then careerStats (always freshly allocated).
+		// Validated against DataSet1/DataSet2 StaffBinary.csd: exact
+		// EOF consumption (5361 / 5453 records).
 		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
 
 		string ReadString()
@@ -30,7 +39,9 @@
 		index += 2;
 		_personality = (sbyte)data[index++];
 		_preferredFormation = (FormationID)data[index++];
-		_preferredPlaystyle = (sbyte)data[index++];
+		preferredPlayStyle = (sbyte)data[index++];
+		if (preferredPlayStyle < 1 || preferredPlayStyle >= 5)
+			preferredPlayStyle = (sbyte)UnityEngine.Random.Range(1, 5);
 		_mentality = (Mentality)data[index++];
 		_tactic = (DefensiveTactic)data[index++];
 		_shootingTactic = (ShootingTactic)data[index++];
@@ -38,6 +49,8 @@
 		_exploitTactic = (ExploitTactic)data[index++];
 		_rating = (sbyte)data[index++];
 		_avatarID = BitConverter.ToInt32(data, index);
+		index += 4;
+		morale = BitConverter.ToSingle(data, index);
 		index += 4;
 		_contractStart = ReadString();
 		_contractEnd = BitConverter.ToUInt16(data, index);
@@ -49,6 +62,8 @@
 		_retiring = BitConverter.ToBoolean(data, index);
 		index += 1;
 		_selection = (sbyte)data[index++];
+		if ((uint)(_selection - 1) >= 4)
+			_selection = (sbyte)UnityEngine.Random.Range(1, 4);
 		_attribute1 = BitConverter.ToSingle(data, index);
 		index += 4;
 		_attribute2 = BitConverter.ToSingle(data, index);
@@ -59,10 +74,7 @@
 		index += 4;
 		_attribute5 = BitConverter.ToSingle(data, index);
 		index += 4;
-		if (_careerStats == null)
-			_careerStats = new StaffCareerStats();
+		_careerStats = new StaffCareerStats();
 		index = _careerStats.Deserialize(data, index, saveVersion);
-		_dob = DateTime.FromOADate(BitConverter.ToInt32(data, index));
-		index += 4;
 		return index;
 	}

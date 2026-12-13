@@ -1,10 +1,10 @@
 	public byte[] Serialize()
 	{
 		// Reconstructed from libil2cpp.so body at 0x1084f54. Field order
-		// follows the BitConverter/Encoding/List.Add call sites; the
-		// Deserialize store order in the binary disagrees on the
-		// position/country/wage grouping, so Deserialize mirrors this
-		// order to stay self-consistent (see docs/REBUILD_METHOD.md §9).
+		// mirrors the Deserialize store order at 0x108614c exactly,
+		// including the morale float (field +0x90) after avatarID and
+		// no trailing dob value (dob is written once via GetDobIndex).
+		// Strings are Int16-prefixed UTF-8.
 		List<byte> bytes = new List<byte>();
 		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
 
@@ -29,7 +29,7 @@
 		bytes.AddRange(BitConverter.GetBytes((short)_countryID));
 		bytes.Add((byte)_personality);
 		bytes.Add((byte)_preferredFormation);
-		bytes.Add((byte)_preferredPlaystyle);
+		bytes.Add((byte)preferredPlayStyle);
 		bytes.Add((byte)_mentality);
 		bytes.Add((byte)_tactic);
 		bytes.Add((byte)_shootingTactic);
@@ -37,6 +37,7 @@
 		bytes.Add((byte)_exploitTactic);
 		bytes.Add((byte)_rating);
 		bytes.AddRange(BitConverter.GetBytes(_avatarID));
+		bytes.AddRange(BitConverter.GetBytes(morale));
 		WriteString(_contractStart);
 		bytes.AddRange(BitConverter.GetBytes(_contractEnd));
 		bytes.AddRange(BitConverter.GetBytes(_lastClub));
@@ -49,6 +50,5 @@
 		bytes.AddRange(BitConverter.GetBytes(_attribute4));
 		bytes.AddRange(BitConverter.GetBytes(_attribute5));
 		bytes.AddRange(_careerStats.Serialize());
-		bytes.AddRange(BitConverter.GetBytes((int)_dob.ToOADate()));
 		return bytes.ToArray();
 	}
