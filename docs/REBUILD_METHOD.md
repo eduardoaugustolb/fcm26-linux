@@ -257,3 +257,34 @@ string, `_contractEnd` Int16, `_wontRenew`/`_retiring` bool,
 por offset, mas a ordem de `_position`/`_countryID`/`wage` diverge
 entre os dois lados na extração atual — o corpo não foi escrito até
 fechar essa divergência.
+
+### Player (layout calibrado pelos sítios do Serialize)
+
+Âncoras de offset do corpo real: `_pID`@+0x8, `_playerName`@+0xc,
+`_countryID`@+0x10 (serializado Int16), `_clubID`@+0x14, `_contractEnd`
+@+0x16, `_morale`@+0x24, `_fitness`@+0x30, `_matchSharpness`@+0x34,
+`_cumulativeGrowth`@+0x40, `_avatarID`@+0x44, `_listedValue`@+0x48,
+`_overall`@+0x50, `_lastClubID`@+0x54, `_lastFitnessUpdate`@+0x5c,
+`_totalMatchesPlayedForClub`@+0x78 e `_dob`@+0xa8 (confirmado pelo
+`GetAge`). Isso fixa: enums de posição/status com storage maior que o
+serializado (byte), consts fora do layout de instância, e a ordem de
+escrita do Serialize (dob via `GetDobIndex()` no início, não a ordem
+de declaração). Os corpos ainda não foram escritos.
+
+### Player.Serialize (layout calibrado, corpo não escrito)
+
+O layout do Player foi calibrado contra os loads do corpo de
+serialização (0x106b3e8): `_pID` short@+0x8, `_playerName`@+0xc,
+`_countryID`@+0x10 (serializado Int16), `_clubID`@+0x14,
+`_contractEnd`@+0x16, `_position`/`_secondaryPosition` (enums,
+serializados em byte), `_preferredPlaystyle`@+0x20, `_morale`@+0x24,
+`_moraleChange`@+0x28, `_aggression`/`_baseLevel`@+0x2c/+0x2d,
+`_fitness`@+0x30, `_matchSharpness`@+0x34 (float), 7 atributos byte em
++0x38..+0x3e, `_cumulativeGrowth`@+0x40, `_avatarID`@+0x44,
+`_listedValue`@+0x48, `_transferState`@+0x4c, `_overall`@+0x50,
+`_lastClubID`@+0x54, `_lastFitnessUpdate`@+0x5c,
+`_totalMatchesPlayedForClub`@+0x78 e `_dob`@+0xa8 (âncora do
+`GetAge`). `_dob` é serializado duas vezes no corpo extraído
+(`GetDobIndex()` Int32 no início e `ToOADate`→Int32 no fim) — o par
+ainda não foi escrito porque a cauda (bools/_activeRating/
+_lastMatchStats) não fechou com os stores do `Deserialize`.
