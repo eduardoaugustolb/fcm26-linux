@@ -1,0 +1,10 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0x1010a98: Int16 count (read back
+		// as its low byte with a 2-byte stride), then each item.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.AddRange(System.BitConverter.GetBytes((short)preContractAgreements.Count));
+		foreach (PreContractAgreement agreement in preContractAgreements)
+			bytes.AddRange(agreement.Serialize());
+		return bytes.ToArray();
+	}

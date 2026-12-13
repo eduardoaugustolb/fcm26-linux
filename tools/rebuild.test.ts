@@ -119,6 +119,8 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/JobsScreen_Panel.cs", "public class JobsScreen_Panel : MonoBehaviour\\n{\\n\\tpublic void SelectClub(int club)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/UserMoraleData.cs", "public class UserMoraleData\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/ConstructionJob.cs", "public class ConstructionJob\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic void Expedite()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PreContractAgreement.cs", "public class PreContractAgreement\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PreContractManager.cs", "public class PreContractManager\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/RoleSelectionPanel.cs", "public class RoleSelectionPanel : MonoBehaviour\\n{\\n\\tpublic void OnSelectDirectorChairman()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManager()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManagerChooseAnyClub()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManagerCareer()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectDirectorChooseAnyClub()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectDirectorCareer()\\n\\t{\\n\\t}\\n\\tpublic void OnFTM()\\n\\t{\\n\\t}\\n\\tpublic void OnFCM()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Utils.cs", "public static class Utils\\n{\\n\\tpublic static string ToLongDateString(System.DateTime date)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n\\tpublic static int GetDayIndex()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic static void SetDate(string date)\\n\\t{\\n\\t}\\n\\tpublic static void SetDate(DateTime newDate)\\n\\t{\\n\\t}\\n}\\n");
@@ -296,6 +298,10 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: ConstructionJob.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: ConstructionJob.Deserialize");
   expect(built.stdout).toContain("Corpo de método aplicado: ConstructionJob.Expedite");
+  expect(built.stdout).toContain("Corpo de método aplicado: PreContractAgreement.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: PreContractAgreement.Deserialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: PreContractManager.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: PreContractManager.Deserialize");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
