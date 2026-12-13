@@ -3,6 +3,6 @@
 		_dataSet = dataSet;
 		currentSaveSlot = saveSlot;
 		StartCoroutine(LoadData1(loadLocal, saveVersion, saveSlot));
-		if (PanelManager.Instance != null)
-			PanelManager.Instance.GoToHomeScreenPanel();
+		string sceneName = GetGameType() == GameType.FirstTeamManager ? "FTM - Game Hub" : "FCM - Game Hub";
+		UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
 	}

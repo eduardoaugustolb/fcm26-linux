@@ -23,10 +23,6 @@ verify-scene-cycles:
 verify-import-log:
 	python3 tools/unity_log_check.py "$(UNITY_LOG)"
 
-SMOKE_PLAYER ?= unity-build/rebuild-he5TX3/linux-boot5/FCM26.x86_64
-smoke:
-	bash tools/smoke.sh "$(SMOKE_PLAYER)" .quality/smoke
-
 clean:
 	rm -rf .quality
 
@@ -37,4 +33,4 @@ smoke:
 	@test -n "$(SMOKE_PLAYER)" || { echo "uso: make smoke SMOKE_PLAYER=<player>" >&2; exit 1; }
 	bash tools/smoke.sh "$(SMOKE_PLAYER)" "$(SMOKE_OUT)"
 
-.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles verify-import-log smoke smoke
+.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles verify-import-log smoke
