@@ -142,5 +142,11 @@
 			GameController.Instance.Initialise();
 		_fixturesInit = true;
 		DataLoaded = true;
+		string sceneName;
+		if (GetGameType() == GameType.FirstTeamManager)
+			sceneName = loadLocal ? "FTM - Game Hub" : "FTM - User Creation";
+		else
+			sceneName = loadLocal ? "FCM - Game Hub" : "FCM - User Creation";
+		UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
 		yield return null;
 	}

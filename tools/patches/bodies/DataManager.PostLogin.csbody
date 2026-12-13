@@ -2,20 +2,10 @@
 	{
 		// The real body at 0xf16c9c is an IEnumerator factory for
 		// LoadData1 (no LoadScene call in it; the stub signature is
-		// void, so the coroutine is started here). Scene choice is
-		// anchored by the LoadScene call site in
-		// SelectDataSetPanel.OnStartNewGame's tail (0x13b11a0), the
-		// "FCM/FTM - User Creation" scenes carrying the avatar/role/
-		// jobs panels, and RoleSelectionPanel.OnFTM/OnFCM loading
-		// the Game Hub scenes from within User Creation: a new game
-		// goes to User Creation, loading a save to the Game Hub.
+		// void, so the coroutine is started here and transitions to
+		// User Creation / Game Hub once LoadData1 finishes).
 		_dataSet = dataSet;
 		currentSaveSlot = saveSlot;
+		DataLoaded = false;
 		StartCoroutine(LoadData1(loadLocal, saveVersion, saveSlot));
-		string sceneName;
-		if (GetGameType() == GameType.FirstTeamManager)
-			sceneName = loadLocal ? "FTM - Game Hub" : "FTM - User Creation";
-		else
-			sceneName = loadLocal ? "FCM - Game Hub" : "FCM - User Creation";
-		UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
 	}
