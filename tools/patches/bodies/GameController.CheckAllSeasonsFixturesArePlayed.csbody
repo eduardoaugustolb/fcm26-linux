@@ -1,0 +1,40 @@
+	private IEnumerator CheckAllSeasonsFixturesArePlayed()
+	{
+		// Transcribed from <CheckAllSeasonsFixturesArePlayed>d__61::MoveNext
+		// at 0xf7cc88 (see analysis/il2cpp/advancementprocess-notes.md).
+		// State 0: year achievements (2035 -> id 73, 2045 -> id 74 at
+		// 0xf7cec4/0xf7cf30), my-club Club.MonthlyUpdate with two ref
+		// ints feeding best-record field updates on CurrentUser
+		// sub-objects (+0x8c/+0x90, fields +0x94/+0x98/+0x9c/+0xa0),
+		// leaderboard ratio block, and
+		// fanbaseCampaignController.EndOfSeason(myClub); then yield
+		// null -> state 1. States 1/2: per-staff loop over the
+		// DataManager staff list (get_Item at 0xf7d764, training/
+		// scouting level calls) yielding null when a modulo magic
+		// on idx matches. States 3/4: while date.Day < 7, yield
+		// StartCoroutine(factory at 0xf69bac).
+		// DEVIATIONS: (1) achievement calls, the MonthlyUpdate
+		// ref-int record updates, the leaderboard block and the
+		// two discarded-result helper calls (0x1256dfc, 0xfd6a20,
+		// 0xfda828) are skipped — callee/sub-object identities
+		// unresolved in the shifted clusters (MonthlyUpdate is
+		// called with its stub no-arg signature);
+		// (2) the per-staff training/scouting calls are skipped
+		// and the loop yields null every iteration (real modulo
+		// condition at 0xf7d7e0 not isolated);
+		// (3) the Day<7 team-of-the-week factory yield is skipped.
+		System.DateTime date = DateManager.GetDate();
+		if (_myClub != null)
+		{
+			_myClub.MonthlyUpdate();
+			if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser.campaignController != null)
+				DataManager.Instance.CurrentUser.campaignController.EndOfSeason(_myClub);
+		}
+		yield return null;
+		int idx = 0;
+		while (DataManager.Instance != null && DataManager.Instance.Staffs != null && idx < DataManager.Instance.Staffs.Count)
+		{
+			idx++;
+			yield return null;
+		}
+	}
