@@ -43,6 +43,8 @@ public class PanelGroup
 
 	public void PreviousPanel()
 	{
+		if (m_panelHistory == null)
+			m_panelHistory = new List<BasePanel>();
 		if (m_panelHistory.Count >= 1)
 		{
 			BasePanel previous = m_panelHistory[m_panelHistory.Count - 1];
@@ -80,7 +82,7 @@ public class PanelGroup
 			HidePanel(m_panels[m_activePanelIndex], storePrevious);
 		else if (m_activePanelIndex >= 0)
 			return;
-		if (m_playTransitionSound && !SoundManager.Get().IsSoundEffectPlaying(m_inSound))
+		if (m_playTransitionSound && SoundManager.Get() != null && !SoundManager.Get().IsSoundEffectPlaying(m_inSound))
 			SoundManager.Get().PlaySoundEffect(m_inSound, false);
 		panel.BringIn(true);
 		if (m_background != null)
@@ -92,7 +94,7 @@ public class PanelGroup
 	{
 		if (panel.GetGroupIndex() == m_activePanelIndex)
 		{
-			if (m_playTransitionSound && !SoundManager.Get().IsSoundEffectPlaying(m_outSound))
+			if (m_playTransitionSound && SoundManager.Get() != null && !SoundManager.Get().IsSoundEffectPlaying(m_outSound))
 				SoundManager.Get().PlaySoundEffect(m_outSound, false);
 			panel.Dismiss(true);
 			if (storePrevious)
@@ -105,6 +107,8 @@ public class PanelGroup
 
 	public void AddToPreviousPanels(BasePanel panel)
 	{
+		if (m_panelHistory == null)
+			m_panelHistory = new List<BasePanel>();
 		m_panelHistory.Add(panel);
 	}
 }
