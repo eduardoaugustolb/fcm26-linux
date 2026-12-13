@@ -1,0 +1,9 @@
+		public byte[] Serialize()
+		{
+			// Mirror of Deserialize at 0x109e690.
+			System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+			bytes.AddRange(System.BitConverter.GetBytes(playerID));
+			bytes.AddRange(System.BitConverter.GetBytes(leagueGoals));
+			bytes.AddRange(System.BitConverter.GetBytes(totalGoals));
+			return bytes.ToArray();
+		}

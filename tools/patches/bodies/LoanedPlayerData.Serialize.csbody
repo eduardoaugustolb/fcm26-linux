@@ -1,0 +1,17 @@
+		public byte[] Serialize()
+		{
+			// Mirror of Deserialize at 0x109f53c: Int32 playerID,
+			// Int16 count, items.
+			System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+			bytes.AddRange(System.BitConverter.GetBytes(playerID));
+			if (matchStats == null)
+				matchStats = new System.Collections.Generic.List<LoanedPlayerMatchStats>();
+			bytes.AddRange(System.BitConverter.GetBytes((short)matchStats.Count));
+			foreach (LoanedPlayerMatchStats stats in matchStats)
+			{
+				byte[] sub = stats.Serialize();
+				if (sub != null)
+					bytes.AddRange(sub);
+			}
+			return bytes.ToArray();
+		}
