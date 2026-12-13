@@ -1,0 +1,31 @@
+	public byte[] Serialize()
+	{
+		// Decoded from libil2cpp.so body at 0x1080c9c: System.Collections.Generic.List<byte> with
+		// Int16-prefixed UTF-8 strings, in stub field order.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
+
+		void WriteString(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+			{
+				bytes.AddRange(System.BitConverter.GetBytes((short)0));
+				return;
+			}
+			byte[] utf8 = encoding.GetBytes(value);
+			bytes.AddRange(System.BitConverter.GetBytes((short)utf8.Length));
+			bytes.AddRange(utf8);
+		}
+
+		bytes.Add(_topScorerInASeasonGoals);
+		WriteString(_topScorerInASeasonName);
+		bytes.AddRange(System.BitConverter.GetBytes(_recordTransferInFee));
+		WriteString(_recordTransferInName);
+		bytes.AddRange(System.BitConverter.GetBytes(_recordTransferOutFee));
+		WriteString(_recordTransferOutName);
+		bytes.Add(_leaguesWon);
+		bytes.Add(_cupsWon);
+		bytes.AddRange(System.BitConverter.GetBytes(_highestAttendance));
+		bytes.AddRange(System.BitConverter.GetBytes(_highestAttendanceOpponent));
+		return bytes.ToArray();
+	}
