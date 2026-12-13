@@ -185,3 +185,12 @@ do `this` (`[r5,#0x38]`), seguida de `GetBytes` de um sub-objeto em
 espelhadas (+0x1c..+0x24). A extração campo-a-campo (com o empacotamento
 de sbytes do stub) continua aberta; nenhum corpo de serialização foi
 escrito ainda para não introduzir drift.
+
+Atualização: `tools/extract_serialize.py` gera a sequência completa até
+0x10343ec (31 sítios). Os 5 primeiros `Encoding.GetBytes` mapeiam para os
+5 campos string do Club (`this+0xc/0x18/0x28/0x2c/0x30`), seguidos de um
+`BitConverter.GetBytes` em `this+0x38`. O sub-objeto em `[this+0x40]`
+casa campo a campo com `SeasonStats` (ints em +0xc/+0x10 = attendances,
+floats +0x14/+0x18 = xG/xGAgainst, ushorts +0x1c..+0x24 = shots/passes/
+crosses, float +0x28 = possession), o que calibra o layout: campos
+empacotados sem padding além do alinhamento natural do tipo.
