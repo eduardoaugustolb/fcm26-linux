@@ -32,6 +32,8 @@
 		loanOffers = new System.Collections.Generic.List<LoanOffer>();
 		monthlyLeagueAwards = new System.Collections.Generic.List<MonthlyLeagueAwards>();
 		achievementProgress = new CSDAchievement[117];
+		for (int i = 0; i < achievementProgress.Length; i++)
+			achievementProgress[i] = new CSDAchievement();
 		userAggTactic = (AgressionTactic)3;
 		lastMatchAggTactic = (AgressionTactic)3;
 		diary = new DiaryManager();
