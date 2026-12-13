@@ -1,0 +1,112 @@
+	public byte[] Serialize()
+	{
+		// Reconstructed from libil2cpp.so body at 0xf39598; field order
+		// follows metadata layout (auto-props first in this class).
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.Add((byte)_financialHealth);
+		bytes.AddRange(BitConverter.GetBytes(_balance));
+		bytes.AddRange(BitConverter.GetBytes(_wageBudget));
+		bytes.AddRange(BitConverter.GetBytes(_devBudget));
+		bytes.AddRange(BitConverter.GetBytes(_initialTransferBudget));
+		bytes.AddRange(BitConverter.GetBytes(_transferBudget));
+		bytes.AddRange(BitConverter.GetBytes(_tvMoney));
+		bytes.AddRange(BitConverter.GetBytes(_supplementaryMoney));
+		bytes.AddRange(BitConverter.GetBytes(_lwCommercialIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwCompetitionIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwMerchIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwSponsorshipIncome));
+		bytes.AddRange(BitConverter.GetBytes(_twSponsorshipIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwTVIncome));
+		bytes.AddRange(BitConverter.GetBytes(_twTVIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwGateIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwTransferFeesIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwOtherIncome));
+		bytes.AddRange(BitConverter.GetBytes(_twMerchIncome));
+		bytes.AddRange(BitConverter.GetBytes(_twGateIncome));
+		bytes.AddRange(BitConverter.GetBytes(_homeGateReceiptsCollected));
+		bytes.AddRange(BitConverter.GetBytes(_awayGateReceiptsCollected));
+		bytes.AddRange(BitConverter.GetBytes(_neutralGateReceiptsCollected));
+		bytes.AddRange(BitConverter.GetBytes(_netHomeGateReceiptsCollected));
+		bytes.AddRange(BitConverter.GetBytes(_netAwayGateReceiptsCollected));
+		bytes.AddRange(BitConverter.GetBytes(_netNeutralGateReceiptsCollected));
+		bytes.AddRange(BitConverter.GetBytes(_twTransferFeesIncome));
+		bytes.AddRange(BitConverter.GetBytes(_twCompetitionIncome));
+		bytes.AddRange(BitConverter.GetBytes(_twOtherIncome));
+		bytes.AddRange(BitConverter.GetBytes(_netCommercialIncome));
+		bytes.AddRange(BitConverter.GetBytes(_netMerchIncome));
+		bytes.AddRange(BitConverter.GetBytes(_netCompetitionIncome));
+		bytes.AddRange(BitConverter.GetBytes(_netSponsorshipIncome));
+		bytes.AddRange(BitConverter.GetBytes(_netTVIncome));
+		bytes.AddRange(BitConverter.GetBytes(_netGateIncome));
+		bytes.AddRange(BitConverter.GetBytes(_seasonTotalTicketPrice));
+		bytes.AddRange(BitConverter.GetBytes(_netSeasonTotalTicketPrice));
+		bytes.AddRange(BitConverter.GetBytes(_netTransferFeesIncome));
+		bytes.AddRange(BitConverter.GetBytes(_netOtherIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lwDevCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwTransferCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwAgentCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwWageCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwWageFines));
+		bytes.AddRange(BitConverter.GetBytes(_lwOtherWageCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwOperatingCosts));
+		bytes.AddRange(BitConverter.GetBytes(_twOperatingCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwStadCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwCommercialCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwTrainingCosts));
+		bytes.AddRange(BitConverter.GetBytes(_lwAcademyCosts));
+		bytes.AddRange(BitConverter.GetBytes(_twDevCosts));
+		bytes.AddRange(BitConverter.GetBytes(_twTransferCosts));
+		bytes.AddRange(BitConverter.GetBytes(_twAgentCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netDevCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netTransferCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netAgentCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netWageCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netOtherWageCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netOperatingCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netStadCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netCommercialCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netTrainingCosts));
+		bytes.AddRange(BitConverter.GetBytes(_netAcademyCosts));
+		bytes.AddRange(BitConverter.GetBytes(_witheldWages));
+		bytes.AddRange(BitConverter.GetBytes(_witheldTransfer));
+		bytes.AddRange(BitConverter.GetBytes(_netWageChanges));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsTVRevenue));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsSponsorshipRevenue));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsGateReceipts));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsMerchandiseRevenue));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsCommercialSalesRevenue));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsCompetitionIncome));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsTransferProfit));
+		bytes.AddRange(BitConverter.GetBytes(_thisYearsHomeAttendance));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsHomeAttendance));
+		bytes.AddRange(BitConverter.GetBytes(_payHitSeasonTargetBonus));
+		for (int i = 0; i < _sponsorshipIds.Length; i++)
+			bytes.AddRange(BitConverter.GetBytes(_sponsorshipIds[i]));
+		for (int i = 0; i < _sponsorshipExpiryYears.Length; i++)
+			bytes.AddRange(BitConverter.GetBytes(_sponsorshipExpiryYears[i]));
+		for (int i = 0; i < _sponsorshipRevenueWeekly.Length; i++)
+			bytes.AddRange(BitConverter.GetBytes(_sponsorshipRevenueWeekly[i]));
+		for (int i = 0; i < _stadiumAdvertisingIds.Length; i++)
+			bytes.AddRange(BitConverter.GetBytes(_stadiumAdvertisingIds[i]));
+		for (int i = 0; i < _stadiumAdvertisingRevenue.Length; i++)
+			bytes.AddRange(BitConverter.GetBytes(_stadiumAdvertisingRevenue[i]));
+		bytes.AddRange(BitConverter.GetBytes(_remainingStadiumAdvertisingOffers));
+		bytes.AddRange(BitConverter.GetBytes(_remainingStadiumNamingRightsOffers));
+		bytes.AddRange(BitConverter.GetBytes(_remainingStadiumScoreboardPartnerOffers));
+		bytes.AddRange(BitConverter.GetBytes(_remainingStadiumDigitalPartnerOffers));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsRevenue));
+		bytes.AddRange(BitConverter.GetBytes(_lastYearsNet));
+		bytes.AddRange(BitConverter.GetBytes(_additionalBudgetFromFunds));
+		bytes.AddRange(BitConverter.GetBytes(_seasonTicketSales));
+		bytes.AddRange(BitConverter.GetBytes(_twInterestCharged));
+		bytes.AddRange(BitConverter.GetBytes(_lwInterestCharged));
+		bytes.AddRange(BitConverter.GetBytes(_netInterestCharged));
+		bytes.AddRange(BitConverter.GetBytes(_directorSalary));
+		bytes.AddRange(BitConverter.GetBytes(_lwLoansRecieved));
+		bytes.AddRange(BitConverter.GetBytes(_twLoansRecieved));
+		bytes.AddRange(BitConverter.GetBytes(_lwLoanRepayements));
+		bytes.AddRange(BitConverter.GetBytes(_twLoanRepayements));
+		bytes.AddRange(BitConverter.GetBytes(_netLoanRepayements));
+		bytes.AddRange(BitConverter.GetBytes(_netLoansRecieved));
+		return bytes.ToArray();
+	}
