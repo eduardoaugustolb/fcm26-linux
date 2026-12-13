@@ -1,6 +1,37 @@
 	public void ShowSaveGameSlate(int saveSlot)
 	{
-		this.saveSlot = saveSlot;
-		if (warningPanel != null)
-			warningPanel.BringIn();
+		// Decoded at 0x01380560 (labelled OnLocalBinarySaveExists in the
+		// shifted cluster): activates the slot's saveGameSlate, formats
+		// "<club> - <gameDate>" from PlayerPrefs into currentClub/currentClub2,
+		// and formats localeSaveCreationDate into saveDate/saveDate2.
+		if (saveSlot == 1)
+		{
+			if (saveGameSlate != null)
+				saveGameSlate.SetActive(true);
+			if (currentClub != null)
+			{
+				string clubKey = DataManager.localSaveClubPref ?? "localSaveClub1";
+				string dateKey = DataManager.localSaveGameDatePref ?? "localSaveGameDate1";
+				string club = PlayerPrefs.GetString(clubKey, string.Empty);
+				string gameDate = PlayerPrefs.GetString(dateKey, string.Empty);
+				currentClub.text = string.IsNullOrEmpty(gameDate) ? club : string.Concat(club, " - ", gameDate);
+			}
+			if (saveDate != null)
+				saveDate.text = localeSaveCreationDate.ToShortDateString();
+		}
+		else if (saveSlot == 2)
+		{
+			if (saveGameSlate2 != null)
+				saveGameSlate2.SetActive(true);
+			if (currentClub2 != null)
+			{
+				string clubKey = DataManager.localSaveClubPref2 ?? "localSaveClub2";
+				string dateKey = DataManager.localSaveGameDatePref2 ?? "localSaveGameDate2";
+				string club = PlayerPrefs.GetString(clubKey, string.Empty);
+				string gameDate = PlayerPrefs.GetString(dateKey, string.Empty);
+				currentClub2.text = string.IsNullOrEmpty(gameDate) ? club : string.Concat(club, " - ", gameDate);
+			}
+			if (saveDate2 != null)
+				saveDate2.text = localeSaveCreationDate2.ToShortDateString();
+		}
 	}

@@ -2,6 +2,29 @@
 	{
 		if (this == null || gameObject == null || !gameObject.activeInHierarchy)
 			return;
+		// Decoded at 0x0137f7b8..0x0137f878: once local save + binary
+		// existence checks return for a slot, populate its slate and
+		// reveal its CONTINUE button (loadLocalSaveBtn / loadLocalSaveBtn2).
+		if (!localButtonsSetUp && localResultReturned && localBinaryResultReturned)
+		{
+			if (localSaveAvailable)
+			{
+				ShowSaveGameSlate(1);
+				if (loadLocalSaveBtn != null)
+					loadLocalSaveBtn.SetActive(true);
+			}
+			localButtonsSetUp = true;
+		}
+		if (!localButtonsSetUp2 && localResultReturned2 && localBinaryResultReturned2)
+		{
+			if (localSaveAvailable2)
+			{
+				ShowSaveGameSlate(2);
+				if (loadLocalSaveBtn2 != null)
+					loadLocalSaveBtn2.SetActive(true);
+			}
+			localButtonsSetUp2 = true;
+		}
 		if (cloudCurrentClub != null)
 		{
 			string text = cloudSaveTeam;
