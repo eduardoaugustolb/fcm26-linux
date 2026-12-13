@@ -201,6 +201,12 @@ Os dois únicos chamadores de 0x10324b4 ficam no cluster do DataManager
 e acumulam os bytes (`AddRange` em 0xf19498; `mla` de offset em
 0xf18d44). No call site 0xf19478 a lista vem de `[r4,#0x1c]`, o loop
 incrementa o índice e concatena o nome do arquivo ao final — padrão do
-`Save*ListBinary` do DataManager. A dona exata do tipo serializado
-(Club vs. Staff, conforme o campo em +0x1c) ainda precisa ser confirmada
-antes de escrever o corpo.
+`Save*ListBinary` do DataManager. A dona é `Club.Serialize`: são
+exatamente 5 strings (Staff tem só `_name`/`_contractStart`), o layout
+fecha campo a campo com o stub (auto-props primeiro no metadata:
+`_clubID`@+0x8, `_clubName`@+0xc, `_countryID`@+0x10, `_tier/_lastTier`
+@+0x14/+0x15, `_ground`@+0x18, 11 sbytes em +0x1c..+0x26,
+`_color1/2/3`@+0x28/+0x2c/+0x30, `_countryNS`@+0x34, `_fanbase`@+0x38,
+ranks@+0x3c..+0x3e, `_seasonStats`@+0x40, `_financeController`@+0x44),
+e os sítios de `GetBytes` após 0x10339d8 (stores em `[sl,#off]`) já
+pertencem ao `Deserialize` seguinte, não a este corpo.
