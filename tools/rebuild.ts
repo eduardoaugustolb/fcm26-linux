@@ -137,6 +137,28 @@ async function rebindUgui(project: string, run: string) {
   console.log(`Scripts uGUI religados ao pacote: ${parsed.rewritten} referências.`);
 }
 
+// Large exported stubs (PanelManager, DataManager) keep their signatures; only
+// reconstructed method bodies are spliced in from tools/patches/bodies/.
+async function applyBodyPatches(project: string, run: string) {
+  const python = Bun.which("python3");
+  if (!python) throw new Error("python3 é necessário para os patches de corpo de método.");
+  const script = join(import.meta.dir, "apply_body_patches.py");
+  const report = join(run, "body-patches.json");
+
+  const apply = Bun.spawnSync([python, script, project, "--apply", "--json-out", report],
+    { stdout: "inherit", stderr: "inherit" });
+  if (apply.exitCode !== 0) {
+    throw new Error(`Patches de corpo falharam (exit ${apply.exitCode}). Relatório: ${report}`);
+  }
+  const verifyRun = Bun.spawnSync([python, script, project, "--verify"],
+    { stdout: "inherit", stderr: "inherit" });
+  if (verifyRun.exitCode !== 0) {
+    throw new Error(`Corpos reconstruídos ausentes após aplicação. Relatório: ${report}`);
+  }
+  const parsed = JSON.parse(await Bun.file(report).text()) as { applied: string[] };
+  for (const item of parsed.applied) console.log(`Corpo de método aplicado: ${item}`);
+}
+
 async function main(args: string[]) {
   if (args.length === 1 && args[0] === "--help") {
     console.log(usage);
@@ -170,6 +192,7 @@ async function main(args: string[]) {
   await repairSceneCycles(project, run);
   await rebindUgui(project, run);
   await applyScriptPatches(project);
+  await applyBodyPatches(project, run);
   if (exportOnly) {
     console.log(`Projeto exportado: ${project}`);
     return;

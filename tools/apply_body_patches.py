@@ -1,0 +1,117 @@
+#!/usr/bin/env python3
+"""Apply reconstructed method bodies from tools/patches/bodies/ to exported stubs.
+
+AssetRipper recovers class/field/method signatures but not IL2CPP bodies.
+Whole-file patches (tools/patches/*.cs) suit small classes; for large stubs
+(PanelManager, DataManager) this tool replaces individual method bodies.
+Fragments are named ``<Class>.<Method>.csbody`` and contain the full method
+text (signature + body). The stub method it replaces must be the unique
+empty-bodied overload of that name in the exported file.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+import sys
+
+
+def find_stub(text: str, method: str) -> tuple[int, int] | None:
+    """Return (start, end) span of the unique empty stub for ``method``."""
+    matches = list(re.finditer(r"(?m)^[ \t]*(?:[^\n;{}]*\b" + re.escape(method) + r"\s*\([^)]*\)\s*\{)", text))
+    candidates = []
+    for match in matches:
+        start = match.start()
+        brace = text.index("{", start)
+        depth = 0
+        i = brace
+        while i < len(text):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    candidates.append((start, i + 1, text[brace + 1:i]))
+                    break
+            i += 1
+    empty = [c for c in candidates if not re.search(r"[^\s]", c[2])]
+    if len(empty) == 1:
+        return empty[0][0], empty[0][1]
+    return None
+
+
+def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -> dict:
+    assets = project / "Assets"
+    report = {"project": str(project), "dry_run": dry_run, "applied": [], "errors": []}
+    fragments = sorted(bodies_dir.glob("*.csbody")) if bodies_dir.is_dir() else []
+    for fragment in fragments:
+        cls, _, method = fragment.name[: -len(".csbody")].partition(".")
+        targets = list(assets.rglob(cls + ".cs"))
+        if len(targets) != 1:
+            report["errors"].append(f"{fragment.name}: expected 1 target file, found {len(targets)}")
+            continue
+        target = targets[0]
+        text = target.read_text(encoding="utf-8", errors="replace")
+        span = find_stub(text, method)
+        if span is None:
+            report["errors"].append(f"{fragment.name}: stub not found or ambiguous in {target.name}")
+            continue
+        body = fragment.read_text(encoding="utf-8").rstrip("\n")
+        if not dry_run:
+            start, end = span
+            # keep the stub's leading indentation before the signature
+            line_start = text.rfind("\n", 0, start) + 1
+            indent = text[line_start:start]
+            target.write_text(text[:start] + body + text[end:], encoding="utf-8")
+        report["applied"].append(f"{cls}.{method}")
+    return report
+
+
+def verify(project: Path, bodies_dir: Path) -> dict:
+    assets = project / "Assets"
+    missing = []
+    for fragment in sorted(bodies_dir.glob("*.csbody")) if bodies_dir.is_dir() else []:
+        cls, _, method = fragment.name[: -len(".csbody")].partition(".")
+        targets = list(assets.rglob(cls + ".cs"))
+        lines = [ln.strip() for ln in fragment.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        inner = [ln for ln in lines[1:] if ln not in ("{", "}")]
+        body_first = max(inner, key=len) if inner else (max(lines, key=len) if lines else "")
+        if len(targets) != 1 or body_first not in targets[0].read_text(encoding="utf-8", errors="replace"):
+            missing.append(f"{cls}.{method}")
+    return {"project": str(project), "missing": missing}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("project", type=Path, help="Unity project root (contains Assets/)")
+    parser.add_argument("--apply", action="store_true", help="write reconstructed bodies")
+    parser.add_argument("--verify", action="store_true", help="only report missing bodies")
+    parser.add_argument("--bodies", type=Path, default=Path(__file__).resolve().parent / "patches" / "bodies")
+    parser.add_argument("--json-out", type=Path)
+    args = parser.parse_args(argv)
+
+    root = args.project
+    if not (root / "Assets").is_dir():
+        root = root / "ExportedProject"
+    if not (root / "Assets").is_dir():
+        print(f"Unity project Assets/ not found under {args.project}", file=sys.stderr)
+        return 2
+
+    if args.verify:
+        out = verify(root, args.bodies)
+        code = 1 if out["missing"] else 0
+    else:
+        out = apply_body_patches(root, args.bodies, dry_run=not args.apply)
+        code = 1 if out["errors"] else 0
+
+    if args.json_out:
+        args.json_out.parent.mkdir(parents=True, exist_ok=True)
+        args.json_out.write_text(json.dumps(out, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps(out, indent=2, sort_keys=True))
+    return code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,66 @@
+#!/usr/bin/env python3
+"""Tests for apply_body_patches: synthetic stub projects."""
+
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from apply_body_patches import apply_body_patches, verify
+
+STUB = """public class PanelManager : MonoBehaviour
+{
+\tprivate void Awake()
+\t{
+\t}
+
+\tprivate void Start()
+\t{
+\t\tUnityEngine.Debug.Log("real body");
+\t}
+}
+"""
+
+FRAGMENT = """\tprivate void Awake()
+\t{
+\t\tInstance = this;
+\t}
+"""
+
+
+def write(path: Path, content: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+
+
+class BodyPatchTest(unittest.TestCase):
+    def build(self, root: Path) -> tuple[Path, Path]:
+        assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+        write(assets / "PanelManager.cs", STUB)
+        bodies = root / "bodies"
+        write(bodies / "PanelManager.Awake.csbody", FRAGMENT)
+        return root, bodies
+
+    def test_apply_replaces_only_empty_stub(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, bodies = self.build(Path(tmp))
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["PanelManager.Awake"])
+            text = (root / "Assets/Scripts/Assembly-CSharp/PanelManager.cs").read_text(encoding="utf-8")
+            self.assertIn("Instance = this;", text)
+            self.assertIn('Debug.Log("real body")', text)
+            self.assertEqual(verify(root, bodies)["missing"], [])
+
+    def test_dry_run_does_not_write(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, bodies = self.build(Path(tmp))
+            apply_body_patches(root, bodies, dry_run=True)
+            text = (root / "Assets/Scripts/Assembly-CSharp/PanelManager.cs").read_text(encoding="utf-8")
+            self.assertNotIn("Instance = this;", text)
+            self.assertEqual(verify(root, bodies)["missing"], ["PanelManager.Awake"])
+
+
+if __name__ == "__main__":
+    unittest.main()

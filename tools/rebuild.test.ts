@@ -8,7 +8,7 @@ afterAll(() => rm(root, { recursive: true }));
 
 const tools = join(root, "tools");
 await mkdir(tools);
-for (const file of ["rebuild.ts", "Fcm26LocalBuild.cs", "fix_scene_ref_cycles.py", "rebind_ugui_scripts.py"]) {
+for (const file of ["rebuild.ts", "Fcm26LocalBuild.cs", "fix_scene_ref_cycles.py", "rebind_ugui_scripts.py", "apply_body_patches.py"]) {
   await cp(join(import.meta.dir, file), join(tools, file));
 }
 await cp(join(import.meta.dir, "patches"), join(tools, "patches"), { recursive: true });
@@ -92,6 +92,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/BasePanel.cs", "// STUB_BP\\npublic class BasePanel {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PanelGroup.cs", "// STUB_PG\\npublic class PanelGroup {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/UIManager.cs", "// STUB_UI\\npublic class UIManager {}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PanelManager.cs", "public class PanelManager : MonoBehaviour\\n{\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -126,6 +127,8 @@ if (Bun.argv.includes("-version")) {
   if (pg.includes("STUB_PG") || !pg.includes("ShowPanel")) fail("panelgroup patch");
   const ui = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/UIManager.cs").text();
   if (ui.includes("STUB_UI") || !ui.includes("UnlockDelay")) fail("uimanager patch");
+  const pm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/PanelManager.cs").text();
+  if (!pm.includes("SetParentGroup")) fail("panelmanager awake patch");
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
 }
@@ -165,6 +168,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Patch de script aplicado: BasePanel.cs");
   expect(built.stdout).toContain("Patch de script aplicado: PanelGroup.cs");
   expect(built.stdout).toContain("Patch de script aplicado: UIManager.cs");
+  expect(built.stdout).toContain("Corpo de método aplicado: PanelManager.Awake");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
