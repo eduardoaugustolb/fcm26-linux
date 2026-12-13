@@ -1,0 +1,25 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0x15af444 (labels in this cluster
+		// shifted; read order decoded from the store sequence):
+		// five confidence floats, playersLostToday, boardMorale,
+		// BoardMoraleChange, five confidence ints, then the
+		// agentConfidenceInYou floats.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.AddRange(System.BitConverter.GetBytes(fansConfidenceInYou));
+		bytes.AddRange(System.BitConverter.GetBytes(fansConfidenceInManager));
+		bytes.AddRange(System.BitConverter.GetBytes(boardConfidenceInYou));
+		bytes.AddRange(System.BitConverter.GetBytes(boardConfidenceInFinances));
+		bytes.AddRange(System.BitConverter.GetBytes(boardConfidenceInManager));
+		bytes.AddRange(System.BitConverter.GetBytes(playersLostToday));
+		bytes.AddRange(System.BitConverter.GetBytes(boardMorale));
+		bytes.AddRange(System.BitConverter.GetBytes(BoardMoraleChange));
+		bytes.AddRange(System.BitConverter.GetBytes(BoardConfidenceInStaff));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerConfidenceInYou));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerConfidenceInSquad));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerConfidenceInStaff));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerConfidenceInTransfers));
+		foreach (float agentConfidence in agentConfidenceInYou)
+			bytes.AddRange(System.BitConverter.GetBytes(agentConfidence));
+		return bytes.ToArray();
+	}

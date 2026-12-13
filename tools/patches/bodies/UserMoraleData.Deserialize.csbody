@@ -1,0 +1,31 @@
+	public int Deserialize(byte[] data, int index, int saveVersion)
+	{
+		// Decoded at 0x15af444: sequential reads (ToSingle at
+		// 0x2990784 and ToInt32 at 0x2990678 in the shifted BitConverter
+		// cluster), then a loop over the preallocated
+		// agentConfidenceInYou array. Field identities by offset:
+		// +0x2c fansConfidenceInYou, +0x30 fansConfidenceInManager,
+		// +0x34 boardConfidenceInYou, +0x38 boardConfidenceInFinances,
+		// +0x3c boardConfidenceInManager, +0x08 playersLostToday,
+		// +0x40 boardMorale, +0x0c BoardMoraleChange, +0x10..+0x20 the
+		// five staff/manager confidence ints, +0x24 the float array.
+		fansConfidenceInYou = System.BitConverter.ToSingle(data, index); index += 4;
+		fansConfidenceInManager = System.BitConverter.ToSingle(data, index); index += 4;
+		boardConfidenceInYou = System.BitConverter.ToSingle(data, index); index += 4;
+		boardConfidenceInFinances = System.BitConverter.ToSingle(data, index); index += 4;
+		boardConfidenceInManager = System.BitConverter.ToSingle(data, index); index += 4;
+		playersLostToday = System.BitConverter.ToInt32(data, index); index += 4;
+		boardMorale = System.BitConverter.ToSingle(data, index); index += 4;
+		BoardMoraleChange = System.BitConverter.ToSingle(data, index); index += 4;
+		BoardConfidenceInStaff = System.BitConverter.ToInt32(data, index); index += 4;
+		ManagerConfidenceInYou = System.BitConverter.ToInt32(data, index); index += 4;
+		ManagerConfidenceInSquad = System.BitConverter.ToInt32(data, index); index += 4;
+		ManagerConfidenceInStaff = System.BitConverter.ToInt32(data, index); index += 4;
+		ManagerConfidenceInTransfers = System.BitConverter.ToInt32(data, index); index += 4;
+		for (int i = 0; i < agentConfidenceInYou.Length; i++)
+		{
+			agentConfidenceInYou[i] = System.BitConverter.ToSingle(data, index);
+			index += 4;
+		}
+		return index;
+	}
