@@ -1,0 +1,16 @@
+	public byte[] Serialize()
+	{
+		// Decoded from libil2cpp.so body at 0x1085d0c: three UInt16 result
+		// counters followed by six byte counters.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.AddRange(System.BitConverter.GetBytes(_matchesWon));
+		bytes.AddRange(System.BitConverter.GetBytes(_matchesDrawn));
+		bytes.AddRange(System.BitConverter.GetBytes(_matchesLost));
+		bytes.Add(_leaguesWon);
+		bytes.Add(_cupsWon);
+		bytes.Add(_promotions);
+		bytes.Add(_relegations);
+		bytes.Add(_clubsManaged);
+		bytes.Add(_managerOfTheMonthAwards);
+		return bytes.ToArray();
+	}

@@ -1,0 +1,54 @@
+	public byte[] Serialize()
+	{
+		// Reconstructed from libil2cpp.so body at 0x1084f54. Field order
+		// follows the BitConverter/Encoding/List.Add call sites; the
+		// Deserialize store order in the binary disagrees on the
+		// position/country/wage grouping, so Deserialize mirrors this
+		// order to stay self-consistent (see docs/REBUILD_METHOD.md §9).
+		List<byte> bytes = new List<byte>();
+		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
+
+		void WriteString(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+			{
+				bytes.AddRange(BitConverter.GetBytes((short)0));
+				return;
+			}
+			byte[] utf8 = encoding.GetBytes(value);
+			bytes.AddRange(BitConverter.GetBytes((short)utf8.Length));
+			bytes.AddRange(utf8);
+		}
+
+		bytes.AddRange(BitConverter.GetBytes(_staffID));
+		WriteString(_name);
+		bytes.AddRange(BitConverter.GetBytes(GetDobIndex()));
+		bytes.Add((byte)_position);
+		bytes.AddRange(BitConverter.GetBytes(_clubID));
+		bytes.AddRange(BitConverter.GetBytes(wage));
+		bytes.AddRange(BitConverter.GetBytes((short)_countryID));
+		bytes.Add((byte)_personality);
+		bytes.Add((byte)_preferredFormation);
+		bytes.Add((byte)_preferredPlaystyle);
+		bytes.Add((byte)_mentality);
+		bytes.Add((byte)_tactic);
+		bytes.Add((byte)_shootingTactic);
+		bytes.Add((byte)_final3rdTactic);
+		bytes.Add((byte)_exploitTactic);
+		bytes.Add((byte)_rating);
+		bytes.AddRange(BitConverter.GetBytes(_avatarID));
+		WriteString(_contractStart);
+		bytes.AddRange(BitConverter.GetBytes(_contractEnd));
+		bytes.AddRange(BitConverter.GetBytes(_lastClub));
+		bytes.AddRange(BitConverter.GetBytes(_wontRenew));
+		bytes.AddRange(BitConverter.GetBytes(_retiring));
+		bytes.Add((byte)_selection);
+		bytes.AddRange(BitConverter.GetBytes(_attribute1));
+		bytes.AddRange(BitConverter.GetBytes(_attribute2));
+		bytes.AddRange(BitConverter.GetBytes(_attribute3));
+		bytes.AddRange(BitConverter.GetBytes(_attribute4));
+		bytes.AddRange(BitConverter.GetBytes(_attribute5));
+		bytes.AddRange(_careerStats.Serialize());
+		bytes.AddRange(BitConverter.GetBytes((int)_dob.ToOADate()));
+		return bytes.ToArray();
+	}
