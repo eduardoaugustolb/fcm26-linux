@@ -224,3 +224,21 @@ auto-props parecem vir primeiro no metadata, como no Club), então o
 corpo ainda não foi escrito para não introduzir drift. O
 `Deserialize` espelhado começa com o byte em +0xc e stores
 `[sl,#off]` na mesma ordem.
+
+### Player.Serialize/Deserialize (extração parcial, #5)
+
+O corpo em 0x106b3e8 (rótulo confere) serializa nesta ordem inicial:
+`_pID` (Int16), `_playerName` (len Int16 + UTF-8), `_dob` via
+`GetDobIndex()` como Int32, `_countryID` (Int16), `_clubID` (Int16),
+`_contractEnd` (Int16), `_position` (Int32), datas via
+`DateTime.ToOADate`→Int32, e então floats/atributos. O `Deserialize`
+em 0x106c8b4 espelha com stores diretos (`_pID`@+0x8, nome@+0xc,
+`SetDateOfBirth(double)` a partir do índice, `_countryID`@+0x10,
+`_clubID`@+0x14, `_position` via setter, `FromOADate` para a data de
+contrato, `_contractEnd`@+0x14...), seguido dos SeasonStats via
+`PlayerSeasonStats.Deserialize` (0x1083ebc),
+`PlayerSeasonStatsHistorical.Deserialize` (0x10842c4) e
+`PlayerCareerStats.Deserialize` (0x108464c), cada um com `new`+ctor
+explícito. A extração completa dos ~85 call sites está em
+`/tmp/opencode/player-ser-full.txt` (não versionado); os corpos ainda
+não foram escritos.
