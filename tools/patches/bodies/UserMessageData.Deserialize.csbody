@@ -1,0 +1,388 @@
+	public int Deserialize(byte[] data, int index, int saveVersion)
+	{
+		// Decoded at 0x10a518c (labelled UserMessageData.Deserialize;
+		// BitConverter callees are shifted in the codemap:
+		// 0x29905fc=ToInt16, 0x2990678=ToInt32, 0x2990784=ToSingle,
+		// 0x2990b18=ToBoolean). Scalar fields read in layout order;
+		// weekLast arrays loop over their preallocated lengths;
+		// list counts are a byte with a 2-byte stride (Int16 in the
+		// file, low byte read); dictionary entries use
+		// ContainsKey-then-set/Add like domCupWinners. The tail
+		// (matchHistory/currentStreak/streakLength) requires
+		// saveVersion >= 3 and managerHandledMatchTreatment > 3.
+		ConfidenceInManagerQuestioned = (sbyte)data[index++];
+		LastBoardActionOnManager = (sbyte)data[index++];
+		ManagerHiredMidSeason = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		ManagerRequestedSupport = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		LastSquadMoraleMessage = (sbyte)data[index++];
+		BudgetChangedRequested = (sbyte)data[index++];
+		NumberWageBudgetRequests = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		LastManagerStaffCheck = (sbyte)data[index++];
+		PendingPreMatchQuestion = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		PendingPreMatchParam = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		for (int i = 0; i < weekLastRestrictedPreMatchQuestionsShown.Length; i++)
+			weekLastRestrictedPreMatchQuestionsShown[i] = (sbyte)data[index++];
+		for (int i = 0; i < weekLastRestrictedHeadlineShown.Length; i++)
+			weekLastRestrictedHeadlineShown[i] = (sbyte)data[index++];
+		RelegationFearsAdmitted = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		GamesTicketWhereDamandExceededAvailability = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		ManagerPerfomancePraised = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		ManagerImprovementDemanded = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		BillionaireInvestmentsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		LuxuryRetreatsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		SquadMoraleCampsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		FitnessCampsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		SquadRehabilitationsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		ManagerAwayTripsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		ManagerQuitThreatInterferenceIssued = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		SquadRatingAtStartOfTransferWindow = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		BoardTakenOver = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		PendingPhoneCall = (PhoneCallPopUp.PhoneCallType)data[index++];
+		PromotedAssistantManagerToManager = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		DaysOverTransferBudget = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		GlobalInvestmentsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		MillionaireInvestmentsThisSeason = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		FirstTeamPlayersApprovedForNextU23Match = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+
+		if (PlayersApprovedForNextU23Match == null)
+			PlayersApprovedForNextU23Match = new System.Collections.Generic.List<short>();
+		int approvedCount = data[index];
+		index += 2;
+		for (int i = 0; i < approvedCount; i++)
+		{
+			PlayersApprovedForNextU23Match.Add(System.BitConverter.ToInt16(data, index));
+			index += 2;
+		}
+
+		if (newspaperData == null)
+			newspaperData = new System.Collections.Generic.List<NewspaperData>();
+		int newspaperCount = data[index];
+		index += 2;
+		for (int i = 0; i < newspaperCount; i++)
+		{
+			NewspaperData newspaper = new NewspaperData();
+			int nextIndex = newspaper.Deserialize(data, index, saveVersion);
+			if (nextIndex > index)
+				index = nextIndex;
+			newspaperData.Add(newspaper);
+		}
+
+		if (staffTalkedOutOfRetirement == null)
+			staffTalkedOutOfRetirement = new System.Collections.Generic.List<int>();
+		int staffTalkedCount = data[index];
+		index += 2;
+		for (int i = 0; i < staffTalkedCount; i++)
+		{
+			staffTalkedOutOfRetirement.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+		if (playersTalkedOutOfRetirement == null)
+			playersTalkedOutOfRetirement = new System.Collections.Generic.List<int>();
+		int playersTalkedCount = data[index];
+		index += 2;
+		for (int i = 0; i < playersTalkedCount; i++)
+		{
+			playersTalkedOutOfRetirement.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+
+		NumManagerBackings = (sbyte)data[index++];
+		ManagerMentalityBeforeForceChange = (sbyte)data[index++];
+		ManagerTacticBeforeForceChange = (sbyte)data[index++];
+		ManagerShootingTacticBeforeForceChange = (sbyte)data[index++];
+		ManagerFinal3rdTacticBeforeForceChange = (sbyte)data[index++];
+		ManagerExploitTacticBeforeForceChange = (sbyte)data[index++];
+		ManagerPreferredFormationBeforeForceChange = (FormationID)data[index++];
+		ManagerPreferredPlaystyleBeforeForceChange = (PlayStyle)data[index++];
+		MatchesRemainingForManagersForcedChange = (sbyte)data[index++];
+		MatchesRemainingForSetTarget = (sbyte)data[index++];
+		SetTargetDifficulty = (sbyte)data[index++];
+		PtsPerGameSetTarget = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		VoteOfConfidenceInManagerThisSeason = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		OverrideSelectionPref = (SquadController.SelectionPreference)data[index++];
+		WeekSuggestTacticsUsed = (sbyte)data[index++];
+		TalkToBoardManagerBacked = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		TalkToBoardDirectorBacked = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		BoardWageCapIncreasesThisSeason = (sbyte)data[index++];
+		ManagerDemandImprovementWeek = (sbyte)data[index++];
+		ManagerQuestionDisciplineWeek = (sbyte)data[index++];
+		TransferOffersMadeToday = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		NamePacksDownloaded = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		UserSetClubCaptain = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		UserSetClubPenaltyTaker = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		UserSetClubFreeKickTaker = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		UserSetClubCornerLeftTaker = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		UserSetClubCornerRightTaker = System.BitConverter.ToInt32(data, index);
+		index += 4;
+
+		if (PlayerPsychologyBoostsThisSeason == null)
+			PlayerPsychologyBoostsThisSeason = new System.Collections.Generic.List<int>();
+		int psychologyBoostCount = data[index];
+		index += 2;
+		for (int i = 0; i < psychologyBoostCount; i++)
+		{
+			PlayerPsychologyBoostsThisSeason.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+
+		PressStatementTargetsWillBeHitTriggered = (sbyte)data[index++];
+		PressStatementManagerDoingGoodTriggered = (sbyte)data[index++];
+		PressStatementPosNotAcceptableTriggered = (sbyte)data[index++];
+		PressStatementStaffStrongTriggeredThisSeason = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		PressStatementSquadBeliefTriggered = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		OverdraftWarningsTriggered = (sbyte)data[index++];
+		PointsDeductionPending = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		OverdraftDefaultStatus = (sbyte)data[index++];
+		FanFundraiserUsedThisSeasonThisSeason = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		DaysWithoutKeyStaff = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		MonthFinalODWarningTriggered = (sbyte)data[index++];
+		StadiumConstructionInstalmentsAmount = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		StadiumConstructionPaymentDaysRemaining = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		awayKitStyle = (sbyte)data[index++];
+		awayKitColor1 = ReadString(data, ref index);
+		awayKitColor2 = ReadString(data, ref index);
+		awayKitColor3 = ReadString(data, ref index);
+		clubRepBoostDaysRemaining = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		ticketDemandBoostDaysRemaining = System.BitConverter.ToInt32(data, index);
+		index += 4;
+
+		if (playersGivenGrowthBoost == null)
+			playersGivenGrowthBoost = new System.Collections.Generic.List<int>();
+		int growthBoostCount = data[index];
+		index += 2;
+		for (int i = 0; i < growthBoostCount; i++)
+		{
+			playersGivenGrowthBoost.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+
+		FineClubMessagesTriggered = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		nextOppAttackingSetPlaysTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppAttackingCrossesTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppAttackingWideAreasTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppAttackingCentrallyTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppShootingFinishingTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppDefendingSetPlaysTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppDefendingCrossesTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppDefendingWideAreasTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppDefendingCentrallyTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppHighPressTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppDefendingTheBoxTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppPassingPossessionTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppCounterAttackingTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppLongPassingTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		nextOppPlayingForwardEarlyTE = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		pendingConstructionRequest = (ConstructionType)System.BitConverter.ToInt32(data, index);
+		index += 4;
+
+		if (playersTrainedThisSeason == null)
+			playersTrainedThisSeason = new System.Collections.Generic.List<int>();
+		int trainedCount = data[index];
+		index += 2;
+		for (int i = 0; i < trainedCount; i++)
+		{
+			playersTrainedThisSeason.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+		fullScoutReportPurchased = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+
+		if (playersComplainedAboutPlayTimeThisSeason == null)
+			playersComplainedAboutPlayTimeThisSeason = new System.Collections.Generic.List<int>();
+		int complainedCount = data[index];
+		index += 2;
+		for (int i = 0; i < complainedCount; i++)
+		{
+			playersComplainedAboutPlayTimeThisSeason.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+		if (playersUsedInPressConfPlInj1 == null)
+			playersUsedInPressConfPlInj1 = new System.Collections.Generic.List<int>();
+		int pressConfInjCount = data[index];
+		index += 2;
+		for (int i = 0; i < pressConfInjCount; i++)
+		{
+			playersUsedInPressConfPlInj1.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+		if (playersUsedInPressConfPlayerNotInSquadInjury == null)
+			playersUsedInPressConfPlayerNotInSquadInjury = new System.Collections.Generic.List<int>();
+		int pressConfNotInSquadCount = data[index];
+		index += 2;
+		for (int i = 0; i < pressConfNotInSquadCount; i++)
+		{
+			playersUsedInPressConfPlayerNotInSquadInjury.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+		if (lastMatchLineup == null)
+			lastMatchLineup = new System.Collections.Generic.List<int>();
+		int lineupCount = data[index];
+		index += 2;
+		for (int i = 0; i < lineupCount; i++)
+		{
+			lastMatchLineup.Add(System.BitConverter.ToInt32(data, index));
+			index += 4;
+		}
+		PostMatchFansBooTriggered = (sbyte)data[index++];
+		nextMatchReferee = (sbyte)data[index++];
+		pendingScoutReport = System.BitConverter.ToInt16(data, index);
+		index += 2;
+		managerTookTodaysTraining = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+
+		int cooldownCount = data[index];
+		index += 2;
+		for (int i = 0; i < cooldownCount; i++)
+		{
+			short key = System.BitConverter.ToInt16(data, index);
+			index += 2;
+			short value = System.BitConverter.ToInt16(data, index);
+			index += 2;
+			if (playerSpecialistManagerTrainingCoolDowns.ContainsKey(key))
+				playerSpecialistManagerTrainingCoolDowns[key] = value;
+			else
+				playerSpecialistManagerTrainingCoolDowns.Add(key, value);
+		}
+
+		if (treatmentsRunToday == null)
+			treatmentsRunToday = new sbyte[12];
+		for (int i = 0; i < treatmentsRunToday.Length; i++)
+			treatmentsRunToday[i] = (sbyte)data[index++];
+		lastBudgetBoost = System.BitConverter.ToInt16(data, index);
+		index += 2;
+		budgetBoostsUsed = (sbyte)data[index++];
+		starterPackPurchased = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		megaPackPurchased = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		managerPackPurchased = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		ultimatePackPurchased = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+
+		if (sponsorshipOffers == null)
+			sponsorshipOffers = new System.Collections.Generic.List<SponorshipOffer>();
+		int sponsorshipOfferCount = data[index];
+		index += 2;
+		for (int i = 0; i < sponsorshipOfferCount; i++)
+		{
+			SponorshipOffer offer = new SponorshipOffer();
+			int nextIndex = offer.Deserialize(data, index, saveVersion);
+			if (nextIndex > index)
+				index = nextIndex;
+			sponsorshipOffers.Add(offer);
+		}
+		for (int i = 0; i < sponsorshipOffersRemaining.Length; i++)
+		{
+			sponsorshipOffersRemaining[i] = System.BitConverter.ToInt32(data, index);
+			index += 4;
+		}
+
+		int monthlyGrowthCount = data[index];
+		index += 2;
+		for (int i = 0; i < monthlyGrowthCount; i++)
+		{
+			short key = System.BitConverter.ToInt16(data, index);
+			index += 2;
+			float value = System.BitConverter.ToSingle(data, index);
+			index += 4;
+			if (monthlyPlayerGrowth.ContainsKey(key))
+				monthlyPlayerGrowth[key] = value;
+			else
+				monthlyPlayerGrowth.Add(key, value);
+		}
+
+		lastYearsGateRecieptsExceeded = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		lastYearsRevenuesExceeded = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		lastYearsCompetitionIncomeExceeded = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		lastYearsCommercialSalesExceeded = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+
+		if (saveVersion < 3)
+			return index;
+		if (matchHistory == null)
+			matchHistory = new System.Collections.Generic.List<sbyte>();
+		int matchHistoryCount = data[index];
+		index += 2;
+		for (int i = 0; i < matchHistoryCount; i++)
+			matchHistory.Add((sbyte)data[index++]);
+		currentStreak = (sbyte)data[index++];
+		streakLength = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		if (saveVersion == 3)
+			return index;
+		managerHandledMatchTreatment = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		return index;
+	}
+
+	private static string ReadString(byte[] data, ref int index)
+	{
+		short length = System.BitConverter.ToInt16(data, index);
+		index += 2;
+		if (length < 1)
+			return string.Empty;
+		string value = System.Text.Encoding.UTF8.GetString(data, index, length);
+		index += length;
+		return value;
+	}

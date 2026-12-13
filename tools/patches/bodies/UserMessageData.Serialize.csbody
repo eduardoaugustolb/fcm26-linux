@@ -1,0 +1,205 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0x10a518c (latest format: lists
+		// written with Int16 counts, matchHistory block included).
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		void WriteString(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+			{
+				bytes.AddRange(System.BitConverter.GetBytes((short)0));
+				return;
+			}
+			byte[] utf8 = System.Text.Encoding.UTF8.GetBytes(value);
+			bytes.AddRange(System.BitConverter.GetBytes((short)utf8.Length));
+			bytes.AddRange(utf8);
+		}
+		void AddSub(byte[] sub)
+		{
+			if (sub != null)
+				bytes.AddRange(sub);
+		}
+
+		bytes.Add((byte)ConfidenceInManagerQuestioned);
+		bytes.Add((byte)LastBoardActionOnManager);
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerHiredMidSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerRequestedSupport));
+		bytes.Add((byte)LastSquadMoraleMessage);
+		bytes.Add((byte)BudgetChangedRequested);
+		bytes.AddRange(System.BitConverter.GetBytes(NumberWageBudgetRequests));
+		bytes.Add((byte)LastManagerStaffCheck);
+		bytes.AddRange(System.BitConverter.GetBytes(PendingPreMatchQuestion));
+		bytes.AddRange(System.BitConverter.GetBytes(PendingPreMatchParam));
+		foreach (sbyte shown in weekLastRestrictedPreMatchQuestionsShown)
+			bytes.Add((byte)shown);
+		foreach (sbyte shown in weekLastRestrictedHeadlineShown)
+			bytes.Add((byte)shown);
+		bytes.AddRange(System.BitConverter.GetBytes(RelegationFearsAdmitted));
+		bytes.AddRange(System.BitConverter.GetBytes(GamesTicketWhereDamandExceededAvailability));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerPerfomancePraised));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerImprovementDemanded));
+		bytes.AddRange(System.BitConverter.GetBytes(BillionaireInvestmentsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(LuxuryRetreatsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(SquadMoraleCampsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(FitnessCampsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(SquadRehabilitationsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerAwayTripsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(ManagerQuitThreatInterferenceIssued));
+		bytes.AddRange(System.BitConverter.GetBytes(SquadRatingAtStartOfTransferWindow));
+		bytes.AddRange(System.BitConverter.GetBytes(BoardTakenOver));
+		bytes.Add((byte)PendingPhoneCall);
+		bytes.AddRange(System.BitConverter.GetBytes(PromotedAssistantManagerToManager));
+		bytes.AddRange(System.BitConverter.GetBytes(DaysOverTransferBudget));
+		bytes.AddRange(System.BitConverter.GetBytes(GlobalInvestmentsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(MillionaireInvestmentsThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(FirstTeamPlayersApprovedForNextU23Match));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)PlayersApprovedForNextU23Match.Count));
+		foreach (short approved in PlayersApprovedForNextU23Match)
+			bytes.AddRange(System.BitConverter.GetBytes(approved));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)newspaperData.Count));
+		foreach (NewspaperData newspaper in newspaperData)
+			AddSub(newspaper.Serialize());
+		bytes.AddRange(System.BitConverter.GetBytes((short)staffTalkedOutOfRetirement.Count));
+		foreach (int staff in staffTalkedOutOfRetirement)
+			bytes.AddRange(System.BitConverter.GetBytes(staff));
+		bytes.AddRange(System.BitConverter.GetBytes((short)playersTalkedOutOfRetirement.Count));
+		foreach (int player in playersTalkedOutOfRetirement)
+			bytes.AddRange(System.BitConverter.GetBytes(player));
+
+		bytes.Add((byte)NumManagerBackings);
+		bytes.Add((byte)ManagerMentalityBeforeForceChange);
+		bytes.Add((byte)ManagerTacticBeforeForceChange);
+		bytes.Add((byte)ManagerShootingTacticBeforeForceChange);
+		bytes.Add((byte)ManagerFinal3rdTacticBeforeForceChange);
+		bytes.Add((byte)ManagerExploitTacticBeforeForceChange);
+		bytes.Add((byte)ManagerPreferredFormationBeforeForceChange);
+		bytes.Add((byte)ManagerPreferredPlaystyleBeforeForceChange);
+		bytes.Add((byte)MatchesRemainingForManagersForcedChange);
+		bytes.Add((byte)MatchesRemainingForSetTarget);
+		bytes.Add((byte)SetTargetDifficulty);
+		bytes.AddRange(System.BitConverter.GetBytes(PtsPerGameSetTarget));
+		bytes.AddRange(System.BitConverter.GetBytes(VoteOfConfidenceInManagerThisSeason));
+		bytes.Add((byte)OverrideSelectionPref);
+		bytes.Add((byte)WeekSuggestTacticsUsed);
+		bytes.AddRange(System.BitConverter.GetBytes(TalkToBoardManagerBacked));
+		bytes.AddRange(System.BitConverter.GetBytes(TalkToBoardDirectorBacked));
+		bytes.Add((byte)BoardWageCapIncreasesThisSeason);
+		bytes.Add((byte)ManagerDemandImprovementWeek);
+		bytes.Add((byte)ManagerQuestionDisciplineWeek);
+		bytes.AddRange(System.BitConverter.GetBytes(TransferOffersMadeToday));
+		bytes.AddRange(System.BitConverter.GetBytes(NamePacksDownloaded));
+		bytes.AddRange(System.BitConverter.GetBytes(UserSetClubCaptain));
+		bytes.AddRange(System.BitConverter.GetBytes(UserSetClubPenaltyTaker));
+		bytes.AddRange(System.BitConverter.GetBytes(UserSetClubFreeKickTaker));
+		bytes.AddRange(System.BitConverter.GetBytes(UserSetClubCornerLeftTaker));
+		bytes.AddRange(System.BitConverter.GetBytes(UserSetClubCornerRightTaker));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)PlayerPsychologyBoostsThisSeason.Count));
+		foreach (int boost in PlayerPsychologyBoostsThisSeason)
+			bytes.AddRange(System.BitConverter.GetBytes(boost));
+
+		bytes.Add((byte)PressStatementTargetsWillBeHitTriggered);
+		bytes.Add((byte)PressStatementManagerDoingGoodTriggered);
+		bytes.Add((byte)PressStatementPosNotAcceptableTriggered);
+		bytes.AddRange(System.BitConverter.GetBytes(PressStatementStaffStrongTriggeredThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(PressStatementSquadBeliefTriggered));
+		bytes.Add((byte)OverdraftWarningsTriggered);
+		bytes.AddRange(System.BitConverter.GetBytes(PointsDeductionPending));
+		bytes.Add((byte)OverdraftDefaultStatus);
+		bytes.AddRange(System.BitConverter.GetBytes(FanFundraiserUsedThisSeasonThisSeason));
+		bytes.AddRange(System.BitConverter.GetBytes(DaysWithoutKeyStaff));
+		bytes.Add((byte)MonthFinalODWarningTriggered);
+		bytes.AddRange(System.BitConverter.GetBytes(StadiumConstructionInstalmentsAmount));
+		bytes.AddRange(System.BitConverter.GetBytes(StadiumConstructionPaymentDaysRemaining));
+		bytes.Add((byte)awayKitStyle);
+		WriteString(awayKitColor1);
+		WriteString(awayKitColor2);
+		WriteString(awayKitColor3);
+		bytes.AddRange(System.BitConverter.GetBytes(clubRepBoostDaysRemaining));
+		bytes.AddRange(System.BitConverter.GetBytes(ticketDemandBoostDaysRemaining));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)playersGivenGrowthBoost.Count));
+		foreach (int boost in playersGivenGrowthBoost)
+			bytes.AddRange(System.BitConverter.GetBytes(boost));
+
+		bytes.AddRange(System.BitConverter.GetBytes(FineClubMessagesTriggered));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppAttackingSetPlaysTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppAttackingCrossesTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppAttackingWideAreasTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppAttackingCentrallyTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppShootingFinishingTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppDefendingSetPlaysTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppDefendingCrossesTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppDefendingWideAreasTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppDefendingCentrallyTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppHighPressTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppDefendingTheBoxTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppPassingPossessionTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppCounterAttackingTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppLongPassingTE));
+		bytes.AddRange(System.BitConverter.GetBytes(nextOppPlayingForwardEarlyTE));
+		bytes.AddRange(System.BitConverter.GetBytes((int)pendingConstructionRequest));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)playersTrainedThisSeason.Count));
+		foreach (int trained in playersTrainedThisSeason)
+			bytes.AddRange(System.BitConverter.GetBytes(trained));
+		bytes.AddRange(System.BitConverter.GetBytes(fullScoutReportPurchased));
+		bytes.AddRange(System.BitConverter.GetBytes((short)playersComplainedAboutPlayTimeThisSeason.Count));
+		foreach (int complained in playersComplainedAboutPlayTimeThisSeason)
+			bytes.AddRange(System.BitConverter.GetBytes(complained));
+		bytes.AddRange(System.BitConverter.GetBytes((short)playersUsedInPressConfPlInj1.Count));
+		foreach (int used in playersUsedInPressConfPlInj1)
+			bytes.AddRange(System.BitConverter.GetBytes(used));
+		bytes.AddRange(System.BitConverter.GetBytes((short)playersUsedInPressConfPlayerNotInSquadInjury.Count));
+		foreach (int used in playersUsedInPressConfPlayerNotInSquadInjury)
+			bytes.AddRange(System.BitConverter.GetBytes(used));
+		bytes.AddRange(System.BitConverter.GetBytes((short)lastMatchLineup.Count));
+		foreach (int lineup in lastMatchLineup)
+			bytes.AddRange(System.BitConverter.GetBytes(lineup));
+		bytes.Add((byte)PostMatchFansBooTriggered);
+		bytes.Add((byte)nextMatchReferee);
+		bytes.AddRange(System.BitConverter.GetBytes(pendingScoutReport));
+		bytes.AddRange(System.BitConverter.GetBytes(managerTookTodaysTraining));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)playerSpecialistManagerTrainingCoolDowns.Count));
+		foreach (System.Collections.Generic.KeyValuePair<short, short> cooldown in playerSpecialistManagerTrainingCoolDowns)
+		{
+			bytes.AddRange(System.BitConverter.GetBytes(cooldown.Key));
+			bytes.AddRange(System.BitConverter.GetBytes(cooldown.Value));
+		}
+		foreach (sbyte treatment in treatmentsRunToday)
+			bytes.Add((byte)treatment);
+		bytes.AddRange(System.BitConverter.GetBytes(lastBudgetBoost));
+		bytes.Add((byte)budgetBoostsUsed);
+		bytes.AddRange(System.BitConverter.GetBytes(starterPackPurchased));
+		bytes.AddRange(System.BitConverter.GetBytes(megaPackPurchased));
+		bytes.AddRange(System.BitConverter.GetBytes(managerPackPurchased));
+		bytes.AddRange(System.BitConverter.GetBytes(ultimatePackPurchased));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)sponsorshipOffers.Count));
+		foreach (SponorshipOffer offer in sponsorshipOffers)
+			AddSub(offer.Serialize());
+		foreach (int remaining in sponsorshipOffersRemaining)
+			bytes.AddRange(System.BitConverter.GetBytes(remaining));
+
+		bytes.AddRange(System.BitConverter.GetBytes((short)monthlyPlayerGrowth.Count));
+		foreach (System.Collections.Generic.KeyValuePair<short, float> growth in monthlyPlayerGrowth)
+		{
+			bytes.AddRange(System.BitConverter.GetBytes(growth.Key));
+			bytes.AddRange(System.BitConverter.GetBytes(growth.Value));
+		}
+
+		bytes.AddRange(System.BitConverter.GetBytes(lastYearsGateRecieptsExceeded));
+		bytes.AddRange(System.BitConverter.GetBytes(lastYearsRevenuesExceeded));
+		bytes.AddRange(System.BitConverter.GetBytes(lastYearsCompetitionIncomeExceeded));
+		bytes.AddRange(System.BitConverter.GetBytes(lastYearsCommercialSalesExceeded));
+		bytes.AddRange(System.BitConverter.GetBytes((short)matchHistory.Count));
+		foreach (sbyte match in matchHistory)
+			bytes.Add((byte)match);
+		bytes.Add((byte)currentStreak);
+		bytes.AddRange(System.BitConverter.GetBytes(streakLength));
+		bytes.AddRange(System.BitConverter.GetBytes(managerHandledMatchTreatment));
+		return bytes.ToArray();
+	}
