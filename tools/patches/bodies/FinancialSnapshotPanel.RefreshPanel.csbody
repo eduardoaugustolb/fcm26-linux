@@ -1,0 +1,98 @@
+	public void RefreshPanel()
+	{
+		// Reconstructed from the body at 0x116d7b8 in libil2cpp.so
+		// (labelled FinancialSnapshotPanel.RefreshPanel). Anchored by
+		// shape: a switch on CSDUser.userRole (backing field at +0xf0,
+		// confirmed by the getter/setter pair at 0x108cb80) toggling
+		// the four finance GameObjects (Manager and Coach share one
+		// block in the jump table); then amounts from
+		// _myClub._financeController (+0x44 on Club). FinanceController
+		// fields _balance (+0x10) and _transferBudget (+0x20) follow
+		// the metadata order (auto-properties first). Callees in the
+		// Utils/I2 clusters carry shifted codemap labels; identified
+		// by argument shape (money formatting takes an int, the
+		// placeholder getter feeds SetText on every field; its term
+		// name is unresolved, NotApplicable chosen by semantics).
+		void SetVisible(GameObject obj, bool active)
+		{
+			if (obj != null)
+				obj.SetActive(active);
+		}
+
+		CSDUser user = DataManager.Instance.CurrentUser;
+		switch (user.userRole)
+		{
+			case CSDUser.UserRole.Director:
+				SetVisible(availableFundsObj, true);
+				SetVisible(bankBalanceObj, false);
+				SetVisible(profitLossObj, true);
+				SetVisible(financialHealthObj, true);
+				break;
+			case CSDUser.UserRole.Chairman:
+				SetVisible(availableFundsObj, false);
+				SetVisible(bankBalanceObj, true);
+				SetVisible(profitLossObj, true);
+				SetVisible(financialHealthObj, false);
+				break;
+			case CSDUser.UserRole.Manager:
+			case CSDUser.UserRole.Coach:
+				SetVisible(availableFundsObj, true);
+				SetVisible(bankBalanceObj, false);
+				SetVisible(profitLossObj, false);
+				SetVisible(financialHealthObj, false);
+				break;
+		}
+
+		Club club = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (club == null)
+		{
+			string none = I2.Loc.ScriptLocalization.NotApplicable;
+			if (_netTextCol != null)
+				_netTextCol.SetText(none);
+			if (_balanceTextCol != null)
+				_balanceTextCol.SetText(none);
+			if (_wageBudgetTextCol != null)
+				_wageBudgetTextCol.SetText(none);
+			if (_transferBudgetTextCol != null)
+				_transferBudgetTextCol.SetText(none);
+			if (_surplusTextCol != null)
+				_surplusTextCol.SetText(none);
+			if (_totalannualbudText != null)
+				_totalannualbudText.text = none;
+			if (_totalannualcostsText != null)
+				_totalannualcostsText.text = none;
+			if (_financialHealthText != null)
+				_financialHealthText.text = none;
+			return;
+		}
+
+		FinanceController finance = club._financeController;
+		if (_netTextCol != null)
+			_netTextCol.SetAmount(finance.GetAnnualNet());
+		if (_balanceTextCol != null)
+			_balanceTextCol.SetAmount(finance._balance);
+		if (_wageBudgetTextCol != null)
+			_wageBudgetTextCol.SetAmount(finance.GetTotalWageBill(true));
+		if (_transferBudgetTextCol != null)
+			_transferBudgetTextCol.SetAmount(finance.GetProjectedSurplusDeficit());
+		if (_totalannualbudText != null)
+			_totalannualbudText.text = Utils.GetFormattedCurrency(finance.GetTotalWageBudget() + finance._transferBudget);
+		if (_maxwagebudText != null)
+			_maxwagebudText.text = Utils.GetFormattedCurrency(finance.GetInitialWeeklyWageBudgetWithWageCapMultiplier());
+		if (_totalannualcostsText != null)
+			_totalannualcostsText.text = Utils.GetFormattedCurrency(finance.GetProjectedAnnualSpend());
+		if (_surplusTextCol != null)
+		{
+			int surplus = user.userRole == CSDUser.UserRole.Chairman
+				? user._overdraftLimit + finance._balance
+				: finance.GetProjectedSurplusDeficit();
+			_surplusTextCol.SetAmount(surplus);
+		}
+		if (overdrawnObj != null)
+			overdrawnObj.SetActive(finance.GetProjectedSurplusDeficit() < 0);
+		if (_financialHealthText != null)
+		{
+			_financialHealthText.text = finance.GetFinancialHealthString();
+			_financialHealthText.color = finance.GetFinancialHealthStringColour();
+		}
+	}
