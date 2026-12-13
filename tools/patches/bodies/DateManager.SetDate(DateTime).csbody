@@ -1,0 +1,18 @@
+	public static void SetDate(DateTime newDate)
+	{
+		// Decoded at 0xf234b0: gameDate = newDate; dayIndex from the
+		// June 6 anchor of the season year; fixtureWeekOne = first
+		// Tuesday on/after July 1 of the season year. Dates before
+		// June 7 belong to the previous season anchor (recomputed
+		// with year-1 in the binary). DateChanged invoked at the end.
+		gameDate = newDate;
+		int year = gameDate.Year;
+		if (gameDate.Month < 6 || (gameDate.Month == 6 && gameDate.Day < 7))
+			year--;
+		dayIndex = (gameDate - new System.DateTime(year, 6, 6)).Days;
+		fixtureWeekOne = new System.DateTime(year, 7, 1);
+		while (fixtureWeekOne.DayOfWeek != System.DayOfWeek.Tuesday)
+			fixtureWeekOne = fixtureWeekOne.AddDays(1);
+		if (DateChanged != null)
+			DateChanged();
+	}

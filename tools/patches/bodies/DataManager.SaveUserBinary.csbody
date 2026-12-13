@@ -1,0 +1,10 @@
+	public void SaveUserBinary(Action<bool> callback)
+	{
+		// Wrapper shape (labelled body at 0xf1f694 is a shifted tiny
+		// helper; the file-writing loop it feeds is at 0xf1f6d8):
+		// stamps the current game date into the user record, then
+		// writes it as UserBinary.csd under GlobalFilePath.
+		if (CurrentUser != null)
+			CurrentUser._gameDate = DateManager.GetDate().ToString("yyyy-MM-dd");
+		SaveClassObjectList(CurrentUser, "UserBinary.csd", callback);
+	}

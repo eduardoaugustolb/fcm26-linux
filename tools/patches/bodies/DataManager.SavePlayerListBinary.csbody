@@ -1,0 +1,4 @@
+	public void SavePlayerListBinary(Action<bool> callback)
+	{
+		SaveClassObjectList(Players, playersBinary, callback);
+	}

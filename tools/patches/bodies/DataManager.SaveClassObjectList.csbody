@@ -1,0 +1,36 @@
+	public void SaveClassObjectList(object classList, string fileName, Action<bool> callback)
+	{
+		// Shape-based reconstruction from the file-writing loop in
+		// libil2cpp.so (0xf1f6d8 region): per file, bytes come from
+		// the object's Serialize() via reflection icalls, path is
+		// String.Concat(GlobalFilePath, fileName), then
+		// File.WriteAllBytes, with Debugger.Print logging and success
+		// reported through the callback. Exact icall identities and
+		// log strings are unresolved.
+		try
+		{
+			System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+			if (classList is CSDUser user)
+			{
+				bytes.AddRange(user.Serialize());
+			}
+			else if (classList is System.Collections.IEnumerable items)
+			{
+				foreach (object item in items)
+				{
+					System.Reflection.MethodInfo serialize = item.GetType().GetMethod("Serialize");
+					bytes.AddRange((byte[])serialize.Invoke(item, null));
+				}
+			}
+			System.IO.Directory.CreateDirectory(GlobalFilePath);
+			System.IO.File.WriteAllBytes(GlobalFilePath + fileName, bytes.ToArray());
+			if (callback != null)
+				callback(true);
+		}
+		catch (System.Exception exception)
+		{
+			UnityEngine.Debug.Log(exception.ToString());
+			if (callback != null)
+				callback(false);
+		}
+	}

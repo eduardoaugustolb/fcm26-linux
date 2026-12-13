@@ -73,15 +73,48 @@ def _param_count(params: str) -> int:
     return count
 
 
+def _param_types(params: str) -> tuple[str, ...]:
+    params = params.strip()
+    if not params:
+        return ()
+    parts: list[str] = []
+    depth = 0
+    current: list[str] = []
+    for ch in params:
+        if ch in "(<[":
+            depth += 1
+        elif ch in ")>]":
+            depth -= 1
+        if ch == "," and depth == 0:
+            parts.append("".join(current))
+            current = []
+        else:
+            current.append(ch)
+    parts.append("".join(current))
+    types = []
+    for part in parts:
+        part = part.split("=")[0].strip()
+        tokens = [t for t in part.split() if t not in ("ref", "out", "in", "params", "this")]
+        if len(tokens) >= 2:
+            tokens = tokens[:-1]
+        types.append(" ".join(tokens))
+    return tuple(types)
+
+
 def find_stub(
-    text: str, method: str, indent: str | None = None, param_count: int | None = None
+    text: str,
+    method: str,
+    indent: str | None = None,
+    param_count: int | None = None,
+    param_types: tuple[str, ...] | None = None,
 ) -> tuple[int, int] | None:
     """Return (start, end) span of the unique empty/trivial stub for ``method``.
 
     ``method`` may be ``Name`` (method), ``Prop.get``/``Prop.set`` (accessor).
-    When ``indent``/``param_count`` are given, candidates must match them;
-    this disambiguates outer-class methods from same-named nested-class
-    methods (deeper indentation) and overloads by arity.
+    When ``indent``/``param_count``/``param_types`` are given, candidates
+    must match them; this disambiguates outer-class methods from
+    same-named nested-class methods (deeper indentation) and overloads
+    by arity and parameter types.
     """
     if "." in method:
         prop, _, accessor = method.rpartition(".")
@@ -101,10 +134,14 @@ def find_stub(
         brace = text.index("{", start)
         span = _brace_span(text, brace)
         if span is not None:
-            candidates.append((start, span[0], span[1]))
+            candidates.append((start, span[0], span[1], _param_types(match.group(1))))
     empty = [c for c in candidates if _TRIVIAL_BODY.match(c[2])]
     if len(empty) == 1:
         return empty[0][0], empty[0][1]
+    if len(empty) > 1 and param_types is not None:
+        typed = [c for c in empty if c[3] == param_types]
+        if len(typed) == 1:
+            return typed[0][0], typed[0][1]
     return None
 
 
@@ -114,6 +151,10 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
     fragments = sorted(bodies_dir.glob("*.csbody")) if bodies_dir.is_dir() else []
     for fragment in fragments:
         cls, _, method = fragment.name[: -len(".csbody")].partition(".")
+        name_types = None
+        if "(" in method:
+            method, _, type_part = method.partition("(")
+            name_types = _param_types(type_part.rstrip(")"))
         targets = list(assets.rglob(cls + ".cs"))
         if len(targets) != 1:
             report["errors"].append(f"{fragment.name}: expected 1 target file, found {len(targets)}")
@@ -125,7 +166,31 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
         frag_indent = re.match(r"[ \t]*", first_line).group(0)
         paren = re.search(r"\(([^)]*)\)", first_line)
         frag_params = _param_count(paren.group(1)) if paren else None
-        span = find_stub(text, method, indent=frag_indent, param_count=frag_params)
+        frag_types = _param_types(paren.group(1)) if paren else None
+        if name_types is not None:
+            frag_types = name_types
+            frag_params = len(name_types)
+        span = find_stub(text, method, indent=frag_indent, param_count=frag_params, param_types=frag_types)
+        if span is None and method == ".ctor":
+            # Implicit constructor: insert the fragment right after
+            # the class opening brace.
+            span = find_stub(text, cls, indent=frag_indent, param_count=0, param_types=())
+            if span is None:
+                decl = re.search(r"\bclass\s+" + re.escape(cls) + r"\b[^;{}]*\{", text)
+                if decl is not None:
+                    if not dry_run:
+                        insert_at = decl.end()
+                        body = fragment.read_text(encoding="utf-8").rstrip("\n")
+                        target.write_text(text[:insert_at] + "\n" + body + text[insert_at:])
+                    report["applied"].append(f"{cls}.{method}")
+                    continue
+            else:
+                body = fragment.read_text(encoding="utf-8").rstrip("\n")
+                if not dry_run:
+                    start, end = span
+                    target.write_text(text[:start] + body + text[end:])
+                report["applied"].append(f"{cls}.{method}")
+                continue
         if span is None:
             report["errors"].append(f"{fragment.name}: stub not found or ambiguous in {target.name}")
             continue

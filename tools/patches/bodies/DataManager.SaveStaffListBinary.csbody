@@ -1,0 +1,4 @@
+	public void SaveStaffListBinary(Action<bool> callback)
+	{
+		SaveClassObjectList(Staffs, staffBinary, callback);
+	}
