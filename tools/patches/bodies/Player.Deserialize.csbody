@@ -1,6 +1,26 @@
 	public int Deserialize(byte[] data, int index, int saveVersion)
 	{
-		// Mirror of Serialize (body at 0x106c8b4 in libil2cpp.so).
+		// Reconstructed from libil2cpp.so body at 0x106c8b4. Order follows
+		// the decoded store offsets: dob int via SetDateOfBirth(double),
+		// countryID short, clubID short, wage int, contractStartDate
+		// OADate int, contractEnd short, position byte,
+		// preferredPlaystyle byte (rerolled Random.Range(1,5) when
+		// (v-1) unsigned >= 4), morale/moraleChange floats (NaN-guarded
+		// to 50/0), aggression/baseLevel bytes, fitness/matchSharpness
+		// floats (NaN-guarded to 60/70), 7 attribute bytes
+		// (gk,df,mf,at,fin,pace,crossing), cumulativeGrowth float,
+		// avatarID/listedValue ints, transferState byte, overall float,
+		// lastClubID short, squadStatus byte, lastFitnessUpdate int
+		// (stored sign-extended from short), injuryIndex byte,
+		// secondaryPosition byte, 3 sub-stats (always freshly
+		// allocated), matchRating 3 fixed shorts into existing slots,
+		// personality/behaviour/loanExpiryMonth bytes,
+		// totalMatchesPlayedForClub short, dominantFoot byte,
+		// shirtNumber byte, weight byte (rerolled Range(75,91) when 0),
+		// height byte (rerolled Range(150,181) when 0),
+		// lastClubMatchStartTime short, flags byte bits 0..4.
+		// Validated against DataSet1/DataSet2 PlayerBinary.csd: exact
+		// EOF consumption (25999 / 27083 records).
 		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
 
 		string ReadString()
@@ -14,12 +34,20 @@
 			return value;
 		}
 
+		float ReadGuardedFloat(float defaultValue)
+		{
+			int bits = BitConverter.ToInt32(data, index);
+			index += 4;
+			if ((bits & 0x7fffffff) > 0x7f800000)
+				return defaultValue;
+			return BitConverter.Int32BitsToSingle(bits);
+		}
+
 		_pID = BitConverter.ToInt16(data, index);
 		index += 2;
 		_playerName = ReadString();
 		SetDateOfBirth((double)BitConverter.ToInt32(data, index));
 		index += 4;
-		_position = (PlayingPosition)data[index++];
 		_countryID = (Country)BitConverter.ToInt16(data, index);
 		index += 2;
 		_clubID = BitConverter.ToInt16(data, index);
@@ -30,18 +58,16 @@
 		index += 4;
 		_contractEnd = BitConverter.ToInt16(data, index);
 		index += 2;
-		_secondaryPosition = (PlayingPosition)data[index++];
+		_position = (PlayingPosition)data[index++];
 		_preferredPlaystyle = (sbyte)data[index++];
-		_morale = BitConverter.ToSingle(data, index);
-		index += 4;
-		_moraleChange = BitConverter.ToSingle(data, index);
-		index += 4;
+		if ((uint)(_preferredPlaystyle - 1) >= 4)
+			_preferredPlaystyle = (sbyte)UnityEngine.Random.Range(1, 5);
+		_morale = ReadGuardedFloat(50f);
+		_moraleChange = ReadGuardedFloat(0f);
 		_aggression = data[index++];
 		_baseLevel = data[index++];
-		_fitness = BitConverter.ToSingle(data, index);
-		index += 4;
-		_matchSharpness = BitConverter.ToSingle(data, index);
-		index += 4;
+		_fitness = ReadGuardedFloat(60f);
+		_matchSharpness = ReadGuardedFloat(70f);
 		m_goalkeeping = data[index++];
 		m_defending = data[index++];
 		m_midfielding = data[index++];
@@ -61,25 +87,30 @@
 		_lastClubID = BitConverter.ToInt16(data, index);
 		index += 2;
 		_squadStatus = (SquadStatus)data[index++];
-		_lastFitnessUpdate = BitConverter.ToInt32(data, index);
+		_lastFitnessUpdate = (short)BitConverter.ToInt32(data, index);
 		index += 4;
 		_injuryIndex = (sbyte)data[index++];
-		int matchRatingCount = data[index++];
-		if (_seasonStats == null)
-			_seasonStats = new PlayerSeasonStats();
+		_secondaryPosition = (PlayingPosition)data[index++];
+		_seasonStats = new PlayerSeasonStats();
 		index = _seasonStats.Deserialize(data, index, saveVersion);
-		if (_seasonStatsHistorical == null)
-			_seasonStatsHistorical = new PlayerSeasonStatsHistorical();
+		_seasonStatsHistorical = new PlayerSeasonStatsHistorical();
 		index = _seasonStatsHistorical.Deserialize(data, index, saveVersion);
-		if (_careerStats == null)
-			_careerStats = new PlayerCareerStats();
+		_careerStats = new PlayerCareerStats();
 		index = _careerStats.Deserialize(data, index, saveVersion);
-		_matchRating = new short[matchRatingCount];
-		for (int i = 0; i < matchRatingCount; i++)
-		{
-			_matchRating[i] = BitConverter.ToInt16(data, index);
-			index += 2;
-		}
+		if (_matchRating == null)
+			_matchRating = new short[3];
+		short rating0 = BitConverter.ToInt16(data, index);
+		index += 2;
+		short rating1 = BitConverter.ToInt16(data, index);
+		index += 2;
+		short rating2 = BitConverter.ToInt16(data, index);
+		index += 2;
+		if (_matchRating.Length > 0)
+			_matchRating[0] = rating0;
+		if (_matchRating.Length > 1)
+			_matchRating[1] = rating1;
+		if (_matchRating.Length > 2)
+			_matchRating[2] = rating2;
 		_personality = data[index++];
 		_behaviour = data[index++];
 		_loanExpiryMonth = (sbyte)data[index++];
@@ -88,7 +119,11 @@
 		_dominantFoot = (Side)data[index++];
 		_shirtNumber = (sbyte)data[index++];
 		_weight = data[index++];
+		if (_weight == 0)
+			_weight = (byte)UnityEngine.Random.Range(75, 91);
 		_height = data[index++];
+		if (_height == 0)
+			_height = (byte)UnityEngine.Random.Range(150, 181);
 		_lastClubMatchStartTime = BitConverter.ToInt16(data, index);
 		index += 2;
 		byte flags = data[index++];
@@ -97,7 +132,5 @@
 		_wontRenew = (flags & 4) != 0;
 		_potentialScouted = (flags & 8) != 0;
 		_canRecallFromLoan = (flags & 16) != 0;
-		_contractEndDate = DateTime.FromOADate(BitConverter.ToInt32(data, index));
-		index += 4;
 		return index;
 	}

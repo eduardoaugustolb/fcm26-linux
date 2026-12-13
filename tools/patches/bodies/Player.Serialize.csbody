@@ -1,9 +1,19 @@
 	public byte[] Serialize()
 	{
-		// Reconstructed from libil2cpp.so body at 0x106b3e8. Order follows
-		// the BitConverter/Encoding/List.Add call sites; strings are
-		// Int16-prefixed UTF-8. The five bools near the end are packed
-		// into one byte (single AddByte site before the final OADate).
+		// Mirror of Deserialize (decoded from libil2cpp.so bodies at
+		// 0x106c8b4 / 0x106b3e8): pid short, name string, dob index int,
+		// countryID short, clubID short, wage int, contractStartDate
+		// OADate int, contractEnd short, position byte,
+		// preferredPlaystyle byte, morale/moraleChange floats,
+		// aggression/baseLevel bytes, fitness/matchSharpness floats,
+		// 7 attribute bytes, cumulativeGrowth float, avatarID/listedValue
+		// ints, transferState byte, overall float, lastClubID short,
+		// squadStatus byte, lastFitnessUpdate int, injuryIndex byte,
+		// secondaryPosition byte, 3 sub-stats, matchRating 3 fixed
+		// shorts, then personality/behaviour/loanExpiryMonth bytes,
+		// totalMatchesPlayedForClub short, dominantFoot/shirtNumber/
+		// weight/height bytes, lastClubMatchStartTime short, flags byte.
+		// Strings are Int16-prefixed UTF-8.
 		List<byte> bytes = new List<byte>();
 		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
 
@@ -22,13 +32,12 @@
 		bytes.AddRange(BitConverter.GetBytes(_pID));
 		WriteString(_playerName);
 		bytes.AddRange(BitConverter.GetBytes(GetDobIndex()));
-		bytes.Add((byte)_position);
 		bytes.AddRange(BitConverter.GetBytes((short)_countryID));
 		bytes.AddRange(BitConverter.GetBytes(_clubID));
 		bytes.AddRange(BitConverter.GetBytes(_wages));
 		bytes.AddRange(BitConverter.GetBytes((int)_contractStartDate.ToOADate()));
 		bytes.AddRange(BitConverter.GetBytes(_contractEnd));
-		bytes.Add((byte)_secondaryPosition);
+		bytes.Add((byte)_position);
 		bytes.Add((byte)_preferredPlaystyle);
 		bytes.AddRange(BitConverter.GetBytes(_morale));
 		bytes.AddRange(BitConverter.GetBytes(_moraleChange));
@@ -52,12 +61,13 @@
 		bytes.Add((byte)_squadStatus);
 		bytes.AddRange(BitConverter.GetBytes(_lastFitnessUpdate));
 		bytes.Add((byte)_injuryIndex);
-		bytes.Add((byte)_matchRating.Length);
+		bytes.Add((byte)_secondaryPosition);
 		bytes.AddRange(_seasonStats.Serialize());
 		bytes.AddRange(_seasonStatsHistorical.Serialize());
 		bytes.AddRange(_careerStats.Serialize());
-		for (int i = 0; i < _matchRating.Length; i++)
-			bytes.AddRange(BitConverter.GetBytes(_matchRating[i]));
+		bytes.AddRange(BitConverter.GetBytes(_matchRating != null && _matchRating.Length > 0 ? _matchRating[0] : (short)0));
+		bytes.AddRange(BitConverter.GetBytes(_matchRating != null && _matchRating.Length > 1 ? _matchRating[1] : (short)0));
+		bytes.AddRange(BitConverter.GetBytes(_matchRating != null && _matchRating.Length > 2 ? _matchRating[2] : (short)0));
 		bytes.Add((byte)_personality);
 		bytes.Add((byte)_behaviour);
 		bytes.Add((byte)_loanExpiryMonth);
@@ -74,6 +84,5 @@
 		if (_potentialScouted) flags |= 8;
 		if (_canRecallFromLoan) flags |= 16;
 		bytes.Add(flags);
-		bytes.AddRange(BitConverter.GetBytes((int)_contractEndDate.ToOADate()));
 		return bytes.ToArray();
 	}
