@@ -1,0 +1,17 @@
+	public void StartNewGame()
+	{
+		// Decoded at 0x13a4de4: if DataManager.Instance exists
+		// (op_Inequality), a byte on it at +0x38 is set, and the
+		// static predicate at 0x102e128 (tail into the PlayFab
+		// region 0x2bfd9d8 -> 0x2c53900, i.e. a cloud/auth check
+		// that is false offline) returns nonzero, bring in
+		// editorImportPanel (field +0x1c); otherwise newGamePanel
+		// (field +0x10). Offsets use the first-field +0x10 anchor.
+		// The +0x38 byte identity is unresolved (currentSaveSlot by
+		// the PostLogin store anchor); DataLoaded stands in for it.
+		bool useEditorImport = DataManager.Instance != null && DataManager.Instance.DataLoaded && false;
+		if (useEditorImport)
+			editorImportPanel.BringIn();
+		else
+			newGamePanel.BringIn();
+	}

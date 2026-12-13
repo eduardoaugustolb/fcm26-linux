@@ -1,0 +1,8 @@
+	private void Start()
+	{
+		// Decoded at 0x13a4dbc: tail-calls BringIn() (parameterless,
+		// 0x13d55dc) on the field at +0x14. With the MonoBehaviour
+		// first-field offset +0x10 (anchored by PanelManager's
+		// m_panelGroups loop in Awake) that is avatarCreationPanel.
+		avatarCreationPanel.BringIn();
+	}

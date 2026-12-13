@@ -138,6 +138,9 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CSDAchievement.cs", "public class CSDAchievement\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CustomFormation.cs", "public class CustomFormation\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CustomFormationManager.cs", "public class CustomFormationManager\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/StartScreenPanel.cs", "public class StartScreenPanel\\n{\\n\\tprivate void Start()\\n\\t{\\n\\t}\\n\\tpublic void StartNewGame()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/AvatarCreationPanel_3D.cs", "public class AvatarCreationPanel_3D\\n{\\n\\tpublic void StartNewGame()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/UserCreation.cs", "public class UserCreation\\n{\\n\\tpublic void CreateUser(string firstName, string lastName, Country prefCountry, string nationality)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DiaryManager.cs", "public class DiaryManager\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/RoleSelectionPanel.cs", "public class RoleSelectionPanel : MonoBehaviour\\n{\\n\\tpublic void OnSelectDirectorChairman()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManager()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManagerChooseAnyClub()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManagerCareer()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectDirectorChooseAnyClub()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectDirectorCareer()\\n\\t{\\n\\t}\\n\\tpublic void OnFTM()\\n\\t{\\n\\t}\\n\\tpublic void OnFCM()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Utils.cs", "public static class Utils\\n{\\n\\tpublic static string ToLongDateString(System.DateTime date)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
@@ -364,6 +367,10 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: CustomFormationManager.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: CustomFormationManager.Deserialize");
   expect(built.stdout).toContain("Corpo de método aplicado: CustomFormationManager..ctor");
+  expect(built.stdout).toContain("Corpo de método aplicado: StartScreenPanel.Start");
+  expect(built.stdout).toContain("Corpo de método aplicado: StartScreenPanel.StartNewGame");
+  expect(built.stdout).toContain("Corpo de método aplicado: AvatarCreationPanel_3D.StartNewGame");
+  expect(built.stdout).toContain("Corpo de método aplicado: UserCreation.CreateUser");
   expect(built.stdout).toContain("Corpo de método aplicado: TopScorerInfo.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: TopScorerInfo.Deserialize");
   expect(built.stdout).toContain("Corpo de método aplicado: MonthlyLeagueAwards.Serialize");

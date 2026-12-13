@@ -1,0 +1,18 @@
+	public void StartNewGame()
+	{
+		// Decoded at 0x13710b4: returns unless CanProceeed(); then
+		// UserCreation.CreateUser(first, last, (Country)308,
+		// nationality) from the input fields, and brings in
+		// editorImportPanel (field +0x64) under the same
+		// DataManager/cloud predicate chain as
+		// StartScreenPanel.StartNewGame (offline: false), else
+		// roleSelectionPanel (field +0x60) via BringIn().
+		if (!CanProceeed())
+			return;
+		UserCreation.Instance.CreateUser(_inputFirstName.text, _inputLastName.text, (Country)308, _inputNationality.text);
+		bool useEditorImport = DataManager.Instance != null && DataManager.Instance.DataLoaded && false;
+		if (useEditorImport)
+			editorImportPanel.BringIn();
+		else
+			roleSelectionPanel.BringIn();
+	}

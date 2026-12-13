@@ -1,0 +1,27 @@
+	public void CreateUser(string firstName, string lastName, Country prefCountry, string nationality)
+	{
+		// Partially decoded at 0x13b8518 (store sequence + argument
+		// flow): names/nationality/preferred-country land on the
+		// fresh CurrentUser at +8/+0xc/+0x10/+0x18, _gameDate gets
+		// DateTime.Now.ToString() (+0x14), contractExpiry=2026
+		// (+0x38, movw #0x7ea), _club=-100 (+0x2c, mvn #0x63), and
+		// CompetitionHistoryManager.SetupHistoryForNewGame is
+		// invoked on the user's manager (field at +0x100).
+		// NOT reproduced: the PlayerPrefs migration branches
+		// (limited-time coin offer date, hire-support/minor-staff
+		// flags, reputation/XP maxima from prefs at +0x4c/+0x50/
+		// +0x58), the overdraft-limit stores at +0x8c/+0x90, and
+		// the Random.Range defaults tail (+0x60 gatePrice=1,
+		// +0xa8=-1, +0x108=2, +0x164/+0x168, +0x174..+0x194). Those
+		// fields keep their CSDUser ctor defaults in this build.
+		CSDUser user = DataManager.Instance.CurrentUser;
+		user._firstName = firstName;
+		user._lastName = lastName;
+		user._nationality = nationality;
+		user._prefCountry = prefCountry;
+		user._gameDate = System.DateTime.Now.ToString();
+		user.contractExpiry = 2026;
+		user._club = -100;
+		if (user.competitionHistoryManager != null)
+			user.competitionHistoryManager.SetupHistoryForNewGame();
+	}
