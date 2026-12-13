@@ -85,6 +85,55 @@ async function repairSceneCycles(project: string, run: string) {
   console.log(`Relatório de ciclos: ${report}`);
 }
 
+// AssetRipper recovers signatures but not IL2CPP method bodies. Apply reconstructed
+// scripts from tools/patches/ over the exported stubs so boot logic exists in the build.
+async function applyScriptPatches(project: string) {
+  const patches = join(import.meta.dir, "patches");
+  if (!(await Bun.file(patches).exists())) return;
+  const scripts = join(project, "Assets/Scripts/Assembly-CSharp");
+  for await (const name of new Bun.Glob("*.cs").scan({ cwd: patches })) {
+    const target = join(scripts, name);
+    if (!(await Bun.file(target).exists())) {
+      throw new Error(`Patch sem destino na exportação: ${name}`);
+    }
+    await copyFile(join(patches, name), target);
+    console.log(`Patch de script aplicado: ${name}`);
+  }
+}
+
+// The extracted UnityEngine.UI plugin loads in Unity 6 but its Graphic types never
+// register with the engine Canvas, so nothing draws. Swap it for the bundled
+// com.unity.ugui package and rebind scene/prefab script references to the package.
+async function rebindUgui(project: string, run: string) {
+  const python = Bun.which("python3");
+  if (!python) throw new Error("python3 é necessário para o rebind de scripts uGUI.");
+  const script = join(import.meta.dir, "rebind_ugui_scripts.py");
+  const report = join(run, "ugui-rebind.json");
+
+  const manifestPath = join(project, "Packages/manifest.json");
+  const manifest = JSON.parse(await Bun.file(manifestPath).text()) as { dependencies: Record<string, string> };
+  manifest.dependencies["com.unity.ugui"] = "2.0.0";
+  await Bun.write(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
+
+  for (const name of ["UnityEngine.UI.dll", "UnityEngine.UI.dll.meta"]) {
+    const plugin = join(project, "Assets/Plugins", name);
+    if (await Bun.file(plugin).exists()) await Bun.file(plugin).delete();
+  }
+
+  const apply = Bun.spawnSync([python, script, project, "--apply", "--json-out", report],
+    { stdout: "inherit", stderr: "inherit" });
+  if (apply.exitCode !== 0) {
+    throw new Error(`Rebind uGUI falhou (exit ${apply.exitCode}). Relatório: ${report}`);
+  }
+  const verifyRun = Bun.spawnSync([python, script, project, "--verify"],
+    { stdout: "inherit", stderr: "inherit" });
+  if (verifyRun.exitCode !== 0) {
+    throw new Error(`Referências ao plugin uGUI restantes após o rebind. Relatório: ${report}`);
+  }
+  const parsed = JSON.parse(await Bun.file(report).text()) as { rewritten: number };
+  console.log(`Scripts uGUI religados ao pacote: ${parsed.rewritten} referências.`);
+}
+
 async function main(args: string[]) {
   if (args.length === 1 && args[0] === "--help") {
     console.log(usage);
@@ -116,6 +165,8 @@ async function main(args: string[]) {
   console.log(`Execução local: ${run}`);
   const project = await exportProject(input, run);
   await repairSceneCycles(project, run);
+  await rebindUgui(project, run);
+  await applyScriptPatches(project);
   if (exportOnly) {
     console.log(`Projeto exportado: ${project}`);
     return;
