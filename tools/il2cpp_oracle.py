@@ -26,6 +26,7 @@ from unicorn.arm_const import (
     UC_ARM_REG_SP,
     UC_ARM_REG_LR,
     UC_ARM_REG_PC,
+    UC_ARM_REG_FPEXC,
 )
 
 DEFAULT_ELF = Path("extracted/native-full/lib/armeabi-v7a/libil2cpp.so")
@@ -82,6 +83,7 @@ def run_function(
     rva: int,
     args: tuple[int, int, int, int] = (0, 0, 0, 0),
     max_steps: int = 1_000_000,
+    stack_args: tuple[int, ...] = (),
 ) -> int:
     """Execute the routine at ``rva`` and return r0. Deterministic by design."""
     data = Path(elf_path).read_bytes()
@@ -96,8 +98,11 @@ def run_function(
     uc.mem_map(LR_SENTINEL & ~0xFFF, 0x1000)
 
     uc.reg_write(UC_ARM_REG_SP, STACK_BASE - 0x1000)
+    uc.reg_write(UC_ARM_REG_FPEXC, 0x40000000)  # enable VFP (routes with float args)
     for i, value in enumerate(args[:4]):
         uc.reg_write(UC_ARM_REG_R0 + i, value)
+    for i, value in enumerate(stack_args):
+        uc.mem_write(STACK_BASE - 0x1000 + i * 4, struct.pack("<I", value & 0xFFFFFFFF))
     uc.reg_write(UC_ARM_REG_LR, LR_SENTINEL)
 
     def hook(uc, _address, _size, _user):
