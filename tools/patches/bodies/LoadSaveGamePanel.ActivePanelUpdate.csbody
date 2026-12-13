@@ -11,7 +11,7 @@
 		}
 		if (cloudSaveDate != null)
 			cloudSaveDate.text = cloudSaveCreationDate;
-		if (currentState == LoadSaveState.uploading)
+		if (cloudSaveSlot == 2)
 		{
 			if (!localSaveAvailable && !localSaveAvailable2)
 			{
@@ -28,7 +28,7 @@
 					loadCloudSaveBtn2.SetActive(true);
 			}
 		}
-		else if (currentState == LoadSaveState.loading)
+		else if (cloudSaveSlot == 1)
 		{
 			if (!localSaveAvailable && !localSaveAvailable2)
 			{

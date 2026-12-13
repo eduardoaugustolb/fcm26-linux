@@ -2,8 +2,7 @@
 	{
 		_dataSet = dataSet;
 		currentSaveSlot = saveSlot;
-		if (loadLocal && loadSaveGamePanel != null)
-			loadSaveGamePanel.BringIn();
-		else if (loginPanel != null)
-			loginPanel.BringIn(true);
+		StartCoroutine(LoadData1(loadLocal, saveVersion, saveSlot));
+		if (PanelManager.Instance != null)
+			PanelManager.Instance.GoToHomeScreenPanel();
 	}

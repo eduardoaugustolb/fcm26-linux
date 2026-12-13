@@ -1,0 +1,10 @@
+	public void OnLoadLocalSave(int useSaveSlot)
+	{
+		saveSlot = useSaveSlot;
+		currentState = LoadSaveState.loading;
+		titleString = overrideTitleMsg;
+		timeInState = 0f;
+		DataManager dm = DataManager.Instance;
+		if (dm != null)
+			dm.PostLogin(true, dm.GetSaveVersion(useSaveSlot), useSaveSlot, 0);
+	}

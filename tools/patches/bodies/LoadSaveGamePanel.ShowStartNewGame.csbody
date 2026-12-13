@@ -1,0 +1,6 @@
+	private void ShowStartNewGame()
+	{
+		titleString = overrideTitleMsg;
+		currentState = LoadSaveState.startingNewGame;
+		timeInState = 0f;
+	}

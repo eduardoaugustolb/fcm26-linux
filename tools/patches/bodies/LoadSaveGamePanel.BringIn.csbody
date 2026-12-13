@@ -13,7 +13,7 @@
 		localSaveAvailable2 = false;
 		localBinaryResultReturned2 = false;
 		localBinarySaveAvailable2 = false;
-		currentState = LoadSaveState.loading;
+		currentState = LoadSaveState.none;
 		DataManager dm = DataManager.Instance;
 		if (dm != null)
 		{

@@ -1,0 +1,18 @@
+	public void OnStartNewGameWithoutWarning(int useSaveSlot)
+	{
+		if (cloudGameSlate != null)
+			cloudGameSlate.SetActive(true);
+		if (useSaveSlot == 1)
+		{
+			cloudSaveTeam = PlayerPrefs.GetString(DataManager.localSaveClubPref, "");
+			cloudSaveGameDate = PlayerPrefs.GetString(DataManager.localSaveGameDatePref, "");
+		}
+		else if (useSaveSlot == 2)
+		{
+			cloudSaveTeam = PlayerPrefs.GetString(DataManager.localSaveClubPref2, "");
+			cloudSaveGameDate = PlayerPrefs.GetString(DataManager.localSaveGameDatePref2, "");
+		}
+		cloudSaveCreationDate = DateTime.Today.ToShortDateString();
+		ActivePanelUpdate();
+		cloudButtonsSetUp = true;
+	}

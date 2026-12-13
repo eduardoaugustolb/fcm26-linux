@@ -8,5 +8,6 @@
 			filesCopied = true;
 		}
 		yield return StartCoroutine(LoadData1(false, SAVE_VERSION, 0));
-		PostLogin(false, SAVE_VERSION, 0, _dataSet);
+		if (loginPanel != null)
+			loginPanel.BringIn(true);
 	}
