@@ -1,0 +1,6 @@
+	public CustomFormationManager()
+	{
+		// Decoded at 0xf10940: customFormations =
+		// new CustomFormation[customFormationSlots=3].
+		customFormations = new CustomFormation[customFormationSlots];
+	}

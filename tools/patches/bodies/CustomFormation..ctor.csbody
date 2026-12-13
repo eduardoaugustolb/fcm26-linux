@@ -1,0 +1,7 @@
+	public CustomFormation()
+	{
+		// Decoded at 0xf10008: positions = new PitchCoord[10],
+		// customFormationName = string.Empty.
+		positions = new PitchCoord[10];
+		customFormationName = string.Empty;
+	}

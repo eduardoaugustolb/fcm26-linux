@@ -136,6 +136,8 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/NewspaperData.cs", "public class NewspaperData\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/SponorshipOffer.cs", "public class SponorshipOffer\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CSDAchievement.cs", "public class CSDAchievement\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CustomFormation.cs", "public class CustomFormation\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CustomFormationManager.cs", "public class CustomFormationManager\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DiaryManager.cs", "public class DiaryManager\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/RoleSelectionPanel.cs", "public class RoleSelectionPanel : MonoBehaviour\\n{\\n\\tpublic void OnSelectDirectorChairman()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManager()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManagerChooseAnyClub()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectManagerCareer()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectDirectorChooseAnyClub()\\n\\t{\\n\\t}\\n\\tpublic void OnSelectDirectorCareer()\\n\\t{\\n\\t}\\n\\tpublic void OnFTM()\\n\\t{\\n\\t}\\n\\tpublic void OnFCM()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Utils.cs", "public static class Utils\\n{\\n\\tpublic static string ToLongDateString(System.DateTime date)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
@@ -356,6 +358,12 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: SponorshipOffer.Deserialize");
   expect(built.stdout).toContain("Corpo de método aplicado: CSDAchievement.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: CSDAchievement.Deserialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: CustomFormation.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: CustomFormation.Deserialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: CustomFormation..ctor");
+  expect(built.stdout).toContain("Corpo de método aplicado: CustomFormationManager.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: CustomFormationManager.Deserialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: CustomFormationManager..ctor");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
