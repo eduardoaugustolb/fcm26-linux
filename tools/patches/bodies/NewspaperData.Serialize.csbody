@@ -1,0 +1,23 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0x11e18f0 (confirmed against
+		// Serialize at 0x11e1664: 4 Int32, string, Int32).
+		// compIDParam is not written.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.AddRange(System.BitConverter.GetBytes(PendingNewsPaperHeadline));
+		bytes.AddRange(System.BitConverter.GetBytes(PendingNewsIntPaperParam1));
+		bytes.AddRange(System.BitConverter.GetBytes(PendingNewsIntPaperParam2));
+		bytes.AddRange(System.BitConverter.GetBytes(PendingNewsIntPaperParam3));
+		if (string.IsNullOrEmpty(PendingNewsStringPaperParam1))
+		{
+			bytes.AddRange(System.BitConverter.GetBytes((short)0));
+		}
+		else
+		{
+			byte[] utf8 = System.Text.Encoding.UTF8.GetBytes(PendingNewsStringPaperParam1);
+			bytes.AddRange(System.BitConverter.GetBytes((short)utf8.Length));
+			bytes.AddRange(utf8);
+		}
+		bytes.AddRange(System.BitConverter.GetBytes(PendingNewsDayIdx));
+		return bytes.ToArray();
+	}
