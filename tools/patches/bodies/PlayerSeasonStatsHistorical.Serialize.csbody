@@ -1,0 +1,11 @@
+	public byte[] Serialize()
+	{
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.Add(_matchesPlayed);
+		bytes.AddRange(System.BitConverter.GetBytes(_assists));
+		bytes.AddRange(System.BitConverter.GetBytes(_goals));
+		bytes.Add(_redCards);
+		bytes.Add(_subbedOn);
+		bytes.Add(_starPlayer);
+		return bytes.ToArray();
+	}

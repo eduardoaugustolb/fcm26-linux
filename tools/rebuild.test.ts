@@ -103,6 +103,9 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/SelectDataSetPanel.cs", "public class SelectDataSetPanel : BasePanel\\n{\\n\\tprivate int saveSlot;\\n\\tpublic void SetSaveSlot(int selectedSaveSlot)\\n\\t{\\n\\t}\\n\\tpublic void OnStartNewGame(int dataSet)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/HomeScreen_Panel.cs", "public class HomeScreen_Panel : BasePanel\\n{\\n\\tpublic override void BringIn(bool calledByManager)\\n\\t{\\n\\t}\\n\\tpublic override void Awake()\\n\\t{\\n\\t}\\n\\tpublic void AdvancePressed()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PlayerSeasonStats.cs", "public class PlayerSeasonStats\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PlayerSeasonStatsHistorical.cs", "public class PlayerSeasonStatsHistorical\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PlayerCareerStats.cs", "public class PlayerCareerStats\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Club.cs", "public class Club\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/ClubHistoryStats.cs", "public class ClubHistoryStats\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Staff.cs", "public class Staff\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
@@ -230,6 +233,8 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: HomeScreen_Panel.AdvancePressed");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.Create");
   expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
+  expect(built.stdout).toContain("Corpo de método aplicado: PlayerSeasonStats.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: PlayerCareerStats.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
   expect(built.stdout).toContain("Corpo de método aplicado: Club.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: Club.Deserialize");

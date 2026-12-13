@@ -1,0 +1,18 @@
+	public byte[] Serialize()
+	{
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.Add(_matchesPlayed);
+		bytes.AddRange(System.BitConverter.GetBytes(_assists));
+		bytes.AddRange(System.BitConverter.GetBytes(_successfulPasses));
+		bytes.AddRange(System.BitConverter.GetBytes(_failedPasses));
+		bytes.AddRange(System.BitConverter.GetBytes(_shots));
+		bytes.AddRange(System.BitConverter.GetBytes(_leagueGoals));
+		bytes.AddRange(System.BitConverter.GetBytes(_nlGoals));
+		bytes.AddRange(System.BitConverter.GetBytes(_yellowCards));
+		bytes.Add(_redCards);
+		bytes.Add(_matchesAvailableForSelection);
+		bytes.Add(_subbedOn);
+		bytes.AddRange(System.BitConverter.GetBytes(_fouls));
+		bytes.Add(_starPlayer);
+		return bytes.ToArray();
+	}
