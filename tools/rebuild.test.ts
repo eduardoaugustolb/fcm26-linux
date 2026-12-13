@@ -103,14 +103,9 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/SelectDataSetPanel.cs", "public class SelectDataSetPanel : BasePanel\\n{\\n\\tprivate int saveSlot;\\n\\tpublic void SetSaveSlot(int selectedSaveSlot)\\n\\t{\\n\\t}\\n\\tpublic void OnStartNewGame(int dataSet)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/HomeScreen_Panel.cs", "public class HomeScreen_Panel : BasePanel\\n{\\n\\tpublic override void BringIn(bool calledByManager)\\n\\t{\\n\\t}\\n\\tpublic override void Awake()\\n\\t{\\n\\t}\\n\\tpublic void AdvancePressed()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Club.cs", "public class Club\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/GameController.cs", "public class GameController : MonoBehaviour\\n{\\n\\tpublic static GameController Instance;\\n\\tprivate bool _haltAdvancement;\\n\\tpublic static void Create()\\n\\t{\\n\\t}\\n\\tpublic void Advance()\\n\\t{\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvanceDate()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -167,8 +162,8 @@ if (Bun.argv.includes("-version")) {
   if (!hs.includes("base.BringIn(calledByManager)")) fail("homescreen bringin patch");
   if (!hs.includes("GameController.Instance.Advance()")) fail("homescreen advance patch");
   const pl = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/Player.cs").text();
-  if (!pl.includes("today.DayOfYear < _dob.DayOfYear")) fail("player getage patch");
   const dtm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/DateManager.cs").text();
+  if (!pl.includes("today.DayOfYear < _dob.DayOfYear")) fail("player getage patch");
   if (!dtm.includes("return gameDate;")) fail("datemanager getdate patch");
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
@@ -232,12 +227,8 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.Create");
   expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
   expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
-  expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
-  expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
-  expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
-  expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
-  expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
-  expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
+  expect(built.stdout).toContain("Corpo de método aplicado: Club.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: Club.Deserialize");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);

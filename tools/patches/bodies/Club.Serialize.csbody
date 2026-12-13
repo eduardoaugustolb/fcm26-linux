@@ -1,0 +1,84 @@
+	public byte[] Serialize()
+	{
+		// Reconstructed from libil2cpp.so body at 0x10324b4 (labelled
+		// DisplayClass309_0::.ctor in the codemap). Field order and types
+		// follow the BitConverter/Encoding call sites in order; strings are
+		// Int16 byte-count prefixed UTF-8 (empty string writes only the
+		// zero prefix). See docs/REBUILD_METHOD.md §9.
+		List<byte> bytes = new List<byte>();
+		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
+
+		void WriteString(string value)
+		{
+			if (string.IsNullOrEmpty(value))
+			{
+				bytes.AddRange(BitConverter.GetBytes((short)0));
+				return;
+			}
+			byte[] utf8 = encoding.GetBytes(value);
+			bytes.AddRange(BitConverter.GetBytes((short)utf8.Length));
+			bytes.AddRange(utf8);
+		}
+
+		bytes.AddRange(BitConverter.GetBytes(_clubID));
+		WriteString(_clubName);
+		bytes.AddRange(BitConverter.GetBytes((short)_countryID));
+		bytes.Add((byte)_tier);
+		bytes.Add((byte)_lastTier);
+		WriteString(_ground);
+		bytes.Add((byte)_boardStyle);
+		bytes.Add((byte)_boardType);
+		bytes.Add((byte)_playingStyle);
+		bytes.Add((byte)_stadiumLevel);
+		bytes.Add((byte)_facilitiesLevel);
+		bytes.Add((byte)_trainingLevel);
+		bytes.Add((byte)_youthLevel);
+		bytes.Add((byte)_fitnessLevel);
+		bytes.Add((byte)_medicalLevel);
+		bytes.Add((byte)_scoutingLevel);
+		bytes.Add((byte)_kitStyle);
+		WriteString(_color1);
+		WriteString(_color2);
+		WriteString(_color3);
+		bytes.AddRange(BitConverter.GetBytes((short)_countryNS));
+		bytes.AddRange(BitConverter.GetBytes(_fanbase));
+		bytes.Add((byte)_expectedRank);
+		bytes.Add((byte)_oldRank);
+		bytes.Add((byte)_lastSeasonRank);
+
+		SeasonStats stats = _seasonStats;
+		bytes.Add((byte)stats.played);
+		bytes.Add((byte)stats.won);
+		bytes.Add((byte)stats.drawn);
+		bytes.Add((byte)stats.lost);
+		bytes.AddRange(BitConverter.GetBytes(stats.highestAttendance));
+		bytes.AddRange(BitConverter.GetBytes(stats.lowestAttendance));
+		bytes.AddRange(BitConverter.GetBytes(stats.xG));
+		bytes.AddRange(BitConverter.GetBytes(stats.xGAgainst));
+		bytes.AddRange(BitConverter.GetBytes(stats.shotsOnTarget));
+		bytes.AddRange(BitConverter.GetBytes(stats.shotsOffTarget));
+		bytes.AddRange(BitConverter.GetBytes(stats.successfulPasses));
+		bytes.AddRange(BitConverter.GetBytes(stats.failedPasses));
+		bytes.AddRange(BitConverter.GetBytes(stats.attemptedCrosses));
+		bytes.AddRange(BitConverter.GetBytes(stats.possession));
+
+		bytes.Add((byte)stats.goalsScored.Count);
+		foreach (KeyValuePair<CompetitionID, int> entry in stats.goalsScored)
+		{
+			bytes.Add((byte)entry.Key);
+			bytes.AddRange(BitConverter.GetBytes((short)entry.Value));
+		}
+
+		bytes.Add((byte)_suspensions.Count);
+		for (int i = 0; i < _suspensions.Count; i++)
+		{
+			MatchBan ban = _suspensions[i];
+			bytes.AddRange(BitConverter.GetBytes(ban._playerID));
+			bytes.Add((byte)ban._compID);
+			bytes.AddRange(BitConverter.GetBytes(ban._duration));
+		}
+
+		bytes.AddRange(_clubHistoryStats.Serialize());
+		bytes.AddRange(_financeController.Serialize());
+		return bytes.ToArray();
+	}
