@@ -115,3 +115,43 @@ preservar esse invariante (data +1 por ADVANCE) — gate de regressao.
 6. Assinaturas reais: `CheckAllLastWeeks/MonthsFixturesArePlayed(DateTime)`
    confirmadas em `methods.txt`; `CheckAllSeasonsFixturesArePlayed()`
    sem parametros la, mas o caller prepara r2/r3 com a data.
+
+## Decodes incrementais (segunda leva)
+
+- **Estado 1 -> 2** (`0xf7716c`): `ldrd` date; factory `0xf6d6f0`
+  (CheckAllLastMonths) com r2/r3=date; `StartCoroutine` (bl `0x1e8d044`);
+  yield -> estado 2 (bloco em `0xf771e8`).
+- **Bloco compartilhado `0xf770a8`** (estados 1-else e 3-else):
+  call `0x126cccc(date)` (identidade nao resolvida; retorno ignorado);
+  se `date.Month != 6` -> `0xf78c00` (yield null -> estado 7);
+  se `Month==6`: se `date.Day != 30` -> `0xf77e88` (nao despejado);
+  se `Day==30` (= `seasonTicketSalesDay`): call `0xfe7b1c` (label
+  deslocada) e, com `this!=null`, call `0xf6915c(this)` (label deslocada;
+  candidato a processamento de venda de ingressos) -> `0xf77e80`.
+- **Estado 5 (cauda `0xf76604`)**: `newobj` (bl `0xdfe170`) + ctor via
+  `0x265a814` (r1 = objeto singleton corrente) -> grava no campo
+  estatico +8 do singleton; chama `0x240af1c` (provavel `List.get_Item`
+  ou indexer) sobre singleton campo +0x28; int em `[result,#0xc]` ->
+  `ToString` -> `String.Concat(r8, ...)` onde r8 = string localizada
+  carregada antes; resultado via `0x1e8cff4` (candidato
+  `PanelManager.ShowProcessingMessage`). Padrao repetido de mensagem
+  de estagio com numero (cf. `ProcessingStageChanged`).
+- **Estado 9 (loop `0xf79ae8`)**: singleton via `0xf0dfa0` (getter;
+  label TSV deslocada), lista em `[singleton,#0x1c]`, `i` em +0x44;
+  `List.get_Item(i)` (bl `0x240a4c8`) -> clube; call `0x1039334`
+  rotulado `Club::set__stadiumLevel` (label provavelmente deslocada —
+  setter com valor 0 nao faz sentido; provavel reset por clube na
+  virada de temporada); recarrega lista e `i` (continua apos o dump).
+  Fim do loop (estado 9 cauda): `numberRetrained` (+0x40) -> mensagem.
+- **Estado 10 (cauda `0xf76788`)**: `PanelManager.ShowStaffEditorPanel`
+  (bl `0x13db738`) e cai no corpo do estado 11 (`GetManagersAdvicePanel`
+  polling) — ou seja, 10 -> (mostra staff editor) -> 11.
+- **Exit alternativo `0xf76f80`** (de `beq` em 12/13 quando painel null):
+  se `_haltAdvancement` (+0x24) != 0 -> exit `0xf79f6c`; senao cai no
+  corpo do estado 1 (`0xf76f98`) — ou seja, o estado 1 e tambem o ponto
+  de reentrada do loop diario quando nao ha painel para esperar.
+- **Estado 7 ramo** `Month==6 && Day>=8` -> `0xf7721c`: chama `0xfd44e4`
+  (label deslocada, retorno em r6=0), carrega singleton via `0xf0dfa0`,
+  lista `[singleton,#0x1c]`, compara indice r6 com `[lista,#0xc]`
+  (count) -> loop de clubes irmao do estado 9, saida em `0xf773ec`
+  (nao despejado) provavelmente para o yield do estado 8.
