@@ -1,0 +1,7 @@
+	private int GetFansConfidenceInManager()
+	{
+		// Decoded tail at 0x1167fe4: same userMoraleData object, float
+		// field at +0x30, converted with vcvt; NaN yields int.MinValue.
+		float value = DataManager.Instance.CurrentUser.userMoraleData.FansConfidenceInManager;
+		return float.IsNaN(value) ? int.MinValue : (int)value;
+	}
