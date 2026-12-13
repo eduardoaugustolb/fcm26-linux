@@ -194,3 +194,32 @@ casa campo a campo com `SeasonStats` (ints em +0xc/+0x10 = attendances,
 floats +0x14/+0x18 = xG/xGAgainst, ushorts +0x1c..+0x24 = shots/passes/
 crosses, float +0x28 = possession), o que calibra o layout: campos
 empacotados sem padding além do alinhamento natural do tipo.
+
+Os dois únicos chamadores de 0x10324b4 ficam no cluster do DataManager
+(0xf18d28 e 0xf19478, rótulos não confiáveis), ambos no padrão
+indexador-de-lista → serializa → acumula no buffer (`mla` de offset),
+compatível com o loop de save do DataManager — mas a dona exata do tipo
+serializado (Club vs. tipo irmão contendo SeasonStats) ainda precisa ser
+confirmada pelo objeto em `r0` nos call sites antes de escrever o corpo.
+
+Resolução do layout (confirmada pelos chamadores em 0xf18d28/0xf19478,
+que loopam `DataManager.Clubs` chamando o corpo por item — é
+`Club.Serialize`): a ordem dos campos no metadata põe as propriedades
+autoimplementadas primeiro — `_clubID`(short)@+0x8, `_clubName`@+0xc,
+`_countryID`@+0x10, `_tier`/`_lastTier`@+0x14/+0x15, `_ground`@+0x18,
+os 11 sbytes de nível/estilo em +0x1c..+0x26, `_color1/2/3` em
++0x28/+0x2c/+0x30, `_countryNS`@+0x34, `_fanbase`@+0x38 (int serializado),
+ranks em +0x3c..+0x3e, `_seasonStats`@+0x40, `_financeController`@+0x44
+(confere com o getter rotulado), `_suspensions`@+0x48,
+`_clubHistoryStats`@+0x4c, `_staffController`@+0x50,
+`_squadController`@+0x54, ratings em +0x58/+0x5c, `_leagueInfo`@+0x60,
+`_initialised`@+0x64, `_currentLeague`@+0x68, `_leagueRank`@+0x6c,
+`daysTaken...`@+0x70, `caclulatedJobDifficulty`@+0x74. Os sítios após
+0x10339d8 pertencem à função seguinte (provável `Deserialize`).
+
+Os dois únicos chamadores de 0x10324b4 ficam no cluster do DataManager
+(0xf18d28 e 0xf19478, rótulos não confiáveis), ambos no padrão
+indexador-de-lista → serializa → acumula no buffer (`mla` de offset),
+compatível com o loop de save do DataManager — mas a dona exata do tipo
+serializado (Club vs. tipo irmão contendo SeasonStats) ainda precisa ser
+confirmada pelo objeto em `r0` nos call sites antes de escrever o corpo.
