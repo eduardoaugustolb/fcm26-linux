@@ -89,6 +89,8 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Tweener.cs", "// STUB_TWEENER\\npublic static class Tweener {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Transition.cs", "// STUB_TRANSITION\\npublic class Transition {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/TransitionManager.cs", "// STUB_TM\\npublic class TransitionManager {}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/BasePanel.cs", "// STUB_BP\\npublic class BasePanel {}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PanelGroup.cs", "// STUB_PG\\npublic class PanelGroup {}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -117,6 +119,10 @@ if (Bun.argv.includes("-version")) {
   if (transition.includes("STUB_TRANSITION") || !transition.includes("UpdateTransition")) fail("transition patch");
   const tm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/TransitionManager.cs").text();
   if (tm.includes("STUB_TM") || !tm.includes("PlayTransition")) fail("transitionmanager patch");
+  const bp = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/BasePanel.cs").text();
+  if (bp.includes("STUB_BP") || !bp.includes("BringInCompleteEvent")) fail("basepanel patch");
+  const pg = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/PanelGroup.cs").text();
+  if (pg.includes("STUB_PG") || !pg.includes("ShowPanel")) fail("panelgroup patch");
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
 }
@@ -153,6 +159,8 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Patch de script aplicado: Tweener.cs");
   expect(built.stdout).toContain("Patch de script aplicado: Transition.cs");
   expect(built.stdout).toContain("Patch de script aplicado: TransitionManager.cs");
+  expect(built.stdout).toContain("Patch de script aplicado: BasePanel.cs");
+  expect(built.stdout).toContain("Patch de script aplicado: PanelGroup.cs");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
