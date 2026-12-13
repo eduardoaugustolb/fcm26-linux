@@ -306,3 +306,19 @@ serializados em byte), `_preferredPlaystyle`@+0x20, `_morale`@+0x24,
 (`GetDobIndex()` Int32 no início e `ToOADate`→Int32 no fim) — o par
 ainda não foi escrito porque a cauda (bools/_activeRating/
 _lastMatchStats) não fechou com os stores do `Deserialize`.
+
+### Player.Serialize (cauda mapeada)
+
+Após os sub-serializes (SeasonStats/Historical/CareerStats), o corpo
+escreve, nesta ordem: 3 shorts de `_matchRating` (array `short[]`,
+elementos fixos em `[arr+0x10/+0x12/+0x14]`), `_personality`,
+`_behaviour`, `_loanExpiryMonth` (bytes), `_totalMatchesPlayedForClub`
+(Int16), `_dominantFoot`, `_shirtNumber`, `_weight`, `_height` (bytes),
+`_lastClubMatchStartTime` (Int16, stub confirma `short`),
+um byte de flags (bools empacotados) e `_dob` via `ToOADate`→Int32.
+`_activeRating`, `_statModifier`, `_fitnessDecrement`,
+`_lastActiveIndex/Pos/Role`, `_squadRef` e `_lastMatchStats` não têm
+sítios de escrita próprios — derivados em runtime. O par
+Serialize/Deserialize ainda não foi escrito: falta confirmar o
+empacotamento dos bools e `_lastMatchStartTime` contra os stores do
+`Deserialize`.
