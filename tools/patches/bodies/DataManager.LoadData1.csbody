@@ -103,6 +103,8 @@
 		System.GC.Collect();
 		yield return null;
 
+		if (GameController.Instance != null)
+			GameController.Instance.Initialise();
 		_fixturesInit = true;
 		DataLoaded = true;
 		yield return null;

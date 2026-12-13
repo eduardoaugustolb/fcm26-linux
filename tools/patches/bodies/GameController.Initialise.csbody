@@ -1,0 +1,17 @@
+	internal void Initialise()
+	{
+		// Resolves the career club from the current user record once
+		// the datasets are loaded (called at the end of LoadData1).
+		_currentUser = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		_myClub = null;
+		if (_currentUser == null || DataManager.Instance == null || DataManager.Instance.Clubs == null)
+			return;
+		foreach (Club club in DataManager.Instance.Clubs)
+		{
+			if (club._clubID == _currentUser._club)
+			{
+				_myClub = club;
+				break;
+			}
+		}
+	}

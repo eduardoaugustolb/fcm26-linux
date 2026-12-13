@@ -114,7 +114,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FacilitiesSnapshot.cs", "public class FacilitiesSnapshot : MonoBehaviour\\n{\\n\\tprivate void OnEnable()\\n\\t{\\n\\t}\\n\\tprivate void OnDisable()\\n\\t{\\n\\t}\\n\\tpublic void RefeshPanel()\\n\\t{\\n\\t}\\n\\tpublic void Update()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Utils.cs", "public static class Utils\\n{\\n\\tpublic static string ToLongDateString(System.DateTime date)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n\\tpublic static int GetDayIndex()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/GameController.cs", "public class GameController : MonoBehaviour\\n{\\n\\tpublic static GameController Instance;\\n\\tprivate bool _haltAdvancement;\\n\\tpublic static void Create()\\n\\t{\\n\\t}\\n\\tpublic void Advance()\\n\\t{\\n\\t}\\n\\tpublic Club GetMyClub()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvanceDate()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/GameController.cs", "public class GameController : MonoBehaviour\\n{\\n\\tpublic static GameController Instance;\\n\\tprivate bool _haltAdvancement;\\n\\tpublic static void Create()\\n\\t{\\n\\t}\\n\\tpublic void Advance()\\n\\t{\\n\\t}\\n\\tinternal void Initialise()\\n\\t{\\n\\t}\\n\\tpublic Club GetMyClub()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvanceDate()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -236,6 +236,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: DataManager.PostLogin");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.AdvanceDate");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.GetMyClub");
+  expect(built.stdout).toContain("Corpo de método aplicado: GameController.Initialise");
   expect(built.stdout).toContain("Corpo de método aplicado: FacilitiesSnapshot.RefeshPanel");
   expect(built.stdout).toContain("Corpo de método aplicado: FacilitiesSnapshot.OnEnable");
   expect(built.stdout).toContain("Corpo de método aplicado: Utils.ToLongDateString");
