@@ -78,7 +78,9 @@
 			bytes.AddRange(BitConverter.GetBytes(ban._duration));
 		}
 
+		if (_clubHistoryStats == null) _clubHistoryStats = new ClubHistoryStats();
 		bytes.AddRange(_clubHistoryStats.Serialize());
+		if (_financeController == null) _financeController = new FinanceController();
 		bytes.AddRange(_financeController.Serialize());
 		return bytes.ToArray();
 	}

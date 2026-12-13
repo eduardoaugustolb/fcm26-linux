@@ -100,7 +100,11 @@
 			_suspensions.Add(new MatchBan(playerID, compID, duration));
 		}
 
+		if (_clubHistoryStats == null)
+			_clubHistoryStats = new ClubHistoryStats();
 		index = _clubHistoryStats.Deserialize(data, index, saveVersion);
+		if (_financeController == null)
+			_financeController = new FinanceController();
 		index = _financeController.Deserialize(data, index, saveVersion);
 		return index;
 	}
