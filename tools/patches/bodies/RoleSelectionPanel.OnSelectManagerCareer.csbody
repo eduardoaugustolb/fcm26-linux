@@ -6,5 +6,12 @@
 		CSDUser user = DataManager.Instance.CurrentUser;
 		user.userRole = CSDUser.UserRole.Manager;
 		user.playingAnyClubMode = false;
-		careerOptionsPanel.BringIn(false);
+		// Guard (deviation): careerOptionsPanel is serialized null
+		// in the exported User Creation scene (no CareerOptionsPanel
+		// instance exists in any exported scene/prefab), so fall
+		// back to the jobs screen panel directly.
+		if (careerOptionsPanel != null)
+			careerOptionsPanel.BringIn(false);
+		else
+			jobTypes.BringIn(false);
 	}

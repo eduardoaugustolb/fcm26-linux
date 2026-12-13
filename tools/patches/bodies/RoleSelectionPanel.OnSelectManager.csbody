@@ -3,5 +3,12 @@
 		// Decoded at 0x13a48ac: userRole (CSDUser+0xf0) = 2 (Manager),
 		// then tail-call careerOptionsPanel.BringIn(false).
 		DataManager.Instance.CurrentUser.userRole = CSDUser.UserRole.Manager;
-		careerOptionsPanel.BringIn(false);
+		// Guard (deviation): careerOptionsPanel is serialized null
+		// in the exported User Creation scene (no CareerOptionsPanel
+		// instance exists in any exported scene/prefab), so fall
+		// back to the jobs screen panel directly.
+		if (careerOptionsPanel != null)
+			careerOptionsPanel.BringIn(false);
+		else
+			jobTypes.BringIn(false);
 	}

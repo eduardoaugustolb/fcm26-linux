@@ -1,0 +1,12 @@
+	private void Awake()
+	{
+		// Decoded at 0x13b83a4: singleton guard — when Instance is
+		// still null, adopt this object; otherwise destroy this
+		// duplicate (tail-call to Object.Destroy at 0xec657c).
+		if (Instance == null)
+		{
+			Instance = this;
+			return;
+		}
+		UnityEngine.Object.Destroy(gameObject);
+	}

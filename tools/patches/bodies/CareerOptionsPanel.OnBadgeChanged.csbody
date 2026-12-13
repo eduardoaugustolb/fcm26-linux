@@ -1,0 +1,19 @@
+	public void OnBadgeChanged()
+	{
+		// Decoded at 0x1122b60: same shape as
+		// RoleSelectionPanel.OnBadgeChanged (badge name text,
+		// rating text/colour from GetRating(-1f), NaN -> int.MinValue).
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		if (user == null)
+			return;
+		if (currentBadgeName != null)
+			currentBadgeName.text = user.GetCurrentBadgeFromXPLevelString();
+		if (playerRating != null)
+			playerRating.text = user.GetRating(-1f).ToString();
+		if (playerRatingCol != null)
+		{
+			float rating = user.GetRating(-1f);
+			int ratingInt = float.IsNaN(rating) ? int.MinValue : (int)rating;
+			playerRatingCol.SetRating(ratingInt);
+		}
+	}

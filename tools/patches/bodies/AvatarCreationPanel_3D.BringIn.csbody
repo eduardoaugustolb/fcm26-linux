@@ -1,0 +1,62 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Decoded at 0x1370270: base.BringIn(calledByManager); when
+		// false it returns immediately. Player/staff editing
+		// branches preview that person's avatar (callee 0x1025a54
+		// labelled SetAvatarPosition with int fields at
+		// Player+0x44/+0xb0 and Staff+0x3c/+0x74; field identities
+		// unresolved, approximated here with SetFromSeed(_avatarID)
+		// — editor-only paths, not the new-game flow). The user
+		// branch mirrors NewGame_Panel.BringIn: name/nationality
+		// inputs filled from CurrentUser (empty -> string.Empty),
+		// then the avatar seed: _avatar != 0 previews it via
+		// SetBackground (0x102491c), otherwise SetAvatarToRandomSeed
+		// plus a randomized background. Both branches tail-call
+		// ShowStaffOnlySelectors(isStaff).
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		if (editPlayer != null)
+		{
+			_avatarPreview.SetFromSeed(editPlayer._avatarID);
+			ShowStaffOnlySelectors(false);
+			return;
+		}
+		if (editStaff != null)
+		{
+			_avatarPreview.SetFromSeed(editStaff._avatarID);
+			ShowStaffOnlySelectors(false);
+			return;
+		}
+		if (_inputFirstName == null || _inputLastName == null || _inputNationality == null)
+		{
+			ShowStaffOnlySelectors(true);
+			return;
+		}
+		// Guard (deviation): the scene loads while LoadData1 is
+		// still running, so CurrentUser can be null here; the real
+		// body dereferences it unconditionally. Fall back to empty
+		// inputs instead of throwing.
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		if (user == null)
+		{
+			_inputFirstName.text = string.Empty;
+			_inputLastName.text = string.Empty;
+			_inputNationality.text = string.Empty;
+			ShowStaffOnlySelectors(true);
+			return;
+		}
+		_inputFirstName.text = !string.IsNullOrEmpty(user._firstName) ? user._firstName : string.Empty;
+		_inputLastName.text = !string.IsNullOrEmpty(user._lastName) ? user._lastName : string.Empty;
+		_inputNationality.text = !string.IsNullOrEmpty(user._nationality) ? user._nationality : string.Empty;
+		if (user._avatar != 0)
+		{
+			_avatarPreview.SetBackground((Avatar3D.AvatarBackground)user._avatar);
+		}
+		else
+		{
+			SetAvatarToRandomSeed();
+			_avatarPreview.SetBackground((Avatar3D.AvatarBackground)Avatar3D.GetRandomAvatarSeed());
+		}
+		ShowStaffOnlySelectors(true);
+	}

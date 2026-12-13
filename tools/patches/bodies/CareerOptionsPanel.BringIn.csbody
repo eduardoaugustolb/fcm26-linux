@@ -1,0 +1,18 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Decoded at 0x1122888: base.BringIn(calledByManager); when
+		// false it returns immediately. Otherwise avatar seed from
+		// CurrentUser._avatar, player name via the formal-name
+		// getter (0x109436c), BadgeChanged resubscription, and a
+		// tail-call to OnBadgeChanged. (No second base call and no
+		// Chairman reset here, unlike RoleSelectionPanel.)
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		CSDUser user = DataManager.Instance.CurrentUser;
+		playerAvatar.SetFromSeed(user._avatar);
+		playerName.text = user.GetFormalName();
+		CSDUser.BadgeChanged -= OnBadgeChanged;
+		CSDUser.BadgeChanged += OnBadgeChanged;
+		OnBadgeChanged();
+	}

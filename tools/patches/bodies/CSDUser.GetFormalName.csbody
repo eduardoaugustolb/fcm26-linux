@@ -1,0 +1,11 @@
+	public string GetFormalName()
+	{
+		// Decoded at 0x109436c (labelled set_lastMatchCreateTactic in
+		// the shifted cluster): when _firstName is non-empty, returns
+		// its first character + ". " + _lastName ("J. MACDONALD"
+		// style); an empty first name falls back to _lastName, and
+		// a null last name to string.Empty.
+		if (!string.IsNullOrEmpty(_firstName) && _lastName != null)
+			return _firstName.Substring(0, 1) + ". " + _lastName;
+		return _lastName != null ? _lastName : string.Empty;
+	}
