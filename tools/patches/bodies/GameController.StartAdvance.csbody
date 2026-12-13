@@ -1,0 +1,12 @@
+	private void StartAdvance()
+	{
+		// Decoded at 0xf6faa8 (labelled CalculateTeamOfTheSeason
+		// b__6 in the shifted TSV cluster): sets _advancing
+		// (byte +0x27) and tail-invokes the static AdvanceStarted
+		// Action (statics field +8) when non-null. Called as the
+		// first step of <AdvancementProcess>d__29 state 0
+		// (0xf761bc).
+		_advancing = true;
+		if (AdvanceStarted != null)
+			AdvanceStarted();
+	}
