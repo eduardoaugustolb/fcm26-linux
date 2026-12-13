@@ -1,0 +1,12 @@
+	public int GetAge()
+	{
+		// Decoded from libil2cpp.so (Player.GetAge @0x106e274): dob is the
+		// DateTime at Player+0xa8 (_dob); today is DateManager's static
+		// gameDate. age = today.Year - dob.Year, minus 1 when today's
+		// DayOfYear is still before the birth DayOfYear.
+		DateTime today = DateManager.GetDate();
+		int age = today.Year - _dob.Year;
+		if (today.DayOfYear < _dob.DayOfYear)
+			age--;
+		return age;
+	}

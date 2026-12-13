@@ -1,0 +1,4 @@
+	public DateTime GetDateOfBirth()
+	{
+		return _dob;
+	}

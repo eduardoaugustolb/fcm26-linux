@@ -102,7 +102,15 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/LoadSaveGamePanel.cs", "public class LoadSaveGamePanel : BasePanel\\n{\\n\\tprivate void OnEnable()\\n\\t{\\n\\t}\\n\\tprivate void OnDisable()\\n\\t{\\n\\t}\\n\\tpublic override void BringIn(bool calledByManager)\\n\\t{\\n\\t}\\n\\tpublic void OnCloudSaveExists(string[] saveInfo)\\n\\t{\\n\\t}\\n\\tpublic void OnCloudSaveDoesntExist()\\n\\t{\\n\\t}\\n\\tpublic void OnLocalSaveExists(int slot, System.DateTime creationDate)\\n\\t{\\n\\t}\\n\\tpublic void OnLocalSaveDoesntExist(int slot)\\n\\t{\\n\\t}\\n\\tpublic void OnLocalBinarySaveExists(int slot)\\n\\t{\\n\\t}\\n\\tpublic void OnLocalBinarySaveDoesntExist(int slot)\\n\\t{\\n\\t}\\n\\tpublic override void ActivePanelUpdate()\\n\\t{\\n\\t}\\n\\tpublic void ShowSaveGameSlate(int saveSlot)\\n\\t{\\n\\t}\\n\\tpublic void UploadFailed()\\n\\t{\\n\\t}\\n\\tpublic void UploadAbortFinished()\\n\\t{\\n\\t}\\n\\tprivate void EnableButtons(bool enable)\\n\\t{\\n\\t}\\n\\tpublic void OnLoadLocalSave(int useSaveSlot)\\n\\t{\\n\\t}\\n\\tpublic void OnStartNewGame(int useSaveSlot)\\n\\t{\\n\\t}\\n\\tpublic void OnStartNewGameWithoutWarning(int useSaveSlot)\\n\\t{\\n\\t}\\n\\tprivate void ShowLoading()\\n\\t{\\n\\t}\\n\\tprivate void ShowSaving()\\n\\t{\\n\\t}\\n\\tprivate void ShowStartNewGame()\\n\\t{\\n\\t}\\n\\tprivate void ShowError(string errorMsg)\\n\\t{\\n\\t}\\n\\tprivate void OnLoadFailed()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/SelectDataSetPanel.cs", "public class SelectDataSetPanel : BasePanel\\n{\\n\\tprivate int saveSlot;\\n\\tpublic void SetSaveSlot(int selectedSaveSlot)\\n\\t{\\n\\t}\\n\\tpublic void OnStartNewGame(int dataSet)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/HomeScreen_Panel.cs", "public class HomeScreen_Panel : BasePanel\\n{\\n\\tpublic override void BringIn(bool calledByManager)\\n\\t{\\n\\t}\\n\\tpublic override void Awake()\\n\\t{\\n\\t}\\n\\tpublic void AdvancePressed()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/GameController.cs", "public class GameController : MonoBehaviour\\n{\\n\\tpublic static GameController Instance;\\n\\tprivate bool _haltAdvancement;\\n\\tpublic static void Create()\\n\\t{\\n\\t}\\n\\tpublic void Advance()\\n\\t{\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvanceDate()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Player.cs", "public class Player\\n{\\n\\tprivate System.DateTime _dob;\\n\\tpublic int GetAge()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic System.DateTime GetDateOfBirth()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -158,6 +166,10 @@ if (Bun.argv.includes("-version")) {
   const hs = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/HomeScreen_Panel.cs").text();
   if (!hs.includes("base.BringIn(calledByManager)")) fail("homescreen bringin patch");
   if (!hs.includes("GameController.Instance.Advance()")) fail("homescreen advance patch");
+  const pl = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/Player.cs").text();
+  if (!pl.includes("today.DayOfYear < _dob.DayOfYear")) fail("player getage patch");
+  const dtm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/DateManager.cs").text();
+  if (!dtm.includes("return gameDate;")) fail("datemanager getdate patch");
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
 }
@@ -218,6 +230,14 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.AdvanceDate");
   expect(built.stdout).toContain("Corpo de método aplicado: HomeScreen_Panel.AdvancePressed");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.Create");
+  expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
+  expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
+  expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
+  expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
+  expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
+  expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
+  expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
+  expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
