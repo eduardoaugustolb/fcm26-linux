@@ -84,6 +84,52 @@ FRAGMENT_GET = """get
 """
 
 
+STUB_NESTED = """public class CSDUser
+{
+\tpublic class LoanOffer
+\t{
+\t\tpublic byte[] Serialize()
+\t\t{
+\t\t\treturn null;
+\t\t}
+\t}
+
+\tpublic class ClubRecord
+\t{
+\t\tpublic byte[] Serialize()
+\t\t{
+\t\t\treturn null;
+\t\t}
+\t}
+}
+"""
+
+FRAGMENT_NESTED = """\t\tpublic byte[] Serialize()
+\t\t{
+\t\t\treturn new byte[] { 1 };
+\t\t}
+"""
+
+
+class NestedClassPatchTest(unittest.TestCase):
+    def test_nested_class_body_replaced_in_host_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "CSDUser.cs", STUB_NESTED)
+            bodies = root / "bodies"
+            write(bodies / "LoanOffer.Serialize.csbody", FRAGMENT_NESTED)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["LoanOffer.Serialize"])
+            text = (assets / "CSDUser.cs").read_text(encoding="utf-8")
+            # Only the LoanOffer stub (first) was replaced.
+            self.assertEqual(text.count("return new byte[] { 1 };"), 1)
+            self.assertEqual(text.count("return null;"), 1)
+            self.assertLess(text.index("return new byte[] { 1 };"), text.index("class ClubRecord"))
+            self.assertEqual(verify(root, bodies)["missing"], [])
+
+
 class AccessorPatchTest(unittest.TestCase):
     def test_accessor_replaces_trivial_getter(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

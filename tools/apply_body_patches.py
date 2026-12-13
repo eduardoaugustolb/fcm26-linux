@@ -145,6 +145,43 @@ def find_stub(
     return None
 
 
+def find_class_body_span(text: str, cls: str) -> tuple[int, int] | None:
+    """(brace, end_after_closing) of the first ``class <cls>`` body."""
+    match = re.search(r"\bclass\s+" + re.escape(cls) + r"\b[^;{}]*\{", text)
+    if not match:
+        return None
+    brace = text.index("{", match.start())
+    span = _brace_span(text, brace)
+    if span is None:
+        return None
+    return brace, span[0]
+
+
+def _resolve_class_file(assets: Path, cls: str) -> tuple[Path, str, int, int] | None:
+    """Locate ``cls`` as (path, full_text, body_start, body_end).
+
+    Prefers ``<Cls>.cs``; falls back to a nested class declared in
+    another file (e.g. CSDUser.ClubRecord inside CSDUser.cs), in
+    which case the span covers only that class body so stub search
+    stays unambiguous. Returns None unless exactly one candidate.
+    """
+    targets = list(assets.rglob(cls + ".cs"))
+    if len(targets) == 1:
+        text = targets[0].read_text(encoding="utf-8", errors="replace")
+        return targets[0], text, 0, len(text)
+    found = []
+    for cand in sorted(assets.rglob("*.cs")):
+        ctext = cand.read_text(encoding="utf-8", errors="replace")
+        if len(re.findall(r"\bclass\s+" + re.escape(cls) + r"\b", ctext)) != 1:
+            continue
+        span = find_class_body_span(ctext, cls)
+        if span is not None:
+            found.append((cand, ctext, span[0], span[1]))
+    if len(found) == 1:
+        return found[0]
+    return None
+
+
 def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -> dict:
     assets = project / "Assets"
     report = {"project": str(project), "dry_run": dry_run, "applied": [], "errors": []}
@@ -155,12 +192,13 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
         if "(" in method:
             method, _, type_part = method.partition("(")
             name_types = _param_types(type_part.rstrip(")"))
-        targets = list(assets.rglob(cls + ".cs"))
-        if len(targets) != 1:
-            report["errors"].append(f"{fragment.name}: expected 1 target file, found {len(targets)}")
+        resolved = _resolve_class_file(assets, cls)
+        if resolved is None:
+            found = len(list(assets.rglob(cls + ".cs")))
+            report["errors"].append(f"{fragment.name}: expected 1 target file, found {found}")
             continue
-        target = targets[0]
-        text = target.read_text(encoding="utf-8", errors="replace")
+        target, full_text, body_start, body_end = resolved
+        text = full_text[body_start:body_end]
         fragment_text = fragment.read_text(encoding="utf-8", errors="replace")
         first_line = next((ln for ln in fragment_text.splitlines() if ln.strip()), "")
         frag_indent = re.match(r"[ \t]*", first_line).group(0)
@@ -182,16 +220,16 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
                 decl = re.search(r"\bclass\s+" + re.escape(cls) + r"\b[^;{}]*\{", text)
                 if decl is not None:
                     if not dry_run:
-                        insert_at = decl.end()
+                        insert_at = body_start + decl.end()
                         body = fragment.read_text(encoding="utf-8").rstrip("\n")
-                        target.write_text(text[:insert_at] + "\n" + body + text[insert_at:])
+                        target.write_text(full_text[:insert_at] + "\n" + body + full_text[insert_at:])
                     report["applied"].append(f"{cls}.{method}")
                     continue
             else:
                 body = fragment.read_text(encoding="utf-8").rstrip("\n")
                 if not dry_run:
                     start, end = span
-                    target.write_text(text[:start] + body + text[end:])
+                    target.write_text(full_text[:body_start + start] + body + full_text[body_start + end:])
                 report["applied"].append(f"{cls}.{method}")
                 continue
         if span is None:
@@ -203,7 +241,7 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
             # keep the stub's leading indentation before the signature
             line_start = text.rfind("\n", 0, start) + 1
             indent = text[line_start:start]
-            target.write_text(text[:start] + body + text[end:], encoding="utf-8")
+            target.write_text(full_text[:body_start + start] + body + full_text[body_start + end:], encoding="utf-8")
         report["applied"].append(f"{cls}.{method}")
     return report
 
@@ -213,11 +251,11 @@ def verify(project: Path, bodies_dir: Path) -> dict:
     missing = []
     for fragment in sorted(bodies_dir.glob("*.csbody")) if bodies_dir.is_dir() else []:
         cls, _, method = fragment.name[: -len(".csbody")].partition(".")
-        targets = list(assets.rglob(cls + ".cs"))
+        resolved = _resolve_class_file(assets, cls)
         lines = [ln.strip() for ln in fragment.read_text(encoding="utf-8").splitlines() if ln.strip()]
         inner = [ln for ln in lines[1:] if ln not in ("{", "}")]
         body_first = max(inner, key=len) if inner else (max(lines, key=len) if lines else "")
-        if len(targets) != 1 or body_first not in targets[0].read_text(encoding="utf-8", errors="replace"):
+        if resolved is None or body_first not in resolved[1]:
             missing.append(f"{cls}.{method}")
     return {"project": str(project), "missing": missing}
 
