@@ -235,3 +235,42 @@ preservar esse invariante (data +1 por ADVANCE) — gate de regressao.
   fim do loop (`0xf77730`) chama `0xf0e6e8` (label deslocada
   `StaffAndPlayerRecycling`), le campo +0x17c do retorno e testa
   via `0x1e7b9e4` (provavel `Object.op_Implicit`).
+
+## Decodes incrementais (quinta leva: callees)
+
+- `0x1e8cff4` = **UnityEngine.Debug.Log** (thunk icall): as
+  "mensagens de estagio" do estado 5 sao `Debug.Log(Concat(...))`,
+  nao UI. Idem segundo call em `0xf766a8`.
+- `0x1e8d008` = **UnityEngine.Object.FindFirstObjectByType**
+  (thunk): checks dos estados 10/12 sao
+  `FindFirstObjectByType<T>() != null` (T generico nao resolvido;
+  argumento vem de campo estatico do tipo do singleton).
+- `0x240a4c8` = **List<T>.get_Item** (bounds vs `[this,#0xc]`,
+  items em `[this,#8]`, throw generico) — confirma listas.
+- `0x265a814` = **Delegate..ctor** (mapeia method ptr `[r2,#4]`->+8,
+  target r1->+0x10, self +0x20): o newobj do estado 5 cria um
+  `System.Action` cacheado no campo estatico +8 do singleton.
+- `0x240af1c` (logo apos, estado 5): nao resolvido; recebe
+  (objeto do singleton campo +0x28, delegate) — provavel
+  `List<T>.Add`/`Enqueue` generico compartilhado.
+- `0xf0dfa0` = **getter lazy de singleton**: le campo estatico 0
+  do tipo A; chama `Object.FindObjectOfType` (thunk `0x1e8d054`);
+  se achou, segue para `0xf0e044` (nao despejado; carrega outro
+  tipo estatico campo +0x70); se nao achou, retorna o campo
+  estatico 0 (`0xf0e0f8`). Equivalente pratico ao getter do export
+  (`return _instance`, com `Awake` atribuindo + DontDestroyOnLoad)
+  para o tipo provavel `DataManager`.
+- `0x126cccc(DateTime)` (bloco `0xf770a8`): copia o DateTime para
+  a stack, chama `DateManager.GetFixtureWeek` (`0xf24874`) e
+  `DateManager.GetWeek` (`0xf247b8`) — labels do cluster DateManager
+  —, testa `DayOfWeek==Monday` e mascaras sobre
+  `fixtureWeek-9` em `[0,28]` (`0x10000421`/`0x20000842`), com
+  calls `0x1263b1c`/`0x1262664` (labels deslocadas). Retorno
+  **ignorado** no call site: provavel geracao/validacao de semana
+  de jogos com efeito colateral; identidade nao resolvida.
+- `0x1e7b9e4` (fim do loop mensal): le `[obj,#0x10]` (count>=1),
+  `[obj,#8]` (array) — op generica de lista nao identificada.
+- **Transcricao**: estados 0-6 + exit ja sao transcreviveis;
+  estados 7-13 exigem as continuacoes `0xf76900+` (noticias
+  439/500), `0xf79070+` (semanal), `0xf79ae8+` (loop estado 9) e
+  `0xf773ec+` (loop estado 7) ja parcialmente despejadas acima.
