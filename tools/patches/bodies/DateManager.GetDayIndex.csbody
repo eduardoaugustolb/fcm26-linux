@@ -1,0 +1,8 @@
+	public static int GetDayIndex()
+	{
+		// Decoded accessor in libil2cpp.so (0x00f24754): loads the
+		// DateManager statics block and returns the int at statics+0xc
+		// (gameDate DateTime @0, DateChanged @8, dayIndex @12 in the
+		// field-token order) - i.e. the dayIndex static field.
+		return dayIndex;
+	}
