@@ -44,39 +44,12 @@
 			if (label != null)
 				label.text = club._clubName;
 			// Real wiring (decoded JobButton body at 0x1113e34):
-			// the entry root carries a JobButton whose Toggle
-			// reports the selection to the parent JobsPanel via
-			// OnToggle -> SelectClub(team). The SEE MORE /
-			// ClubOverviewPanel.OnAcceptJob step is not wired:
-			// OnAcceptJob is absent from the exported stub and
-			// from the metadata method list, and its scene
-			// persistent calls have m_Target fileID 0 in this
-			// export, so SelectClub remains the completion step.
+			// the entry root carries a JobButton + CSDToggle (no Button),
+			// whose Toggle reports selection to the parent JobsPanel via
+			// OnToggle -> SelectClub(team).
 			JobButton jobButton = entry.GetComponent<JobButton>();
 			if (jobButton == null)
 				jobButton = entry.GetComponentInChildren<JobButton>(true);
-			if (jobButton != null)
-			{
-				jobButton.SetTeam(club);
-				jobButton.SetParentPanel(this);
-				UnityEngine.UI.Toggle toggle = jobButton.GetToggle();
-				if (toggle == null)
-					toggle = entry.GetComponent<UnityEngine.UI.Toggle>();
-				if (toggle != null)
-				{
-					JobButton capturedButton = jobButton;
-					toggle.onValueChanged.AddListener(delegate (bool isOn)
-					{
-						if (isOn)
-							capturedButton.OnToggle();
-					});
-				}
-			}
-			// Real wiring: the prefab root carries a JobButton +
-			// CSDToggle (no Button). JobButton.OnToggle (decoded
-			// at 0x1113e34) dispatches SelectClub(team) to the
-			// parent JobsPanel when its Toggle switches on.
-			JobButton jobButton = entry.GetComponent<JobButton>();
 			if (jobButton != null)
 			{
 				jobButton.SetTeam(club);
