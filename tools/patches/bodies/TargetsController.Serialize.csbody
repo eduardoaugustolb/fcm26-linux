@@ -1,0 +1,10 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0xfdf7a8.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		foreach (TargetType target in targets)
+			bytes.AddRange(System.BitConverter.GetBytes((int)target));
+		foreach (int value in targetValues)
+			bytes.AddRange(System.BitConverter.GetBytes(value));
+		return bytes.ToArray();
+	}

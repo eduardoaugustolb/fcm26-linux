@@ -1,0 +1,17 @@
+	public int Deserialize(byte[] data, int index)
+	{
+		// Decoded at 0xfdf7a8 (labelled <>c::.ctor in the shifted
+		// codemap): two fixed loops over the preallocated arrays,
+		// Int32 per element.
+		for (int i = 0; i < targets.Length; i++)
+		{
+			targets[i] = (TargetType)System.BitConverter.ToInt32(data, index);
+			index += 4;
+		}
+		for (int i = 0; i < targetValues.Length; i++)
+		{
+			targetValues[i] = System.BitConverter.ToInt32(data, index);
+			index += 4;
+		}
+		return index;
+	}
