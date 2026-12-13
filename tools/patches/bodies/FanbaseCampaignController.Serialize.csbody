@@ -1,0 +1,18 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0xf3862c.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.AddRange(System.BitConverter.GetBytes(socialMediaCampaignRunning));
+		bytes.AddRange(System.BitConverter.GetBytes(socialMediaCampaignMonthlyFanbase));
+		bytes.AddRange(System.BitConverter.GetBytes(socialMediaCampaignTotalFanbase));
+		bytes.AddRange(System.BitConverter.GetBytes(socialMediaCampaignDurationMonths));
+		bytes.AddRange(System.BitConverter.GetBytes(communityCampaignRunning));
+		bytes.AddRange(System.BitConverter.GetBytes(communityCampaignMonthlyFanbase));
+		bytes.AddRange(System.BitConverter.GetBytes(communityCampaignTotalFanbase));
+		bytes.AddRange(System.BitConverter.GetBytes(communityCampaignDurationMonths));
+		bytes.AddRange(System.BitConverter.GetBytes(emergingMarketsCampaignDaysLeft));
+		bytes.AddRange(System.BitConverter.GetBytes(emergingMarketsCampaignWeeklyFanbase));
+		bytes.AddRange(System.BitConverter.GetBytes(emergingMarketsCampaignTotalFanbase));
+		bytes.AddRange(System.BitConverter.GetBytes(lastMonthsFanbase));
+		return bytes.ToArray();
+	}
