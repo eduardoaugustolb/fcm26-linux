@@ -1,0 +1,48 @@
+	public override void ActivePanelUpdate()
+	{
+		if (this == null || gameObject == null || !gameObject.activeInHierarchy)
+			return;
+		if (cloudCurrentClub != null)
+		{
+			string text = cloudSaveTeam;
+			if (!string.IsNullOrEmpty(cloudSaveGameDate))
+				text = string.Concat(text, cloudSaveGameDate);
+			cloudCurrentClub.text = text;
+		}
+		if (cloudSaveDate != null)
+			cloudSaveDate.text = cloudSaveCreationDate;
+		if (currentState == LoadSaveState.uploading)
+		{
+			if (!localSaveAvailable && !localSaveAvailable2)
+			{
+				if (loadCloudSaveBtn != null)
+					loadCloudSaveBtn.SetActive(true);
+				if (loadCloudSaveBtn2 != null)
+					loadCloudSaveBtn2.SetActive(true);
+			}
+			else
+			{
+				if (loadCloudSaveBtn != null)
+					loadCloudSaveBtn.SetActive(false);
+				if (loadCloudSaveBtn2 != null)
+					loadCloudSaveBtn2.SetActive(true);
+			}
+		}
+		else if (currentState == LoadSaveState.loading)
+		{
+			if (!localSaveAvailable && !localSaveAvailable2)
+			{
+				if (loadCloudSaveBtn != null)
+					loadCloudSaveBtn.SetActive(true);
+				if (loadCloudSaveBtn2 != null)
+					loadCloudSaveBtn2.SetActive(true);
+			}
+			else
+			{
+				if (loadCloudSaveBtn != null)
+					loadCloudSaveBtn.SetActive(true);
+				if (loadCloudSaveBtn2 != null)
+					loadCloudSaveBtn2.SetActive(false);
+			}
+		}
+	}

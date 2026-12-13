@@ -1,0 +1,17 @@
+	public void OnLocalSaveExists(int slot, DateTime creationDate)
+	{
+		if (slot == 1)
+		{
+			localResultReturned = true;
+			localSaveAvailable = true;
+			localeSaveCreationDate = creationDate;
+			if (!localSaveAvailable2 && newgameBtn2 != null)
+				newgameBtn2.SetActive(true);
+		}
+		else if (slot == 2)
+		{
+			localResultReturned2 = true;
+			localSaveAvailable2 = true;
+			localeSaveCreationDate2 = creationDate;
+		}
+	}

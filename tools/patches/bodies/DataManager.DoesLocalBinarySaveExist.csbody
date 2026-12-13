@@ -1,0 +1,15 @@
+	public void DoesLocalBinarySaveExist(int slot, Callback<int> SaveExists, Callback<int> SaveNotFound)
+	{
+		string clubPref = slot == 2 ? localSaveClubPref2 : localSaveClubPref;
+		if (clubPref == null)
+			clubPref = "localSaveClub" + slot;
+		if (PlayerPrefs.HasKey(clubPref + "Binary"))
+		{
+			if (SaveExists != null)
+				SaveExists(slot);
+		}
+		else if (SaveNotFound != null)
+		{
+			SaveNotFound(slot);
+		}
+	}

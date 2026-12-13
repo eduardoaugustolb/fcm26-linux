@@ -1,0 +1,6 @@
+	public void ShowSaveGameSlate(int saveSlot)
+	{
+		this.saveSlot = saveSlot;
+		if (warningPanel != null)
+			warningPanel.BringIn();
+	}

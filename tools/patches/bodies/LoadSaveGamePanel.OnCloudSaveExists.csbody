@@ -1,0 +1,15 @@
+	public void OnCloudSaveExists(string[] saveInfo)
+	{
+		cloudResultReturned = true;
+		cloudSaveAvailable = true;
+		if (saveInfo != null && saveInfo.Length > 0)
+			cloudSaveCreationDate = saveInfo[0];
+		if (saveInfo != null && saveInfo.Length > 2)
+			cloudSaveTeam = saveInfo[1];
+		if (saveInfo != null && saveInfo.Length > 2)
+			cloudSaveGameDate = saveInfo[2];
+		if (saveInfo != null && saveInfo.Length > 3)
+			int.TryParse(saveInfo[3], out cloudSaveVersion);
+		if (saveInfo != null && saveInfo.Length > 4)
+			int.TryParse(saveInfo[4], out cloudSaveSlot);
+	}

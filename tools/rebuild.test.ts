@@ -97,8 +97,9 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/ProcessingPanel.cs", "// STUB_PROCESSINGPANEL\\npublic class ProcessingPanel {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CSDButton.cs", "// STUB_CSDBUTTON\\npublic class CSDButton {}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FontUtility.cs", "// STUB_FONTUTILITY\\npublic class FontUtility {}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DataManager.cs", "public class DataManager : MonoBehaviour\\n{\\n\\tprivate static DataManager _instance;\\n\\tpublic static DataManager Instance\\n\\t{\\n\\t\\tget\\n\\t\\t{\\n\\t\\t\\treturn null;\\n\\t\\t}\\n\\t\\tprivate set\\n\\t\\t{\\n\\t\\t}\\n\\t}\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n\\tprivate void Start()\\n\\t{\\n\\t}\\n\\tprivate System.Collections.IEnumerator Login()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator LoadData1(bool loadLocal, int saveVersion, int saveSlot)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic void PostLogin(bool loadLocal, int saveVersion, int saveSlot, int dataSet)\\n\\t{\\n\\t}\\n\\tprivate bool AllDataInitialised()\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DataManager.cs", "public class DataManager : MonoBehaviour\\n{\\n\\tprivate static DataManager _instance;\\n\\tpublic static DataManager Instance\\n\\t{\\n\\t\\tget\\n\\t\\t{\\n\\t\\t\\treturn null;\\n\\t\\t}\\n\\t\\tprivate set\\n\\t\\t{\\n\\t\\t}\\n\\t}\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n\\tprivate void Start()\\n\\t{\\n\\t}\\n\\tprivate System.Collections.IEnumerator Login()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator LoadData1(bool loadLocal, int saveVersion, int saveSlot)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic void PostLogin(bool loadLocal, int saveVersion, int saveSlot, int dataSet)\\n\\t{\\n\\t}\\n\\tprivate bool AllDataInitialised()\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n\\tpublic int GetSaveVersion(int saveSlot)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic void DoesLocalBinarySaveExist(int slot, Callback<int> SaveExists, Callback<int> SaveNotFound)\\n\\t{\\n\\t}\\n\\tpublic void DoesLocalSaveExist(int saveSlot, Callback<int, System.DateTime> SaveExists, Callback<int> SaveNotFound)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/CloudDataManager.cs", "public class CloudDataManager : MonoBehaviour\\n{\\n\\tprivate static CloudDataManager _instance;\\n\\tpublic static CloudDataManager Instance\\n\\t{\\n\\t\\tget\\n\\t\\t{\\n\\t\\t\\treturn null;\\n\\t\\t}\\n\\t\\tprivate set\\n\\t\\t{\\n\\t\\t}\\n\\t}\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n\\tpublic bool ReadyForLogin()\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n\\tpublic void LoginStarted()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/LoadSaveGamePanel.cs", "public class LoadSaveGamePanel : BasePanel\\n{\\n\\tprivate void OnEnable()\\n\\t{\\n\\t}\\n\\tprivate void OnDisable()\\n\\t{\\n\\t}\\n\\tpublic override void BringIn(bool calledByManager)\\n\\t{\\n\\t}\\n\\tpublic void OnCloudSaveExists(string[] saveInfo)\\n\\t{\\n\\t}\\n\\tpublic void OnCloudSaveDoesntExist()\\n\\t{\\n\\t}\\n\\tpublic void OnLocalSaveExists(int slot, System.DateTime creationDate)\\n\\t{\\n\\t}\\n\\tpublic void OnLocalSaveDoesntExist(int slot)\\n\\t{\\n\\t}\\n\\tpublic void OnLocalBinarySaveExists(int slot)\\n\\t{\\n\\t}\\n\\tpublic void OnLocalBinarySaveDoesntExist(int slot)\\n\\t{\\n\\t}\\n\\tpublic override void ActivePanelUpdate()\\n\\t{\\n\\t}\\n\\tpublic void ShowSaveGameSlate(int saveSlot)\\n\\t{\\n\\t}\\n\\tpublic void UploadFailed()\\n\\t{\\n\\t}\\n\\tpublic void UploadAbortFinished()\\n\\t{\\n\\t}\\n\\tprivate void EnableButtons(bool enable)\\n\\t{\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -146,6 +147,8 @@ if (Bun.argv.includes("-version")) {
   if (fu.includes("STUB_FONTUTILITY") || !fu.includes("SetupFont")) fail("fontutility patch");
   const dm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/DataManager.cs").text();
   if (!dm.includes("return _instance;") || !dm.includes("StartCoroutine(Login())")) fail("datamanager patches");
+  const lsg = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/LoadSaveGamePanel.cs").text();
+  if (!lsg.includes("DoesLocalSaveExist(1, OnLocalSaveExists")) fail("loadsavegamepanel bringin patch");
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
 }
@@ -195,6 +198,9 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: DataManager.Login");
   expect(built.stdout).toContain("Corpo de método aplicado: DataManager.Instance.get");
   expect(built.stdout).toContain("Corpo de método aplicado: CloudDataManager.ReadyForLogin");
+  expect(built.stdout).toContain("Corpo de método aplicado: LoadSaveGamePanel.BringIn");
+  expect(built.stdout).toContain("Corpo de método aplicado: LoadSaveGamePanel.ActivePanelUpdate");
+  expect(built.stdout).toContain("Corpo de método aplicado: DataManager.DoesLocalSaveExist");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);

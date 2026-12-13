@@ -1,0 +1,6 @@
+	private void OnDisable()
+	{
+		CloudDataManager.internetConnectionEstablished -= OnInternetConnectionAvailable;
+		CloudDataManager.uploadFailed -= UploadFailed;
+		CloudDataManager.uploadAbortFinished -= UploadAbortFinished;
+	}

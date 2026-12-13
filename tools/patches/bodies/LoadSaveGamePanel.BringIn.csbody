@@ -1,0 +1,25 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		cloudResultReturned = false;
+		cloudSaveAvailable = false;
+		localResultReturned = false;
+		localSaveAvailable = false;
+		localBinaryResultReturned = false;
+		localBinarySaveAvailable = false;
+		localResultReturned2 = false;
+		localSaveAvailable2 = false;
+		localBinaryResultReturned2 = false;
+		localBinarySaveAvailable2 = false;
+		currentState = LoadSaveState.loading;
+		DataManager dm = DataManager.Instance;
+		if (dm != null)
+		{
+			dm.DoesLocalSaveExist(1, OnLocalSaveExists, OnLocalSaveDoesntExist);
+			dm.DoesLocalBinarySaveExist(1, OnLocalBinarySaveExists, OnLocalBinarySaveDoesntExist);
+			dm.DoesLocalSaveExist(2, OnLocalSaveExists, OnLocalSaveDoesntExist);
+			dm.DoesLocalBinarySaveExist(2, OnLocalBinarySaveExists, OnLocalBinarySaveDoesntExist);
+		}
+	}
