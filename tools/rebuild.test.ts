@@ -114,6 +114,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FinanceController.cs", "public class FinanceController\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FacilitiesSnapshot.cs", "public class FacilitiesSnapshot : MonoBehaviour\\n{\\n\\tprivate void OnEnable()\\n\\t{\\n\\t}\\n\\tprivate void OnDisable()\\n\\t{\\n\\t}\\n\\tpublic void RefeshPanel()\\n\\t{\\n\\t}\\n\\tpublic void Update()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FinancialSnapshotPanel.cs", "public class FinancialSnapshotPanel : MonoBehaviour\\n{\\n\\tpublic void RefreshPanel()\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/LeagueSnapshotPanel.cs", "public class LeagueSnapshotPanel : MonoBehaviour\\n{\\n\\tpublic void RefreshPanel(int country, int tier)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Utils.cs", "public static class Utils\\n{\\n\\tpublic static string ToLongDateString(System.DateTime date)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n\\tpublic static int GetDayIndex()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/GameController.cs", "public class GameController : MonoBehaviour\\n{\\n\\tpublic static GameController Instance;\\n\\tprivate bool _haltAdvancement;\\n\\tpublic static void Create()\\n\\t{\\n\\t}\\n\\tpublic void Advance()\\n\\t{\\n\\t}\\n\\tinternal void Initialise()\\n\\t{\\n\\t}\\n\\tpublic Club GetMyClub()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvanceDate()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
@@ -258,6 +259,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: StaffCareerStats.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: FinanceController.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: FinancialSnapshotPanel.RefreshPanel");
+  expect(built.stdout).toContain("Corpo de método aplicado: LeagueSnapshotPanel.RefreshPanel");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
