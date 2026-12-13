@@ -1,11 +1,21 @@
 	public void PostLogin(bool loadLocal, int saveVersion, int saveSlot, int dataSet)
 	{
 		// The real body at 0xf16c9c is an IEnumerator factory for
-		// LoadData1 (no LoadScene call in it; the stub signature is
-		// void, so the coroutine is started here and transitions to
-		// User Creation / Game Hub once LoadData1 finishes).
+		// LoadData1; keep LoadData1 free of LoadScene (Login() also
+		// runs LoadData1 during StartUp preload) and transition to
+		// User Creation / Game Hub only after LoadData1 completes.
 		_dataSet = dataSet;
 		currentSaveSlot = saveSlot;
 		DataLoaded = false;
-		StartCoroutine(LoadData1(loadLocal, saveVersion, saveSlot));
+		System.Collections.IEnumerator Run()
+		{
+			yield return StartCoroutine(LoadData1(loadLocal, saveVersion, saveSlot));
+			string sceneName;
+			if (GetGameType() == GameType.FirstTeamManager)
+				sceneName = loadLocal ? "FTM - Game Hub" : "FTM - User Creation";
+			else
+				sceneName = loadLocal ? "FCM - Game Hub" : "FCM - User Creation";
+			UnityEngine.SceneManagement.SceneManager.LoadScene(sceneName);
+		}
+		StartCoroutine(Run());
 	}
