@@ -30,4 +30,11 @@ smoke:
 clean:
 	rm -rf .quality
 
-.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles verify-import-log smoke
+SMOKE_PLAYER ?=
+SMOKE_OUT ?= .quality/smoke
+
+smoke:
+	@test -n "$(SMOKE_PLAYER)" || { echo "uso: make smoke SMOKE_PLAYER=<player>" >&2; exit 1; }
+	bash tools/smoke.sh "$(SMOKE_PLAYER)" "$(SMOKE_OUT)"
+
+.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles verify-import-log smoke smoke
