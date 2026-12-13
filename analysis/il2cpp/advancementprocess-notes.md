@@ -318,3 +318,48 @@ state +8, current +0xc, `today` +0x10, `yesterday` +0x18,
 - **Nao localizado neste corpo**: onde `_matchDay`/`_todaysFixture`
   sao setados (provavel nos d__60/d__61 ou no MatchEngine) nem a
   assinatura real do call de simulacao `0xed9f8c`.
+
+## Decodes incrementais (setima leva: carga de fixtures no LoadData1)
+
+- **LoadData1 corpo real** (label `0xf1f468`; dump em
+  `/tmp/opencode/load1.txt` regeneravel): fases staff/players/clubs
+  + loop por item da lista `[iter,#0x1c]` (calls `0x10365b4`/
+  `0x1036a28` por item com flag de `[item,#0x20]+0x10`), depois o
+  bloco de fixtures em `0xf2136c`: se os dois bytes de flag
+  (`[[this,#0x20],#0x11]` e `[this,#0x18]`, `this` capturado via
+  `[sp,#4]`) sao verdadeiros -> `LoadFixtures(Concat(...))`
+  (path com `persistentDataPath` estatico + `[iter,#0x18]`),
+  `Debug.Log`, `GC.Collect`; senao -> `GenerateFixtures(true)`
+  (bl `0xf549e8`, args r0=1/r1=0 em `0xf21480`), seguido de calls
+  sobre statics (+8/+0xc/+0x10) nao identificados.
+- **`FixturesBinary.csd`** existe nas strings do metadado
+  (linha 179537) junto de `Fixtures Loaded`/`Fixtures does not
+  exist` (179499/179514) — o branch de load usa esse nome.
+  Datasets do APK (`DataSet1/2`) contem apenas Player/Staff/Clubs
+  binaries: jogo novo sempre cai no `GenerateFixtures(true)`.
+- **`FixtureManager.LoadFixtures(string)`** = corpo `0xf4e398`:
+  `File.ReadAllBytes(path)` + tail-call `LoadFixtures(byte[])`
+  em `0xf4df3c` (sem checagem de existencia no corpo).
+- **`FixtureManager.GenerateFixtures(bool)`** = corpo provavel
+  `0xf549e8` (unico caller BL localizado: LoadData1 `0xf21488`
+  com r0=1/r1=0): chama helper `0xf54278(firstSeason)` (resultado
+  descartado; apos o guard carrega a data estatica, `get_Year` e
+  monta `DateTime(year,7,1)` — setup de datas da temporada);
+  depois 8x `factory() -> List.Add` via thunk `0x240a984`
+  (shared impl `0x240b870` comeca com null-check do item/colecao
+  e bounds-check de indice — `Add`/`AddRange` nao distinguidos;
+  factories: `0xf54d5c`, `0xf58138`, `0xf58598`, `0xf589c4`,
+  `0xf58df0`, `0xf59250`, `0xf59428`, `0xf5bda0`, todas com
+  guards longos de tipos); call bare `0xf5b6f8` (sem args
+  visiveis); call `0xf5c5bc(0,0,1)`; loop sobre a lista estatica
+  atribuindo IDs: para cada item com campo+0xc <= -1 grava o
+  contador estatico +4 (`nextFixtureID`) e incrementa; se
+  `firstSeason` retorna, senao tail-call `0xf4e40c` (rotulado
+  `SendFixtureEmails`, provavel `SendFixtureEmails()` real).
+  Labels TSV de todo o cluster `0xf67xxx` (onde o TSV coloca
+  `GenerateFixtures` em `0xf67f6c`) sao de outra classe
+  (predicados de Club) — deslocamento confirmado.
+- **Nosso fragmento atual**: `DataManager.LoadData1` chama
+  `LoadFixtures(prefix+"FixturesBinary.csd")` se existir, senao
+  `GenerateFixtures(true)`, antes de `Initialise()`; desvio:
+  guards de flags substituidos por `loadLocal` + existencia.
