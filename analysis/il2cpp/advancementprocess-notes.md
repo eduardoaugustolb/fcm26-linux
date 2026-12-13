@@ -274,3 +274,47 @@ preservar esse invariante (data +1 por ADVANCE) — gate de regressao.
   estados 7-13 exigem as continuacoes `0xf76900+` (noticias
   439/500), `0xf79070+` (semanal), `0xf79ae8+` (loop estado 9) e
   `0xf773ec+` (loop estado 7) ja parcialmente despejadas acima.
+
+## Decodes incrementais (sexta leva: d__59 CheckAllLastWeeksFixturesArePlayed)
+
+Corpo `0xf7c2b8` (dump completo regeneravel;
+`python3 tools/il2cpp_disasm.py 0xf7c2b8 --count 300`).
+Layout confere com o stub (sem campo `<>4__this`):
+state +8, current +0xc, `today` +0x10, `yesterday` +0x18,
+`lastWeek` +0x20, `unplayedFixtures` +0x28, `done` +0x2c,
+`matchesSimmed` +0x30, `matchEngine` +0x34, `idx` +0x38.
+
+- **Estado 0**: `yesterday = today - TimeSpan(1 dia)`;
+  `lastWeek = yesterday - TimeSpan(6 dias)` (ambos via
+  `DateTime.Subtract` com `TimeSpan` montado na stack);
+  `unplayedFixtures=null`, `done=false`, `matchesSimmed=0`,
+  `matchEngine=null`; vai para `0xf7c704`.
+- **Coleta** (`0xf7c70c` -> `0xf7c470`): se `done` -> saida;
+  static `(DateTime lastWeek, DateTime yesterday)` -> lista
+  (bl `0xf51ba0`; candidato `FixtureManager.GetAllFixturesBetweenDates`,
+  label deslocada) guardada em r6; se null/vazia -> `0xf7c5d4`.
+  Senao cria delegate cacheado (newobj + `0x265a814` ctor) no
+  estatico +0x4c do tipo singleton e `List.FindAll` (bl `0x240af1c`)
+  -> `unplayedFixtures`; se Count<1 -> `0xf7c5d4`.
+- **SimEngine** (`0xf7c554`, lista nao vazia): `matchEngine`
+  (+0x34) via `FindObjectOfType` (bl `0x1e8d054`); se ausente,
+  cria objeto (newobj tipo `0x02c514a4`, ctor bl `0x1e8d1bc`,
+  AddComponent-ish bl `0x17df6bc`) e guarda em +0x34.
+- **Loop de sim** (`0xf7c664`): `fixture = unplayedFixtures[idx]`
+  (`List.get_Item` `0x240a4c8`); call `0xed9f8c` rotulado
+  `MatchEngine::GetSpeed` (args: engine, fixture, 0, 0, struct
+  (1,0) na stack — provavel metodo de simulacao por fixture,
+  identidade nao confirmada); `matchesSimmed++`; se
+  `matchesSimmed >= 20` -> zera e yield null (estado 1);
+  `idx++`; loop enquanto `idx < Count`; fim -> `0xf7c700`:
+  `done==0` volta a coletar (re-checa lista), senao saida.
+- **Estado 1** (`0xf7c458`): `state=-1` -> `0xf7c6d8` (idx++
+  continua o loop).
+- **Saida** (`0xf7c5d4`/`0xf7c650`): `FindFirstObjectByType`
+  (bl `0x1e8d008`) sobre o MatchEngine; se existe, chama
+  `0xec656c(engine)` e `0xec657c(result)` (identidades nao
+  resolvidas; provavel teardown do engine); `done=true`;
+  return false.
+- **Nao localizado neste corpo**: onde `_matchDay`/`_todaysFixture`
+  sao setados (provavel nos d__60/d__61 ou no MatchEngine) nem a
+  assinatura real do call de simulacao `0xed9f8c`.
