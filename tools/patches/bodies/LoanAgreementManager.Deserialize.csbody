@@ -1,0 +1,21 @@
+	public int Deserialize(byte[] data, int index, int saveVersion)
+	{
+		// Decoded at 0x10124b4 (labelled DisplayClass11_0 b__0 in the
+		// shifted codemap): count byte with 2-byte stride (Int16 in
+		// the file), list allocated on first use, items defaulted to
+		// -1 shorts before their Deserialize call.
+		int count = data[index];
+		index += 2;
+		if (loanAgreements == null)
+			loanAgreements = new System.Collections.Generic.List<LoanAgreement>();
+		for (int i = 0; i < count; i++)
+		{
+			LoanAgreement agreement = new LoanAgreement();
+			agreement.playerID = -1;
+			agreement.fromClubID = -1;
+			agreement.toClubID = -1;
+			index = agreement.Deserialize(data, index, saveVersion);
+			loanAgreements.Add(agreement);
+		}
+		return index;
+	}
