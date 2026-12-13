@@ -364,6 +364,12 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: CompetitionHistoryManager.InitialiseLeagueWinners");
   expect(built.stdout).toContain("Corpo de método aplicado: CompetitionHistoryManager.InitialiseCupWinners");
   expect(built.stdout).toContain("Corpo de método aplicado: CompetitionHistoryManager.SetupHistoryForNewGame");
+  expect(built.stdout).toContain("Corpo de método aplicado: DiaryManager..ctor");
+  expect(built.stdout).toContain("Corpo de método aplicado: PreContractManager..ctor");
+  expect(built.stdout).toContain("Corpo de método aplicado: LoanAgreementManager..ctor");
+  expect(built.stdout).toContain("Corpo de método aplicado: DiaryManager..ctor");
+  expect(built.stdout).toContain("Corpo de método aplicado: PreContractManager..ctor");
+  expect(built.stdout).toContain("Corpo de método aplicado: LoanAgreementManager..ctor");
   expect(built.stdout).toContain("Corpo de método aplicado: UserMessageData.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: UserMessageData.Deserialize");
   expect(built.stdout).toContain("Corpo de método aplicado: UserMessageData..ctor");

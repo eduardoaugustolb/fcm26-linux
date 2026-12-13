@@ -1,0 +1,10 @@
+	public PreContractManager()
+	{
+		// Completion (deviation): preContractAgreements carries
+		// a field initializer in the original source (dropped
+		// by the exporter), so a fresh manager serialized a null
+		// list and the first save crashed in Serialize.
+		// Allocate it empty here; Deserialize already allocates
+		// on read.
+		preContractAgreements = new System.Collections.Generic.List<PreContractAgreement>();
+	}
