@@ -242,3 +242,18 @@ contrato, `_contractEnd`@+0x14...), seguido dos SeasonStats via
 explícito. A extração completa dos ~85 call sites está em
 `/tmp/opencode/player-ser-full.txt` (não versionado); os corpos ainda
 não foram escritos.
+
+### Staff.Serialize (cabeça mapeada, corpo não escrito)
+
+Sequência inicial decodificada (0x1084f54): `_staffID` Int16,
+`_name` (len Int16 + UTF-8), `_dob` via `GetDobIndex()` Int32, byte de
+posição/personality, `_clubID` Int16 (@+0x14), `_countryID` Int16
+(@+0x18), `wage` Int32 (@+0x88), `preferredPlaystyle` via getter,
+bytes de táticas, `_rating`, `_avatarID` Int32, `_contractStart`
+string, `_contractEnd` Int16, `_wontRenew`/`_retiring` bool,
+`_selection` byte, `_attribute1..5` floats, `StaffCareerStats.Serialize`,
+`_dob` via `ToOADate`, e um bloco final de 3 shorts + 6 bytes
+(`_lastMatchStats`?). O `Deserialize` (0x108614c) espelha com stores
+por offset, mas a ordem de `_position`/`_countryID`/`wage` diverge
+entre os dois lados na extração atual — o corpo não foi escrito até
+fechar essa divergência.
