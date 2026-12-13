@@ -5,8 +5,11 @@
 		// sbyte[12], sponsorshipOffersRemaining int[8], lists and
 		// dictionaries allocated, pendingScoutReport/lastBudgetBoost
 		// and the LastMatch sponsor/avatar ints default to -1.
-		weekLastRestrictedPreMatchQuestionsShown = new sbyte[restrictedPreMatchQuestion.Length];
-		weekLastRestrictedHeadlineShown = new sbyte[restrictedHeadlines.Length];
+		// The exported stub has no .cctor initializing the static
+		// arrays (real .cctor at 0x10a9848 allocates 0x18=24 and 8
+		// elements), so fall back to those lengths when null.
+		weekLastRestrictedPreMatchQuestionsShown = new sbyte[restrictedPreMatchQuestion != null ? restrictedPreMatchQuestion.Length : 24];
+		weekLastRestrictedHeadlineShown = new sbyte[restrictedHeadlines != null ? restrictedHeadlines.Length : 8];
 		playersGivenGrowthBoost = new System.Collections.Generic.List<int>();
 		pendingScoutReport = -1;
 		playerSpecialistManagerTrainingCoolDowns = new System.Collections.Generic.Dictionary<short, short>();
