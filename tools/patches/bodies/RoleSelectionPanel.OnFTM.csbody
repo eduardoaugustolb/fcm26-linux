@@ -1,0 +1,9 @@
+	public void OnFTM()
+	{
+		// Decoded at 0x13a4cb4: tail-call to the SceneManager.LoadScene
+		// icall (0x1e8d23c) with a GOT string literal and mode 0
+		// (Single). Literal identity unresolved from the file alone
+		// (runtime-initialized string); the FTM hub scene name is
+		// taken from the PostLogin shape (FTM - Game Hub).
+		UnityEngine.SceneManagement.SceneManager.LoadScene("FTM - Game Hub", UnityEngine.SceneManagement.LoadSceneMode.Single);
+	}

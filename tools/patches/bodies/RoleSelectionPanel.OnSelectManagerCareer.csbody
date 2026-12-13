@@ -1,0 +1,10 @@
+	public void OnSelectManagerCareer()
+	{
+		// Decoded at 0x13a4a2c: userRole (CSDUser+0xf0) = 2 (Manager),
+		// playingAnyClubMode (bool at CSDUser+0xd4) = false, then
+		// tail-call careerOptionsPanel.BringIn(false).
+		CSDUser user = DataManager.Instance.CurrentUser;
+		user.userRole = CSDUser.UserRole.Manager;
+		user.playingAnyClubMode = false;
+		careerOptionsPanel.BringIn(false);
+	}

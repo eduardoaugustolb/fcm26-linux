@@ -1,0 +1,7 @@
+	public void OnSelectDirectorChairman()
+	{
+		// Decoded at 0x13a4804: userRole (CSDUser+0xf0) = 0 (Director),
+		// then tail-call careerOptionsPanel.BringIn(false).
+		DataManager.Instance.CurrentUser.userRole = CSDUser.UserRole.Director;
+		careerOptionsPanel.BringIn(false);
+	}
