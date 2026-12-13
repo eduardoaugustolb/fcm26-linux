@@ -1,0 +1,30 @@
+	public void SetupHistoryForNewGame()
+	{
+		// Decoded at 0x15beb54: initialise the winners arrays
+		// sized by the manageable competition counts, then
+		// StartNewSeason and seed historical winners per country.
+		// DEVIATION: GetNumManageableLeagues/Cups still return 0
+		// (their competition-storage predicate is not yet
+		// isolated), so the arrays are allocated empty until
+		// those bodies land; the Add*Winners bodies are also
+		// still stubs. The allocation alone fixes the
+		// Serialize() null-array crash on first save.
+		InitialiseLeagueWinners(GetNumManageableLeagues());
+		InitialiseCupWinners(GetNumManageableCups());
+		StartNewSeason();
+		AddEnglishWinners();
+		AddScottishWinners();
+		AddSpanishWinners();
+		AddFrenchWinners();
+		AddItalianWinners();
+		AddDutchWinners();
+		AddPortugesehWinners();
+		AddTurkishWinners();
+		AddRussianWinners();
+		AddArgentianWinners();
+		AddBrazilianWinners();
+		AddMexicanWinners();
+		AddBelgiumWinners();
+		AddSerbianWinners();
+		AddInternationalCupWinners();
+	}
