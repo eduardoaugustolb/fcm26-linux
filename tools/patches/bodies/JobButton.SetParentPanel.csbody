@@ -1,0 +1,6 @@
+	public void SetParentPanel(JobsPanel parentPanel)
+	{
+		// Decoded at 0x1113e2c: str r1, [r0, #0x3c] (field
+		// _parentPanel at +0x3c in the stub field order).
+		_parentPanel = parentPanel;
+	}

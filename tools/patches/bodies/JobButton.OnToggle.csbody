@@ -1,0 +1,15 @@
+	public void OnToggle()
+	{
+		// Decoded at 0x1113e34: bail when _parentPanel (+0x3c)
+		// is null, bail when the toggle byte (+0x40 -> +0xc4,
+		// isOn) is clear, otherwise interface-dispatch
+		// JobsPanel.SelectClub(team (+0x44)) on _parentPanel.
+		// DEVIATION: a null toggle is guarded instead of
+		// throwing through the IL2CPP null-check helper.
+		if (_parentPanel == null || team == null)
+			return;
+		UnityEngine.UI.Toggle toggle = _toggle != null ? _toggle : GetComponent<UnityEngine.UI.Toggle>();
+		if (toggle == null || !toggle.isOn)
+			return;
+		_parentPanel.SelectClub(team);
+	}

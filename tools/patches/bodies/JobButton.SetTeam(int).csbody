@@ -1,0 +1,20 @@
+	public void SetTeam(int newTeamID)
+	{
+		// Shape-based reconstruction: resolve the id against
+		// the loaded club dataset, then delegate to
+		// SetTeam(Club).
+		teamID = newTeamID;
+		team = null;
+		if (DataManager.Instance != null && DataManager.Instance.Clubs != null)
+		{
+			foreach (Club club in DataManager.Instance.Clubs)
+			{
+				if (club._clubID == newTeamID)
+				{
+					SetTeam(club);
+					return;
+				}
+			}
+		}
+		UpdateButton();
+	}

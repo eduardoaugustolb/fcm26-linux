@@ -1,0 +1,15 @@
+	public void UpdateButton()
+	{
+		// Shape-based reconstruction: the text-populating body
+		// in this cluster (around 0x1113cb0, labelled
+		// UpdateButton in the shifted TSV) null-checks the
+		// label Texts and rewrites them from the current team.
+		// Only the club-name label is reproduced here; league,
+		// reputation and expectation texts need competition
+		// lookups whose callees are unresolved in the shifted
+		// cluster.
+		if (team == null)
+			return;
+		if (clubName != null)
+			clubName.text = team._clubName;
+	}

@@ -1,0 +1,10 @@
+	public Toggle GetToggle()
+	{
+		// Field accessor for _toggle (+0x40 in the stub field
+		// order). DEVIATION: falls back to GetComponent when
+		// the serialized _toggle reference is missing on the
+		// instantiated entry.
+		if (_toggle != null)
+			return _toggle;
+		return GetComponent<UnityEngine.UI.Toggle>();
+	}
