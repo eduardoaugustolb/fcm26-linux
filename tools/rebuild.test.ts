@@ -273,6 +273,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: RoleSelectionPanel.OnSelectDirectorCareer");
   expect(built.stdout).toContain("Corpo de método aplicado: RoleSelectionPanel.OnFTM");
   expect(built.stdout).toContain("Corpo de método aplicado: RoleSelectionPanel.OnFCM");
+  expect(built.stdout).toContain("Corpo de método aplicado: CSDUser.Deserialize");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);

@@ -57,19 +57,46 @@ def find_accessor_stub(text: str, prop: str, accessor: str) -> tuple[int, int] |
     return kw, acc_span[0]
 
 
-def find_stub(text: str, method: str) -> tuple[int, int] | None:
+def _param_count(params: str) -> int:
+    params = params.strip()
+    if not params:
+        return 0
+    depth = 0
+    count = 1
+    for ch in params:
+        if ch in "(<[":
+            depth += 1
+        elif ch in ")>]":
+            depth -= 1
+        elif ch == "," and depth == 0:
+            count += 1
+    return count
+
+
+def find_stub(
+    text: str, method: str, indent: str | None = None, param_count: int | None = None
+) -> tuple[int, int] | None:
     """Return (start, end) span of the unique empty/trivial stub for ``method``.
 
     ``method`` may be ``Name`` (method), ``Prop.get``/``Prop.set`` (accessor).
+    When ``indent``/``param_count`` are given, candidates must match them;
+    this disambiguates outer-class methods from same-named nested-class
+    methods (deeper indentation) and overloads by arity.
     """
     if "." in method:
         prop, _, accessor = method.rpartition(".")
         if accessor in ("get", "set"):
             return find_accessor_stub(text, prop, accessor)
         method = method.rpartition(".")[2]
-    matches = list(re.finditer(r"(?m)^[ \t]*(?:[^\n;{}]*\b" + re.escape(method) + r"\s*\([^)]*\)\s*\{)", text))
+    matches = list(re.finditer(r"(?m)^[ \t]*(?:[^\n;{}]*\b" + re.escape(method) + r"\s*\(([^)]*)\)\s*\{)", text))
     candidates = []
     for match in matches:
+        if indent is not None:
+            cand_indent = re.match(r"[ \t]*", match.group(0)).group(0)
+            if cand_indent != indent:
+                continue
+        if param_count is not None and _param_count(match.group(1)) != param_count:
+            continue
         start = match.start()
         brace = text.index("{", start)
         span = _brace_span(text, brace)
@@ -93,7 +120,12 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
             continue
         target = targets[0]
         text = target.read_text(encoding="utf-8", errors="replace")
-        span = find_stub(text, method)
+        fragment_text = fragment.read_text(encoding="utf-8", errors="replace")
+        first_line = next((ln for ln in fragment_text.splitlines() if ln.strip()), "")
+        frag_indent = re.match(r"[ \t]*", first_line).group(0)
+        paren = re.search(r"\(([^)]*)\)", first_line)
+        frag_params = _param_count(paren.group(1)) if paren else None
+        span = find_stub(text, method, indent=frag_indent, param_count=frag_params)
         if span is None:
             report["errors"].append(f"{fragment.name}: stub not found or ambiguous in {target.name}")
             continue
