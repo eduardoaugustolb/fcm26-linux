@@ -322,3 +322,13 @@ sítios de escrita próprios — derivados em runtime. O par
 Serialize/Deserialize ainda não foi escrito: falta confirmar o
 empacotamento dos bools e `_lastMatchStartTime` contra os stores do
 `Deserialize`.
+
+### Player (layout quase fechado)
+
+Com enums de posição/status com storage Int32 (serializados em byte),
+o layout calculado a partir do metadata acerta todas as âncoras
+conhecidas exceto `_dob` (calculado +0xac vs. real +0xa8) e
+`_totalMatchesPlayedForClub` (+0x78 confere). A diferença de 4 bytes
+está entre `_totalMatchesPlayedForClub` e `_dob` (provavelmente
+`_dominantFoot`/`_lastActivePos`/`_lastActiveRole` têm storage menor).
+Os corpos de Serialize/Deserialize ainda não foram escritos.
