@@ -12,6 +12,7 @@ As issues do GitHub registram as dependências, os critérios de aceite e as evi
 | M1.2 Player Linux offline | [#3](https://github.com/eduardoaugustolb/fcm26-linux/issues/3) |
 | M2.1 Loaders CSD | [#4](https://github.com/eduardoaugustolb/fcm26-linux/issues/4) |
 | M2.2 Carreira, hub e save offline | [#5](https://github.com/eduardoaugustolb/fcm26-linux/issues/5) |
+| M2.3 Responsividade e entrada | [#15](https://github.com/eduardoaugustolb/fcm26-linux/issues/15) |
 | M3.1 Oráculo diferencial ARMv7 | [#6](https://github.com/eduardoaugustolb/fcm26-linux/issues/6) |
 | M3.2 Paridade das rotinas de gameplay | [#7](https://github.com/eduardoaugustolb/fcm26-linux/issues/7) |
 | M4.1 Match Day | [#8](https://github.com/eduardoaugustolb/fcm26-linux/issues/8) |
@@ -43,3 +44,38 @@ A importação ficou presa em `MonoBehaviour_2727.asset`. O asset de localizaç�
 `make fix-scene-cycles` reinseriu cada MonoBehaviour extraído que apontava para a cena de volta no bloco YAML da cena dona do alvo, reconfigurou as referências (`mLocalizeTarget`/`mTarget`) para os novos fileIDs locais e removeu os assets órfãos. O `make verify-scene-cycles` confirma zero ciclos restantes.
 
 Com cache `Library/` novo, a importação em batchmode terminou com `Exiting batchmode successfully now!` e o verificador `make verify-import-log` passou: zero ocorrências de `Do not use ReadObjectThreaded`, zero erros de compilação e zero exceções (`.quality/editor-12-clean.log`). Na cena `FTM - Game Hub`, os 1.673 alvos de `mTarget` e os 1.674 alvos não nulos de `mLocalizeTarget` resolvem para componentes na própria cena; o asset `MonoBehaviour_2727.asset` não existe mais.
+
+## Fase de responsividade e entrada ([#15](https://github.com/eduardoaugustolb/fcm26-linux/issues/15))
+
+### Diagnóstico de cliques (sonda Xvfb + Xlib, `.quality/smoke-probe5.log`)
+
+Clicks sintéticos no player instrumentado provaram que a cadeia de entrada
+funciona: `LockInput`/`UnlockInput` balanceam (contador volta a 0) e o clique
+no CONTINUE do slot 1 disparou `OnLoadLocalSave`. Ou seja, o `EventSystem`
+não fica travado — a percepção de “clique morto” vem dos **handlers ainda
+stubs** (`OnLoadLocalSave`, `OnStartNewGame`, `OnSaveLocalSaveToCloud` na
+tela de saves) e de interações que só eram exercitadas no fluxo automático
+(`ActivePanelUpdate` → `SkipLogin`). A fase abaixo trata os dois lados.
+
+### Medida provisória de enquadramento (interim)
+
+A UI foi autorada para retrato de celular (CanvasScaler de referência
+524×1136, match-height). Até a fase de responsividade, o build Linux roda
+em janela retrato fixa 540×1170 (`tools/Fcm26LocalBuild.cs`:
+`FullScreenMode.Windowed`, `allowFullscreenSwitch=false`), em vez de
+esticar para o monitor desktop. Evidência: `.quality/smoke-lsg1.png`
+(retrato) vs. capturas landscape anteriores.
+
+### Critérios de aceite da fase
+
+1. Handlers de botão do fluxo de saves implementados e clicáveis com mouse
+   (sonda repetida: cada botão visível dispara seu método nomeado no log).
+2. Auditoria de entrada: `EventSystem` + módulo de entrada presentes em
+   todas as cenas de jogo; contador de `LockInput` retorna a 0 após cada
+   transição (log de sonda) e ESC/voltar funciona com teclado.
+3. Layout responsivo: scaler e âncoras validados em pelo menos duas
+   resoluções desktop (ex.: 540×1170 retrato e 1280×720 paisagem) sem
+   corte de botões primários; então remover o limite provisório de janela
+   ou mantê-lo como modo retrato opcional documentado.
+4. Smoke com clique real (Xvfb+Xlib ou device) cobrindo
+   Login→LoadSave→START NEW GAME, com screenshot por etapa.
