@@ -1,0 +1,16 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0xf2766c.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.Add((byte)todaysEvent);
+		bytes.AddRange(System.BitConverter.GetBytes(eventParam));
+		foreach (DiarySession session in todaysSessions)
+			bytes.Add((byte)session);
+		foreach (System.Collections.Generic.List<short> involved in playersInvolved)
+		{
+			bytes.AddRange(System.BitConverter.GetBytes((short)involved.Count));
+			foreach (short playerID in involved)
+				bytes.AddRange(System.BitConverter.GetBytes(playerID));
+		}
+		return bytes.ToArray();
+	}

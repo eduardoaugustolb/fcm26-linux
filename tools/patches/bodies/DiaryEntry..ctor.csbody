@@ -1,0 +1,7 @@
+	public DiaryEntry()
+	{
+		// Decoded at 0xf2792c: todaysSessions = new DiarySession[3]
+		// (dailySessions), playersInvolved = new List<short>[3].
+		todaysSessions = new DiarySession[dailySessions];
+		playersInvolved = new System.Collections.Generic.List<short>[dailySessions];
+	}
