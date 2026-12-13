@@ -1,0 +1,25 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0x15bd82c (labelled Serialize at
+		// 0x15bc7e8 in the shifted codemap).
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.AddRange(System.BitConverter.GetBytes(leagueWinners.Length));
+		bytes.AddRange(System.BitConverter.GetBytes(cupWinners.Length));
+		foreach (System.Collections.Generic.List<int> winners in leagueWinners)
+		{
+			bytes.AddRange(System.BitConverter.GetBytes(winners.Count));
+			foreach (int winner in winners)
+				bytes.AddRange(System.BitConverter.GetBytes(winner));
+		}
+		foreach (bool won in leagueWonThisSeason)
+			bytes.AddRange(System.BitConverter.GetBytes(won));
+		foreach (System.Collections.Generic.List<int> winners in cupWinners)
+		{
+			bytes.AddRange(System.BitConverter.GetBytes(winners.Count));
+			foreach (int winner in winners)
+				bytes.AddRange(System.BitConverter.GetBytes(winner));
+		}
+		foreach (bool won in cupWonThisSeason)
+			bytes.AddRange(System.BitConverter.GetBytes(won));
+		return bytes.ToArray();
+	}
