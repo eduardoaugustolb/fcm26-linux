@@ -1,0 +1,7 @@
+	public static void LoadFixtures(string path)
+	{
+		// Decoded at 0xf4e398: File.ReadAllBytes(path) then
+		// tail-call LoadFixtures(byte[]) at 0xf4df3c. No
+		// existence check in this body; the caller guards.
+		LoadFixtures(System.IO.File.ReadAllBytes(path));
+	}

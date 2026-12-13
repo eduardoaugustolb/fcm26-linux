@@ -125,6 +125,19 @@
 		else
 			CurrentUser = new CSDUser();
 
+		// Fixtures phase (decoded LoadData1 body at 0xf2136c:
+		// when the save flags indicate a local save, it calls
+		// FixtureManager.LoadFixtures(path) with a Concat-built
+		// path, Debug.Log, GC.Collect; otherwise it calls
+		// FixtureManager.GenerateFixtures(true) at 0xf21488).
+		// DEVIATION: the two flag bytes gating the branch
+		// ([this+0x20]+0x11 and [this+0x18] on the iterator's
+		// captured object) are not isolated; loadLocal + file
+		// existence stand in for them.
+		if (loadLocal && System.IO.File.Exists(prefix + "FixturesBinary.csd"))
+			FixtureManager.LoadFixtures(prefix + "FixturesBinary.csd");
+		else
+			FixtureManager.GenerateFixtures(true);
 		if (GameController.Instance != null)
 			GameController.Instance.Initialise();
 		_fixturesInit = true;
