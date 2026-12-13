@@ -195,3 +195,43 @@ preservar esse invariante (data +1 por ADVANCE) — gate de regressao.
   Ramos para `0xf77628` tambem vem de `0xf79930/0xf799d8/0xf79aa4`
   (bloco de noticias/budgets em `0xf79968..0xf799cc`:
   `ScriptLocalization.get_Budgets` + `PanelManager.GetNewsPapers`).
+
+## Decodes incrementais (quarta leva)
+
+- **Singleton `0xf0dfa0` = `DataManager.Instance` (provavel)**:
+  getter estatico (r0=0 nos call sites; label TSV deslocada
+  `<>c::.cctor`). Campos por offset com a ordem do stub
+  (base +0x10): `DataLoaded` +0x10, `CurrentUser` +0x14 (validado
+  independentemente), `Clubs` +0x18, `Staffs` +0x1c, `_managersOrdered`
+  +0x20, `Players` +0x24, `EmptyPlayers` +0x28. Usos no corpo:
+  `[+0x14]` objeto com campo int +0xf0 comparado `>=2` no estado 8
+  (candidato `CurrentUser.userRole`); `[+0x1c]` lista de Staffs nos
+  loops dos estados 7/9 (o do estado 9 alimenta `numberRetrained`);
+  `[+0x28]` lista do loop mensal com `Player.ApplyGrowth` por item
+  (se a ordem binaria difere do stub, este campo e `Players` —
+  a transcrever como `DataManager.Instance.Players` com desvio
+  documentado ou resolver o campo real pelo corpo do getter).
+  `[lista,#0xc]` = `List.Count` (layout IL2CPP: items +8, size +0xc).
+- **Estado 8 continuacao (`0xf76900`)**: com `Month==5 && Day==25`
+  etc., chama dois getters bool em `_myClub` (`0x1035b94` e
+  `0x1035b68` com arg 2; labels deslocadas); se ambos falsos ->
+  `0xf769c0`; senao bloco `0xf76954`: singleton PanelManager,
+  `ScriptLocalization.get_Budgets`, monta item com int 0x1b7 (439) e
+  chama via `0x13d8c54` (rotulado `PanelManager.GetNewsPapers`) —
+  padrao gemeo do bloco `0xf79968` (int 0x1f4=500): criacao de
+  noticia/mail com template 439/500 (identidades nao resolvidas).
+- **Estado 8 ramos seguintes (`0xf769c0`)**: `Month==6 && Day==23` ->
+  `0xf76aa8`; `Month==6` -> `0xf76b58`; senao continua em `0xf76a54`
+  (nova checagem de Month) — cadeia de janelas sazonais de junho.
+- **Estado 1 fechado**: `date.Month==6 && date.Day>=24` -> `0xf7716c`
+  (yield CheckAllLastMonths -> estado 2); caso contrario bloco
+  compartilhado `0xf770a8`. No bloco: se `Month==6 && Day==30`
+  (`seasonTicketSalesDay`) chama `0xfe7b1c` e `0xf6915c(this)`
+  (labels deslocadas); `Day==7` em `0xf77e88` entra em `_myClub`
+  campos +0x54/+0x50 com calls `0xfa66f0`/`0xfc5860` (rotulado
+  `StaffController::GetSecondAssistantManager`; nao confirmado).
+- **Loop mensal fechado**: gate `monthlyProcessingDay`; itens da
+  lista +0x28 recebem `Player.ApplyGrowth()` (bl `0x1077808`);
+  fim do loop (`0xf77730`) chama `0xf0e6e8` (label deslocada
+  `StaffAndPlayerRecycling`), le campo +0x17c do retorno e testa
+  via `0x1e7b9e4` (provavel `Object.op_Implicit`).
