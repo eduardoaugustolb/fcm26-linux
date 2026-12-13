@@ -210,3 +210,17 @@ fecha campo a campo com o stub (auto-props primeiro no metadata:
 ranks@+0x3c..+0x3e, `_seasonStats`@+0x40, `_financeController`@+0x44),
 e os sítios de `GetBytes` após 0x10339d8 (stores em `[sl,#off]`) já
 pertencem ao `Deserialize` seguinte, não a este corpo.
+
+### FinanceController.Serialize (cabeça mapeada, corpo não escrito)
+
+O corpo em 0xf39598 (rótulo confere pelo call site em Club.Serialize)
+começa com `List<byte>` + primeiro campo byte em `[this+0xc]`
+(`ldrb` + `List.Add` inline), 5 ints via `GetBytes(int)`
+(+0x10..+0x20), 2 floats (+0x24/+0x28), uma sequência longa de ints
+(+0x2c..+0x130), um `GetBytes(bool)` em +0x13c e loops de array
+(elementos via `[arr + i*4 + 0x10]`). O mapeamento nome↔offset não
+fecha com a ordem de declaração do stub (backing fields de
+auto-props parecem vir primeiro no metadata, como no Club), então o
+corpo ainda não foi escrito para não introduzir drift. O
+`Deserialize` espelhado começa com o byte em +0xc e stores
+`[sl,#off]` na mesma ordem.
