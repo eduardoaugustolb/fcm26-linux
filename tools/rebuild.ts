@@ -89,7 +89,7 @@ async function repairSceneCycles(project: string, run: string) {
 // scripts from tools/patches/ over the exported stubs so boot logic exists in the build.
 async function applyScriptPatches(project: string) {
   const patches = join(import.meta.dir, "patches");
-  if (!(await Bun.file(patches).exists())) return;
+  if (!(await stat(patches).catch(() => null))?.isDirectory()) return;
   const scripts = join(project, "Assets/Scripts/Assembly-CSharp");
   for await (const name of new Bun.Glob("*.cs").scan({ cwd: patches })) {
     const target = join(scripts, name);

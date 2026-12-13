@@ -11,6 +11,7 @@ await mkdir(tools);
 for (const file of ["rebuild.ts", "Fcm26LocalBuild.cs", "fix_scene_ref_cycles.py", "rebind_ugui_scripts.py"]) {
   await cp(join(import.meta.dir, file), join(tools, file));
 }
+await cp(join(import.meta.dir, "patches"), join(tools, "patches"), { recursive: true });
 
 // Synthetic scene-reference cycle (mirrors tools/test_fix_scene_ref_cycles.py):
 // an extracted asset points into the scene object 1002 owned by GameObject 1000.
@@ -85,6 +86,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/MonoBehaviour/MonoBehaviour_1.asset.meta", "guid: " + fx.assetGuid + "\\n");
         await Bun.write(path + "/ExportedProject/Packages/manifest.json", "{\\"dependencies\\":{}}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Plugins/UnityEngine.UI.dll", "synthetic plugin");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Tweener.cs", "// STUB_TWEENER\\npublic static class Tweener {}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -98,14 +100,17 @@ await Bun.write(unity, `#!/usr/bin/env bun
 if (Bun.argv.includes("-version")) {
   console.log("6000.0.63f1");
 } else {
+  const fail = (why) => { console.error("FAKEUNITY FAIL: " + why); process.exit(7); };
   const project = Bun.argv[Bun.argv.indexOf("-projectPath") + 1];
   const script = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/__JobReflectionRegistrationOutput__1.cs").text();
-  if (script.includes("DOTSCompilerGenerated") || !(await Bun.file(project + "/Assets/Editor/Fcm26LocalBuild.cs").exists())) process.exit(7);
+  if (script.includes("DOTSCompilerGenerated") || !(await Bun.file(project + "/Assets/Editor/Fcm26LocalBuild.cs").exists())) fail("dots/helper");
   const scene = await Bun.file(project + "/Assets/Scenes/Main.unity").text();
-  if (await Bun.file(project + "/Assets/MonoBehaviour/MonoBehaviour_1.asset").exists() || scene.includes("22222222222222222222222222222222")) process.exit(7);
+  if (await Bun.file(project + "/Assets/MonoBehaviour/MonoBehaviour_1.asset").exists() || scene.includes("22222222222222222222222222222222")) fail("cycle");
   const manifest = JSON.parse(await Bun.file(project + "/Packages/manifest.json").text());
-  if (manifest.dependencies["com.unity.ugui"] !== "2.0.0" || await Bun.file(project + "/Assets/Plugins/UnityEngine.UI.dll").exists()) process.exit(7);
-  if (scene.includes("d3e719b59ab71ba3f6b398058c866280") || !scene.includes("fe87c0e1cc204ed48ad3b37840f39efc")) process.exit(7);
+  if (manifest.dependencies["com.unity.ugui"] !== "2.0.0" || await Bun.file(project + "/Assets/Plugins/UnityEngine.UI.dll").exists()) fail("manifest/dll");
+  if (scene.includes("d3e719b59ab71ba3f6b398058c866280") || !scene.includes("fe87c0e1cc204ed48ad3b37840f39efc")) fail("rebind");
+  const tweener = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/Tweener.cs").text();
+  if (tweener.includes("STUB_TWEENER") || !tweener.includes("Sinusoidal_EaseInOut")) fail("tweener patch: " + tweener.slice(0, 80));
   if (process.env.FAIL_BUILD) process.exit(8);
   await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
 }
@@ -139,6 +144,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.code).toBe(0);
   expect(built.stdout).toContain("Ciclos de cena: 1 encontrados, 1 inlineados, 0 restantes.");
   expect(built.stdout).toContain("Scripts uGUI religados ao pacote: 1 referências.");
+  expect(built.stdout).toContain("Patch de script aplicado: Tweener.cs");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
