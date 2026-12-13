@@ -1,0 +1,103 @@
+	public int Deserialize(byte[] data, int index, int saveVersion)
+	{
+		// Mirror of Serialize (body at 0x106c8b4 in libil2cpp.so).
+		System.Text.Encoding encoding = System.Text.Encoding.UTF8;
+
+		string ReadString()
+		{
+			short length = BitConverter.ToInt16(data, index);
+			index += 2;
+			if (length <= 0)
+				return null;
+			string value = encoding.GetString(data, index, length);
+			index += length;
+			return value;
+		}
+
+		_pID = BitConverter.ToInt16(data, index);
+		index += 2;
+		_playerName = ReadString();
+		SetDateOfBirth((double)BitConverter.ToInt32(data, index));
+		index += 4;
+		_position = (PlayingPosition)data[index++];
+		_countryID = (Country)BitConverter.ToInt16(data, index);
+		index += 2;
+		_clubID = BitConverter.ToInt16(data, index);
+		index += 2;
+		_wages = BitConverter.ToInt32(data, index);
+		index += 4;
+		_contractStartDate = DateTime.FromOADate(BitConverter.ToInt32(data, index));
+		index += 4;
+		_contractEnd = BitConverter.ToInt16(data, index);
+		index += 2;
+		_secondaryPosition = (PlayingPosition)data[index++];
+		_preferredPlaystyle = (sbyte)data[index++];
+		_morale = BitConverter.ToSingle(data, index);
+		index += 4;
+		_moraleChange = BitConverter.ToSingle(data, index);
+		index += 4;
+		_aggression = data[index++];
+		_baseLevel = data[index++];
+		_fitness = BitConverter.ToSingle(data, index);
+		index += 4;
+		_matchSharpness = BitConverter.ToSingle(data, index);
+		index += 4;
+		m_goalkeeping = data[index++];
+		m_defending = data[index++];
+		m_midfielding = data[index++];
+		m_attacking = data[index++];
+		m_finishing = data[index++];
+		m_pace = data[index++];
+		_crossing = data[index++];
+		_cumulativeGrowth = BitConverter.ToSingle(data, index);
+		index += 4;
+		_avatarID = BitConverter.ToInt32(data, index);
+		index += 4;
+		_listedValue = BitConverter.ToInt32(data, index);
+		index += 4;
+		_transferState = (sbyte)data[index++];
+		_overall = BitConverter.ToSingle(data, index);
+		index += 4;
+		_lastClubID = BitConverter.ToInt16(data, index);
+		index += 2;
+		_squadStatus = (SquadStatus)data[index++];
+		_lastFitnessUpdate = BitConverter.ToInt32(data, index);
+		index += 4;
+		_injuryIndex = (sbyte)data[index++];
+		int matchRatingCount = data[index++];
+		if (_seasonStats == null)
+			_seasonStats = new PlayerSeasonStats();
+		index = _seasonStats.Deserialize(data, index, saveVersion);
+		if (_seasonStatsHistorical == null)
+			_seasonStatsHistorical = new PlayerSeasonStatsHistorical();
+		index = _seasonStatsHistorical.Deserialize(data, index, saveVersion);
+		if (_careerStats == null)
+			_careerStats = new PlayerCareerStats();
+		index = _careerStats.Deserialize(data, index, saveVersion);
+		_matchRating = new short[matchRatingCount];
+		for (int i = 0; i < matchRatingCount; i++)
+		{
+			_matchRating[i] = BitConverter.ToInt16(data, index);
+			index += 2;
+		}
+		_personality = data[index++];
+		_behaviour = data[index++];
+		_loanExpiryMonth = (sbyte)data[index++];
+		_totalMatchesPlayedForClub = BitConverter.ToInt16(data, index);
+		index += 2;
+		_dominantFoot = (Side)data[index++];
+		_shirtNumber = (sbyte)data[index++];
+		_weight = data[index++];
+		_height = data[index++];
+		_lastClubMatchStartTime = BitConverter.ToInt16(data, index);
+		index += 2;
+		byte flags = data[index++];
+		_onInternationalDuty = (flags & 1) != 0;
+		_retiring = (flags & 2) != 0;
+		_wontRenew = (flags & 4) != 0;
+		_potentialScouted = (flags & 8) != 0;
+		_canRecallFromLoan = (flags & 16) != 0;
+		_contractEndDate = DateTime.FromOADate(BitConverter.ToInt32(data, index));
+		index += 4;
+		return index;
+	}

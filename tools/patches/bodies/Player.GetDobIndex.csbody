@@ -1,0 +1,7 @@
+	public int GetDobIndex()
+	{
+		// Decoded helper pattern (DateTime.ToOADate -> vcvt.s32, MinValue
+		// guard to int.MinValue) at 0x106c828 in libil2cpp.so.
+		double oa = _dob.ToOADate();
+		return oa == double.MinValue ? int.MinValue : (int)oa;
+	}
