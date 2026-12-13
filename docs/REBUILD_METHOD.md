@@ -131,7 +131,35 @@ Falta: `OnStartNewGame` ligar à criação de carreira; `Club`/`Player`/
 `analysis/player-layout.json` e `tools/csd_loader.py`) para carregar os
 datasets `.csd`; depois hub de carreira (#5), paridade (#7) e Match Day (#8).
 
-## 8. Como reconstruir um método novo (receita)
+## 8. Estado do cluster de serialização (Club/Player/Staff)
+
+Os rótulos de `Serialize`/`Deserialize` em `Club` (0x1041f38/0x1042108)
+também estão deslocados: em 0x1042108 há um getter de campo `sbyte`
+(`ldrsb [r0,#0x1f]; cmp #0x1f`), não um desserializador.
+
+Caça por forma no cluster 0x1032000–0x1034500 encontrou o corpo real de
+serialização (início em 0x10324b4, `push {r4-r11,lr}`, ~0x1450 bytes,
+rotulado `<>c__DisplayClass309_0::.ctor`):
+
+- strings via `Encoding.GetBytes` virtual (`blx` por `[r0,#0x158]`) e
+  acúmulo em lista por `[r0,#0x120]`;
+- primeiro campo de objeto em `[r5,#0x38]`; depois objeto aninhado em
+  `[r5,#0x40]` com campos `+0xc`, `+0x10` (strings), `+0x14`, `+0x18`
+  (ints/`GetBytes@0x29904e8`), shorts `+0x1c`, `+0x1e`, `+0x22`, `+0x24`
+  (`ldrh` + `GetBytes@0x29902e4`), int `+0x20` e int `+0x28`;
+- o cluster de leitura correspondente (`ToInt32@0x2990784`,
+  `ToInt16@0x2990774` em 0x10340b8–0x10341e0, com `strh` para
+  `+0x1c/+0x1e/+0x20/+0x22/+0x24`) é o `Deserialize` espelhado, na
+  mesma ordem de campos.
+
+Receita para fechar: extrair a sequência completa campo→tipo dessa
+região com o padrão acima (script de varredura por alvo de `bl`),
+mapear offsets aos campos do stub `Club.cs` e gerar `Serialize`/
+`Deserialize` espelhados; validar ida-e-volta com fixture sintética.
+O layout binário dos datasets `.csd` (formato de arquivo, distinto do
+formato em memória) já está em `tools/csd_loader.py`/`analysis/`.
+
+## 9. Como reconstruir um método novo (receita)
 
 1. Ache o corpo por forma (§4): comece de um chamador ou de um alvo de
    `bl` conhecido; nunca do rótulo do codemap.
@@ -141,3 +169,19 @@ datasets `.csd`; depois hub de carreira (#5), paridade (#7) e Match Day (#8).
 4. Adicione stub sintético + asserções em `tools/rebuild.test.ts`.
 5. Aplique no export de teste, compile em batchmode, rode o smoke.
 6. Commit serial único, com o endereço/corpo de evidência na mensagem.
+
+## 9. Serialize/Deserialize (em andamento, #5/#7)
+
+Os corpos reais de `Club.Serialize`/`Deserialize` não estão nos endereços
+rotulados (0x1041f38/0x1042108 contêm getters de rating). Varredura por
+chamadas a `BitConverter.GetBytes/ToInt32/ToInt16` no cluster
+0x1032000–0x1035000 localizou um corpo grande em 0x10324b4 (rotulado
+`DisplayClass309_0::.ctor`) com a sequência característica:
+`Encoding.GetBytes` (BLX via `[r0,#0x158]`) para os primeiros campos string
+do `this` (`[r5,#0x38]`), seguida de `GetBytes` de um sub-objeto em
+`[r5,#0x40]` com campos int em +0xc/+0x10/+0x14/+0x18, shorts em
++0x1c..+0x24 e int em +0x28; o `Deserialize` correspondente usa
+`ToInt32`/`ToInt16` nas proximidades de 0x10340b8–0x10341e0 com stores
+espelhadas (+0x1c..+0x24). A extração campo-a-campo (com o empacotamento
+de sbytes do stub) continua aberta; nenhum corpo de serialização foi
+escrito ainda para não introduzir drift.
