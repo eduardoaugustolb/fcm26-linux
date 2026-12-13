@@ -1,0 +1,67 @@
+	private IEnumerator AdvancementProcess()
+	{
+		// Transcribed from <AdvancementProcess>d__29::MoveNext at
+		// 0xf75f18 (14-state machine; full state map in
+		// analysis/il2cpp/advancementprocess-notes.md). States
+		// 0-7 transcribed here; states 8-13 are not yet wired,
+		// and Advance() still drives AdvanceDate() directly, so
+		// this body is not reachable in the current build.
+		// DEVIATIONS: (1) the shared block at 0xf770a8 (call
+		// 0x126cccc(DateTime) plus the 30-June season-ticket
+		// calls) is skipped — callee identities unresolved;
+		// (2) the Month==6 && Day>=8 loop of state 7 is skipped;
+		// (3) processing-stage Debug.Log texts carry counts only
+		// (localized literals unresolved); (4) the delegate
+		// creation/add in state 5 (0x265a814 / 0x240af1c) is
+		// skipped; (5) exit cleanup (_haltAdvancement=false +
+		// StopAdvance()) runs via finally, matching the real
+		// exit block at 0xf79f6c. The CheckAll* coroutines are
+		// still empty stubs (return null), so wiring this into
+		// Advance() waits for their bodies.
+		try
+		{
+			// State 0 (0xf761a8): StartAdvance side effects via
+			// the helper decoded at 0xf6faa8, then WaitForSeconds.
+			StartAdvance();
+			yield return new WaitForSeconds(0.3f);
+			// State 1 tail (0xf76f98): date from DateManager,
+			// end-of-season skip check, then the June gate.
+			System.DateTime date = DateManager.GetDate();
+			DebugManager.CheckAndHaltEndOfSeasonSkips(date);
+			if (!(date.Month == 6 && date.Day >= 24))
+			{
+				// Real flow enters the shared block 0xf770a8 and
+				// continues at state 7; not transcribed yet.
+				yield break;
+			}
+			// State 1 -> 2 (0xf7716c): last month's fixtures.
+			yield return StartCoroutine(CheckAllLastMonthsFixturesArePlayed(date));
+			// State 2 (0xf762d4): all season fixtures.
+			yield return StartCoroutine(CheckAllSeasonsFixturesArePlayed());
+			// State 3 (0xf76300): match day exits processing.
+			if (_matchDay)
+				yield break;
+			// State 4 (0xf76200): last week's fixtures.
+			yield return StartCoroutine(CheckAllLastWeeksFixturesArePlayed(date));
+			// State 5 (0xf7649c): season processing done,
+			// dismiss message, log count, raise halt, yield null.
+			_newSeasonProcessing = false;
+			if (PanelManager.Instance != null)
+				PanelManager.Instance.DismissProcessingMessage();
+			if (DataManager.Instance != null && DataManager.Instance.Players != null)
+				UnityEngine.Debug.Log(DataManager.Instance.Players.Count.ToString());
+			_haltAdvancement = true;
+			yield return null;
+			// State 6 (0xf76714): yield null (merged above).
+			// State 7 (0xf76328): monthly/weekly processing flags.
+			bool monthlyProcessingDay = date.Day == System.DateTime.DaysInMonth(date.Year, date.Month);
+			bool weeklyProcessingDay = DateManager.IsWeeklyProcessDay();
+			// States 8-13 not yet transcribed.
+			yield break;
+		}
+		finally
+		{
+			_haltAdvancement = false;
+			StopAdvance();
+		}
+	}
