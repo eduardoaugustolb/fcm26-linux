@@ -44,8 +44,12 @@ class OracleSyntheticTests(unittest.TestCase):
         self._tmp.cleanup()
 
     def test_executa_e_retorna_r0(self) -> None:
-        result = oracle.run_function(self.elf, 0x1000, args=(2, 3, 0, 0))
+        result = oracle.run_function(self.elf, 0x1000, args=(2, 3, 0, 0), max_steps=2)
         self.assertEqual(result, 5)
+
+    def test_limite_de_passos_rejeita_resultado_parcial(self) -> None:
+        with self.assertRaisesRegex(oracle.OracleError, "antes do retorno"):
+            oracle.run_function(self.elf, 0x1000, args=(2, 3, 0, 0), max_steps=1)
 
     def test_determinismo_entre_execucoes_independentes(self) -> None:
         first = oracle.run_function(self.elf, 0x1000, args=(7, 35, 0, 0))

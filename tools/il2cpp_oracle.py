@@ -17,7 +17,7 @@ import struct
 import sys
 from pathlib import Path
 
-from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UC_HOOK_CODE, UcError
+from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM, UcError
 from unicorn.arm_const import (
     UC_ARM_REG_R0,
     UC_ARM_REG_R1,
@@ -105,16 +105,14 @@ def run_function(
         uc.mem_write(STACK_BASE - 0x1000 + i * 4, struct.pack("<I", value & 0xFFFFFFFF))
     uc.reg_write(UC_ARM_REG_LR, LR_SENTINEL)
 
-    def hook(uc, _address, _size, _user):
-        if uc.reg_read(UC_ARM_REG_PC) == LR_SENTINEL:
-            uc.emu_stop()
-
-    uc.hook_add(UC_HOOK_CODE, hook, begin=LR_SENTINEL, end=LR_SENTINEL + 4)
     try:
         uc.emu_start(rva, LR_SENTINEL, count=max_steps)
     except UcError as error:
         pc = uc.reg_read(UC_ARM_REG_PC)
         raise OracleError(f"falha de emulacao em 0x{pc:08x}: {error}") from error
+    pc = uc.reg_read(UC_ARM_REG_PC)
+    if pc != LR_SENTINEL:
+        raise OracleError(f"execucao interrompida antes do retorno em 0x{pc:08x}")
     return uc.reg_read(UC_ARM_REG_R0)
 
 
