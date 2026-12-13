@@ -115,7 +115,10 @@ async function rebindUgui(project: string, run: string) {
   manifest.dependencies["com.unity.ugui"] = "2.0.0";
   await Bun.write(manifestPath, JSON.stringify(manifest, null, 2) + "\n");
 
-  for (const name of ["UnityEngine.UI.dll", "UnityEngine.UI.dll.meta"]) {
+  // com.unity.ugui 2.0 bundles TextMeshPro; keep the old TMP plugin out or its
+  // duplicate TMPro types make the package sources ambiguous (CS0121).
+  for (const name of ["UnityEngine.UI.dll", "UnityEngine.UI.dll.meta",
+                      "Unity.TextMeshPro.dll", "Unity.TextMeshPro.dll.meta"]) {
     const plugin = join(project, "Assets/Plugins", name);
     if (await Bun.file(plugin).exists()) await Bun.file(plugin).delete();
   }
