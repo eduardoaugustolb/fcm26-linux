@@ -34,7 +34,7 @@
 			AddSub(weeklyTargetRecords[i].Serialize());
 		}
 		bytes.Add((byte)primaryTargetMatchesRemaining);
-		string value = targetsExpiryDate.ToString();
+		string value = targetsExpiryDate.ToString(System.Globalization.CultureInfo.InvariantCulture);
 		if (string.IsNullOrEmpty(value))
 		{
 			bytes.AddRange(System.BitConverter.GetBytes((short)0));
