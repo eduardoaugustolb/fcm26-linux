@@ -314,6 +314,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: DataManager.UpdateGlobalFilePath");
   expect(built.stdout).toContain("Corpo de método aplicado: HomeScreen_Panel.OnSaveGame");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.SetClub");
+  expect(built.stdout).toContain("Corpo de método aplicado: GameController.Advance");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.StartAdvance");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.StopAdvance");
   expect(built.stdout).toContain("Corpo de método aplicado: GameController.AdvancementProcess");

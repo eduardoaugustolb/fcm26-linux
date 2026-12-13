@@ -28,19 +28,27 @@
 			// end-of-season skip check, then the June gate.
 			System.DateTime date = DateManager.GetDate();
 			DebugManager.CheckAndHaltEndOfSeasonSkips(date);
-			if (!(date.Month == 6 && date.Day >= 24))
+			if (date.Month == 6 && date.Day >= 24)
 			{
-				// Real flow enters the shared block 0xf770a8 and
-				// continues at state 7; not transcribed yet.
-				yield break;
+				// State 1 -> 2 (0xf7716c): last month's fixtures.
+				yield return StartCoroutine(CheckAllLastMonthsFixturesArePlayed(date));
+				// State 2 (0xf762d4): all season fixtures.
+				yield return StartCoroutine(CheckAllSeasonsFixturesArePlayed());
+				// State 3 (0xf76300): match day exits processing.
+				if (_matchDay)
+					yield break;
 			}
-			// State 1 -> 2 (0xf7716c): last month's fixtures.
-			yield return StartCoroutine(CheckAllLastMonthsFixturesArePlayed(date));
-			// State 2 (0xf762d4): all season fixtures.
-			yield return StartCoroutine(CheckAllSeasonsFixturesArePlayed());
-			// State 3 (0xf76300): match day exits processing.
-			if (_matchDay)
-				yield break;
+			// States 7 flags (0xf76328) are computed below before
+			// the date advance; the shared block 0xf770a8 feeds
+			// state 7 in the real flow and remains untranscribed.
+			bool monthlyProcessingDay = date.Day == System.DateTime.DaysInMonth(date.Year, date.Month);
+			bool weeklyProcessingDay = DateManager.IsWeeklyProcessDay();
+			// DEVIATION (position): the real AdvanceDate yield
+			// sits in the state-8 tail block at 0xf799e0 (after
+			// the monthly loop) feeding state 4; states 8-13 are
+			// not yet transcribed, so the date advance is placed
+			// here to preserve the one-day-per-Advance invariant.
+			yield return StartCoroutine(AdvanceDate());
 			// State 4 (0xf76200): last week's fixtures.
 			yield return StartCoroutine(CheckAllLastWeeksFixturesArePlayed(date));
 			// State 5 (0xf7649c): season processing done,
@@ -53,9 +61,6 @@
 			_haltAdvancement = true;
 			yield return null;
 			// State 6 (0xf76714): yield null (merged above).
-			// State 7 (0xf76328): monthly/weekly processing flags.
-			bool monthlyProcessingDay = date.Day == System.DateTime.DaysInMonth(date.Year, date.Month);
-			bool weeklyProcessingDay = DateManager.IsWeeklyProcessDay();
 			// States 8-13 not yet transcribed.
 			yield break;
 		}

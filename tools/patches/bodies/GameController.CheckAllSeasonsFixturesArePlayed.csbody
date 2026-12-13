@@ -35,6 +35,7 @@
 		while (DataManager.Instance != null && DataManager.Instance.Staffs != null && idx < DataManager.Instance.Staffs.Count)
 		{
 			idx++;
-			yield return null;
+			if (idx % 100 == 0)
+				yield return null;
 		}
 	}
