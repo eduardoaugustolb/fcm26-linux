@@ -1,0 +1,8 @@
+	public override int Deserialize(byte[] data, int index, int saveVersion)
+	{
+		// Decoded at 0x101627c: targetType byte first (stored at
+		// +0x20), then CurrentTarget.Deserialize at 0x1015c5c.
+		targetType = (WeeklyTargetType)data[index];
+		index += 1;
+		return base.Deserialize(data, index, saveVersion);
+	}

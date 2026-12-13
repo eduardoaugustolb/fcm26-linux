@@ -1,0 +1,14 @@
+	public WeeklyTargetsController()
+	{
+		// Decoded at 0x101d83c: primaryTarget allocated with its
+		// inline defaults (type Max, rewardType None), then arrays
+		// primaryTargetRecords[4], weeklyTargets[weeklyTargetSlots]
+		// and weeklyTargetRecords[(int)WeeklyTargetType.Max=25].
+		// Note: the stub PrimaryTarget ctor does not assign its
+		// default arguments, so a fresh targetType reads EarnPoints
+		// until Deserialize overwrites it from the file.
+		primaryTarget = new PrimaryTarget();
+		primaryTargetRecords = new PrimaryTargetRecord[(int)PrimaryTargetType.Max];
+		weeklyTargets = new WeeklyTarget[weeklyTargetSlots];
+		weeklyTargetRecords = new WeeklyTargetRecord[(int)WeeklyTargetType.Max];
+	}

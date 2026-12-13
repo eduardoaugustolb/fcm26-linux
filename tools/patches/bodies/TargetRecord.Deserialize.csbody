@@ -1,0 +1,14 @@
+	public int Deserialize(byte[] data, int index, int saveVersion)
+	{
+		// Decoded at 0x101575c: int timesTargetSet, int
+		// timesTargetReached, float lastTargetValue,
+		// sbyte completedInARow.
+		timesTargetSet = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		timesTargetReached = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		lastTargetValue = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		completedInARow = (sbyte)data[index++];
+		return index;
+	}

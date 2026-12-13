@@ -1,0 +1,11 @@
+	public override byte[] Serialize()
+	{
+		// Decoded at 0x101611c: targetType byte, then the base
+		// CurrentTarget.Serialize (0x10159a8) appended.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.Add((byte)targetType);
+		byte[] sub = base.Serialize();
+		if (sub != null)
+			bytes.AddRange(sub);
+		return bytes.ToArray();
+	}

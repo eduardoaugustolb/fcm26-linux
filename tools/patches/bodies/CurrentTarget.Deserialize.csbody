@@ -1,0 +1,23 @@
+	public virtual int Deserialize(byte[] data, int index, int saveVersion)
+	{
+		// Decoded at 0x1015c5c (BitConverter callees are shifted in
+		// the codemap: 0x2990784=ToSingle, 0x2990b18=ToBoolean,
+		// 0x2990678=ToInt32): float targetValue, float progress1,
+		// float progress2, bool completed, bool awarded,
+		// int reward, byte rewardType cast (stored at +0x1c).
+		targetValue = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		progress1 = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		progress2 = System.BitConverter.ToSingle(data, index);
+		index += 4;
+		completed = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		awarded = System.BitConverter.ToBoolean(data, index);
+		index += 1;
+		reward = System.BitConverter.ToInt32(data, index);
+		index += 4;
+		rewardType = (AchievementManager.AchievementRewardType)data[index];
+		index += 1;
+		return index;
+	}

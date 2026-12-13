@@ -1,0 +1,49 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0x1016fc8 (Serialize at
+		// 0x10168f4 also allocates any null record/target elements
+		// before writing them): primary, records, weekly targets,
+		// weekly records, sbyte, then expiry date as an
+		// Int16-length UTF8 string.
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		void AddSub(byte[] sub)
+		{
+			if (sub != null)
+				bytes.AddRange(sub);
+		}
+
+		if (primaryTarget == null)
+			primaryTarget = new PrimaryTarget();
+		AddSub(primaryTarget.Serialize());
+		for (int i = 0; i < primaryTargetRecords.Length; i++)
+		{
+			if (primaryTargetRecords[i] == null)
+				primaryTargetRecords[i] = new PrimaryTargetRecord((PrimaryTargetType)i);
+			AddSub(primaryTargetRecords[i].Serialize());
+		}
+		for (int i = 0; i < weeklyTargets.Length; i++)
+		{
+			if (weeklyTargets[i] == null)
+				weeklyTargets[i] = new WeeklyTarget();
+			AddSub(weeklyTargets[i].Serialize());
+		}
+		for (int i = 0; i < weeklyTargetRecords.Length; i++)
+		{
+			if (weeklyTargetRecords[i] == null)
+				weeklyTargetRecords[i] = new WeeklyTargetRecord((WeeklyTargetType)i);
+			AddSub(weeklyTargetRecords[i].Serialize());
+		}
+		bytes.Add((byte)primaryTargetMatchesRemaining);
+		string value = targetsExpiryDate.ToString();
+		if (string.IsNullOrEmpty(value))
+		{
+			bytes.AddRange(System.BitConverter.GetBytes((short)0));
+		}
+		else
+		{
+			byte[] utf8 = System.Text.Encoding.UTF8.GetBytes(value);
+			bytes.AddRange(System.BitConverter.GetBytes((short)utf8.Length));
+			bytes.AddRange(utf8);
+		}
+		return bytes.ToArray();
+	}

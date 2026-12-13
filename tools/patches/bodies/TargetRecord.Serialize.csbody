@@ -1,0 +1,11 @@
+	public byte[] Serialize()
+	{
+		// Mirror of Deserialize at 0x101575c (Serialize at
+		// 0x1015580 writes the same field order).
+		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
+		bytes.AddRange(System.BitConverter.GetBytes(timesTargetSet));
+		bytes.AddRange(System.BitConverter.GetBytes(timesTargetReached));
+		bytes.AddRange(System.BitConverter.GetBytes(lastTargetValue));
+		bytes.Add((byte)completedInARow);
+		return bytes.ToArray();
+	}
