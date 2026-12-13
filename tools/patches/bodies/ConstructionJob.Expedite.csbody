@@ -1,0 +1,5 @@
+	public void Expedite()
+	{
+		// Decoded at 0xf0d694: _expedited (bool at +0x14) = true.
+		_expedited = true;
+	}
