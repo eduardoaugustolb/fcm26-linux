@@ -1,0 +1,86 @@
+	public int GetGenericPlayerValuation()
+	{
+		// Decoded from libil2cpp.so @0x1075584: branch multiplier by
+		// squad status (Prospects quality*0.05 with 0.04 floor;
+		// overall>club rating*0.04 age-clamped capped at 1.3;
+		// otherwise quality*0.06 age-clamped floored at 0.04), low-
+		// overall taper, star factor, then a per-status wage scale
+		// (First/Second x4 with star, Reserves x5 with star,
+		// Prospects/Surplus-default x2 without star). SquadStatus.None
+		// returns the truncated value without rounding/floor.
+		if (_currentClub == null)
+			return 0;
+		float overall = _overall;
+		float multiplier;
+		if (_squadStatus == SquadStatus.Prospects)
+		{
+			float quality = (2f * overall + GetPotential()) / 3f;
+			multiplier = 1f + (quality - _currentClub.GetClubRating()) * 0.05f;
+			if (multiplier < 0.04f)
+				multiplier = 0.04f;
+		}
+		else if (overall > _currentClub.GetClubRating())
+		{
+			float ageTerm = Math.Min(31 - GetAge(), 0);
+			multiplier = 1f + (overall - _currentClub.GetClubRating()) * 0.04f + ageTerm * 0.2f;
+			if (multiplier > 1.3f)
+				multiplier = 1.3f;
+		}
+		else
+		{
+			float quality = (2f * GetPotential() + 4f * overall) / 6f;
+			float ageTerm = Math.Min(31 - GetAge(), 0);
+			multiplier = 1f + (quality - _currentClub.GetClubRating()) * 0.06f + ageTerm * 0.2f;
+			if (multiplier < 0.04f)
+				multiplier = 0.04f;
+		}
+		float lowOverall = overall >= 55f ? 0f : (60f - overall) / 20f;
+		multiplier -= lowOverall;
+		float scaled = multiplier * 0.9f;
+		if (scaled < 0.04f)
+			scaled = 0.04f;
+		if (_squadStatus == SquadStatus.None)
+		{
+			// Cache-warm call @0xf90a28 on _squadController omitted:
+			// result discarded by the binary (see IsStarPlayer).
+		}
+		float starFactor;
+		if (IsStarPlayer())
+		{
+			if (GetAge() < 30)
+				starFactor = 2f;
+			else
+				starFactor = Math.Max(0.2f, 1.2f + (30 - GetAge()) * 0.15f);
+		}
+		else
+		{
+			starFactor = 1f;
+		}
+		float averageWage = _currentClub._financeController.GetAverageWageForValuations();
+		float raw;
+		switch (_squadStatus)
+		{
+			case SquadStatus.FirstString:
+				raw = scaled * ((overall + GetPotential()) * 0.5f * averageWage) * 4f * starFactor;
+				break;
+			case SquadStatus.SecondString:
+				raw = scaled * (overall * averageWage) * 4f * starFactor;
+				break;
+			case SquadStatus.Reserves:
+				raw = scaled * (overall * averageWage) * 5f * starFactor;
+				break;
+			case SquadStatus.Prospects:
+				raw = scaled * (overall * averageWage) * 2f;
+				break;
+			default:
+				raw = scaled * (((2f * overall + GetPotential()) / 3f) * averageWage) * 2f;
+				break;
+		}
+		int truncated = (int)raw;
+		if (_squadStatus == SquadStatus.None)
+			return truncated;
+		float value = Utils.RoundToShortFigure(truncated);
+		if (value < 5000f)
+			value = 5000f;
+		return (int)value;
+	}
