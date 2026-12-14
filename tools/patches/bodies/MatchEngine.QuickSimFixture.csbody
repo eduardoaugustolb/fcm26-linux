@@ -1,0 +1,10 @@
+	public bool QuickSimFixture(Fixture fixture, bool forceLoss = false, bool forceDebugSkip = false, bool simmingMissedFixture = false)
+	{
+		// Decoded from libil2cpp.so (MatchEngine.QuickSimFixture
+		// @0xedc990, six instructions, no calls): returns the signed
+		// word at this+0xbc > 0. With the MonoBehaviour base at +0x10
+		// (anchored by SwitchPossession @0xee5f88: _teams@+0x24,
+		// _teamOnBall@+0x30, _ballLoc@+0x34, scores@+0x3c/0x3d), +0xbc
+		// is _matchPaused. Arguments are ignored by the body.
+		return _matchPaused > 0;
+	}

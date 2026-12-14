@@ -10,11 +10,11 @@ The body at 0xedc990 is six instructions with no calls:
 
 i.e. it returns 1 iff the signed word at this+0xbc is > 0. Callers in
 ActiveMatch_Panel and ManagerMatchAdviceManager pass a MatchEngine
-instance and use the result as the quick-sim gate. The C# field name
-for +0xbc is not yet anchored (codemap labels are shifted across the
-MatchEngine cluster), so no C# body is incorporated for this routine
-yet; this test pins the binary behavior bit-exactly (issue #7,
-follow-up in [M3.2c]).
+instance and use the result as the quick-sim gate. The C# body
+(MatchEngine.QuickSimFixture.csbody) returns _matchPaused > 0: with
+the MonoBehaviour base at +0x10 (anchored by SwitchPossession
+@0xee5f88), +0xbc is _matchPaused. This test pins the binary
+behavior bit-exactly (issue #7/#18).
 
 Skipped when the extracted native library is absent (CI has no XAPK data).
 """
