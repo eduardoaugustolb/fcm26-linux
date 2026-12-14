@@ -59,6 +59,13 @@ class FixtureManagerBodyTests(unittest.TestCase):
         ):
             self.assertIn(token, text)
 
+    def test_savegame_persists_fixtures(self) -> None:
+        text = body("DataManager.SaveGame.csbody")
+        self.assertIn(
+            'FixtureManager.SaveFixtureListBinaryMemoryEfficient(GlobalFilePath + "FixturesBinary.csd"',
+            text,
+        )
+
     def test_between_dates_shape(self) -> None:
         text = body("FixtureManager.GetAllFixturesBetweenDates.csbody")
         self.assertIn("AllFixtures.FindAll", text)

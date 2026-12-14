@@ -2,11 +2,15 @@
 	{
 		// Shape-based reconstruction (file-writing state machine at
 		// 0xf1f6d8): update the save path for the current slot, then
-		// write user/players/staff/clubs sequentially and mark the
-		// slot as having a binary save in PlayerPrefs (the keys
-		// checked by DoesLocalBinarySaveExist/DoesLocalSaveExist).
+		// write user/players/staff/clubs sequentially, persist the
+		// fixture list (played results included) as
+		// FixturesBinary.csd — the file LoadData1 reads back on
+		// local load (issue #8: match results must survive a
+		// save/reload round-trip) — and mark the slot as having a
+		// binary save in PlayerPrefs (the keys checked by
+		// DoesLocalBinarySaveExist/DoesLocalSaveExist).
 		UpdateGlobalFilePath(currentSaveSlot, currentSaveSlot);
-		SaveUserBinary(_ => SavePlayerListBinary(_ => SaveStaffListBinary(_ => SaveClubListBinary(_ =>
+		SaveUserBinary(_ => SavePlayerListBinary(_ => SaveStaffListBinary(_ => SaveClubListBinary(_ => FixtureManager.SaveFixtureListBinaryMemoryEfficient(GlobalFilePath + "FixturesBinary.csd", _ =>
 		{
 			string clubPref = currentSaveSlot == 2 ? localSaveClubPref2 : localSaveClubPref;
 			if (clubPref == null)
@@ -19,5 +23,5 @@
 				datePref = "localSaveGameDate" + currentSaveSlot;
 			PlayerPrefs.SetString(datePref, DateManager.GetDate().ToString("yyyy-MM-dd"));
 			PlayerPrefs.Save();
-		}))));
+		})))));
 	}
