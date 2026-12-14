@@ -5,6 +5,6 @@
 		// this panel, so BasePanel.Update never routes Escape here and
 		// the binary panel has no keyboard path. Fully-qualified types
 		// because the exported stub carries no using directives.
-		if (UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Escape))
+		if (!IsTransitioning() && UnityEngine.Input.GetKeyDown(UnityEngine.KeyCode.Escape))
 			GoToLastPanel();
 	}

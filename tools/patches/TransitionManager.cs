@@ -65,6 +65,21 @@ public class TransitionManager : MonoBehaviour
 
 	public void PlayTransition(TransitionPlacement placement, Action TransitionComplete)
 	{
+		// M2.3 desktop guard: keyboard input (ESC) is polled in Update and
+		// can re-enter while a transition is still running, unlike mouse
+		// input which the EventSystem lock blocks. Superseding the pending
+		// transition without firing its callback would lose the matching
+		// UnlockInput and leave the counter stuck above 0. Compensate the
+		// lost unlock here; the superseded panel-state callback is dropped
+		// because the new transition's completion sets the final state.
+		if (TransitionCompleteEvent != null)
+		{
+			TransitionCompleteEvent = null;
+			m_activeTransitions = new List<Transition>();
+			Debug.Log("[ui-lock] transition superseded, lock compensated");
+			if (UIManager.Instance != null)
+				UIManager.Instance.UnlockInput();
+		}
 		TransitionCollection collection = m_transitions[(int)placement];
 		if (collection.transitions.Count >= 1)
 		{
