@@ -40,6 +40,9 @@ public class UIManager : MonoBehaviour
 	public void LockInput()
 	{
 		m_inputLockCount++;
+		// M2.3 probe evidence: the smoke log must show the lock counter
+		// returning to 0 after every transition (EventSystem re-enabled).
+		Debug.Log("[ui-lock] LockInput count=" + m_inputLockCount);
 		if (m_eventSystem.enabled)
 			m_eventSystem.enabled = false;
 	}
@@ -47,9 +50,15 @@ public class UIManager : MonoBehaviour
 	public void UnlockInput()
 	{
 		m_inputLockCount--;
+		if (m_inputLockCount < 0)
+			Debug.LogWarning("[ui-lock] UnlockInput abaixo de zero, clamp para 0");
 		if (m_inputLockCount > 0)
+		{
+			Debug.Log("[ui-lock] UnlockInput count=" + m_inputLockCount);
 			return;
+		}
 		m_inputLockCount = 0;
+		Debug.Log("[ui-lock] UnlockInput count=0");
 		if (!m_eventSystem.enabled)
 			m_eventSystem.enabled = true;
 	}

@@ -1,0 +1,12 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		// Binary (0x1239c54) calls InitialiseSettings + ShowUserInfo after
+		// BasePanel::BringIn; both stay stubs (settings internals are
+		// outside the boot/saves scope of M2.3). Tail GameObject toggles
+		// at this+0x70 in the binary are skipped (deviation).
+		InitialiseSettings();
+		ShowUserInfo();
+	}

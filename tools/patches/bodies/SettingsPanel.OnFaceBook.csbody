@@ -1,0 +1,7 @@
+	public void OnFaceBook()
+	{
+		// Binary (0x123c90c) tail-calls Application.OpenURL with the
+		// footballclubmanagement literal recovered from libil2cpp.so strings.
+		Debug.Log("[ui] OnFaceBook");
+		Application.OpenURL("https://www.facebook.com/footballclubmanagement/");
+	}

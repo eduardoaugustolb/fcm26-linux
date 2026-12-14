@@ -1,0 +1,7 @@
+	public void OnTwitter()
+	{
+		// Binary (0x123c98c) tail-calls Application.OpenURL with the
+		// clubsoccergame literal recovered from libil2cpp.so strings.
+		Debug.Log("[ui] OnTwitter");
+		Application.OpenURL("https://twitter.com/clubsoccergame");
+	}
