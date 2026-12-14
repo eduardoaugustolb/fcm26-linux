@@ -18,7 +18,9 @@ from pathlib import Path
 import sys
 
 
-_TRIVIAL_BODY = re.compile(r"^\s*(return\s+(null|default|0|false)\s*;)?\s*$")
+_TRIVIAL_BODY = re.compile(
+    r"^\s*(return\s+(null|default|0|false|[\w]+\.[\w]+|default\([^)]*\))\s*;)?\s*$"
+)
 
 
 def _brace_span(text: str, brace: int) -> tuple[int, str] | None:

@@ -62,6 +62,43 @@ class BodyPatchTest(unittest.TestCase):
             self.assertEqual(verify(root, bodies)["missing"], ["PanelManager.Awake"])
 
 
+STUB_ENUM = """public enum PlayingPosition
+{
+\tGK = 0,
+\tCB = 1
+}
+
+public class Player
+{
+\tpublic PlayingPosition GetBestPosition()
+\t{
+\t\treturn PlayingPosition.GK;
+\t}
+}
+"""
+
+FRAGMENT_ENUM = """\tpublic PlayingPosition GetBestPosition()
+\t{
+\t\treturn PlayingPosition.CB;
+\t}
+"""
+
+
+class EnumStubPatchTest(unittest.TestCase):
+    def test_apply_replaces_enum_returning_stub(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "Player.cs", STUB_ENUM)
+            bodies = root / "bodies"
+            write(bodies / "Player.GetBestPosition.csbody", FRAGMENT_ENUM)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["Player.GetBestPosition"])
+            text = (assets / "Player.cs").read_text(encoding="utf-8")
+            self.assertIn("return PlayingPosition.CB;", text)
+
+
 STUB_PROP = """public class DataManager : MonoBehaviour
 {
 \tpublic static DataManager Instance
