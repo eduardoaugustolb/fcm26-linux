@@ -1,0 +1,5 @@
+	private void PostLogin()
+	{
+		if (loadSaveGamePanel != null)
+			loadSaveGamePanel.BringIn();
+	}

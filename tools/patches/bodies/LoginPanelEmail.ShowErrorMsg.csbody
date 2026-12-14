@@ -1,0 +1,10 @@
+	private void ShowErrorMsg(string newErrorMsg)
+	{
+		// Same shape as LoginPanel.ShowErrorMsg (decoded in the login patch).
+		errorString = newErrorMsg;
+		if (errorMsg != null)
+		{
+			errorMsg.text = newErrorMsg;
+			errorMsg.gameObject.SetActive(true);
+		}
+	}

@@ -1,0 +1,9 @@
+	public void BackPressed()
+	{
+		// Mirror of LoginPanel.NewAccountPressed in reverse: dismiss this
+		// panel and bring the login panel back in (binary 0x13a1ba0
+		// virtual-dispatches Dismiss; tail calls summarized, deviation).
+		Dismiss();
+		if (logonPanel != null)
+			logonPanel.BringIn();
+	}

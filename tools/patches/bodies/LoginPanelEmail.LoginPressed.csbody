@@ -1,0 +1,16 @@
+	public void LoginPressed()
+	{
+		Debug.Log("[ui] LoginPressed");
+		string email = inputEmail != null ? inputEmail.text : "";
+		string password = inputPassword != null ? inputPassword.text : "";
+		if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(password))
+		{
+			ShowErrorMsg("Please enter your email and password.");
+			return;
+		}
+		// The binary path signs in through Firebase
+		// (FireBaseSIgnInExistingUserEmail), unavailable in the Linux
+		// rebuild where the mobile SDKs were neutralized (M1.2).
+		// Offline-equivalent outcome: surface the error on this panel.
+		ShowErrorMsg("No internet connection.");
+	}
