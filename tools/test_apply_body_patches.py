@@ -130,6 +130,47 @@ class EnumStubPatchTest(unittest.TestCase):
             self.assertIn("return PlayingPosition.CB;", text)
 
 
+STUB_OUT = """public class Fixture
+{
+\tpublic void GetAggregateScore(out int aggHomeScore, out int aggAwayScore)
+\t{
+\t\taggHomeScore = default;
+\t\taggAwayScore = default;
+\t}
+
+\tpublic void GetAggregateScore(int homeGoals, int awayGoals, out int aggHomeScore, out int aggAwayScore)
+\t{
+\t\taggHomeScore = default;
+\t\taggAwayScore = default;
+\t}
+}
+"""
+
+FRAGMENT_OUT = """\tpublic void GetAggregateScore(out int aggHomeScore, out int aggAwayScore)
+\t{
+\t\taggHomeScore = _homeScore;
+\t\taggAwayScore = _awayScore;
+\t}
+"""
+
+
+class OutDefaultStubPatchTest(unittest.TestCase):
+    def test_apply_replaces_out_default_stub_overload(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "Fixture.cs", STUB_OUT)
+            bodies = root / "bodies"
+            write(bodies / "Fixture.GetAggregateScore(out int aggHomeScore, out int aggAwayScore).csbody", FRAGMENT_OUT)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["Fixture.GetAggregateScore"])
+            text = (assets / "Fixture.cs").read_text(encoding="utf-8")
+            self.assertIn("aggHomeScore = _homeScore;", text)
+            # the 4-arg overload stub remains untouched
+            self.assertIn("aggHomeScore = default;", text)
+
+
 STUB_PROP = """public class DataManager : MonoBehaviour
 {
 \tpublic static DataManager Instance
