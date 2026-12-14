@@ -33,6 +33,9 @@ def build_synthetic_elf(code: bytes, vaddr: int = 0x1000) -> bytes:
 # add r0, r0, r1 ; bx lr  ( Thumb-safe: usa ARM mode)
 ADD_CODE = struct.pack("<II", 0xE0800001, 0xE12FFF1E)
 
+# ldr r0, [r0, #0xbc] ; bx lr
+LOAD_CODE = struct.pack("<II", 0xE59000BC, 0xE12FFF1E)
+
 
 class OracleSyntheticTests(unittest.TestCase):
     def setUp(self) -> None:
@@ -42,6 +45,16 @@ class OracleSyntheticTests(unittest.TestCase):
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
+
+    def test_heap_writes_semeia_memoria_sintetica(self) -> None:
+        load_elf = Path(self._tmp.name) / "load.so"
+        load_elf.write_bytes(build_synthetic_elf(LOAD_CODE))
+        base = oracle.HEAP_BASE
+        result = oracle.run_function(
+            load_elf, 0x1000, args=(base, 0, 0, 0),
+            heap_writes={base + 0xBC: struct.pack("<i", -42)},
+        )
+        self.assertEqual(result & 0xFFFFFFFF, (-42) & 0xFFFFFFFF)
 
     def test_executa_e_retorna_r0(self) -> None:
         result = oracle.run_function(self.elf, 0x1000, args=(2, 3, 0, 0), max_steps=2)

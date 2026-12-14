@@ -84,6 +84,7 @@ def run_function(
     args: tuple[int, int, int, int] = (0, 0, 0, 0),
     max_steps: int = 1_000_000,
     stack_args: tuple[int, ...] = (),
+    heap_writes: dict[int, bytes] | None = None,
 ) -> int:
     """Execute the routine at ``rva`` and return r0. Deterministic by design."""
     data = Path(elf_path).read_bytes()
@@ -96,6 +97,8 @@ def run_function(
     uc.mem_map(STACK_BASE - STACK_SIZE, STACK_SIZE)
     uc.mem_map(HEAP_BASE, HEAP_SIZE)
     uc.mem_map(LR_SENTINEL & ~0xFFF, 0x1000)
+    for address, payload in (heap_writes or {}).items():
+        uc.mem_write(address, payload)
 
     uc.reg_write(UC_ARM_REG_SP, STACK_BASE - 0x1000)
     uc.reg_write(UC_ARM_REG_FPEXC, 0x40000000)  # enable VFP (routes with float args)
