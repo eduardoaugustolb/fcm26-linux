@@ -8,7 +8,7 @@
 		// omitted with notes where their codemap labels do not match
 		// any stub signature (result discarded / unresolved callee).
 		Club lookedUpClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
-		if (_forceLoss && (scorer._currentClub == lookedUpClub || scorer.IsAcademyPlayer()))
+		if (_forceLoss && (lookedUpClub != null && scorer._clubID == lookedUpClub._clubID || scorer.IsAcademyPlayer()))
 		{
 			// Binary tail-calls helper @0xee6248 (labelled
 			// ProcessChallenge; call shape (0, shotType, scorer)
@@ -20,7 +20,7 @@
 		if (lastPlayer != null && lastPlayer._clubID == scorer._clubID && (uint)shotType <= 3 && lastPlayer._pID != scorer._pID)
 		{
 			lastPlayer._lastMatchStats._assists++;
-			lastPlayer.AdjustMatchRating(MatchRatingEvent.Assist);
+			lastPlayer.AdjustMatchRating(Player.MatchRatingEvent.Assist);
 			savedLastPlayer = lastPlayer;
 		}
 		bool shootout = _isShootOut;
@@ -43,7 +43,7 @@
 			MatchSquad otherSquad = _teams[1 - _teamOnBall];
 			otherSquad._stats._conceeded += 1f;
 			if (otherSquad._activePlayers.Length > 0 && otherSquad._activePlayers[0] != null)
-				otherSquad._activePlayers[0].AdjustMatchRating(MatchRatingEvent.Conceded);
+				otherSquad._activePlayers[0].AdjustMatchRating(Player.MatchRatingEvent.Conceded);
 			for (int i = 0; i < otherSquad._activePlayers.Length; i++)
 			{
 				Player player = scorerSquad._activePlayers[i];
@@ -51,16 +51,16 @@
 					continue;
 				if (otherSquad._activePlayers[i] == otherSquad._activePlayers[0])
 					continue;
-				player.AdjustMatchRating(MatchRatingEvent.TeamConceded);
+				player.AdjustMatchRating(Player.MatchRatingEvent.TeamConceded);
 			}
 			scorer._lastMatchStats._goals++;
-			scorer.AdjustMatchRating(MatchRatingEvent.Goal);
+			scorer.AdjustMatchRating(Player.MatchRatingEvent.Goal);
 			for (int i = 0; i < scorerSquad._activePlayers.Length; i++)
 			{
 				Player player = scorerSquad._activePlayers[i];
 				if (player == null || player == scorer || player == savedLastPlayer)
 					continue;
-				player.AdjustMatchRating(MatchRatingEvent.TeamGoal);
+				player.AdjustMatchRating(Player.MatchRatingEvent.TeamGoal);
 			}
 		}
 		if (GoalScored_Event != null)
