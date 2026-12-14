@@ -1,0 +1,13 @@
+	public int GetAverageWageForValuations()
+	{
+		// Decoded from libil2cpp.so
+		// (FinanceController.GetAverageWageForValuations @0xf3bd9c):
+		// (float)_wageBudget / (((29 - health) + 20) * 52), capped at
+		// 200000, converted to int (vcvt truncates toward zero).
+		// health chain as in GetAverageWage (callee @0xf98870).
+		int health = _parentClub._financeController._financialHealth;
+		float value = _wageBudget / (((29 - health) + 20f) * 52f);
+		if (value > 200000f)
+			value = 200000f;
+		return (int)value;
+	}
