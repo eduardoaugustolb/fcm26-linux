@@ -174,6 +174,20 @@ class FixtureBodyTests(unittest.TestCase):
         self.assertIn("c._clubID == _homeTeamID", text)
         self.assertIn("c._clubID == _awayTeamID", text)
 
+    def test_aggregate_score_shape(self) -> None:
+        text = self.body("Fixture.GetAggregateScore(out int aggHomeScore, out int aggAwayScore).csbody")
+        for token in (
+            "if (_replay != -1)",
+            "FixtureManager.GetAllFixturesForCompetition(_compID)",
+            "f._gameID == _replay",
+            "firstLeg != null && IsSecondLegMatch()",
+            "aggHomeScore = _homeScore + firstLeg._awayScore;",
+            "aggAwayScore = _awayScore + firstLeg._homeScore;",
+            "aggHomeScore = _homeScore;",
+            "aggAwayScore = _awayScore;",
+        ):
+            self.assertIn(token, text)
+
     def test_winner_loser_branch_order(self) -> None:
         winner = self.body("Fixture.GetWinner.csbody")
         self.assertLess(winner.index("_homeScore > _awayScore"),
