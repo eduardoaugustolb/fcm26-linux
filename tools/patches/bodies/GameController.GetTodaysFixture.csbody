@@ -1,0 +1,9 @@
+	public Fixture GetTodaysFixture()
+	{
+		// Offset-anchored: _todaysFixture is the reference at
+		// GameController+0x20 in the AdvancementProcess decode
+		// (analysis/il2cpp/advancementprocess-notes.md). The
+		// labelled body in the shifted cluster could not be
+		// isolated; this is the field read.
+		return _todaysFixture;
+	}

@@ -1,0 +1,23 @@
+	private void Start()
+	{
+		// Decoded at 0x15a44f4: _matchFixture from
+		// GameController.Instance._todaysFixture ([+0x20]);
+		// null returns. FixtureType compares against 11
+		// (TeamVTeam): equal routes to
+		// PrepAndStartTeamVTeamMatch (tail at 0x15a4568),
+		// otherwise PrematchPanel.BringIn(false) (field +0x14,
+		// calledByManager=false at 0x15a4584).
+		// DEVIATION: PrepAndStartTeamVTeamMatch (0x15a4184) is
+		// not transcribed — it only serves TeamVTeam debug
+		// fixtures; the league path goes through PrematchPanel.
+		_matchFixture = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (_matchFixture == null)
+			return;
+		if (_matchFixture._fixtureType == FixtureType.TeamVTeam)
+		{
+			PrepAndStartTeamVTeamMatch();
+			return;
+		}
+		if (PrematchPanel != null)
+			PrematchPanel.BringIn(false);
+	}

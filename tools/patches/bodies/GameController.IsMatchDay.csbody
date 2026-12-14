@@ -1,0 +1,9 @@
+	public bool IsMatchDay()
+	{
+		// Offset-anchored: _matchDay is the bool at
+		// GameController+0x1c in the AdvancementProcess decode
+		// (analysis/il2cpp/advancementprocess-notes.md, state 3
+		// gate at 0xf76300). The labelled body in the shifted
+		// cluster could not be isolated; this is the field read.
+		return _matchDay;
+	}

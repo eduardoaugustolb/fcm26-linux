@@ -1,0 +1,16 @@
+	private void Awake()
+	{
+		// Decoded at 0x15a40bc: _matchFixture (this+0x10) takes
+		// GameController.Instance._todaysFixture ([singleton+0x20]);
+		// when null it returns immediately (popne at 0x15a4130),
+		// otherwise it tail-calls the SceneManager.LoadScene
+		// icall (0x1e8d014) with a string literal loaded via GOT.
+		// DEVIATION: the literal identity could not be isolated
+		// from the GOT slot statically; "FCM - Game Hub" is used
+		// (the only scene that makes sense as the no-fixture
+		// bounce-back, mirroring Start's null guard).
+		_matchFixture = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (_matchFixture != null)
+			return;
+		UnityEngine.SceneManagement.SceneManager.LoadScene("FCM - Game Hub");
+	}
