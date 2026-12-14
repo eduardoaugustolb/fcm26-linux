@@ -1,12 +1,10 @@
 	public void GetAggregateScore(out int aggHomeScore, out int aggAwayScore)
 	{
 		// Decoded at 0x1082e50. When _replay (this+0x14) is set
-		// (!= -1), loads the competition fixture list via the
-		// callee at 0xf5213c with the int at this+0x8 (_compID)
-		// — FixtureManager.GetAllFixturesForCompetition by
-		// shape (single CompetitionID argument returning
-		// List<Fixture>; that body is not yet transcribed, so
-		// the list is null until it lands) — then List.Find
+		// (!= -1), loads the competition fixture list via
+		// FixtureManager.GetAllFixturesForCompetition (callee
+		// at 0xf5213c with the int at this+0x8 = _compID;
+		// decoded and anchored since), then List.Find
 		// with predicate b__44_0 (@0x1083654: captured _replay
 		// vs fixture._gameID at [f+0xc]). If a first-leg
 		// fixture is found and IsSecondLegMatch() holds, the

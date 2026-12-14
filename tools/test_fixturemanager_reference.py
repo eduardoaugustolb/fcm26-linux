@@ -66,6 +66,11 @@ class FixtureManagerBodyTests(unittest.TestCase):
             text,
         )
 
+    def test_all_for_competition_shape(self) -> None:
+        text = body("FixtureManager.GetAllFixturesForCompetition.csbody")
+        self.assertIn("AllFixtures.FindAll", text)
+        self.assertIn("f._compID == compID", text)
+
     def test_between_dates_shape(self) -> None:
         text = body("FixtureManager.GetAllFixturesBetweenDates.csbody")
         self.assertIn("AllFixtures.FindAll", text)
