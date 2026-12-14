@@ -1,0 +1,34 @@
+	public static float RoundToShortFigure(float amount)
+	{
+		// Decoded from libil2cpp.so: wrapper @0x13ce538 picks the
+		// divisor by magnitude (@0x13ce414 thresholds), helper
+		// @0x13ce5b0 rounds amount/divisor to an integer with
+		// banker's rounding (modf fractional-part tie check with
+		// floorf/ceilf paths) and scales back.
+		float divisor;
+		if (amount > 99000000f)
+			divisor = 5000000f;
+		else if (amount > 50000000f)
+			divisor = 2000000f;
+		else if (amount > 10000000f)
+			divisor = 1000000f;
+		else if (amount > 5000000f)
+			divisor = 500000f;
+		else if (amount > 1000000f)
+			divisor = 100000f;
+		else if (amount > 500000f)
+			divisor = 50000f;
+		else if (amount > 100000f)
+			divisor = 10000f;
+		else if (amount > 50000f)
+			divisor = 5000f;
+		else if (amount > 10000f)
+			divisor = 1000f;
+		else if (amount > 5000f)
+			divisor = 500f;
+		else if (amount > 1000f)
+			divisor = 100f;
+		else
+			divisor = 50f;
+		return (float)Math.Round(amount / divisor, MidpointRounding.ToEven) * divisor;
+	}
