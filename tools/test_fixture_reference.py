@@ -126,6 +126,54 @@ class FixtureBodyTests(unittest.TestCase):
         self.assertIn("homeTeam ? homeTeamStats : awayTeamStats;",
                       self.body("Fixture.GetTeamStats.csbody"))
 
+    def test_serialize_field_order(self) -> None:
+        text = self.body("Fixture.Serialize.csbody")
+        order = [
+            "data.Add((byte)_compID);",
+            "BitConverter.GetBytes(_gameID)",
+            "BitConverter.GetBytes((int)_matchDate.ToOADate())",
+            "data.Add(_round);",
+            "BitConverter.GetBytes(_replay)",
+            "_played ? (byte)1 : (byte)0",
+            "data.Add(_homeScore);",
+            "data.Add(_awayScore);",
+            "data.Add(_homePenalties);",
+            "data.Add(_awayPenalties);",
+            "BitConverter.GetBytes(_homeTeamID)",
+            "BitConverter.GetBytes(_awayTeamID)",
+            "data.Add((byte)_fixtureType);",
+            "return data.ToArray();",
+        ]
+        positions = [text.index(token) for token in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_deserialize_offsets_and_size(self) -> None:
+        text = self.body("Fixture.Deserialize.csbody")
+        for token in (
+            "_compID = (CompetitionID)data[index];",
+            "BitConverter.ToInt32(data, index + 1)",
+            "DateTime.FromOADate(BitConverter.ToInt32(data, index + 5))",
+            "_round = data[index + 9];",
+            "BitConverter.ToInt32(data, index + 10)",
+            "BitConverter.ToBoolean(data, index + 14)",
+            "_homeScore = data[index + 15];",
+            "_awayScore = data[index + 16];",
+            "_homePenalties = data[index + 17];",
+            "_awayPenalties = data[index + 18];",
+            "BitConverter.ToInt32(data, index + 19)",
+            "BitConverter.ToInt32(data, index + 23)",
+            "_fixtureType = (FixtureType)data[index + 27];",
+            "return index + 28;",
+        ):
+            self.assertIn(token, text)
+        self.assertIn("return data.Count;", self.body("Fixture.GetDataSize.csbody"))
+
+    def test_initialise_resolves_clubs(self) -> None:
+        text = self.body("Fixture.Initialise.csbody")
+        self.assertIn("DataManager.Instance.Clubs.Find", text)
+        self.assertIn("c._clubID == _homeTeamID", text)
+        self.assertIn("c._clubID == _awayTeamID", text)
+
     def test_winner_loser_branch_order(self) -> None:
         winner = self.body("Fixture.GetWinner.csbody")
         self.assertLess(winner.index("_homeScore > _awayScore"),

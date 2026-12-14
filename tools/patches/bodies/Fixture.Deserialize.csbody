@@ -1,0 +1,22 @@
+	public int Deserialize(byte[] data, int index)
+	{
+		// Decoded at 0x1081cdc (mirror of Serialize @0x10815e8;
+		// offsets relative to index, stored field offsets in
+		// comments). The bool read at +14 goes through the
+		// icall labelled ToDouble in the shifted mscorlib
+		// cluster; the single-byte store identifies ToBoolean.
+		_compID = (CompetitionID)data[index];
+		_gameID = BitConverter.ToInt32(data, index + 1);
+		_matchDate = DateTime.FromOADate(BitConverter.ToInt32(data, index + 5));
+		_round = data[index + 9];
+		_replay = BitConverter.ToInt32(data, index + 10);
+		_played = BitConverter.ToBoolean(data, index + 14);
+		_homeScore = data[index + 15];
+		_awayScore = data[index + 16];
+		_homePenalties = data[index + 17];
+		_awayPenalties = data[index + 18];
+		_homeTeamID = BitConverter.ToInt32(data, index + 19);
+		_awayTeamID = BitConverter.ToInt32(data, index + 23);
+		_fixtureType = (FixtureType)data[index + 27];
+		return index + 28;
+	}
