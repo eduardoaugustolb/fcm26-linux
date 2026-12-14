@@ -1,0 +1,17 @@
+	public static List<Fixture> GetAllFixturesForClub(Club club)
+	{
+		// Decoded at 0xf4ea90: captures the Club argument in a
+		// display class ([display+8]); a null club returns null
+		// immediately (beq at 0xf4eb20 -> mov r0,#0), otherwise
+		// tail-calls List.FindAll (0x240af1c) on the static
+		// AllFixtures list.
+		// DEVIATION: the predicate body (reached through a GOT
+		// slot) could not be isolated statically; it is
+		// reproduced as home-or-away clubID equality, the only
+		// semantics compatible with the signature and capture.
+		if (club == null)
+			return null;
+		if (AllFixtures == null)
+			return null;
+		return AllFixtures.FindAll(delegate (Fixture f) { return f != null && (f._homeTeamID == club._clubID || f._awayTeamID == club._clubID); });
+	}

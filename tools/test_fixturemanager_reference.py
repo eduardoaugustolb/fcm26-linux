@@ -71,6 +71,13 @@ class FixtureManagerBodyTests(unittest.TestCase):
         self.assertIn("AllFixtures.FindAll", text)
         self.assertIn("f._compID == compID", text)
 
+    def test_all_for_club_shape(self) -> None:
+        text = body("FixtureManager.GetAllFixturesForClub(Club).csbody")
+        self.assertIn("if (club == null)", text)
+        self.assertIn("AllFixtures.FindAll", text)
+        self.assertIn("f._homeTeamID == club._clubID", text)
+        self.assertIn("f._awayTeamID == club._clubID", text)
+
     def test_between_dates_shape(self) -> None:
         text = body("FixtureManager.GetAllFixturesBetweenDates.csbody")
         self.assertIn("AllFixtures.FindAll", text)
