@@ -1,0 +1,18 @@
+	public Club GetWinner()
+	{
+		// Decoded at 0x1081ed8 (literal transcription):
+		// _played at this+0x18 gates; scores at +0x19/+0x1a,
+		// penalties at +0x1b/+0x1c, teams at +0x2c/+0x30.
+		// Order matters: the home-score branch fires first,
+		// then the penalties comparison (reached when
+		// home <= away), exactly as the binary branches.
+		if (!_played)
+			return null;
+		if (_homeScore == _awayScore && _homePenalties == _awayPenalties)
+			return null;
+		if (_homeScore > _awayScore)
+			return _homeTeam;
+		if (_homePenalties > _awayPenalties)
+			return _homeTeam;
+		return _awayTeam;
+	}

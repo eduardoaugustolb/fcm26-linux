@@ -1,0 +1,10 @@
+	public bool IsCup()
+	{
+		// Decoded at 0x1083518: loads the int at this+0x28
+		// (_fixtureType), clears bits above bit 9, and tests
+		// bit t of mask 0x3f2 (bits {1,4,5,6,7,8,9}:
+		// DomCup, Europa, EuropaConf, Champs, Copa,
+		// WinnersCup, SuperCup), gated on t < 10 unsigned.
+		int t = (int)_fixtureType;
+		return (uint)t < 10 && ((0x3f2 >> t) & 1) != 0;
+	}

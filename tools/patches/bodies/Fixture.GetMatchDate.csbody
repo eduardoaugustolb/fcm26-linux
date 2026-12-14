@@ -1,0 +1,5 @@
+	public DateTime GetMatchDate()
+	{
+		// Decoded at 0x1081470: ldrd/strd pair at this+0x38.
+		return _matchDate;
+	}

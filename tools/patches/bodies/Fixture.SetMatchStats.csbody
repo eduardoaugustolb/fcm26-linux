@@ -1,0 +1,7 @@
+	public void SetMatchStats(MatchStats homeTeamMatchStats, MatchStats awayTeamMatchStats)
+	{
+		// Decoded at 0x1082d68: strd pair at this+0x40
+		// (homeTeamStats at +0x40, awayTeamStats at +0x44).
+		homeTeamStats = homeTeamMatchStats;
+		awayTeamStats = awayTeamMatchStats;
+	}
