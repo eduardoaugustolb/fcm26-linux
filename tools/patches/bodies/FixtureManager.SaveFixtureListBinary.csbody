@@ -1,0 +1,27 @@
+	public static void SaveFixtureListBinary(string filePath, Action<bool> callback)
+	{
+		// Decoded at 0xf4db68 (body anchored by the
+		// Fixture.Serialize call at 0xf4dc38): builds a
+		// List<byte> by AddRange(AllFixtures[i].Serialize())
+		// for every fixture, opens a FileStream with
+		// (filePath, FileMode.Create=2) and Writes the
+		// concatenated array (virtual Write at 0xf4dcfc).
+		// DEVIATION: the binary neither disposes the stream
+		// nor invokes the callback on this path (tail pops
+		// straight after Write at 0xf4dd04); the callback is
+		// invoked with true after the write so chained
+		// SaveGame steps can proceed, matching the shape of
+		// the other Save*Binary bodies in this project.
+		List<byte> bytes = new List<byte>();
+		if (AllFixtures != null)
+		{
+			for (int i = 0; i < AllFixtures.Count; i++)
+				bytes.AddRange(AllFixtures[i].Serialize());
+		}
+		System.IO.FileStream stream = new System.IO.FileStream(filePath, System.IO.FileMode.Create);
+		byte[] array = bytes.ToArray();
+		stream.Write(array, 0, array.Length);
+		stream.Dispose();
+		if (callback != null)
+			callback(true);
+	}

@@ -1,0 +1,31 @@
+	public static void LoadFixtures(byte[] fixtureData)
+	{
+		// Decoded at 0xf4df3c (tail-called by LoadFixtures(string)
+		// at 0xf4e398). Clears the static AllFixtures list
+		// (inlined Clear at 0xf4e01c), then loops Deserialize
+		// (@0x1081cdc) + Add while index < fixtureData.Length,
+		// then Initialise() (@0x108147c) on every fixture, then
+		// assigns nextFixtureID = AllFixtures.Count (final
+		// store at 0xf4e330 into statics+4).
+		// DEVIATIONS: (1) AllFixtures is created lazily when
+		// null — the binary relies on the FixtureManager .cctor
+		// having created it; (2) the List.Sort with a cached
+		// delegate before the nextFixtureID store (0xf4e2f4)
+		// is skipped — the comparer identity could not be
+		// isolated from the GOT slot statically, and fixtures
+		// are written in ID order by SaveFixtureListBinary.
+		if (AllFixtures == null)
+			AllFixtures = new List<Fixture>();
+		else
+			AllFixtures.Clear();
+		int index = 0;
+		while (index < fixtureData.Length)
+		{
+			Fixture fixture = new Fixture();
+			index = fixture.Deserialize(fixtureData, index);
+			AllFixtures.Add(fixture);
+		}
+		for (int i = 0; i < AllFixtures.Count; i++)
+			AllFixtures[i].Initialise();
+		nextFixtureID = AllFixtures.Count;
+	}
