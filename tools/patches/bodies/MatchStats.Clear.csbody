@@ -1,0 +1,43 @@
+	public void Clear()
+	{
+		// Decoded at 0x10836b4: NEON zero-fill (vmov.i32 q8,#0;
+		// vst1.32 stores) covers this+8 .. this+0x88 — every
+		// numeric field of the stub in declaration order —
+		// then the int at this+0x48 is loaded, incremented
+		// and stored back. Layout anchored from GetTeamStats
+		// usage: _goals@+0x8, so +0x48 is field 16,
+		// _matchesPlayed. Net effect: all fields 0,
+		// _matchesPlayed = 1.
+		_goals = 0;
+		_shotsOnTarget = 0;
+		_shotsOffTarget = 0;
+		_successfulPasses = 0;
+		_failedPasses = 0;
+		_foulsMade = 0;
+		_yellowCards = 0;
+		_redCards = 0;
+		_corners = 0;
+		_attemptedCrosses = 0;
+		_successfulCrosses = 0;
+		_attemptedChallenges = 0;
+		_successfulChallenges = 0;
+		_possession = 0f;
+		_conceeded = 0f;
+		_subsMade = 0;
+		_matchesPlayed = 0;
+		_clearances = 0;
+		_oppBoxTouches = 0;
+		_finalThirdBreaks = 0;
+		_defenseTouches = 0;
+		_possessionTouches = 0;
+		_penetrateTouches = 0;
+		_attackingLongTouches = 0;
+		_attackingMidTouches = 0;
+		_crossLongTouches = 0;
+		_crossShortTouches = 0;
+		_crossMaxTouches = 0;
+		_shootingTouches = 0;
+		_expectedGoals = 0f;
+		_possessionLostInFinalThird = 0;
+		_matchesPlayed++;
+	}
