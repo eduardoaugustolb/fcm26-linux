@@ -41,6 +41,24 @@ SCRIPT_REF_RE = re.compile(r"m_Script:\s*\{([^}]*)\}")
 FILE_ID_RE = re.compile(r"fileID:\s*(-?\d+)")
 SCENE_PATH_RE = re.compile(r"^\s*-\s*enabled:\s*\d+\s*$|^\s*path:\s*(.+?)\s*$")
 
+# (fileID, guid) pairs for EventSystem and StandaloneInputModule. AssetRipper
+# exports both package scripts under one shared stub guid, distinguished only
+# by fileID; an Editor-imported project carries the real com.unity.ugui GUIDs.
+EVENT_SYSTEM_SCRIPTS = {
+    (-619905303, "d3e719b59ab71ba3f6b398058c866280"),
+    (-619905303, "76c392e42b5098c458856cdf6ecaaaa1"),
+}
+INPUT_MODULE_SCRIPTS = {
+    (1077351063, "d3e719b59ab71ba3f6b398058c866280"),
+    (1077351063, "4f231c4fb786f3946a6b90b886c48677"),
+}
+# Transitional scenes with no interactive elements (loading spinner shown
+# while input is locked, reboot stub). Scenes without any Canvas component
+# (the pure-3D STD_* stadium setups) are exempt by the same evidence rule.
+INPUT_AUDIT_EXEMPT_SCENES = {"Loading", "Restart"}
+EVENT_SYSTEM_GO_RE = re.compile(r"m_Name: Event ?System\s*$", re.M)
+SCRIPT_PAIR_RE = re.compile(r"m_Script: \{fileID: (-?\d+), guid: ([0-9a-fA-F]{32})")
+
 
 def resolve_project_root(path: Path) -> Path:
     if (path / "Assets").is_dir():
@@ -112,7 +130,9 @@ def scan_scene(scene_path: Path, scripts_by_guid: dict[str, dict[str, str]]) -> 
     missing = 0
     csharp_scripts: set[str] = set()
     in_mono = False
-    for line in scene_path.read_text(encoding="utf-8", errors="replace").splitlines():
+    text = scene_path.read_text(encoding="utf-8", errors="replace")
+    script_pairs = {(int(fid), guid.lower()) for fid, guid in SCRIPT_PAIR_RE.findall(text)}
+    for line in text.splitlines():
         if line == "MonoBehaviour:":
             in_mono = True
             mono_count += 1
@@ -148,6 +168,10 @@ def scan_scene(scene_path: Path, scripts_by_guid: dict[str, dict[str, str]]) -> 
         "external_or_package": external_or_package,
         "missing_scripts": missing,
         "assembly_csharp_scripts": sorted(csharp_scripts),
+        "canvas_count": len(re.findall(r"(?m)^Canvas:$", text)),
+        "event_system_objects": len(EVENT_SYSTEM_GO_RE.findall(text)),
+        "has_event_system": bool(script_pairs & EVENT_SYSTEM_SCRIPTS),
+        "has_input_module": bool(script_pairs & INPUT_MODULE_SCRIPTS),
     }
 
 
@@ -187,10 +211,24 @@ def audit_project(project_path: Path) -> dict:
     core_scenes: dict[str, dict] = {}
     groups = {"ftm": 0, "stadium_setup": 0, "other": 0}
     totals = {"mono_behaviours": 0, "resolved_scripts": 0, "external_or_package": 0, "missing_scripts": 0}
+    input_audit_ok: list[str] = []
+    input_audit_missing: list[str] = []
+    input_audit_exempt: list[str] = []
     for scene in scene_files:
         stats = scan_scene(scene, scripts_by_guid)
         for key in totals:
             totals[key] += stats[key]
+        has_input = (
+            stats["event_system_objects"] >= 1
+            and stats["has_event_system"]
+            and stats["has_input_module"]
+        )
+        if scene.stem in INPUT_AUDIT_EXEMPT_SCENES or stats["canvas_count"] == 0:
+            input_audit_exempt.append(scene.stem)
+        elif has_input:
+            input_audit_ok.append(scene.stem)
+        else:
+            input_audit_missing.append(scene.stem)
         if scene.stem in CORE_FCM_SCENES:
             core_scenes[scene.stem] = {
                 "path": scene.relative_to(assets).as_posix(),
@@ -213,6 +251,11 @@ def audit_project(project_path: Path) -> dict:
         "scene_groups": groups,
         "totals": totals,
         "core_fcm_scenes": core_scenes,
+        "input_audit": {
+            "ok": sorted(input_audit_ok),
+            "missing": sorted(input_audit_missing),
+            "exempt": sorted(input_audit_exempt),
+        },
         "script_count_total": len(scripts_by_guid),
         "script_assemblies": assemblies_grouped,
         "plugins": plugins_grouped,
@@ -239,6 +282,10 @@ def main(argv: list[str] | None = None) -> int:
         if name in report["core_fcm_scenes"]:
             s = report["core_fcm_scenes"][name]
             print(f"  - {name}: {len(s['assembly_csharp_scripts'])} Assembly-CSharp scripts (missing={s['missing_scripts']})")
+    ia = report["input_audit"]
+    print(f"Input audit (EventSystem+module): ok={len(ia['ok'])} missing={len(ia['missing'])} exempt={len(ia['exempt'])}")
+    for name in ia["missing"]:
+        print(f"  - INPUT MISSING: {name}")
     return 0
 
 
