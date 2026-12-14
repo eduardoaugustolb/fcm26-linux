@@ -68,8 +68,10 @@ else
   # ESC leaves settings (m_allowBackOnEsc=1 via BasePanel.Update).
   probe 03-settings-esc.png --wait 0 --key Escape
 
-  # Social icon fires its handler (log evidence; browser launch is a no-op headless).
+  # Social icons fire their handlers (log evidence; browser launch is a no-op headless).
   probe 04-social.png --wait 0 --click 90,915
+  probe 04b-social-fb.png --wait 0 --click 253,915
+  probe 04c-social-forum.png --wait 0 --click 445,915
 
   # START NEW GAME opens the Select DataSet overlay above LoadSave.
   probe 05-dataset.png --wait 0 --click 300,445
@@ -86,6 +88,10 @@ else
 
   grep -q "\[ui\] OnTwitter" "$OUT_DIR/player.log" \
     || fail "OnTwitter handler did not fire (no [ui] OnTwitter in player.log)"
+  grep -q "\[ui\] OnFaceBook" "$OUT_DIR/player.log" \
+    || fail "OnFaceBook handler did not fire (no [ui] OnFaceBook in player.log)"
+  grep -q "\[ui\] OnForum" "$OUT_DIR/player.log" \
+    || fail "OnForum handler did not fire (no [ui] OnForum in player.log)"
   grep -q "\[ui-lock\] UnlockInput count=0" "$OUT_DIR/player.log" \
     || fail "lock counter never returned to 0"
   last_lock=$(grep "\[ui-lock\]" "$OUT_DIR/player.log" | tail -1)
