@@ -40,6 +40,20 @@ def click(disp: display.Display, x: int, y: int) -> None:
     disp.sync()
 
 
+def press_key(disp: display.Display, keysym_name: str) -> None:
+    from Xlib import XK
+
+    keysym = XK.string_to_keysym(keysym_name)
+    if keysym == 0:
+        raise ValueError(f"unknown keysym: {keysym_name}")
+    keycode = disp.keysym_to_keycode(keysym)
+    xtest.fake_input(disp, X.KeyPress, keycode)
+    disp.sync()
+    time.sleep(0.15)
+    xtest.fake_input(disp, X.KeyRelease, keycode)
+    disp.sync()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--display", default=":99")
@@ -48,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--wait", type=float, default=10.0, help="seconds before first capture")
     parser.add_argument("--shot", required=True)
     parser.add_argument("--click", action="append", default=[], metavar="X,Y")
+    parser.add_argument("--key", action="append", default=[], metavar="KEYSYM", help="X11 keysym name, e.g. Escape")
     parser.add_argument("--min-colors", type=int, default=1000)
     args = parser.parse_args(argv)
 
@@ -56,6 +71,9 @@ def main(argv: list[str] | None = None) -> int:
     for spec in args.click:
         x_str, y_str = spec.split(",")
         click(disp, int(x_str), int(y_str))
+        time.sleep(3.0)
+    for spec in args.key:
+        press_key(disp, spec)
         time.sleep(3.0)
     image = capture(disp, args.width, args.height)
     image.save(args.shot)

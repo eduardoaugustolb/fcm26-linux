@@ -19,14 +19,17 @@ public static class Fcm26LocalBuild
         if (scenes.Length == 0)
             throw new BuildFailedException("No enabled scenes in Editor Build Settings.");
 
-        // Interim mobile framing: the StartUp canvas is authored for a portrait
-        // phone reference resolution (524x1136, match-height). Until the
-        // responsiveness phase lands, run the Linux player in a fixed
-        // portrait window with the same aspect instead of stretching to the
-        // desktop monitor.
+        // Mobile framing decision (M2.3, documented in
+        // docs/UNITY_REBUILD_PLAN.md): the canvas is authored for a portrait
+        // phone reference resolution (524x1136, match-height). The default
+        // Linux window therefore stays portrait 540x1170 instead of
+        // stretching to a desktop monitor. Landscape validation (1280x720)
+        // showed the primary buttons remain visible but portrait hitboxes
+        // do not map reliably, so landscape is opt-in only via
+        // FCM26_WINDOW_WIDTH / FCM26_WINDOW_HEIGHT overrides.
         PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
-        PlayerSettings.defaultScreenWidth = 540;
-        PlayerSettings.defaultScreenHeight = 1170;
+        PlayerSettings.defaultScreenWidth = WindowSize("FCM26_WINDOW_WIDTH", 540);
+        PlayerSettings.defaultScreenHeight = WindowSize("FCM26_WINDOW_HEIGHT", 1170);
         PlayerSettings.allowFullscreenSwitch = false;
 
         Directory.CreateDirectory(Path.GetDirectoryName(output));
@@ -39,5 +42,15 @@ public static class Fcm26LocalBuild
         });
         if (report.summary.result != BuildResult.Succeeded)
             throw new BuildFailedException($"Linux build failed ({report.summary.result}).");
+    }
+
+    private static int WindowSize(string name, int fallback)
+    {
+        string value = Environment.GetEnvironmentVariable(name);
+        if (string.IsNullOrEmpty(value))
+            return fallback;
+        if (!int.TryParse(value, out int parsed) || parsed <= 0)
+            throw new BuildFailedException($"{name} must be a positive integer, got '{value}'.");
+        return parsed;
     }
 }
