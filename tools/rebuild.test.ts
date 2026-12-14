@@ -108,7 +108,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PlayerSeasonStats.cs", "public class PlayerSeasonStats\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PlayerSeasonStatsHistorical.cs", "public class PlayerSeasonStatsHistorical\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PlayerCareerStats.cs", "public class PlayerCareerStats\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Club.cs", "public class Club\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Club.cs", "public class Club\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\n\\tpublic int GetClubRating()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic void UpdateClubRating()\\n\\t{\\n\\t}}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/ClubHistoryStats.cs", "public class ClubHistoryStats\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Staff.cs", "public class Staff\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/StaffCareerStats.cs", "public class StaffCareerStats\\n{\\n\\tpublic byte[] Serialize()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic int Deserialize(byte[] data, int index, int saveVersion)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
@@ -308,6 +308,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: PlayerCareerStats.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: DateManager.GetDate");
   expect(built.stdout).toContain("Corpo de método aplicado: Club.Serialize");
+  expect(built.stdout).toContain("Corpo de método aplicado: Club.GetClubRating");
   expect(built.stdout).toContain("Corpo de método aplicado: Club.Deserialize");
   expect(built.stdout).toContain("Corpo de método aplicado: ClubHistoryStats.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: Staff.Serialize");
