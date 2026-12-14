@@ -149,7 +149,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Utils.cs", "public static class Utils\\n{\\n\\tpublic static string ToLongDateString(System.DateTime date)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n\\tpublic static int GetDayIndex()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic static void SetDate(string date)\\n\\t{\\n\\t}\\n\\tpublic static void SetDate(DateTime newDate)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/GameController.cs", "public class GameController : MonoBehaviour\\n{\\n\\tpublic static GameController Instance;\\n\\tprivate bool _haltAdvancement;\\n\\tpublic static void Create()\\n\\t{\\n\\t}\\n\\tpublic void Advance()\\n\\t{\\n\\t}\\n\\tinternal void Initialise()\\n\\t{\\n\\t}\\n\\tpublic void SetClub(object club, int term, bool customClub, bool anyClubMode, int userRole)\\n\\t{\\n\\t}\\n\\tpublic Club GetMyClub()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvanceDate()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate void StartAdvance()\\n\\t{\\n\\t}\\n\\tprivate void StopAdvance()\\n\\t{\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvancementProcess()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic System.Collections.IEnumerator CheckAllLastWeeksFixturesArePlayed(DateTime today)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic System.Collections.IEnumerator CheckAllLastMonthsFixturesArePlayed(DateTime today)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator CheckAllSeasonsFixturesArePlayed()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/MatchEngine.cs", "public class MatchEngine\\n{\\n\\tpublic bool QuickSimFixture(object fixture, bool forceLoss, bool forceDebugSkip, bool simmingMissedFixture)\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/MatchEngine.cs", "public class MatchEngine\\n{\\n\\tpublic bool QuickSimFixture(object fixture, bool forceLoss, bool forceDebugSkip, bool simmingMissedFixture)\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n\\n\\tpublic void SwitchPossession(object newPlayer, byte x, byte y, bool counterattack)\\n\\t{\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
         return new Response(null, { status: 404 });
@@ -211,6 +211,7 @@ if (Bun.argv.includes("-version")) {
   if (!pl.includes("PlayingPosition.CAM")) fail("player getbestposition patch");
   const me = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/MatchEngine.cs").text();
   if (!me.includes("return _matchPaused > 0;")) fail("matchengine quicksim patch");
+  if (!me.includes("momentumByPlayStyle")) fail("matchengine switchpossession patch");
   if (!dtm.includes("return gameDate;")) fail("datemanager getdate patch");
   const fc = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/FinanceController.cs").text();
   if (!fc.includes("return divisor == 0 ? 0 : _wageBudget / divisor;")) fail("finance getaveragewage patch");
@@ -288,6 +289,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: Player.GetAge");
   expect(built.stdout).toContain("Corpo de método aplicado: Player.GetBestPosition");
   expect(built.stdout).toContain("Corpo de método aplicado: MatchEngine.QuickSimFixture");
+  expect(built.stdout).toContain("Corpo de método aplicado: MatchEngine.SwitchPossession");
   expect(built.stdout).toContain("Corpo de método aplicado: Player.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: Player.GetDobIndex");
   expect(built.stdout).toContain("Corpo de método aplicado: PlayerSeasonStats.Serialize");
