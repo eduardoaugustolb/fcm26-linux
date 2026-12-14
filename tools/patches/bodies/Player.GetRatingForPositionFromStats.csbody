@@ -1,0 +1,52 @@
+	public static float GetRatingForPositionFromStats(PlayingPosition pos, float def, float mid, float atk, float fin, float crs, float pace)
+	{
+		// Decoded from libil2cpp.so @0x106d948: canonical PitchCoord
+		// per position (jump table over pos-1, 1..13), then the
+		// location rating. GK (0) and out-of-range return 0.
+		PitchCoord coord;
+		switch (pos)
+		{
+			case PlayingPosition.CB:
+				coord = new PitchCoord(10, 6);
+				break;
+			case PlayingPosition.LB:
+				coord = new PitchCoord(3, 8);
+				break;
+			case PlayingPosition.RB:
+				coord = new PitchCoord(17, 8);
+				break;
+			case PlayingPosition.LWB:
+				coord = new PitchCoord(3, 11);
+				break;
+			case PlayingPosition.RWB:
+				coord = new PitchCoord(17, 11);
+				break;
+			case PlayingPosition.CDM:
+				coord = new PitchCoord(10, 12);
+				break;
+			case PlayingPosition.CM:
+				coord = new PitchCoord(10, 14);
+				break;
+			case PlayingPosition.LM:
+				coord = new PitchCoord(3, 15);
+				break;
+			case PlayingPosition.RM:
+				coord = new PitchCoord(17, 15);
+				break;
+			case PlayingPosition.CAM:
+				coord = new PitchCoord(10, 16);
+				break;
+			case PlayingPosition.LW:
+				coord = new PitchCoord(3, 19);
+				break;
+			case PlayingPosition.RW:
+				coord = new PitchCoord(17, 19);
+				break;
+			case PlayingPosition.CF:
+				coord = new PitchCoord(10, 22);
+				break;
+			default:
+				return 0f;
+		}
+		return GetRatingForLocationFromStats(coord, def, mid, atk, fin, crs, pace);
+	}
