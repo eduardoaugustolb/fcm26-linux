@@ -1,0 +1,28 @@
+	public static PlayingPosition GetBestPositionFromStats(float def, float mid, float atk, float finish, float pace, float crossing, Side side)
+	{
+		// Decoded from libil2cpp.so @0x10785c0 (pure static; finish
+		// and pace are unused by the body). Mirrors GetBestPosition
+		// branch structure over raw float stats: crossing gate 75,
+		// wingback factor 0.92, CAM/CM factor 1.06, left side for
+		// Side.Left (0) and Side.RightPrefersLeft (3).
+		bool leftSide = side == Side.Left || side == Side.RightPrefersLeft;
+		if (def > mid && def > atk)
+		{
+			if (crossing < 75f)
+				return PlayingPosition.CB;
+			if ((mid + atk) * 0.5f > def * 0.92f)
+				return leftSide ? PlayingPosition.LWB : PlayingPosition.RWB;
+			return leftSide ? PlayingPosition.LB : PlayingPosition.RB;
+		}
+		if (mid <= atk)
+		{
+			if (crossing < 75f)
+				return PlayingPosition.CF;
+			return leftSide ? PlayingPosition.LW : PlayingPosition.RW;
+		}
+		if (crossing >= 75f)
+			return leftSide ? PlayingPosition.LM : PlayingPosition.RM;
+		if (def * 1.06f < atk)
+			return PlayingPosition.CAM;
+		return atk * 1.06f >= def ? PlayingPosition.CM : PlayingPosition.CDM;
+	}
