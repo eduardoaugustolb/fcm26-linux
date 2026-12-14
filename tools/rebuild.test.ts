@@ -149,7 +149,7 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Utils.cs", "public static class Utils\\n{\\n\\tpublic static string ToLongDateString(System.DateTime date)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\n\\tpublic static float RoundToShortFigure(float amount)\\n\\t{\\n\\t\\treturn 0;\\n\\t}}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DateManager.cs", "public class DateManager\\n{\\n\\tprivate static System.DateTime gameDate;\\n\\tpublic static void HardReset()\\n\\t{\\n\\t}\\n\\tpublic static System.DateTime GetDate()\\n\\t{\\n\\t\\treturn default;\\n\\t}\\n\\tpublic static void AdvanceDate()\\n\\t{\\n\\t}\\n\\tpublic static int GetDayIndex()\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n\\tpublic static void SetDate(string date)\\n\\t{\\n\\t}\\n\\tpublic static void SetDate(DateTime newDate)\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/GameController.cs", "public class GameController : MonoBehaviour\\n{\\n\\tpublic static GameController Instance;\\n\\tprivate bool _haltAdvancement;\\n\\tpublic static void Create()\\n\\t{\\n\\t}\\n\\tpublic void Advance()\\n\\t{\\n\\t}\\n\\tinternal void Initialise()\\n\\t{\\n\\t}\\n\\tpublic void SetClub(object club, int term, bool customClub, bool anyClubMode, int userRole)\\n\\t{\\n\\t}\\n\\tpublic Club GetMyClub()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvanceDate()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate void StartAdvance()\\n\\t{\\n\\t}\\n\\tprivate void StopAdvance()\\n\\t{\\n\\t}\\n\\tprivate System.Collections.IEnumerator AdvancementProcess()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic System.Collections.IEnumerator CheckAllLastWeeksFixturesArePlayed(DateTime today)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tpublic System.Collections.IEnumerator CheckAllLastMonthsFixturesArePlayed(DateTime today)\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n\\tprivate System.Collections.IEnumerator CheckAllSeasonsFixturesArePlayed()\\n\\t{\\n\\t\\treturn null;\\n\\t}\\n}\\n");
-        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/MatchEngine.cs", "public class MatchEngine\\n{\\n\\tpublic bool QuickSimFixture(object fixture, bool forceLoss, bool forceDebugSkip, bool simmingMissedFixture)\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n\\n\\tpublic void SwitchPossession(object newPlayer, byte x, byte y, bool counterattack)\\n\\t{\\n\\t}\\n}\\n");
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/MatchEngine.cs", "public class MatchEngine\\n{\\n\\tpublic bool QuickSimFixture(object fixture, bool forceLoss, bool forceDebugSkip, bool simmingMissedFixture)\\n\\t{\\n\\t\\treturn false;\\n\\t}\\n\\n\\tpublic void SwitchPossession(object newPlayer, byte x, byte y, bool counterattack)\\n\\t{\\n\\t}\\n\\n\\tprivate void GoalScored(object scorer, int shotType)\\n\\t{\\n\\t}}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/FormationManager.cs", "public static class FormationManager\\n{\\n\\tpublic static int GetPosForPitchCoord(object loc)\\n\\t{\\n\\t\\treturn 0;\\n\\t}\\n}\\n");
         return new Response(null, { status: 302 });
       default:
@@ -218,6 +218,7 @@ if (Bun.argv.includes("-version")) {
   const me = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/MatchEngine.cs").text();
   if (!me.includes("return _matchPaused > 0;")) fail("matchengine quicksim patch");
   if (!me.includes("momentumByPlayStyle")) fail("matchengine switchpossession patch");
+  if (!me.includes("_awayPenalties++")) fail("matchengine goalscored patch");
   const fm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/FormationManager.cs").text();
   if (!fm.includes("PlayingPosition.CDM")) fail("formationmanager getpos patch");
   if (!dtm.includes("return gameDate;")) fail("datemanager getdate patch");
@@ -307,6 +308,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Corpo de método aplicado: Player.GetGenericPlayerValuation");
   expect(built.stdout).toContain("Corpo de método aplicado: MatchEngine.QuickSimFixture");
   expect(built.stdout).toContain("Corpo de método aplicado: MatchEngine.SwitchPossession");
+  expect(built.stdout).toContain("Corpo de método aplicado: MatchEngine.GoalScored");
   expect(built.stdout).toContain("Corpo de método aplicado: FormationManager.GetPosForPitchCoord");
   expect(built.stdout).toContain("Corpo de método aplicado: Player.Serialize");
   expect(built.stdout).toContain("Corpo de método aplicado: Player.GetDobIndex");
