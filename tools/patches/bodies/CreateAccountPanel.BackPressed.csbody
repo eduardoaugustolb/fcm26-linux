@@ -1,0 +1,6 @@
+	public void BackPressed()
+	{
+		Dismiss();
+		if (loginPanel != null)
+			loginPanel.BringIn();
+	}

@@ -1,0 +1,12 @@
+	public void CreateAccountPressed()
+	{
+		UnityEngine.Debug.Log("[ui] CreateAccountPressed");
+		if (!HasValidEmailAndPasswordBeenEntered())
+		{
+			SetErrorMsg("Please enter a valid email and matching passwords.");
+			return;
+		}
+		// Binary path creates the account through Firebase, unavailable
+		// in the Linux rebuild (SDKs neutralized, M1.2).
+		SetErrorMsg("No internet connection.");
+	}

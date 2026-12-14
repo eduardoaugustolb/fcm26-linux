@@ -1,0 +1,9 @@
+	private void SetErrorMsg(string errorMsgStr)
+	{
+		showError = errorMsgStr;
+		if (errorMsg != null)
+		{
+			errorMsg.text = errorMsgStr;
+			errorMsg.gameObject.SetActive(!string.IsNullOrEmpty(errorMsgStr));
+		}
+	}
