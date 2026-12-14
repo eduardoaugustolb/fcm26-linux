@@ -79,3 +79,42 @@ esticar para o monitor desktop. Evidência: `.quality/smoke-lsg1.png`
    ou mantê-lo como modo retrato opcional documentado.
 4. Smoke com clique real (Xvfb+Xlib ou device) cobrindo
    Login→LoadSave→START NEW GAME, com screenshot por etapa.
+
+### Estado M2.3 (2026-12-14)
+
+- **Auditoria de entrada** (`make audit` → `.quality/unity-audit.json`,
+  campo `input_audit`): as 11 cenas de jogo (FCM/FTM StartUp, User
+  Creation, Game Hub, Stadium, Match Day + Editor&Comps) têm `Event
+  System` + `StandaloneInputModule`; `missing=0`. Isentas por evidência:
+  as 54 `STD_*` de estádio (3D puro, zero `Canvas`) e `Loading`/`Restart`
+  (transição sem elementos interativos).
+- **Botões das telas de boot/saves** (perfil offline, clique real na
+  sonda): CONTINUE→`LoginPanel.SkipLogin`, START NEW GAME→
+  `LoadSaveGamePanel.OnStartNewGame` (overlay do dataset sobre o
+  LoadSave confirmado em screenshot), BACK→`GoToLastPanel`,
+  LATEST TRANSFER DATA→`SelectDataSetPanel.OnStartNewGame`, engrenagem→
+  `SettingsPanel.BringIn` (corpo novo, 0x1239c54) com ESC de retorno
+  (`m_allowBackOnEsc=1`), ícones sociais→`OnTwitter`/`OnFaceBook`/
+  `OnForum` (`Application.OpenURL`, literais do `libil2cpp.so`).
+  `LoginPanelEmail`/`CreateAccountPanel` ganharam corpos (visíveis só
+  com internet/VIP; offline mostram erro na própria tela — Firebase
+  neutralizado na M1.2). Os botões de nuvem do LoadSave permanecem
+  ocultos offline pelas travas do `BringIn`/`ActivePanelUpdate`
+  decodificados (callbacks de nuvem nunca disparam sem PlayFab), por
+  isso ficam fora do conjunto visível.
+- **LockInput**: `UIManager` loga `[ui-lock] count=N` a cada
+  trava/destrava; a sonda M2.3 exige contador retornando a 0 ao final
+  de cada transição (EventSystem re-habilitado).
+- **Janela/layout**: retrato 540×1170 mantido como **decisão
+  documentada** (padrão em `tools/Fcm26LocalBuild.cs`); paisagem
+  1280×720 é opt-in via `FCM26_WINDOW_WIDTH`/`FCM26_WINDOW_HEIGHT` ou
+  `-screen-width/-screen-height`. Na validação em paisagem, a coluna
+  retrato fica centrada e os botões primários visíveis, mas os
+  hitboxes retrato não mapeiam de forma confiável (sonda em grade,
+  2026-12-14) — daí o retrato seguir como padrão.
+- **Teclado**: ESC volta pelo `BasePanel` onde `m_allowBackOnEsc=1`
+  (Settings, Login email) e no Login (SkipLogin); no dataset, ESC
+  espelha o BACK por adição desktop do M2.3 em
+  `SelectDataSetPanel.ActivePanelUpdate`.
+- **Evidência**: `tools/smoke_m23.sh` (retrato passo a passo +
+  `--landscape`) com screenshots e asserts de log em `.quality/m23/`.
