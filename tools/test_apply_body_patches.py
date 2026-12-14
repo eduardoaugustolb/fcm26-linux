@@ -84,6 +84,37 @@ FRAGMENT_ENUM = """\tpublic PlayingPosition GetBestPosition()
 """
 
 
+STUB_FLOAT = """public class Player
+{
+\tpublic float GetPotential()
+\t{
+\t\treturn 0f;
+\t}
+}
+"""
+
+FRAGMENT_FLOAT = """\tpublic float GetPotential()
+\t{
+\t\treturn 42f;
+\t}
+"""
+
+
+class FloatStubPatchTest(unittest.TestCase):
+    def test_apply_replaces_float_returning_stub(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "Player.cs", STUB_FLOAT)
+            bodies = root / "bodies"
+            write(bodies / "Player.GetPotential.csbody", FRAGMENT_FLOAT)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["Player.GetPotential"])
+            text = (assets / "Player.cs").read_text(encoding="utf-8")
+            self.assertIn("return 42f;", text)
+
+
 class EnumStubPatchTest(unittest.TestCase):
     def test_apply_replaces_enum_returning_stub(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

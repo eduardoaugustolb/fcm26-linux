@@ -19,7 +19,7 @@ import sys
 
 
 _TRIVIAL_BODY = re.compile(
-    r"^\s*(return\s+(null|default|0|false|[\w]+\.[\w]+|default\([^)]*\))\s*;)?\s*$"
+    r"^\s*(return\s+(null|default|-?\d+(?:\.\d+)?f?|false|[\w]+\.[\w]+|default\([^)]*\))\s*;)?\s*$"
 )
 
 
