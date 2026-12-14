@@ -1,0 +1,11 @@
+	public void NewMatchRating()
+	{
+		// Decoded at 0x106dea8: shifts the _matchRating[3]
+		// history (short[] at this+0x64; array data at +0x10,
+		// bounds-checked Length > 2 / > 1 / > 0 in order):
+		// [2] = [1], [1] = [0], [0] = 650 (the 6.50 starting
+		// rating for a new match, in hundredths).
+		_matchRating[2] = _matchRating[1];
+		_matchRating[1] = _matchRating[0];
+		_matchRating[0] = 650;
+	}
