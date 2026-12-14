@@ -87,6 +87,10 @@ def run_function(
     heap_writes: dict[int, bytes] | None = None,
 ) -> int:
     """Execute the routine at ``rva`` and return r0. Deterministic by design."""
+    # Unicorn trata count <= 0 como "sem limite": sem esta guarda um loop
+    # infinito travaria o harness em vez de falhar com OracleError.
+    if max_steps < 1:
+        raise OracleError(f"max-steps invalido {max_steps}: deve ser >= 1")
     data = Path(elf_path).read_bytes()
     segments = load_segments(data)
     if not any(vaddr <= rva < vaddr + memsz for vaddr, _o, _f, memsz in segments):
@@ -115,7 +119,10 @@ def run_function(
         raise OracleError(f"falha de emulacao em 0x{pc:08x}: {error}") from error
     pc = uc.reg_read(UC_ARM_REG_PC)
     if pc != LR_SENTINEL:
-        raise OracleError(f"execucao interrompida antes do retorno em 0x{pc:08x}")
+        raise OracleError(
+            f"execucao interrompida antes do retorno em 0x{pc:08x} "
+            f"(limite de {max_steps} instrucoes)"
+        )
     return uc.reg_read(UC_ARM_REG_R0)
 
 

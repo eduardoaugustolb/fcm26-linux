@@ -6,10 +6,14 @@ dos binários originais do jogo.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import struct
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from tools import il2cpp_oracle as oracle
 
@@ -35,6 +39,9 @@ ADD_CODE = struct.pack("<II", 0xE0800001, 0xE12FFF1E)
 
 # ldr r0, [r0, #0xbc] ; bx lr
 LOAD_CODE = struct.pack("<II", 0xE59000BC, 0xE12FFF1E)
+
+# b . ; bx lr  (loop infinito: nunca retorna)
+LOOP_CODE = struct.pack("<II", 0xEAFFFFFE, 0xE12FFF1E)
 
 
 class OracleSyntheticTests(unittest.TestCase):
@@ -63,6 +70,31 @@ class OracleSyntheticTests(unittest.TestCase):
     def test_limite_de_passos_rejeita_resultado_parcial(self) -> None:
         with self.assertRaisesRegex(oracle.OracleError, "antes do retorno"):
             oracle.run_function(self.elf, 0x1000, args=(2, 3, 0, 0), max_steps=1)
+
+    def test_limite_interrompe_loop_sem_retorno(self) -> None:
+        loop_elf = Path(self._tmp.name) / "loop.so"
+        loop_elf.write_bytes(build_synthetic_elf(LOOP_CODE))
+        with self.assertRaisesRegex(oracle.OracleError, "antes do retorno"):
+            oracle.run_function(loop_elf, 0x1000, args=(2, 3, 0, 0), max_steps=10)
+
+    def test_orcamento_invalido_rejeitado_sem_executar(self) -> None:
+        # No Unicorn, count <= 0 significa "sem limite": 0/negativo deve
+        # virar OracleError em vez de retornar r0 ou travar num loop.
+        for steps in (0, -1):
+            with self.subTest(max_steps=steps):
+                with self.assertRaisesRegex(oracle.OracleError, "max-steps invalido"):
+                    oracle.run_function(self.elf, 0x1000, args=(2, 3, 0, 0), max_steps=steps)
+
+    def test_cli_orcamento_zero_sai_com_2(self) -> None:
+        argv = [
+            "il2cpp_oracle.py", "0x1000",
+            "--elf", str(self.elf), "--args", "2,3,0,0", "--max-steps", "0",
+        ]
+        stderr = io.StringIO()
+        with mock.patch.object(sys, "argv", argv), contextlib.redirect_stderr(stderr):
+            code = oracle.main()
+        self.assertEqual(code, 2)
+        self.assertIn("ORACLE-ERROR: max-steps invalido 0", stderr.getvalue())
 
     def test_determinismo_entre_execucoes_independentes(self) -> None:
         first = oracle.run_function(self.elf, 0x1000, args=(7, 35, 0, 0))
