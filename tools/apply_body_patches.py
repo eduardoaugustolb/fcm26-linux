@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import re
+from collections import defaultdict
 from pathlib import Path
 import sys
 
@@ -160,7 +161,14 @@ def find_class_body_span(text: str, cls: str) -> tuple[int, int] | None:
     return brace, span[0]
 
 
-def _resolve_class_file(assets: Path, cls: str) -> tuple[Path, str, int, int] | None:
+def _script_index(assets: Path) -> dict[str, list[Path]]:
+    files = defaultdict(list)
+    for path in sorted(assets.rglob("*.cs")):
+        files[path.stem].append(path)
+    return files
+
+
+def _resolve_class_file(files: dict[str, list[Path]], cls: str) -> tuple[Path, str, int, int] | None:
     """Locate ``cls`` as (path, full_text, body_start, body_end).
 
     Prefers ``<Cls>.cs``; falls back to a nested class declared in
@@ -168,12 +176,12 @@ def _resolve_class_file(assets: Path, cls: str) -> tuple[Path, str, int, int] | 
     which case the span covers only that class body so stub search
     stays unambiguous. Returns None unless exactly one candidate.
     """
-    targets = list(assets.rglob(cls + ".cs"))
+    targets = files.get(cls, [])
     if len(targets) == 1:
         text = targets[0].read_text(encoding="utf-8", errors="replace")
         return targets[0], text, 0, len(text)
     found = []
-    for cand in sorted(assets.rglob("*.cs")):
+    for cand in (path for paths in files.values() for path in paths):
         ctext = cand.read_text(encoding="utf-8", errors="replace")
         if len(re.findall(r"\bclass\s+" + re.escape(cls) + r"\b", ctext)) != 1:
             continue
@@ -186,7 +194,7 @@ def _resolve_class_file(assets: Path, cls: str) -> tuple[Path, str, int, int] | 
 
 
 def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -> dict:
-    assets = project / "Assets"
+    files = _script_index(project / "Assets")
     report = {"project": str(project), "dry_run": dry_run, "applied": [], "errors": []}
     fragments = sorted(bodies_dir.glob("*.csbody")) if bodies_dir.is_dir() else []
     for fragment in fragments:
@@ -195,9 +203,9 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
         if "(" in method:
             method, _, type_part = method.partition("(")
             name_types = _param_types(type_part.rstrip(")"))
-        resolved = _resolve_class_file(assets, cls)
+        resolved = _resolve_class_file(files, cls)
         if resolved is None:
-            found = len(list(assets.rglob(cls + ".cs")))
+            found = len(files.get(cls, []))
             report["errors"].append(f"{fragment.name}: expected 1 target file, found {found}")
             continue
         target, full_text, body_start, body_end = resolved
@@ -250,15 +258,16 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
 
 
 def verify(project: Path, bodies_dir: Path) -> dict:
-    assets = project / "Assets"
+    files = _script_index(project / "Assets")
     missing = []
+    resolved_classes = {}
     for fragment in sorted(bodies_dir.glob("*.csbody")) if bodies_dir.is_dir() else []:
         cls, _, method = fragment.name[: -len(".csbody")].partition(".")
-        resolved = _resolve_class_file(assets, cls)
-        lines = [ln.strip() for ln in fragment.read_text(encoding="utf-8").splitlines() if ln.strip()]
-        inner = [ln for ln in lines[1:] if ln not in ("{", "}")]
-        body_first = max(inner, key=len) if inner else (max(lines, key=len) if lines else "")
-        if resolved is None or body_first not in resolved[1]:
+        if cls not in resolved_classes:
+            resolved_classes[cls] = _resolve_class_file(files, cls)
+        resolved = resolved_classes[cls]
+        body = fragment.read_text(encoding="utf-8").strip()
+        if resolved is None or not body or body not in resolved[1][resolved[2]:resolved[3]]:
             missing.append(f"{cls}.{method}")
     return {"project": str(project), "missing": missing}
 

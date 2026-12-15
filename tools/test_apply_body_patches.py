@@ -53,6 +53,13 @@ class BodyPatchTest(unittest.TestCase):
             self.assertIn('Debug.Log("real body")', text)
             self.assertEqual(verify(root, bodies)["missing"], [])
 
+    def test_verify_requires_the_whole_fragment(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root, bodies = self.build(Path(tmp))
+            target = root / "Assets/Scripts/Assembly-CSharp/PanelManager.cs"
+            target.write_text(STUB.replace('Debug.Log("real body");', "Instance = this;"))
+            self.assertEqual(verify(root, bodies)["missing"], ["PanelManager.Awake"])
+
     def test_dry_run_does_not_write(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root, bodies = self.build(Path(tmp))
