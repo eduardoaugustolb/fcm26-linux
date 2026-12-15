@@ -1,0 +1,29 @@
+	public void SetFixture(Fixture fixture)
+	{
+		// Shape reconstruction (labelled body at 0x10bbbe0 is
+		// permuted in the codemap): fills the short entry
+		// from a fixture relative to the user's club —
+		// competition badge/name, opponent badge/name,
+		// home/away indicator, score when played, date.
+		// DEVIATION: exact text formats (H/A marker, score
+		// dash when unplayed) were not isolated.
+		if (fixture == null)
+			return;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		bool isHome = fixture._homeTeam == myClub;
+		Club opponent = isHome ? fixture._awayTeam : fixture._homeTeam;
+		if (compName != null)
+			compName.text = CompetitionManager.GetCompetitionName(fixture._compID);
+		if (oppBadge != null && opponent != null)
+			oppBadge.SetBadge(opponent);
+		if (oppName != null && opponent != null)
+			oppName.text = opponent._clubName;
+		if (homeAway != null)
+			homeAway.text = isHome ? "H" : "A";
+		if (homeScore != null)
+			homeScore.text = fixture._played ? fixture._homeScore.ToString() : string.Empty;
+		if (awayScore != null)
+			awayScore.text = fixture._played ? fixture._awayScore.ToString() : string.Empty;
+		if (date != null)
+			date.text = Utils.ToLongDateString(fixture.GetMatchDate());
+	}

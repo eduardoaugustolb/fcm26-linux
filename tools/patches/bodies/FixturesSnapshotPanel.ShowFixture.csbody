@@ -1,0 +1,7 @@
+	private void ShowFixture(int entryNumber, Fixture fixture)
+	{
+		// Shape reconstruction: delegates to the entry's
+		// own fixture filler.
+		if (fixtures != null && entryNumber >= 0 && entryNumber < fixtures.Length && fixtures[entryNumber] != null)
+			fixtures[entryNumber].SetFixture(fixture);
+	}
