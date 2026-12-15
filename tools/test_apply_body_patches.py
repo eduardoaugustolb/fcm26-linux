@@ -194,6 +194,40 @@ FRAGMENT_CTOR_PARAMS = """\tpublic League(int tier, int teamCount)
 """
 
 
+STUB_OUT_NULL = """public class MatchEngine
+{
+\tpublic void GenerateReceiverCoverageValues(out float[] possCovIndices, out float[] offCovIndices, out float possCoverage, out float offCoverage)
+\t{
+\t\tpossCovIndices = null;
+\t\toffCovIndices = null;
+\t\tpossCoverage = default;
+\t\toffCoverage = default;
+\t}
+}
+"""
+
+FRAGMENT_OUT_NULL = """\tpublic void GenerateReceiverCoverageValues(out float[] possCovIndices, out float[] offCovIndices, out float possCoverage, out float offCoverage)
+\t{
+\t\tpossCovIndices = new float[10];
+\t}
+"""
+
+
+class OutNullStubPatchTest(unittest.TestCase):
+    def test_apply_replaces_out_null_stub(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "MatchEngine.cs", STUB_OUT_NULL)
+            bodies = root / "bodies"
+            write(bodies / "MatchEngine.GenerateReceiverCoverageValues.csbody", FRAGMENT_OUT_NULL)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["MatchEngine.GenerateReceiverCoverageValues"])
+            text = (assets / "MatchEngine.cs").read_text(encoding="utf-8")
+            self.assertIn("possCovIndices = new float[10];", text)
+
+
 class ParameterizedCtorPatchTest(unittest.TestCase):
     def test_apply_replaces_parameterized_ctor_stub(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
