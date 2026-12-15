@@ -34,4 +34,18 @@
 		if (_teams[0] != null && _teams[1] != null)
 			_activeFixture.SetMatchStats(_teams[0]._stats, _teams[1]._stats);
 		CompetitionManager.ReportMatchResult(_activeFixture, skipChecks);
+		// DEVIATION (return-to-hub): the binary shows the
+		// end-game stats panel and returns via
+		// PMResults_Panel.GoGackHome (save + hub scene);
+		// those panel bodies are not transcribed, so the
+		// quick-sim path (not _liveMatch) returns to the
+		// Game Hub directly after recording, clearing the
+		// match-day flag the way ResumeAdvance does.
+		if (!_liveMatch)
+		{
+			if (GameController.Instance != null)
+				GameController.Instance.ResumeAdvance();
+			string hubScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager ? "FTM - Game Hub" : "FCM - Game Hub";
+			UnityEngine.SceneManagement.SceneManager.LoadScene(hubScene);
+		}
 	}
