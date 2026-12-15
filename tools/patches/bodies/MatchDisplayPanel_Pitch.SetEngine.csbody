@@ -20,7 +20,11 @@
 	{
 		if (playerDisplay == null || engine == null)
 			return;
-		System.Collections.Generic.List<MatchPlayerDisplay> pool = new System.Collections.Generic.List<MatchPlayerDisplay>(playerDisplay.GetComponentsInChildren<MatchPlayerDisplay>(true));
+		// DEVIATION: the authored displays live under the
+		// panel's team containers, not under the PitchImage
+		// (playerDisplay) object, so the pool is collected
+		// panel-wide.
+		System.Collections.Generic.List<MatchPlayerDisplay> pool = new System.Collections.Generic.List<MatchPlayerDisplay>(GetComponentsInChildren<MatchPlayerDisplay>(true));
 		MatchPlayerDisplay template = playerDisplay.GetComponent<MatchPlayerDisplay>();
 		if (template == null && pool.Count > 0)
 			template = pool[0];
@@ -72,7 +76,7 @@
 		UpdateChevrons();
 		if (playerDisplay == null || engine == null)
 			return;
-		MatchPlayerDisplay[] displays = playerDisplay.GetComponentsInChildren<MatchPlayerDisplay>(true);
+		MatchPlayerDisplay[] displays = GetComponentsInChildren<MatchPlayerDisplay>(true);
 		UnityEngine.RectTransform pitchRect = playerDisplay.GetComponent<UnityEngine.RectTransform>();
 		PitchCoord ball = engine.GetBallPos(true);
 		for (int i = 0; i < displays.Length; i++)
