@@ -1,0 +1,110 @@
+	private void ShootoutPenalty()
+	{
+		// Decoded at 0xedb814 (TSV label OOPIndex is
+		// shifted): _ballLoc = (10, 25) packed 0x190a,
+		// _penaltyGiven cleared, taker = highest
+		// GetFinishing() player in _teams[_teamOnBall]
+		// without _tookPenalty (second scan clears all
+		// _tookPenalty flags when everybody has taken one:
+		// sudden-death repeats). The taker's _tookPenalty
+		// is set. Live matches log with period 5. Touch
+		// flags ShootoutPen. Outcome by forceEndShootout:
+		// == 1: team 1 always scores, team 0 rolls
+		// Range(0,2) (0 -> KeeperSave, else miss);
+		// == 0: team 0 always scores, team 1 rolls;
+		// otherwise: roll Range(0,100) <= 59 scores.
+		// Miss = GoalKick flags + ShotMade_Event(taker,
+		// false, Penalty); save = Save flags +
+		// KeeperSave(true, Penalty, taker); goal =
+		// Goal flags + GoalScored(taker, Penalty) tail
+		// (which increments the penalty counters while
+		// _isShootOut).
+		_ballLoc = new PitchCoord(10, 25);
+		_penaltyGiven = false;
+		_currentPlayer = null;
+		MatchSquad squad = GetTeam(_teamOnBall);
+		if (squad == null || squad._activePlayers == null)
+			return;
+		Player taker = null;
+		float best = 0f;
+		for (int pass = 0; pass < 2 && taker == null; pass++)
+		{
+			best = 0f;
+			for (int i = 0; i < squad._activePlayers.Length; i++)
+			{
+				Player candidate = squad._activePlayers[i];
+				if (candidate == null)
+					continue;
+				if (pass == 1 && candidate._lastMatchStats != null)
+					candidate._lastMatchStats._tookPenalty = false;
+				if (candidate._lastMatchStats != null && candidate._lastMatchStats._tookPenalty)
+					continue;
+				float finishing = candidate.GetFinishing();
+				if (finishing > best)
+				{
+					best = finishing;
+					taker = candidate;
+				}
+			}
+		}
+		if (taker == null)
+			return;
+		_currentPlayer = taker;
+		if (taker._lastMatchStats != null)
+			taker._lastMatchStats._tookPenalty = true;
+		if (_liveMatch && _teams != null && _teams.Length > 1 && _teams[0] != null && _teams[1] != null)
+			MatchTouch.StartLogging(_teams[0], _teams[1], _hGoals, _aGoals, 5);
+		MatchTouch.ClearFlags();
+		MatchTouch.AddActionFlags(SSCEngine.EEventFlags.ShootoutPen);
+		MatchTouch.SetPlayer(0, _teamOnBall);
+		MatchTouch.SetPlayerTo(0);
+		MatchTouch.SetActionPosition(_ballLoc);
+		MatchTouch.SetCurrentPosition(_ballLoc);
+		int roll = UnityEngine.Random.Range(0, 100);
+		if (forceEndShootout == 1)
+		{
+			if (_teamOnBall == 1)
+			{
+				ScoreShootoutPenalty(taker);
+				return;
+			}
+			MissShootoutPenalty(taker);
+			return;
+		}
+		if (forceEndShootout == 0)
+		{
+			if (_teamOnBall == 0)
+			{
+				ScoreShootoutPenalty(taker);
+				return;
+			}
+			MissShootoutPenalty(taker);
+			return;
+		}
+		if (roll <= 59)
+			ScoreShootoutPenalty(taker);
+		else
+			MissShootoutPenalty(taker);
+	}
+
+	private void ScoreShootoutPenalty(Player taker)
+	{
+		MatchTouch.AddOutcomeFlags(SSCEngine.EEventFlags.Goal);
+		MatchTouch.AddCurrent(_liveMatch);
+		GoalScored(taker, ShotType.Penalty);
+	}
+
+	private void MissShootoutPenalty(Player taker)
+	{
+		if (UnityEngine.Random.Range(0, 2) == 0)
+		{
+			MatchTouch.AddOutcomeFlags(SSCEngine.EEventFlags.Save);
+			MatchTouch.AddCurrent(_liveMatch);
+			KeeperSave(true, ShotType.Penalty, taker);
+			return;
+		}
+		MatchTouch.AddOutcomeFlags(SSCEngine.EEventFlags.GoalKick);
+		MatchTouch.AddCurrent(_liveMatch);
+		if (ShotMade_Event != null)
+			ShotMade_Event(taker, false, ShotType.Penalty, false);
+	}
