@@ -1,0 +1,101 @@
+	private void HalfTime()
+	{
+		// Decoded at 0xee1794 (TSV label CatchupMod is
+		// shifted; MatchUpdate tail-calls it when the
+		// injury-extended _halfTime is reached). Periods by
+		// _stateIndex (jump table at 0xee1810):
+		// 1: _kickoff = 1, _halfTime = 900, _matchTicks = 450,
+		//    EndOfHalf_Event(1), half-time team talks
+		//    (ApplyTeamTalkFitnessChanges both squads x4.0).
+		// 2: _halfTime = 1050, _matchTicks = 900, scores to
+		//    fixture; cup: _kickoff = 0, MatchDur +=
+		//    ExtraTimeDur, EndOfHalf_Event(2); else
+		//    MatchEnded.
+		// 3: _kickoff = 1, _halfTime = 1200,
+		//    _matchTicks = 1050, EndOfHalf_Event(3).
+		// 4: _matchTicks = 1200, scores to fixture; cup:
+		//    EndOfHalf_Event(4) + PenaltyShootout_Event +
+		//    shootout state (_isShootOut, _stateIndex = 1,
+		//    _teamOnBall = 1, forceEndShootout = -1); else
+		//    MatchEnded.
+		// DEVIATIONS: the _stateIndex increment site was
+		// not isolated (incremented here for periods 1-3);
+		// the PlayerPrefs debug block (@0xee19f4, sets
+		// forceLossSetThisMatch) and the my-club UI gates
+		// around the team talks are omitted; the default
+		// period logs the second half via StartLogging.
+		switch (_stateIndex)
+		{
+			case 1:
+				_kickoff = 1;
+				_halfTime = 900;
+				_matchTicks = 450;
+				if (EndOfHalf_Event != null)
+					EndOfHalf_Event(1);
+				if (_teams != null && _teams.Length > 1)
+				{
+					if (_teams[0] != null)
+						ApplyTeamTalkFitnessChanges(_teams[0], 4f);
+					if (_teams[1] != null)
+						ApplyTeamTalkFitnessChanges(_teams[1], 4f);
+				}
+				_stateIndex = 2;
+				break;
+			case 2:
+				_halfTime = 1050;
+				_matchTicks = 900;
+				if (_activeFixture != null)
+				{
+					_activeFixture._homeScore = _hGoals;
+					_activeFixture._awayScore = _aGoals;
+				}
+				if (_activeFixture != null && _activeFixture.IsCup())
+				{
+					_kickoff = 0;
+					MatchDur += ExtraTimeDur;
+					if (EndOfHalf_Event != null)
+						EndOfHalf_Event(2);
+					_stateIndex = 3;
+				}
+				else
+				{
+					MatchEnded();
+				}
+				break;
+			case 3:
+				_kickoff = 1;
+				_halfTime = 1200;
+				_matchTicks = 1050;
+				if (EndOfHalf_Event != null)
+					EndOfHalf_Event(3);
+				_stateIndex = 4;
+				break;
+			case 4:
+				_matchTicks = 1200;
+				if (_activeFixture != null)
+				{
+					_activeFixture._homeScore = _hGoals;
+					_activeFixture._awayScore = _aGoals;
+				}
+				if (_activeFixture != null && _activeFixture.IsCup())
+				{
+					if (EndOfHalf_Event != null)
+						EndOfHalf_Event(4);
+					if (PenaltyShootout_Event != null)
+						PenaltyShootout_Event();
+					_isShootOut = true;
+					_stateIndex = 1;
+					_teamOnBall = 1;
+					forceEndShootout = -1;
+				}
+				else
+				{
+					MatchEnded();
+				}
+				break;
+			default:
+				if (_liveMatch && _teams != null && _teams.Length > 1 && _teams[0] != null && _teams[1] != null)
+					MatchTouch.StartLogging(_teams[0], _teams[1], _hGoals, _aGoals, _stateIndex);
+				break;
+		}
+	}
