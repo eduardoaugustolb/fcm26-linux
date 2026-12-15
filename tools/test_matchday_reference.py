@@ -75,7 +75,7 @@ class QuickSimPrepTests(unittest.TestCase):
             "ClearLastMatchStats()",
             "_stats.Clear()",
             "NewMatchRating()",
-            "AddFixtureRevenue(fixture, false)",
+            "AddFixtureRevenue(fixture)",
             "DebugManager.IsSkippingMatches()",
             "CheckForChallenge(0, false)",
             "MatchFrame();",

@@ -75,9 +75,9 @@
 			}
 		}
 		if (fixture._homeTeam._financeController != null)
-			fixture._homeTeam._financeController.AddFixtureRevenue(fixture, false);
+			fixture._homeTeam._financeController.AddFixtureRevenue(fixture);
 		if (fixture._awayTeam._financeController != null)
-			fixture._awayTeam._financeController.AddFixtureRevenue(fixture, false);
+			fixture._awayTeam._financeController.AddFixtureRevenue(fixture);
 		bool skipping = DebugManager.IsSkippingMatches();
 		bool cupType = fixture._fixtureType == FixtureType.DomCup || fixture._fixtureType == FixtureType.League;
 		bool liveSetup = !skipping && !forceDebugSkip && !cupType;
