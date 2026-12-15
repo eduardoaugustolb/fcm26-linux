@@ -38,9 +38,9 @@ def xvfb(out, size):
                        input=f"add {name} MIT-MAGIC-COOKIE-1 {cookie}\n",
                        text=True, check=True, stdout=subprocess.DEVNULL)
 
-    authorize(":0")
     read_fd, write_fd = os.pipe()
     try:
+        authorize(":0")
         with (out / "xvfb.log").open("wb") as log:
             server = subprocess.Popen(
                 ["Xvfb", "-displayfd", str(write_fd), "-screen", "0", f"{size[0]}x{size[1]}x24",
@@ -166,6 +166,8 @@ class SmokeSession:
             for line in lines:
                 if FATAL.search(line):
                     raise SmokeError(f"{self.log.name}: {line}")
+                if line.startswith("[smoke] scene "):
+                    self.lock_count = 0
                 match = LOCK.search(line)
                 if match:
                     self.lock_count = int(match[1])
