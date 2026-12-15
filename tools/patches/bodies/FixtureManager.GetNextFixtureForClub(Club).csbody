@@ -9,7 +9,6 @@
 		if (club == null)
 			return null;
 		List<Fixture> fixtures = GetAllFixturesForClub(club);
-		UnityEngine.Debug.Log("[m41dbg] GetNextFixture club=" + club._clubID + " count=" + (fixtures == null ? -1 : fixtures.Count) + " today=" + DateManager.GetDate().ToString("yyyy-MM-dd"));
 		if (fixtures == null)
 			return null;
 		DateTime today = DateManager.GetDate().Date;

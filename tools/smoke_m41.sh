@@ -116,12 +116,13 @@ probe 03-matchday.png --wait 4
 grep -q "NullReferenceException" "$OUT_DIR/player1.log" && fail "NullReferenceException during match day flow" || true
 grep -qi "shader.*error\|error.*shader" "$OUT_DIR/player1.log" && echo "WARN: shader error lines present (see log)" || true
 
-# Click SIMULATE (coords measured from 03-matchday.png during
-# development; overridden by M41_SIMULATE_XY env if present).
-SIMXY="${M41_SIMULATE_XY:-300,1050}"
+# Click START GAME (coords measured from 03-matchday.png:
+# orange START GAME button bottom-right, handler is
+# TeamSelection_Panel.Confirm; overridden by env if present).
+SIMXY="${M41_SIMULATE_XY:-395,1145}"
 probe 04-simulated.png --wait 6 --click "$SIMXY"
 # Click GO HOME / CONTINUE back to hub when the end panel shows.
-HOMEXY="${M41_GO_HOME_XY:-300,1050}"
+HOMEXY="${M41_GO_HOME_XY:-395,1145}"
 probe 05-after-sim.png --wait 2 --click "$HOMEXY"
 probe 06-hub-after-match.png --wait 6
 

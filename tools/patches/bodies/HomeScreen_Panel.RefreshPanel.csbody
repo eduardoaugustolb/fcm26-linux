@@ -16,7 +16,6 @@
 		if (myClub == null)
 			return;
 		Fixture next = FixtureManager.GetNextFixtureForClub(myClub);
-		UnityEngine.Debug.Log("[m41dbg] RefreshPanel next=" + (next == null ? "null" : next._homeTeamID + "v" + next._awayTeamID + " " + next.GetMatchDate().ToString("yyyy-MM-dd")));
 		if (next == null)
 		{
 			if (_nmHomeTeam != null) _nmHomeTeam.text = "N/A";
