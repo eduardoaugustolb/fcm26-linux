@@ -1,0 +1,72 @@
+	public void Cross(CrossType crossType)
+	{
+		// Shape reconstruction from the decoded head at
+		// 0xee7d48: crosser attacking value =
+		// GetAttacking(true, GetSquadModifier(team)); a
+		// receiver is selected in the attacking third
+		// (binary: SelectPlayer-style call @0xee7768 on the
+		// defending squad at the mirrored ball location);
+		// unless the cross is a cut-back (type 2) or a
+		// free-kick restarts play, the delivery roll is
+		// Range(0, atkVal + s16) with s16 = defVal +
+		// |28 - ballY| - 14 (defVal - 10 plus the
+		// |28-ballY| - 4 depth term at 0xee7f40); roll < s16
+		// is intercepted (Tackle rating, nearby-ball check
+		// Range(0,10) <= 5 when |28-ballY| <= 2). Delivered
+		// crosses shoot with ShotType.Cross (= 2).
+		// DEVIATIONS: receiver/interceptor selection by
+		// coverage (@0xee7768 and the @0xee8008+ shot-setup
+		// section) is approximated - the first plausible
+		// attacker/defender is used and the shot modifier
+		// is 0.8 for high balls, 1.0 otherwise.
+		MatchSquad atkSquad = GetTeam(_teamOnBall);
+		MatchSquad defSquad = GetTeam(1 - _teamOnBall);
+		if (atkSquad == null || defSquad == null || _currentPlayer == null)
+			return;
+		float atkVal = _currentPlayer.GetAttacking(true, GetSquadModifier(_teamOnBall));
+		MatchTouch.AddActionFlags(SSCEngine.EEventFlags.Cross);
+		Player receiver = null;
+		if (atkSquad._activePlayers != null)
+		{
+			for (int i = 9; i >= 0 && i < atkSquad._activePlayers.Length; i--)
+			{
+				if (atkSquad._activePlayers[i] != null && atkSquad._activePlayers[i] != _currentPlayer)
+				{
+					receiver = atkSquad._activePlayers[i];
+					break;
+				}
+			}
+		}
+		if (crossType != CrossType.CutBack && !_freekickGiven && receiver != null)
+		{
+			Player defender = defSquad._activePlayers != null && defSquad._activePlayers.Length > 0 ? defSquad._activePlayers[0] : null;
+			float defVal = defender != null ? defender.GetDefense(true, GetSquadModifier(1 - _teamOnBall)) : 0f;
+			int depth = 28 - _ballLoc.y;
+			if (depth < 0)
+				depth = -depth;
+			float s16 = defVal + depth - 14;
+			float roll = UnityEngine.Random.Range(0f, atkVal + s16);
+			if (roll < s16)
+			{
+				if (defender != null)
+					defender.AdjustMatchRating(Player.MatchRatingEvent.Tackle);
+				if (depth <= 2 && UnityEngine.Random.Range(0, 10) <= 5)
+				{
+					// Binary @0xee89c4 outcome (nearby-ball
+					// loose possession) approximated as a
+					// switch to the defender at the ball.
+					if (defender != null)
+						SwitchPossession(defender, _ballLoc.x, (byte)depth);
+					return;
+				}
+				if (defender != null)
+					SwitchPossession(defender, _ballLoc.x, _ballLoc.y);
+				return;
+			}
+		}
+		if (receiver != null)
+			_currentPlayer = receiver;
+		float modifier = crossType == CrossType.High ? 0.8f : 1f;
+		PitchCoord target = new PitchCoord((byte)(20 - _ballLoc.x), (byte)(28 - _ballLoc.y));
+		Shoot(target, modifier, ShotType.Cross);
+	}

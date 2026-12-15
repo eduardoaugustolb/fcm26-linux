@@ -40,6 +40,19 @@ class CheckForChallengeReferenceTest(unittest.TestCase):
         # dist = 29+10-28 = 11; width 1; t1 .06 -> 1+.06*10=1.6; +1/11; +.05*4
         self.assertAlmostEqual(s22_wide, 1.6 + 1 / 11 + 0.2)
 
+    def test_action_bodies_pin_bands(self) -> None:
+        checks = {
+            "MatchEngine.Action_Defense.csbody": ("Range(11, 16)", "Clearance", "target <= 5"),
+            "MatchEngine.Action_Possession.csbody": ("Range(15, 19)", "Range(18, 23)", "CatchupMod(_teamOnBall) > 3f"),
+            "MatchEngine.Action_Penetrate.csbody": ("CatchupMod(_teamOnBall) + 10f", "Range(-2, 4)"),
+            "MatchEngine.Action_CrossMax.csbody": ("roll > 39", "CrossType.CutBack"),
+            "MatchEngine.Cross.csbody": ("ShotType.Cross", "GetAttacking(true, GetSquadModifier(_teamOnBall))"),
+        }
+        for name, tokens in checks.items():
+            text = (BODY.parent / name).read_text(encoding="utf-8")
+            for token in tokens:
+                self.assertIn(token, text, f"{name}: {token}")
+
     def test_body_pins(self) -> None:
         text = BODY.read_text(encoding="utf-8")
         for token in (

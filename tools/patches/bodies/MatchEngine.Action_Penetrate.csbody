@@ -1,0 +1,31 @@
+	private void Action_Penetrate()
+	{
+		// Decoded at 0xee0f68: rollF = Range(0, CatchupMod
+		// (_teamOnBall) + 10) (icall 0x1e8cffc float range);
+		// the squad int getter @0xfb330c(squad, 1) switches
+		// the passDist band (3..5: roll > 5 -> Range(-2,4)
+		// else Range(3,5); 1: Range(1,4); 2: Range(2,5);
+		// default: CheckForChallenge(0, false) via the
+		// [sp+4] zero slot at 0xee10c0). DEVIATION: the
+		// @0xfb330c int getter was not isolated (labelled
+		// ClearCachedRatings); GetGamePlan is used as the
+		// shape proxy for the band selector.
+		if (_currentPlayer == null || _currentPlayer._squadRef == null)
+			return;
+		float rollF = UnityEngine.Random.Range(0f, CatchupMod(_teamOnBall) + 10f);
+		int roll = (int)rollF;
+		int band = (int)_currentPlayer._squadRef.GetGamePlan();
+		int passDist;
+		if (band >= 3 && band <= 5)
+			passDist = roll > 5 ? UnityEngine.Random.Range(-2, 4) : UnityEngine.Random.Range(3, 5);
+		else if (band == 1)
+			passDist = roll > 5 ? UnityEngine.Random.Range(-2, 4) : UnityEngine.Random.Range(1, 4);
+		else if (band == 2)
+			passDist = roll > 5 ? UnityEngine.Random.Range(-2, 4) : UnityEngine.Random.Range(2, 5);
+		else
+		{
+			CheckForChallenge(0, false);
+			return;
+		}
+		CheckForChallenge(passDist, false);
+	}

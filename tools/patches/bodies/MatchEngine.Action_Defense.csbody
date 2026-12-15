@@ -1,0 +1,63 @@
+	private void Action_Defense()
+	{
+		// Decoded at 0xee0b28: roll0 = Range(0, 10) gates the
+		// deep-ballY branches (thresholds 3/7/8 by exploit
+		// tactic); targetY ranges by tactic (0: Range(-1,7)
+		// or Range(3,6) deep; 1: Range(6,11) / Range(5,13);
+		// 2: Range(8,15) / Range(7,14)); a rolled 0 or a
+		// failed gate takes the clearance path (stats
+		// _clearances++ at [stats+0x4c], Clearance rating,
+		// Range(11,16)); otherwise CheckForChallenge(target,
+		// target <= 5) tail at 0xee0c9c.
+		if (_currentPlayer == null || _currentPlayer._squadRef == null)
+			return;
+		int roll0 = UnityEngine.Random.Range(0, 10);
+		int tactic = (int)_currentPlayer._squadRef.GetExploitTactic();
+		int target = -1;
+		if (tactic == 0)
+		{
+			if (_ballLoc.y <= 3)
+			{
+				if (roll0 >= 3)
+					target = UnityEngine.Random.Range(3, 6);
+			}
+			else
+			{
+				target = UnityEngine.Random.Range(-1, 7);
+			}
+		}
+		else if (tactic == 1)
+		{
+			if (_ballLoc.y <= 3)
+			{
+				if (roll0 >= 7)
+					target = UnityEngine.Random.Range(5, 13);
+			}
+			else
+			{
+				target = UnityEngine.Random.Range(6, 11);
+			}
+		}
+		else if (tactic == 2)
+		{
+			if (_ballLoc.y <= 3)
+			{
+				if (roll0 >= 8)
+					target = UnityEngine.Random.Range(7, 14);
+			}
+			else
+			{
+				target = UnityEngine.Random.Range(8, 15);
+			}
+		}
+		if (target == 0 || target < 0)
+		{
+			MatchSquad squad = _teams != null && _teamOnBall >= 0 && _teamOnBall < _teams.Length ? _teams[_teamOnBall] : null;
+			if (squad != null && squad._stats != null)
+				squad._stats._clearances++;
+			_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.Clearance);
+			CheckForChallenge(UnityEngine.Random.Range(11, 16), false);
+			return;
+		}
+		CheckForChallenge(target, target <= 5);
+	}
