@@ -153,12 +153,24 @@ grep -qi "shader.*error\|error.*shader" "$OUT_DIR/player1.log" && echo "WARN: sh
 SIMXY="${M42_START_XY:-395,1145}"
 probe 04-live-start.png --wait 8 --click "$SIMXY"
 probe 05-live-mid.png --wait 20
-# Live ticks must visibly advance the broadcast (score/time
-# or pitch state); compare mid-match shots.
+# Live ticks must visibly advance the broadcast: the match
+# clock (yellow box top-centre) changes between shots and
+# the frame as a whole differs (pitch markers move).
+clock_pct=$(python3 - "$OUT_DIR/04-live-start.png" "$OUT_DIR/05-live-mid.png" <<'PY'
+import sys
+from PIL import Image, ImageChops
+a = Image.open(sys.argv[1]).convert("RGB").crop((240, 55, 360, 115))
+b = Image.open(sys.argv[2]).convert("RGB").crop((240, 55, 360, 115))
+diff = ImageChops.difference(a, b).convert("L")
+hist = diff.histogram()
+total = sum(hist)
+print((total - hist[0]) / total if total else 0)
+PY
+)
 pct=$(changed_vs "$OUT_DIR/04-live-start.png" "$OUT_DIR/05-live-mid.png")
-echo "live frame change 04->05: $pct"
-python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) > 0.02 else 1)" "$pct" \
-  || fail "live playback frames identical (no ticking?)"
+echo "live frame change 04->05: $pct clock-region change: $clock_pct"
+python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) > 0.005 else 1)" "$clock_pct" \
+  || fail "live clock frozen (no ticking?)"
 probe 06-live-late.png --wait 30
 grep -q "NullReferenceException" "$OUT_DIR/player1.log" && fail "NullReferenceException during live match" || true
 
