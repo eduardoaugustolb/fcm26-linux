@@ -206,6 +206,21 @@ selecionado (`tools/smoke_m42.sh`, evidência em `.quality/m42-final/`):
   liga/copa do meu clube (o binário compara só o mandante e delega
   ao worker `@0xed1e34`); displays de pitch por mescla
   origem→bola (animações por evento do binário não transcritas).
-  As fábricas não-liga (`GenerateSuperCups`, copas continentais,
-  `GenerateFixturesForCup`, U23) seguem retornando listas vazias —
-  fora dos critérios de aceite desta issue, registradas como lacuna.
+- **Fábricas não-liga** (follow-up da própria issue): `GenerateSuperCups`
+  (13 fixtures, compIDs 91–103), `GenerateFixturesForCup`/
+  `GenerateCupFixtures` (copas domésticas 70–90 com bracket real na
+  primeira rodada e placeholders `-1` nas seguintes),
+  `GenerateChampionsLeagueFixtures`/`GenerateEuropaFixtures`/
+  `GenerateEuropaConferenceFixtures`/`GenerateCopaLiberatoresFixtures`
+  (compIDs 104–107 ancorados no binário; fases de grupo não
+  transcritas — knockout único como shape), `GenerateWinnersCups`
+  (placeholders ClubWC) e `GenerateFriendlies` (pré-temporada do clube
+  do usuário, resolvido via `CurrentUser._club` porque o
+  `LoadData1` gera fixtures antes do `GameController.Initialise`).
+  Evidência no save do smoke final: 15905 registros =
+  15424 de liga + 355 DomCup + 31 Champs + 31 Europa + 31 EuropaConf +
+  15 Copa + 13 SuperCup + 3 WinnersCup + 2 Friendly, com DomCup e
+  SuperCup já jogados/simulados pelo dia de jogo. U23 segue ausente
+  do save porque a lista de ligas do dataset não traz ligas U23
+  (a factory de liga as geraria se existissem) — lacuna de dados,
+  não de código.
