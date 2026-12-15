@@ -22,11 +22,11 @@
 		if (_oppAttackRatingNum != null)
 			_oppAttackRatingNum.text = ((int)matchSquad.GetAttackRating(true, false)).ToString();
 		if (_oppdefratingCol != null)
-			_oppdefratingCol.SetRating(matchSquad.GetDefensiveRating(true, false));
+			_oppdefratingCol.SetRating((int)matchSquad.GetDefensiveRating(true, false));
 		if (_oppmidratingCol != null)
-			_oppmidratingCol.SetRating(matchSquad.GetMidRating(true, false));
+			_oppmidratingCol.SetRating((int)matchSquad.GetMidRating(true, false));
 		if (_oppattratingCol != null)
-			_oppattratingCol.SetRating(matchSquad.GetAttackRating(true, false));
+			_oppattratingCol.SetRating((int)matchSquad.GetAttackRating(true, false));
 		if (_playerPrefab == null || matchSquad._activePlayers == null)
 			return;
 		FormationID formation = matchSquad.GetFormation();
