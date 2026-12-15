@@ -1,0 +1,15 @@
+	public MatchEngine()
+	{
+		// Decoded at 0xed8bc8: MatchDur = 900 (0x384),
+		// ExtraTimeDur = 300 (0x12c), _halfTime = 450
+		// (0x1c2), _stateIndex = 1, scores/ticks/counters
+		// zeroed, refereePersonality = Utils.GetRandomReferee
+		// (stored at [this+0xf8] via the singleton call at
+		// 0xed8c60). The referee draw is omitted here
+		// (DEVIATION: field left at the MonoBehaviour default;
+		// no decoded consumer in the tick chain reads it).
+		MatchDur = 900;
+		ExtraTimeDur = 300;
+		_halfTime = 450;
+		_stateIndex = 1;
+	}
