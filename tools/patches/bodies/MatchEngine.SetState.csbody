@@ -1,9 +1,7 @@
 	private void SetState(int newState)
 	{
-		// Shape reconstruction (real body at 0xedd178 is a
-		// large state-transition routine over score
-		// difference and per-player injury checks; the
-		// tick reads this field at [this+0x48] and invokes
-		// CheckForChallenge(teamIndex) while >= 0):
+		// Decoded at 0xedbd6c: single store str r1,[r0,#0x40]
+		// (_stateIndex). The labelled @0xedd178 body is the
+		// substitution processor (team, bool), not SetState.
 		_stateIndex = newState;
 	}

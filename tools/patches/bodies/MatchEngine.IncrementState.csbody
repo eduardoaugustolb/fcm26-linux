@@ -1,0 +1,6 @@
+	private void IncrementState()
+	{
+		// Decoded at 0xedbd5c: ldr/add/str on [this+0x40]
+		// (_stateIndex++), four instructions.
+		_stateIndex++;
+	}

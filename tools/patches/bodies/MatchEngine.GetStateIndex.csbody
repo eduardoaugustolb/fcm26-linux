@@ -1,0 +1,8 @@
+	public int GetStateIndex()
+	{
+		// Shape reconstruction (DEVIATION): the tiny getter
+		// was not isolated in the shifted cluster (the
+		// labelled @0xed7e28 is a bare bx lr tail). Reads
+		// the field written by SetState @0xedbd6c (+0x40).
+		return _stateIndex;
+	}

@@ -1,0 +1,6 @@
+	public bool IsShootout()
+	{
+		// Decoded at 0xee8abc: ldrb r0,[r0,#0x4d]; bx lr
+		// (_isShootOut field).
+		return _isShootOut;
+	}

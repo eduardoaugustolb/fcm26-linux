@@ -1,0 +1,37 @@
+	private void KickOff(int teamRef)
+	{
+		// Decoded at 0xed8c78 (previously mis-filed as
+		// CheckForChallenge): scans _teams[teamRef]
+		// ._activePlayers from index 14 down while null
+		// (loop exit when (i-4) <= 1 unsigned, i.e. last
+		// checked index 6), then SwitchPossession(player,
+		// 10, 14) (real body at 0xee5f88; bool arg defaults
+		// false in the call: r2=10, r3=14) and finally
+		// invokes Kickoff_Event (delegate at this+0x68,
+		// between PenaltyShootout +0x64 and CornerGiven
+		// +0x6c per the event layout anchored by
+		// GoalScored_Event@+0x7c) if set.
+		Player found = null;
+		for (int i = 14; i > 5; i--)
+		{
+			// DEVIATION: bounds guard — the binary throws
+			// IndexOutOfRange when _activePlayers is shorter
+			// than 15 (squad selection guarantees 15+ there);
+			// our shape selection may produce shorter arrays.
+			if (_teams == null || teamRef < 0 || teamRef >= _teams.Length)
+				break;
+			MatchSquad squad = _teams[teamRef];
+			if (squad == null || squad._activePlayers == null || i >= squad._activePlayers.Length)
+				continue;
+			Player candidate = squad._activePlayers[i];
+			if (candidate != null)
+			{
+				found = candidate;
+				break;
+			}
+		}
+		if (found != null)
+			SwitchPossession(found, 10, 14);
+		if (Kickoff_Event != null)
+			Kickoff_Event();
+	}
