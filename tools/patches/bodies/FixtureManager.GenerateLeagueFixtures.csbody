@@ -1,0 +1,121 @@
+	private static List<Fixture> GenerateLeagueFixtures()
+	{
+		// Decoded at 0xf59428. Per league (CompetitionManager
+		// .Leagues in order; the binary fetches them via a
+		// helper called with Country.Count=911 at 0xf5963c and
+		// FindAll-filters same-country leagues at 0xf5976c —
+		// DEVIATION: the same-country filter's predicate
+		// (GOT slot) could not be isolated and is not needed
+		// for fixture creation), generates match seeds
+		// (GenerateMatchSeeds with times=4 for Scotland,
+		// else 2, at 0xf5985c), computes round dates from
+		// dayOne + start offset (Argentina tier1: 25 days,
+		// England tier1: 39, else 32 — immediates at
+		// 0xf598d8/0xf59950/0xf59990), advances to Saturday
+		// then +3 days (Tuesday), building the dates list
+		// with tier week-thresholds {45,44,44,44,43}
+		// (table at 0xf5aa70, default 43) and +7/+14/+21
+		// pushes, then creates one League fixture per
+		// pairing (type=2 at 0xf5acb0, compID from league,
+		// round = sb+1) and Playoffs fixtures per
+		// GetPlayoffDates entry (type=3 at 0xf5b404,
+		// compID = league._playoffID).
+		// DEVIATIONS: (1) the clash-check helper (0xf644f0)
+		// recheck loops inside the date loop are collapsed
+		// to the decoded threshold/+21 push behaviour;
+		// (2) the Thursday/Tuesday midweek adjustment
+		// (DayOfWeek==4 check at 0xf5ad60, fixture-week mask
+		// 0x10000421 at 0xf5b0d0) is omitted — dates[sb] is
+		// used as computed; (3) extra marker dates
+		// (weekOne+86/100/121/184/219/247/282 appended in
+		// the sb>=3 section) are omitted;
+		// (4) the teams sort call (0x197aebc, discarded
+		// result) is skipped — PopulateLeague order stands.
+		List<Fixture> result = new List<Fixture>();
+		if (CompetitionManager.Leagues == null)
+			return result;
+		int[] weekThresholds = new int[] { 45, 44, 44, 44, 43 };
+		for (int leagueIndex = 0; leagueIndex < CompetitionManager.Leagues.Count; leagueIndex++)
+		{
+			League league = CompetitionManager.Leagues[leagueIndex];
+			// Teams via the league helper at 0x14999b8, which
+			// returns league._teams (populated from the
+			// dataset by PopulateLeague); rebuilt here by the
+			// same country/tier filter in dataset order
+			// (DEVIATION: direct filter instead of the
+			// private-field accessor).
+			List<Club> teams = new List<Club>();
+			if (DataManager.Instance != null && DataManager.Instance.Clubs != null)
+			{
+				foreach (Club club in DataManager.Instance.Clubs)
+				{
+					if (club._countryID == league._country && club.GetTier(false) == league._tier)
+						teams.Add(club);
+				}
+			}
+			if (teams.Count < 2)
+				continue;
+			int[][][] pairings = league._country == Country.Scotland
+				? GenerateMatchSeeds(teams.Count, 4)
+				: GenerateMatchSeeds(teams.Count, 2);
+			double startOffset = league._country == Country.Argentina && league._tier == 1 ? 25.0
+				: league._country == Country.England && league._tier == 1 ? 39.0 : 32.0;
+			DateTime date = dayOne.AddDays(startOffset);
+			while (date.DayOfWeek != DayOfWeek.Saturday)
+				date = date.AddDays(1);
+			date = date.AddDays(3);
+			List<DateTime> dates = new List<DateTime>();
+			dates.Add(date);
+			int threshold = league._tier >= 1 && league._tier <= 5 ? weekThresholds[league._tier - 1] : 43;
+			for (int sb = 1; sb < pairings.Length; sb++)
+			{
+				DateTime candidate = dates[sb - 1];
+				candidate = candidate.AddDays(candidate.DayOfWeek == DayOfWeek.Saturday ? 7.0 : 14.0);
+				while ((candidate - weekOne).Days / 7 < threshold)
+					candidate = candidate.AddDays(21.0);
+				dates.Add(candidate);
+			}
+			for (int sb = 0; sb < pairings.Length; sb++)
+			{
+				for (int m = 0; m < pairings[sb].Length; m++)
+				{
+					int homeIdx = pairings[sb][m][0];
+					int awayIdx = pairings[sb][m][1];
+					if (homeIdx < 0 || homeIdx >= teams.Count || awayIdx < 0 || awayIdx >= teams.Count)
+						continue;
+					Fixture fixture = new Fixture();
+					fixture._fixtureType = FixtureType.League;
+					fixture._compID = league._compID;
+					fixture.SetMatchDate(dates[sb]);
+					fixture._homeTeam = teams[homeIdx];
+					fixture._homeTeamID = fixture._homeTeam._clubID;
+					fixture._awayTeam = teams[awayIdx];
+					fixture._awayTeamID = fixture._awayTeam._clubID;
+					fixture._played = false;
+					fixture._replay = -1;
+					fixture._round = (byte)(sb + 1);
+					result.Add(fixture);
+				}
+			}
+			TargetDate[] playoffDates = league.GetPlayoffDates();
+			if (playoffDates != null)
+			{
+				foreach (TargetDate entry in playoffDates)
+				{
+					DateTime playoffDate = weekOne.AddDays(7.0 * (entry.targetWeek - 1));
+					while (playoffDate.DayOfWeek != entry.targetDay)
+						playoffDate = playoffDate.AddDays(1);
+					Fixture fixture = new Fixture();
+					fixture._fixtureType = FixtureType.Playoffs;
+					fixture._compID = league._playoffID;
+					fixture.SetMatchDate(playoffDate);
+					fixture._homeTeamID = -1;
+					fixture._awayTeamID = -1;
+					fixture._replay = -1;
+					fixture._round = entry.round;
+					result.Add(fixture);
+				}
+			}
+		}
+		return result;
+	}

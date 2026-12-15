@@ -120,6 +120,21 @@ class FixtureManagerBodyTests(unittest.TestCase):
         ):
             self.assertIn(token, text)
 
+    def test_generate_league_fixtures_shape(self) -> None:
+        text = body("FixtureManager.GenerateLeagueFixtures.csbody")
+        for token in (
+            "GenerateMatchSeeds(teams.Count, 4)",
+            "GenerateMatchSeeds(teams.Count, 2)",
+            "Country.Argentina && league._tier == 1 ? 25.0",
+            "Country.England && league._tier == 1 ? 39.0 : 32.0",
+            "DayOfWeek.Saturday",
+            "new int[] { 45, 44, 44, 44, 43 }",
+            "fixture._fixtureType = FixtureType.League;",
+            "fixture._fixtureType = FixtureType.Playoffs;",
+            "league.GetPlayoffDates()",
+        ):
+            self.assertIn(token, text)
+
     def test_between_dates_shape(self) -> None:
         text = body("FixtureManager.GetAllFixturesBetweenDates.csbody")
         self.assertIn("AllFixtures.FindAll", text)
