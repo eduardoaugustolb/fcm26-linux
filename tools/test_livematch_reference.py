@@ -29,6 +29,7 @@ class LiveMatchReferenceTest(unittest.TestCase):
             "MatchPlayerDisplay.SetPlayer.csbody": ("_player = player",),
             "MatchPlayerDisplay.UpdateDisplay.csbody": ("GetLastActivePosition()", "GetScrenPosFromPitchCoord"),
             "MatchEngine.GetMatchTimeString.csbody": ("GetMatchTime()",),
+            "ActiveMatch_Panel.MatchEnded.csbody": ("PMResults_Panel.GoGackHome()",),
         }
         for name, tokens in checks.items():
             text = (BODIES / name).read_text(encoding="utf-8")
