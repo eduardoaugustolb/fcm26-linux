@@ -1,39 +1,160 @@
 	public void CheckForChallenge(int passDist, bool reduceDistPenalty)
 	{
-		// Decoded at 0xed8c78: scans _teams[passDist]
-		// ._activePlayers from index 14 down while null
-		// (loop exit when (i-4) <= 1 unsigned, i.e. last
-		// checked index 6), then SwitchPossession(player,
-		// 10, 14) (real body at 0xee5f88; bool arg defaults
-		// false in the call at 0xed8d64: r2=10, r3=14, stack
-		// MethodInfo) and finally invokes Kickoff_Event
-		// (delegate at this+0x68, between PenaltyShootout
-		// +0x64 and CornerGiven +0x6c per the event layout
-		// anchored by GoalScored_Event@+0x7c) if set.
-		// NOTE: despite the parameter name, the binary uses
-		// the first argument as the _teams index (prep calls
-		// with 0 at 0xeda738); the bool argument is not read.
-		Player found = null;
-		for (int i = 14; i > 5; i--)
+		// Decoded at 0xee2574 (the small kickoff scan at
+		// 0xed8c78 is KickOff, filed separately). Target:
+		// targetY = clamp(ballY + passDist, 28) (movge clamp
+		// at 0xee2600); long balls (passDist == 1) roll
+		// Range(0,10) <= 3 for a wide target near the ball
+		// (flags 0x400) else flags 0x1; targetX bands by zone
+		// (y>=24: Range(4,17) 0xee2708; y>=22: Range(2,19)
+		// 0xee27fc; below: tactic-driven ranges 0xee2738+).
+		// Roll factors (literal pool @0xee2ba4+): distFactor
+		// clamp(29 + |targetX-10| - targetY, 0, 20); width
+		// factor 6 when ballX in [4,16] else 1; table1
+		// 0.08/0.06 and table2 0.10/0.05 by the same band
+		// (@0xee2bb0..0xee2bbc); heightFactor min(1.6,
+		// 1 + (12-targetY)*0.02); tacticFactor 0.4/0.5/1.1
+		// by third and Exploit/Build tactic (0xee293c+);
+		// passDist reduced by 3 when reduceDistPenalty
+		// (subne at 0xee2b30). s22 = max(0.2, 1 + table1 *
+		// (targetY-18)) + width/distFactor + table2 * pd;
+		// complete-side = (1.4 - 0.08*pd) * tacticFactor *
+		// heightFactor * (covAtk + 2*atkRating*atkMod);
+		// threshold = complete-side + s22 * (covDef +
+		// 2*defRating*defMod); roll = Range(0, threshold);
+		// success iff roll <= complete-side.
+		// DEVIATIONS: (1) the coverage/foul pre-pass call
+		// (@0xee2bf4 to the @0xee3b40 helper filling the
+		// [sp+0x38]/[sp+0x3c] coverage locals) is omitted,
+		// so both coverage terms are 0 and _foulsInHalf is
+		// not incremented here; (2) targetX band selection
+		// below 22 is simplified to fixed ranges (the binary
+		// switches on Final3rdTactic with per-case ranges);
+		// (3) the receiver scan by coverage values
+		// (@0xee2f40/@0xee2de4 loops) and the outcome
+		// dispatcher @0xee4944 are approximated: success
+		// picks a random teammate, failure picks the first
+		// defender from index 5 (keeper fallback), with the
+		// decoded stats/rating immediates (attempted +
+		// successful challenges, Tackle/UnSuccessfulDribble).
+		if (_teams == null || _teams.Length < 2 || _teams[_teamOnBall] == null)
+			return;
+		MatchSquad atkSquad = _teams[_teamOnBall];
+		MatchSquad defSquad = _teams[1 - _teamOnBall];
+		int ballX = _ballLoc.x;
+		int targetY = _ballLoc.y + passDist;
+		if (targetY > 28)
+			targetY = 28;
+		if (targetY < 0)
+			targetY = 0;
+		bool longWide = false;
+		int targetX;
+		if (passDist == 1 && UnityEngine.Random.Range(0, 10) <= 3)
 		{
-			// DEVIATION: bounds guard — the binary throws
-			// IndexOutOfRange when _activePlayers is shorter
-			// than 15 (squad selection guarantees 15+ there);
-			// our shape selection may produce shorter arrays.
-			if (_teams == null || passDist < 0 || passDist >= _teams.Length)
-				break;
-			MatchSquad squad = _teams[passDist];
-			if (squad == null || squad._activePlayers == null || i >= squad._activePlayers.Length)
-				continue;
-			Player candidate = squad._activePlayers[i];
-			if (candidate != null)
-			{
-				found = candidate;
-				break;
-			}
+			longWide = true;
+			MatchTouch.AddActionFlags(SSCEngine.EEventFlags.Dribble);
+			if (ballX <= 1)
+				targetX = ballX + 2;
+			else if (ballX >= 19)
+				targetX = ballX - 1;
+			else
+				targetX = UnityEngine.Random.Range(ballX - 1, ballX + 2);
 		}
-		if (found != null)
-			SwitchPossession(found, 10, 14);
-		if (Kickoff_Event != null)
-			Kickoff_Event();
+		else
+		{
+			MatchTouch.AddActionFlags(SSCEngine.EEventFlags.Pass);
+			if (_ballLoc.y >= 24)
+				targetX = UnityEngine.Random.Range(4, 17);
+			else if (_ballLoc.y >= 22)
+				targetX = UnityEngine.Random.Range(2, 19);
+			else if (_ballLoc.y >= 18)
+				targetX = UnityEngine.Random.Range(1, 20);
+			else
+				targetX = UnityEngine.Random.Range(0, 20);
+		}
+		if (targetX < 0)
+			targetX = 0;
+		if (targetX > 20)
+			targetX = 20;
+		bool inWidth = ballX >= 4 && ballX <= 16;
+		float distFactor = 29f + UnityEngine.Mathf.Abs(targetX - 10) - targetY;
+		if (distFactor > 20f)
+			distFactor = 20f;
+		if (distFactor < 0f)
+			distFactor = 0f;
+		float widthFactor = inWidth ? 6f : 1f;
+		float table1 = inWidth ? 0.08f : 0.06f;
+		float table2 = inWidth ? 0.10f : 0.05f;
+		float heightFactor = 1f + (12 - targetY) * 0.02f;
+		if (heightFactor > 1.6f)
+			heightFactor = 1.6f;
+		float tacticFactor = 1f;
+		if (_ballLoc.y <= 10)
+		{
+			int exploit = (int)atkSquad.GetExploitTactic();
+			tacticFactor = exploit == 0 ? 1.1f : (exploit == 1 ? 0.5f : 0.4f);
+		}
+		else if (_ballLoc.y <= 17)
+		{
+			int build = (int)atkSquad.GetBuildTactic();
+			tacticFactor = build == 0 ? 1.1f : (build == 1 ? 0.5f : 0.4f);
+		}
+		int pd = passDist;
+		if (reduceDistPenalty)
+			pd -= 3;
+		float s22 = 1f + table1 * (targetY - 18);
+		if (s22 < 0.2f)
+			s22 = 0.2f;
+		float safeDist = distFactor < 0.0001f ? 0.0001f : distFactor;
+		s22 += widthFactor / safeDist;
+		s22 += table2 * pd;
+		float defRating = defSquad.GetDefensiveRating(true, true);
+		float defMod = GetSquadModifier(1 - _teamOnBall);
+		float atkRating = atkSquad.GetAttackRating(true, true);
+		float atkMod = GetSquadModifier(_teamOnBall);
+		float completeSide = (1.4f - 0.08f * pd) * tacticFactor * heightFactor * (2f * atkRating * atkMod);
+		float threshold = completeSide + s22 * (2f * defRating * defMod);
+		float roll = UnityEngine.Random.Range(0f, threshold);
+		if (roll <= completeSide)
+		{
+			// Success: long-wide balls keep the passer at the
+			// target (SwitchPossession same-player path at
+			// 0xee2e9c); otherwise a teammate receives.
+			Player receiver = _currentPlayer;
+			if (!longWide && atkSquad._activePlayers != null)
+			{
+				int pick = UnityEngine.Random.Range(1, 11);
+				if (pick < atkSquad._activePlayers.Length && atkSquad._activePlayers[pick] != null)
+					receiver = atkSquad._activePlayers[pick];
+			}
+			if (receiver != null)
+				SwitchPossession(receiver, (byte)targetX, (byte)targetY);
+			return;
+		}
+		// Failure: defender wins the challenge.
+		if (defSquad._stats != null)
+			defSquad._stats._attemptedChallenges++;
+		Player interceptor = null;
+		if (defSquad._activePlayers != null)
+		{
+			for (int i = 5; i < defSquad._activePlayers.Length && i < 15; i++)
+			{
+				if (defSquad._activePlayers[i] != null)
+				{
+					interceptor = defSquad._activePlayers[i];
+					break;
+				}
+			}
+			if (interceptor == null && defSquad._activePlayers.Length > 0)
+				interceptor = defSquad._activePlayers[0];
+		}
+		if (interceptor != null)
+		{
+			if (defSquad._stats != null)
+				defSquad._stats._successfulChallenges++;
+			interceptor.AdjustMatchRating(Player.MatchRatingEvent.Tackle);
+			if (_currentPlayer != null)
+				_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.UnSuccessfulDribble);
+			SwitchPossession(interceptor, (byte)targetX, (byte)targetY, true);
+		}
 	}
