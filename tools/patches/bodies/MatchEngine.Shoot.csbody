@@ -54,9 +54,9 @@
 		float defRating = defSquad.GetDefensiveRating(true, true);
 		float defMod = GetSquadModifier(defTeam);
 		Player scorer = _currentPlayer;
-		float atkPower = scorer.GetFinishing(true, 0f) * 3f + atkRating * atkMod;
+		float atkPower = scorer.GetFinishing(true, 1f) * 3f + atkRating * atkMod;
 		Player keeper = defSquad._activePlayers != null && defSquad._activePlayers.Length > 0 ? defSquad._activePlayers[0] : null;
-		float defPower = (keeper != null ? keeper.GetGoalkeeping(true, 0f) : 0f) * 3f + defRating * defMod;
+		float defPower = (keeper != null ? keeper.GetGoalkeeping(true, 1f) : 0f) * 3f + defRating * defMod;
 		int roll = UnityEngine.Random.Range(0, 100);
 		MatchTouch.AddActionFlags(SSCEngine.EEventFlags.Shoot);
 		MatchTouch.SetActionPosition(location);

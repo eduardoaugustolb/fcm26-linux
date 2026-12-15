@@ -55,7 +55,7 @@ class ShootReferenceTest(unittest.TestCase):
         text = (BODIES / "MatchEngine.Shoot.csbody").read_text(encoding="utf-8")
         for token in (
             "Mathf.Pow(2.6f, 29f - location.y)", "Mathf.Pow(2.5f, 10f - location.x)",
-            "0.85f", "GetFinishing(true, 0f) * 3f", "GetGoalkeeping(true, 0f)",
+            "0.85f", "GetFinishing(true, 1f) * 3f", "GetGoalkeeping(true, 1f)",
             "Random.Range(0, 100)", "roll <= 84", "roll <= 95",
             "_shotsOnTarget++", "_shotsOffTarget++", "_cornerGiven = true",
             "Parry(new PitchCoord", "GoalScored(scorer, goalType)",
