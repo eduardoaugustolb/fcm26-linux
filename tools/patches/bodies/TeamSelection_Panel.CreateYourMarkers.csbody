@@ -25,7 +25,9 @@
 			Player player = _matchSquad._activePlayers[i];
 			if (player == null)
 				continue;
-			PlayerSelectMarker marker = UnityEngine.Object.Instantiate(_playerPrefab, _pitchDisplay);
+			PlayerSelectMarker marker = i < 11 && _startingEleven != null && i < _startingEleven.Length ? _startingEleven[i] : null;
+			if (marker == null)
+				marker = UnityEngine.Object.Instantiate(_playerPrefab, _pitchDisplay);
 			marker.SetPlayer(player, club, this);
 			PitchCoord origin = FormationManager.GetPositionOrigin(formation, i);
 			if (_pitchDisplay != null)
