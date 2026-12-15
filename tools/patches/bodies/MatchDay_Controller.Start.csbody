@@ -20,4 +20,12 @@
 		}
 		if (PrematchPanel != null)
 			PrematchPanel.BringIn(false);
+		// DEVIATION (fade-in): entering via direct LoadScene
+		// (AdvancementProcess wiring) bypasses the
+		// PanelManager transition that fades the black
+		// overlay out; force-end any scene transition so
+		// the prematch panel is visible.
+		TransitionManager transitionManager = UnityEngine.Object.FindObjectOfType<TransitionManager>();
+		if (transitionManager != null)
+			transitionManager.ForceEndTransitions();
 	}
