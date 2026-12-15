@@ -16,15 +16,19 @@
 		BindPlayers();
 	}
 
+	private System.Collections.Generic.List<MatchPlayerDisplay> _boundDisplays;
+
 	private void BindPlayers()
 	{
 		if (playerDisplay == null || engine == null)
 			return;
-		// DEVIATION: the authored displays live under the
-		// panel's team containers, not under the PitchImage
-		// (playerDisplay) object, so the pool is collected
-		// panel-wide.
-		System.Collections.Generic.List<MatchPlayerDisplay> pool = new System.Collections.Generic.List<MatchPlayerDisplay>(GetComponentsInChildren<MatchPlayerDisplay>(true));
+		// DEVIATION: the authored displays live under team
+		// containers elsewhere in the scene (not under this
+		// panel or the PitchImage), so the pool is collected
+		// scene-wide and bound displays are reparented under
+		// the pitch image so pitch-space positioning applies.
+		System.Collections.Generic.List<MatchPlayerDisplay> pool = new System.Collections.Generic.List<MatchPlayerDisplay>(UnityEngine.Object.FindObjectsByType<MatchPlayerDisplay>(UnityEngine.FindObjectsInactive.Include, UnityEngine.FindObjectsSortMode.None));
+		_boundDisplays = pool;
 		MatchPlayerDisplay template = playerDisplay.GetComponent<MatchPlayerDisplay>();
 		if (template == null && pool.Count > 0)
 			template = pool[0];
@@ -61,6 +65,7 @@
 				index++;
 				if (display != null)
 				{
+					display.transform.SetParent(playerDisplay.transform, false);
 					display.gameObject.SetActive(true);
 					display.SetPlayer(player, club);
 				}
@@ -79,7 +84,7 @@
 		UpdateChevrons();
 		if (playerDisplay == null || engine == null)
 			return;
-		MatchPlayerDisplay[] displays = GetComponentsInChildren<MatchPlayerDisplay>(true);
+		MatchPlayerDisplay[] displays = _boundDisplays != null ? _boundDisplays.ToArray() : GetComponentsInChildren<MatchPlayerDisplay>(true);
 		UnityEngine.RectTransform pitchRect = playerDisplay.GetComponent<UnityEngine.RectTransform>();
 		PitchCoord ball = engine.GetBallPos(true);
 		for (int i = 0; i < displays.Length; i++)
