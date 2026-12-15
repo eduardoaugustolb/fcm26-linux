@@ -1,0 +1,24 @@
+	public void OnSimulateMatch()
+	{
+		// Shape reconstruction: the exported body is empty.
+		// Scene wiring (FCM - Match Day, Button on GO729
+		// "Simulate Match" under Start Game Screen) targets
+		// EndGameStats_Panel.OnSimulateMatch — this is the
+		// prematch screen's START GAME button handler.
+		// DEVIATION: mirrors the decoded SquadPreviewPanel
+		// simulate entry (0x134f244, whose own target call
+		// 0x12f97c4 is unresolved): synchronously quick-sim
+		// today's fixture; MatchEnded's gated path then
+		// returns to the Game Hub (GoGackHome: save + load).
+		Fixture todays = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (todays != null)
+		{
+			MatchEngine engine = UnityEngine.Object.FindObjectOfType<MatchEngine>();
+			if (engine == null)
+			{
+				UnityEngine.GameObject go = new UnityEngine.GameObject();
+				engine = go.AddComponent<MatchEngine>();
+			}
+			engine.QuickSimFixture(todays, false, false, true);
+		}
+	}
