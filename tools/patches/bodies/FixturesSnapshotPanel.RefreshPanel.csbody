@@ -9,11 +9,11 @@
 		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
 		if (myClub == null || fixtures == null)
 			return;
-		List<Fixture> all = FixtureManager.GetAllFixturesForClub(myClub);
+		System.Collections.Generic.List<Fixture> all = FixtureManager.GetAllFixturesForClub(myClub);
 		if (all == null)
 			return;
 		all.Sort(delegate (Fixture a, Fixture b) { return a.GetMatchDate().CompareTo(b.GetMatchDate()); });
-		DateTime today = DateManager.GetDate().Date;
+		System.DateTime today = DateManager.GetDate().Date;
 		int start = 0;
 		for (int i = 0; i < all.Count; i++)
 		{
