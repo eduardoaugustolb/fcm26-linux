@@ -1,0 +1,29 @@
+	public Player()
+	{
+		// Decoded at 0x107db20: _matchSharpness ([this+0x34])
+		// = 50f (0x42480000), _injuryIndex ([this+0x60]) = -1,
+		// _matchRating = new short[3] (InitializeArray blob;
+		// DEVIATION: blob values not extracted, zeros stand),
+		// _seasonStats/_seasonStatsHistorical/_careerStats/
+		// _lastMatchStats = new sub-objects (+0x68/+0x6c/
+		// +0x70/+0x90), _lastClubMatchStartTime (+0x84) = -1,
+		// _lastActiveIndex ([this+0x94] sbyte) = -1,
+		// _statModifier ([this+0xa0]) = 1f, float defaults at
+		// +0xcc..+0xf4 via NEON stores (cached ratings and
+		// interest colors; DEVIATION: exact pool values
+		// 1.3/0.098/0.0275/0.5647/0.0824/0.566/0.11 not
+		// applied — cosmetic/recomputed fields),
+		// interestedRange ([this+0xf8]) = 2, then base
+		// Object..ctor.
+		_matchSharpness = 50f;
+		_injuryIndex = -1;
+		_matchRating = new short[3];
+		_seasonStats = new PlayerSeasonStats();
+		_seasonStatsHistorical = new PlayerSeasonStatsHistorical();
+		_careerStats = new PlayerCareerStats();
+		_lastClubMatchStartTime = -1;
+		_lastMatchStats = new PlayerMatchStats();
+		_lastActiveIndex = -1;
+		_statModifier = 1f;
+		interestedRange = 2;
+	}
