@@ -72,6 +72,8 @@
 				picked.Add(p);
 		}
 		_matchSquad._activePlayers = picked.ToArray();
+		foreach (Player p in picked)
+			p._squadRef = _matchSquad;
 		_matchSquad._reserves = new List<Player>();
 		foreach (Player p in pool)
 		{

@@ -65,6 +65,7 @@
 				index++;
 				if (display != null)
 				{
+					player._squadRef = squad;
 					display.transform.SetParent(playerDisplay.transform, false);
 					display.gameObject.SetActive(true);
 					display.SetPlayer(player, club);
