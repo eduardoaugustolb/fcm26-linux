@@ -1,0 +1,10 @@
+	public sbyte GetTier(bool countSplitLeaguesAsOne)
+	{
+		// Shape reconstruction (labelled body at 0x1041de0 is
+		// a permuted mutator on an unrelated byte field at
+		// +0x1f): returns the serialized _tier byte.
+		// DEVIATION: split-league counting for
+		// countSplitLeaguesAsOne=true is not isolated; the
+		// raw tier is returned either way.
+		return _tier;
+	}

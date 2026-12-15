@@ -1,0 +1,7 @@
+	public void AddClub(Club club)
+	{
+		// Shape reconstruction (labelled body permuted):
+		// appends the club to the league team list.
+		if (club != null && !_teams.Contains(club))
+			_teams.Add(club);
+	}

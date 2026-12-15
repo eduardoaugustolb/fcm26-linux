@@ -1,0 +1,13 @@
+	public void Sort()
+	{
+		// Shape reconstruction (labelled body permuted):
+		// orders _teams by league points descending.
+		// DEVIATION: tiebreakers beyond points (goal
+		// difference / goals for) could not be isolated.
+		_teams.Sort(delegate (Club a, Club b)
+		{
+			int pa = a.GetLeagueInfo().points;
+			int pb = b.GetLeagueInfo().points;
+			return pb.CompareTo(pa);
+		});
+	}
