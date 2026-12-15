@@ -78,6 +78,34 @@ class FixtureManagerBodyTests(unittest.TestCase):
         self.assertIn("f._homeTeamID == club._clubID", text)
         self.assertIn("f._awayTeamID == club._clubID", text)
 
+    def test_generate_fixtures_orchestration(self) -> None:
+        text = body("FixtureManager.GenerateFixtures.csbody")
+        order = [
+            "Reset(firstSeason);",
+            "GenerateSuperCups()",
+            "GenerateCopaLiberatoresFixtures()",
+            "GenerateChampionsLeagueFixtures()",
+            "GenerateEuropaFixtures()",
+            "GenerateEuropaConferenceFixtures()",
+            "GenerateLeagueFixtures()",
+            "GenerateWinnersCups()",
+            "GenerateFriendlies(null, false, true);",
+            "AllFixtures[i]._gameID <= -1",
+            "SendFixtureEmails();",
+        ]
+        positions = [text.index(token) for token in order]
+        self.assertEqual(positions, sorted(positions))
+
+    def test_reset_shape(self) -> None:
+        text = body("FixtureManager.Reset(bool).csbody")
+        for token in (
+            "new DateTime(DateManager.GetDate().Year, 7, 1)",
+            "weekOne.DayOfWeek != DayOfWeek.Tuesday",
+            "new List<CompetitionID>[49]",
+            "nextFixtureID = 0;",
+        ):
+            self.assertIn(token, text)
+
     def test_between_dates_shape(self) -> None:
         text = body("FixtureManager.GetAllFixturesBetweenDates.csbody")
         self.assertIn("AllFixtures.FindAll", text)
