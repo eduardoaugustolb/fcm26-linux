@@ -1,0 +1,13 @@
+	private float CatchupMod(int team)
+	{
+		// Decoded at 0xedc918: goal difference from this
+		// team's perspective (byte scores at +0x3c/+0x3d,
+		// branches mirrored by team); diff < 2 returns the
+		// 0.0 literal, otherwise max(0, 2 * diff) (the
+		// vmovgt clamp against the second 0.0 literal).
+		int diff = team == 0 ? _hGoals - _aGoals : _aGoals - _hGoals;
+		if (diff < 2)
+			return 0f;
+		float boosted = 2f * diff;
+		return boosted > 0f ? boosted : 0f;
+	}

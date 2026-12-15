@@ -1,0 +1,7 @@
+	public bool IsPaused()
+	{
+		// Decoded at 0xedc990: ldr [this+0xbc] (_matchPaused),
+		// signed compare > 0 (same word the differential
+		// oracle pins for the shifted QuickSim label).
+		return _matchPaused > 0;
+	}

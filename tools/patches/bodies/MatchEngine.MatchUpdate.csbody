@@ -1,0 +1,125 @@
+	private void MatchUpdate()
+	{
+		// Decoded at 0xedca40 (TSV label GetAwayScore is
+		// shifted). Per-tick driver called by Update and
+		// SkipToEnd: shootout handling first (_isShootOut
+		// byte +0x4d, _teamOnBall = (_stateIndex + 1) % 2 via
+		// the mod-2 bic trick, forceEndShootout randomised
+		// at _stateIndex >= 19, ShootoutPenalty step, early
+		// decision by remaining penalties, pens folded into
+		// the fixture scores once decided); then injury-time
+		// extension when _matchTicks hits _halfTime (fouls
+		// divisor 3/3/8/5 by _stateIndex-1 jump table at
+		// 0xedcf4c, injury = Random.Range(1, base) << 3);
+		// then the ordinary tick: MatchFrame, MatchUpdated_
+		// Event, timer reset, _matchTicks++, manager advice,
+		// per-team tactical trigger (rating sum vs staff
+		// modifier, value floored at 35), quiet commentary
+		// from ballY >= 10, and the speed-boost tail call.
+		// DEVIATIONS: (1) the early-shootout curve at
+		// 0xedce10 (log-based remaining-penalty estimate)
+		// is approximated by linear remaining penalties;
+		// (2) the tactical-trigger callee @0xec31e4 could not
+		// be isolated — the decoded arithmetic (staff* -3 +
+		// int(sum)) * 5 + 70 floored at 35 is reproduced and
+		// MakeTacticalDecision fires at the floor value.
+		if (_isShootOut)
+		{
+			if (shootoutOver)
+			{
+				MatchEnded(false);
+				return;
+			}
+			_teamOnBall = (_stateIndex + 1) % 2;
+			if (_stateIndex >= 19 && forceEndShootout == -1)
+				forceEndShootout = UnityEngine.Random.Range(0, 2);
+			ShootoutPenalty();
+			if (_stateIndex <= 10)
+			{
+				byte homePens = _activeFixture._homePenalties;
+				byte awayPens = _activeFixture._awayPenalties;
+				int remaining = 5 - _stateIndex / 2;
+				if (remaining < 0)
+					remaining = 0;
+				if (homePens - awayPens > remaining || awayPens - homePens > remaining)
+				{
+					shootoutOver = true;
+					_activeFixture._homeScore = (byte)(_activeFixture._homeScore + homePens);
+					_activeFixture._awayScore = (byte)(_activeFixture._awayScore + awayPens);
+					return;
+				}
+				_stateIndex++;
+				return;
+			}
+			if ((_stateIndex & 1) != 0)
+			{
+				_stateIndex++;
+				return;
+			}
+			if (_activeFixture._homePenalties == _activeFixture._awayPenalties)
+			{
+				_stateIndex++;
+				return;
+			}
+			shootoutOver = true;
+			_activeFixture._homeScore = (byte)(_activeFixture._homeScore + _activeFixture._homePenalties);
+			_activeFixture._awayScore = (byte)(_activeFixture._awayScore + _activeFixture._awayPenalties);
+			return;
+		}
+		if (_matchTicks == _halfTime)
+		{
+			if (!_inInjuryTime)
+			{
+				_inInjuryTime = true;
+				int injuryBase;
+				switch (_stateIndex - 1)
+				{
+					case 2:
+						injuryBase = _foulsInHalf / 8 + 2;
+						break;
+					case 3:
+						injuryBase = _foulsInHalf / 5 + 2;
+						break;
+					case 0:
+					case 1:
+						injuryBase = _foulsInHalf / 3 + 3;
+						break;
+					default:
+						return;
+				}
+				int injury = UnityEngine.Random.Range(1, injuryBase) << 3;
+				_injuryTimeAmount = injury;
+				_halfTime += injury;
+				return;
+			}
+			_foulsInHalf = 0;
+			_inInjuryTime = false;
+			HalfTime();
+			return;
+		}
+		MatchFrame();
+		if (MatchUpdated_Event != null)
+			MatchUpdated_Event();
+		_timeSinceLastUpdate = 0f;
+		_matchTicks++;
+		if (managerMatchAdviceManager != null)
+			managerMatchAdviceManager.UpdateManagerAdvice(_matchTicks);
+		for (int team = 0; team < 2; team++)
+		{
+			MatchSquad squad = _teams != null && team < _teams.Length ? _teams[team] : null;
+			if (squad == null)
+				continue;
+			float sum = squad.GetDefensiveRating(true, false) + squad.GetMidRating(true, false) + squad.GetAttackRating(true, false);
+			int staffRating = 0;
+			if (squad._manager != null)
+				staffRating = squad._manager.GetRating();
+			int trigger = (staffRating - staffRating * 4 + (int)sum) * 5 + 70;
+			if (trigger <= 35)
+				trigger = 35;
+			if (trigger <= 35)
+				MakeTacticalDecision(team);
+		}
+		if (_ballLoc.y >= 10 && QuietCommentaryEvent != null && _teams != null && _teams.Length > 1)
+			QuietCommentaryEvent(_activeFixture, _teams[0], _teams[1], _matchTicks);
+		UpdateMatchSpeedBoost();
+	}

@@ -1,0 +1,5 @@
+	public int GetAwayScore()
+	{
+		// Decoded at 0xedc910: ldrb [this+0x3d] (_aGoals).
+		return _aGoals;
+	}

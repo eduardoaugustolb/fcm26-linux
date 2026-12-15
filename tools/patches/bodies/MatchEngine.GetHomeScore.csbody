@@ -1,0 +1,5 @@
+	public int GetHomeScore()
+	{
+		// Decoded at 0xedc908: ldrb [this+0x3c] (_hGoals).
+		return _hGoals;
+	}
