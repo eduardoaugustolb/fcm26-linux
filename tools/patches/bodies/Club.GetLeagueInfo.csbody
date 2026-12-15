@@ -2,6 +2,11 @@
 	{
 		// Shape reconstruction (labelled body at 0x103d5f4 is
 		// permuted in the codemap): returns the club's
-		// league record block.
+		// league record block, creating it on first use
+		// (DEVIATION: the binary initializes it at club
+		// construction; lazy creation keeps Sort comparers
+		// null-safe for clubs that have not played yet).
+		if (_leagueInfo == null)
+			_leagueInfo = new LeagueInfo();
 		return _leagueInfo;
 	}
