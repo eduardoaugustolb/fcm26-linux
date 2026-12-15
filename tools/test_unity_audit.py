@@ -10,6 +10,7 @@ from tempfile import TemporaryDirectory
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from rebind_ugui_scripts import apply_rebind
 from unity_audit import audit_project
 
 
@@ -103,6 +104,8 @@ class UnityAuditTest(unittest.TestCase):
             hub = report["core_fcm_scenes"]["FCM - Game Hub"]
             self.assertTrue(hub["has_event_system"])
             self.assertFalse(hub["has_input_module"])
+            self.assertEqual(apply_rebind(ep / "Assets")["rewritten"], 3)
+            self.assertEqual(audit_project(root)["input_audit"], report["input_audit"])
 
 
 if __name__ == "__main__":

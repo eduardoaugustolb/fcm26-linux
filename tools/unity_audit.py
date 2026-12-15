@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import sys
 
+from rebind_ugui_scripts import CLASS_GUIDS, PLUGIN_GUID
+
 CORE_FCM_SCENES = (
     "FCM - StartUp",
     "FCM - User Creation",
@@ -45,12 +47,12 @@ SCENE_PATH_RE = re.compile(r"^\s*-\s*enabled:\s*\d+\s*$|^\s*path:\s*(.+?)\s*$")
 # exports both package scripts under one shared stub guid, distinguished only
 # by fileID; an Editor-imported project carries the real com.unity.ugui GUIDs.
 EVENT_SYSTEM_SCRIPTS = {
-    (-619905303, "d3e719b59ab71ba3f6b398058c866280"),
-    (-619905303, "76c392e42b5098c458856cdf6ecaaaa1"),
+    (-619905303, PLUGIN_GUID),
+    (11500000, CLASS_GUIDS[-619905303][1]),
 }
 INPUT_MODULE_SCRIPTS = {
-    (1077351063, "d3e719b59ab71ba3f6b398058c866280"),
-    (1077351063, "4f231c4fb786f3946a6b90b886c48677"),
+    (1077351063, PLUGIN_GUID),
+    (11500000, CLASS_GUIDS[1077351063][1]),
 }
 # Transitional scenes with no interactive elements (loading spinner shown
 # while input is locked, reboot stub). Scenes without any Canvas component
