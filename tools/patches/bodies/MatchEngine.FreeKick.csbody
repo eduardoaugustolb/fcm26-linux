@@ -1,0 +1,22 @@
+	private void FreeKick()
+	{
+		// Decoded at 0xede670 (TSV label InInjuryTime is
+		// shifted; MatchFrame freekick byte tail-calls it):
+		// squad int getter @0xfb330c + receiver selection
+		// @0xee7768 fork between a direct shot (Shoot tail
+		// @0xedeafc), a cross (@0xede98c) and a short
+		// CheckForChallenge restart (@0xede86c).
+		// DEVIATION: the int-getter bands and selection
+		// rolls are approximated - direct shot inside
+		// Range(0,100) <= 50, otherwise a low cross.
+		_freekickGiven = false;
+		if (_currentPlayer == null)
+			return;
+		MatchTouch.AddActionFlags(SSCEngine.EEventFlags.FreeKick);
+		MatchTouch.SetPlayer(0, _teamOnBall);
+		MatchTouch.SetActionPosition(_ballLoc);
+		if (UnityEngine.Random.Range(0, 100) <= 50)
+			Shoot(_ballLoc, 1f, ShotType.Freekick);
+		else
+			Cross(CrossType.Low);
+	}

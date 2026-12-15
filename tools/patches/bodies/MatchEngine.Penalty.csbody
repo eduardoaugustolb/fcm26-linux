@@ -1,0 +1,35 @@
+	private void Penalty()
+	{
+		// Decoded at 0xedeb24 (TSV label GetMatchTimeString
+		// is shifted; MatchFrame penalty byte tail-calls
+		// it): _penaltyGiven cleared (+0x45 store at
+		// 0xedeb74), taker = best GetFinishing attacker who
+		// is not injured (IsInjured scans at 0xedec44 and
+		// 0xeded40), becomes _currentPlayer, then the Shoot
+		// tail at 0xededbc with ShotType.Penalty.
+		// DEVIATION: the @0x1794260 direction roll is inside
+		// Shoot's own finishing roll here (modifier 1.0).
+		_penaltyGiven = false;
+		MatchSquad atkSquad = GetTeam(_teamOnBall);
+		if (atkSquad == null || atkSquad._activePlayers == null)
+			return;
+		Player taker = null;
+		float best = -1f;
+		for (int i = 0; i < atkSquad._activePlayers.Length; i++)
+		{
+			Player candidate = atkSquad._activePlayers[i];
+			if (candidate == null || candidate.IsInjured())
+				continue;
+			float finishing = candidate.GetFinishing();
+			if (finishing > best)
+			{
+				best = finishing;
+				taker = candidate;
+			}
+		}
+		if (taker == null)
+			return;
+		_currentPlayer = taker;
+		MatchTouch.SetPlayer(0, _teamOnBall);
+		Shoot(new PitchCoord(10, 25), 1f, ShotType.Penalty);
+	}

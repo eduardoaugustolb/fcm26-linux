@@ -1,0 +1,45 @@
+	private void Corner()
+	{
+		// Decoded at 0xedfc28 (TSV label KeeperSave is
+		// shifted; MatchFrame corner branch tail-calls it):
+		// _cornerGiven cleared, attacking _stats._corners++
+		// ([stats+0x28] at 0xedfcc8), ball moved to the
+		// corner (y = 28 store at 0xedfcf8), Range(0, 2)
+		// fork, taker Possession roll (@0xedfe24), academy
+		// check, tactical modifiers (@0xee8e60/@0xee8f2c
+		// with indices), then receiver selection
+		// (@0xee7768) ending in Shoot or SwitchPossession
+		// outcomes to the defender.
+		// DEVIATION: selection rolls and tactical modifiers
+		// approximated - the best-finishing attacker shoots
+		// from the six-yard spot with ShotType.Corner.
+		_cornerGiven = false;
+		MatchSquad atkSquad = GetTeam(_teamOnBall);
+		if (atkSquad == null || atkSquad._activePlayers == null)
+			return;
+		if (atkSquad._stats != null)
+			atkSquad._stats._corners++;
+		Player receiver = null;
+		float best = -1f;
+		for (int i = 0; i < atkSquad._activePlayers.Length; i++)
+		{
+			Player candidate = atkSquad._activePlayers[i];
+			if (candidate == null || candidate == _currentPlayer)
+				continue;
+			float finishing = candidate.GetFinishing();
+			if (finishing > best)
+			{
+				best = finishing;
+				receiver = candidate;
+			}
+		}
+		if (receiver != null)
+		{
+			_currentPlayer = receiver;
+			Shoot(new PitchCoord(10, 26), 1f, ShotType.Corner);
+		}
+		else
+		{
+			CheckForChallenge(0, false);
+		}
+	}
