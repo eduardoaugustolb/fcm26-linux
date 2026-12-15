@@ -6,6 +6,7 @@ import signal
 import sys
 from pathlib import Path
 
+from smoke_match import match_flow
 from smoke_session import SmokeError, SmokeSession, xvfb
 
 
@@ -73,7 +74,10 @@ def main(mode, player, out, variant):
     try:
         screen = size if variant == "--landscape" else (600, 1300)
         with xvfb(Path(out), screen), SmokeSession(Path(player), Path(out), size) as smoke:
-            desktop(smoke, mode, variant)
+            if mode in ("m41", "m42"):
+                match_flow(smoke, variant, mode)
+            else:
+                desktop(smoke, mode, variant)
             smoke.refresh()
     except (SmokeError, OSError, ValueError, KeyboardInterrupt) as error:
         print(f"FAIL: {error} ({out})", file=sys.stderr)
