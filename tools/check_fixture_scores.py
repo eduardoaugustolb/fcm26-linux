@@ -18,7 +18,10 @@ import statistics
 import sys
 from pathlib import Path
 
-from smoke_fixtures import read_results
+if __package__:
+    from .smoke_fixtures import read_results
+else:
+    from smoke_fixtures import read_results
 
 
 def main(argv: list[str]) -> int:

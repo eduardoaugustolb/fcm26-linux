@@ -9,7 +9,10 @@ from pathlib import Path
 import re
 import sys
 
-from rebind_ugui_scripts import CLASS_GUIDS, PLUGIN_GUID
+if __package__:
+    from .rebind_ugui_scripts import CLASS_GUIDS, PLUGIN_GUID
+else:
+    from rebind_ugui_scripts import CLASS_GUIDS, PLUGIN_GUID
 
 CORE_FCM_SCENES = (
     "FCM - StartUp",
