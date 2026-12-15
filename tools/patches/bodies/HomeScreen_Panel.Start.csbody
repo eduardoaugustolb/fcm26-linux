@@ -1,0 +1,16 @@
+	private void Start()
+	{
+		// Shape reconstruction: the exported body is empty,
+		// and the real initial-panel bring-in path
+		// (PanelManager Start/OnSceneLoaded, stubs in the
+		// export) never transcribed, so
+		// BringInCompleteEvent -> RefreshPanel never fires
+		// on hub entry and NEXT MATCH keeps its authored
+		// "N/A" text even after returning from a match
+		// (smoke #8). Refreshing at Start produces the same
+		// observable state on hub entry (boot and returns
+		// from the Match Day scene). DEVIATION: in-hub
+		// day advances rely on the existing advance refresh
+		// paths; Start only covers scene entry.
+		RefreshPanel();
+	}
