@@ -91,29 +91,16 @@ def block_spans(text: str) -> list[tuple[int, int, int, int]]:
     return spans
 
 
-def component_owners(text: str) -> dict[int, int]:
-    """Map component file IDs to the GameObject file ID that lists them."""
+def scene_components(text: str, spans: list[tuple[int, int, int, int]]):
     owners: dict[int, int] = {}
-    for block_type, file_id, start, end in block_spans(text):
+    positions: dict[int, tuple[int, int]] = {}
+    for block_type, file_id, start, end in spans:
         if block_type != 1:
             continue
         for entry in COMPONENT_RE.finditer(text, start, end):
             owners[int(entry.group("id"))] = file_id
-    return owners
-
-
-def game_object_component_positions(text: str) -> dict[int, tuple[int, int]]:
-    """Map GameObject file IDs to (insert position, indent) of their component list."""
-    positions: dict[int, tuple[int, int]] = {}
-    for block_type, file_id, start, end in block_spans(text):
-        if block_type != 1:
-            continue
-        last = None
-        for entry in COMPONENT_RE.finditer(text, start, end):
-            last = entry
-        if last is not None:
-            positions[file_id] = (last.start(), len(last.group("indent")))
-    return positions
+            positions[file_id] = (entry.start(), len(entry.group("indent")))
+    return owners, positions
 
 
 def component_body(asset_text: str) -> str:
@@ -133,19 +120,13 @@ def inline_body(body: str, owner_game_object: int, scene_guid: str) -> str:
     )
 
 
-def next_file_id(text: str, used: set[int]) -> int:
-    candidate = max(used | {0}) + 1
-    while candidate in used or candidate <= 0:
-        candidate += 1
-    return candidate
-
-
 def plan_scene(scene_path: Path, cycles: list[Cycle]) -> tuple[str, list[Item]]:
     """Return the rewritten scene text and the items that were inlined."""
     text = scene_path.read_text(encoding="utf-8", errors="replace")
-    used = {file_id for _, file_id, _, _ in block_spans(text)}
-    owners = component_owners(text)
-    positions = game_object_component_positions(text)
+    spans = block_spans(text)
+    next_file_id = max((file_id for _, file_id, _, _ in spans), default=0)
+    next_file_id = max(next_file_id, 0) + 1
+    owners, positions = scene_components(text, spans)
     items: list[Item] = []
     for cycle in cycles:
         owner = 0
@@ -154,16 +135,13 @@ def plan_scene(scene_path: Path, cycles: list[Cycle]) -> tuple[str, list[Item]]:
             if owner:
                 break
         if not owner:
-            owner = next((owners.get(t, 0) for t in cycle.target_file_ids), 0)
-        if not owner:
             continue
-        new_file_id = next_file_id(text, used)
-        used.add(new_file_id)
-        items.append(Item(cycle, new_file_id, owner))
+        items.append(Item(cycle, next_file_id, owner))
+        next_file_id += 1
     if not items:
         return text, []
 
-    replacements: dict[int, int] = {}
+    replacements: dict[str, int] = {}
     edits: list[tuple[int, int, str]] = []
     for item in items:
         replacements[item.cycle.asset_guid] = item.new_file_id
@@ -196,9 +174,14 @@ def plan_scene(scene_path: Path, cycles: list[Cycle]) -> tuple[str, list[Item]]:
     if blocks:
         edits.append((len(text), len(text), "".join(blocks)))
 
+    # Preserve the previous right-to-left order for edits sharing an offset.
+    parts = []
+    cursor = len(text)
     for start, end, payload in sorted(edits, key=lambda edit: edit[0], reverse=True):
-        text = text[:start] + payload + text[end:]
-    return text, items
+        parts.extend((text[end:cursor], payload))
+        cursor = start
+    parts.append(text[:cursor])
+    return "".join(reversed(parts)), items
 
 
 def apply_fixes(project: Path, dry_run: bool = False) -> dict:

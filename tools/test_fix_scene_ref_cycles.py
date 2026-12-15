@@ -93,6 +93,25 @@ class SceneRefCycleTest(unittest.TestCase):
             )
             self.assertIn("m_GameObject: {fileID: 1000}", text)
 
+    def test_multiple_insertions_into_same_owner_and_adjacent_references(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            assets = self.build_project(Path(tmp))
+            other_guid = "5" * 32
+            write(assets / "MonoBehaviour/MonoBehaviour_2.asset", ASSET)
+            write(assets / "MonoBehaviour/MonoBehaviour_2.asset.meta", f"guid: {other_guid}\n")
+            scene = assets / "Scenes/Main.unity"
+            pointer = f"{{fileID: 11400000, guid: {ASSET_GUID}, type: 2}}"
+            scene.write_text(SCENE.replace(pointer, pointer + pointer.replace(ASSET_GUID, other_guid)))
+            text, items = plan_scene(scene, find_cycles(assets))
+            self.assertEqual([item.new_file_id for item in items], [1003, 1004])
+            self.assertIn("m_LocalizeTarget: {fileID: 1003}{fileID: 1004}", text)
+            self.assertIn(
+                "  - component: {fileID: 1003}\n"
+                "  - component: {fileID: 1004}\n"
+                "  - component: {fileID: 1002}\n",
+                text,
+            )
+
     def test_apply_removes_asset_and_is_idempotent(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
