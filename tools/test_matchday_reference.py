@@ -31,7 +31,7 @@ class MatchDayControllerTests(unittest.TestCase):
         text = body("MatchDay_Controller.Start.csbody")
         self.assertIn("_fixtureType == FixtureType.TeamVTeam", text)
         self.assertIn("PrepAndStartTeamVTeamMatch();", text)
-        self.assertIn("PrematchPanel.BringIn(false);", text)
+        self.assertIn("PrematchPanel.BringIn(true);", text)
 
 
 class GameControllerAccessorTests(unittest.TestCase):

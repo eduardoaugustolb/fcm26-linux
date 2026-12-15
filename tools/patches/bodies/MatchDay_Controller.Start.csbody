@@ -10,6 +10,12 @@
 		// DEVIATION: PrepAndStartTeamVTeamMatch (0x15a4184) is
 		// not transcribed — it only serves TeamVTeam debug
 		// fixtures; the league path goes through PrematchPanel.
+		// DEVIATION (BringIn(true) vs binary false): the
+		// prematch panel is authored inactive-alpha and
+		// PanelGroup.ShowPanel early-returns when the group
+		// index already matches, leaving the canvas at
+		// alpha 0 (black screen in smoke); BringIn(true)
+		// drives the panel's own transition to visible.
 		_matchFixture = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
 		if (_matchFixture == null)
 			return;
@@ -19,7 +25,7 @@
 			return;
 		}
 		if (PrematchPanel != null)
-			PrematchPanel.BringIn(false);
+			PrematchPanel.BringIn(true);
 		// DEVIATION (fade-in): entering via direct LoadScene
 		// (AdvancementProcess wiring) bypasses the
 		// PanelManager transition that fades the black
