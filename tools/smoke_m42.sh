@@ -102,7 +102,7 @@ from PIL import Image
 im = Image.open(sys.argv[1]).convert("L").crop((200, 400, 400, 800))
 px = list(im.getdata())
 mean = sum(px) / len(px)
-sys.exit(0 if mean < 85 else 1)
+sys.exit(0 if mean < 55 else 1)
 PY
 }
 
