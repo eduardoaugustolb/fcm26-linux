@@ -1,6 +1,6 @@
 """Drive a real Linux player inside the display and output directory of one smoke run."""
 
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 import os
 import re
 import secrets
@@ -13,6 +13,7 @@ from pathlib import Path
 
 from PIL import ImageChops
 from Xlib import display
+from Xlib.error import ConnectionClosedError
 
 from smoke_probe import capture, click, press_key
 
@@ -44,8 +45,8 @@ def xvfb(out, size):
         with (out / "xvfb.log").open("wb") as log:
             server = subprocess.Popen(
                 ["Xvfb", "-displayfd", str(write_fd), "-screen", "0", f"{size[0]}x{size[1]}x24",
-                 "-nolisten", "tcp", "-auth", authority],
-                pass_fds=(write_fd,), stdout=log, stderr=log,
+                 "-nolisten", "tcp", "-noreset", "-auth", authority],
+                pass_fds=(write_fd,), stdout=log, stderr=log, start_new_session=True,
             )
         try:
             os.close(write_fd)
@@ -107,7 +108,8 @@ class SmokeSession:
                     pass
             self.stop()
         finally:
-            self.display.close()
+            with suppress(ConnectionClosedError):
+                self.display.close()
 
     def start(self, phase="player", **overrides):
         self.stop()

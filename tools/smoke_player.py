@@ -6,6 +6,8 @@ import signal
 import sys
 from pathlib import Path
 
+from Xlib.error import ConnectionClosedError, DisplayConnectionError
+
 from smoke_match import match_flow
 from smoke_session import SmokeError, SmokeSession, xvfb
 
@@ -79,7 +81,8 @@ def main(mode, player, out, variant):
             else:
                 desktop(smoke, mode, variant)
             smoke.refresh()
-    except (SmokeError, OSError, ValueError, KeyboardInterrupt) as error:
+    except (SmokeError, OSError, ValueError, KeyboardInterrupt,
+            ConnectionClosedError, DisplayConnectionError) as error:
         print(f"FAIL: {error} ({out})", file=sys.stderr)
         return 1
     print(f"smoke {mode} OK: {out}")
