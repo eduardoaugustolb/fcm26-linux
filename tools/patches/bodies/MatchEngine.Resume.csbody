@@ -1,0 +1,8 @@
+	public void Resume()
+	{
+		// Shape reconstruction (DEVIATION): see Pause — the
+		// labelled cluster addresses are shifted. Decrements
+		// the _matchPaused counter Update gates on.
+		if (_matchPaused > 0)
+			_matchPaused--;
+	}

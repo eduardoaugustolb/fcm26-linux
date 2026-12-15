@@ -1,0 +1,8 @@
+	public int GetMatchTicks()
+	{
+		// Shape reconstruction (DEVIATION): labelled
+		// @0xee24fc is a squad helper in the shifted
+		// cluster. Returns the tick counter at +0xc0 read
+		// by MatchFrame/MatchUpdate throughout.
+		return _matchTicks;
+	}

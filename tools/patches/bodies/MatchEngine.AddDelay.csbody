@@ -1,0 +1,8 @@
+	public void AddDelay(float duration)
+	{
+		// Shape reconstruction (DEVIATION): binary body not
+		// isolated (@0xed7e2c is GetSelectionPolicy). Update
+		// counts _delay down by deltaTime and blocks ticks
+		// while positive (@0xedc9c4), so AddDelay accumulates.
+		_delay += duration;
+	}

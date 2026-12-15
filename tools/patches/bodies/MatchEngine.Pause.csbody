@@ -1,0 +1,8 @@
+	public void Pause()
+	{
+		// Shape reconstruction (DEVIATION): the binary Pause
+		// was not isolated in the shifted cluster (the
+		// labelled @0xed1e2c is GetSubCount). Update gates on
+		// _matchPaused > 0 (@0xedc9b4), so Pause increments.
+		_matchPaused++;
+	}

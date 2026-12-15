@@ -1,0 +1,7 @@
+	public void SetSpeed(MatchSpeed level)
+	{
+		// Shape reconstruction (DEVIATION): binary setter not
+		// isolated in the shifted cluster; stores the _speed
+		// field (+0xe4) read back by GetSpeed.
+		_speed = level;
+	}

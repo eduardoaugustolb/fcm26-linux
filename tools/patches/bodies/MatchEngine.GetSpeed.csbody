@@ -1,0 +1,5 @@
+	public MatchSpeed GetSpeed()
+	{
+		// Shape reconstruction (DEVIATION): see SetSpeed.
+		return _speed;
+	}
