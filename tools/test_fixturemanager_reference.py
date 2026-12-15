@@ -106,6 +106,20 @@ class FixtureManagerBodyTests(unittest.TestCase):
         ):
             self.assertIn(token, text)
 
+    def test_generate_match_seeds_shape(self) -> None:
+        text = body("FixtureManager.GenerateMatchSeeds.csbody")
+        for token in (
+            "if ((n & 1) != 0)",
+            "int roundsMinus1 = n - 1;",
+            "int totalRounds = roundsMinus1 * timesToPlayEachother;",
+            "int half = n / 2;",
+            "int a = (r + m) % roundsMinus1;",
+            "if (m == 0)",
+            "a = roundsMinus1;",
+            "int b = down % roundsMinus1;",
+        ):
+            self.assertIn(token, text)
+
     def test_between_dates_shape(self) -> None:
         text = body("FixtureManager.GetAllFixturesBetweenDates.csbody")
         self.assertIn("AllFixtures.FindAll", text)
