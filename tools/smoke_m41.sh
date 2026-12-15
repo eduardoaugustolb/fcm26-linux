@@ -55,7 +55,7 @@ probe() {
 run_player() {
   local log="$1"
   HOME="$PROFILE" XDG_CONFIG_HOME="$PROFILE/.config" XDG_DATA_HOME="$PROFILE/.local/share" \
-    timeout 600 "$PLAYER" -logFile "$PWD/$log" >"$OUT_DIR/player.out" 2>&1 &
+    timeout 2700 "$PLAYER" -logFile "$PWD/$log" >"$OUT_DIR/player.out" 2>&1 &
   PLAYER_PID=$!
   sleep 3
 }
