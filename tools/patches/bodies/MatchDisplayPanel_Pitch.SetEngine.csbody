@@ -119,6 +119,7 @@
 				x = (origin.x + ball.x) / 2;
 				y = (origin.y + ball.y) / 2;
 			}
-			display.transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(new PitchCoord((byte)x, (byte)y), pitchRect, false);
+			UnityEngine.Vector2 pitchLocal = FormationManager.GetScrenPosFromPitchCoord(new PitchCoord((byte)x, (byte)y), pitchRect, false);
+			display.transform.position = pitchRect.TransformPoint(pitchLocal);
 		}
 	}
