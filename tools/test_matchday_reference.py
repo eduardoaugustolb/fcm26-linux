@@ -44,5 +44,26 @@ class GameControllerAccessorTests(unittest.TestCase):
                       body("GameController.SetTodaysDebugFixture.csbody"))
 
 
+class SelectionPolicyTests(unittest.TestCase):
+    def test_selection_policy_shape(self) -> None:
+        text = body("MatchEngine.GetSelectionPolicy.csbody")
+        for token in (
+            "type == FixtureType.Friendly",
+            "RaiseSharpness",
+            "(0x2d0 >> (int)type) & 1",
+            "CompetitionManager.GetCompetition(fixture._compID)",
+            "competition._tier == 1",
+            "GetDefaultSelectionPrefence()",
+            "SelectionPreference.RestPlayers",
+        ):
+            self.assertIn(token, text)
+
+    def test_default_pref_shape(self) -> None:
+        text = body("Club.GetDefaultSelectionPrefence.csbody")
+        self.assertIn("_staffController.GetStaffMember(StaffType.Manager)", text)
+        self.assertIn("manager._selection", text)
+        self.assertIn("pref <= 1 ? 1 : pref", text)
+
+
 if __name__ == "__main__":
     unittest.main()

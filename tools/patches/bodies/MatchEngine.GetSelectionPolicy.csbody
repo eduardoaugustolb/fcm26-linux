@@ -1,0 +1,64 @@
+	public static void GetSelectionPolicy(Fixture fixture, out SquadController.SelectionPreference homePreference, out SquadController.SelectionPreference awayPreference)
+	{
+		// Decoded at 0xed7e2c (called from prep at
+		// 0xed9ffc with (fixture, &home, &away)).
+		// Friendly: both RaiseSharpness (3) written at
+		// 0xed811c. Types in mask 0x2d0 (Europa 4, Champs 6,
+		// Copa 7, SuperCup 9) with type <= 9: home = Default
+		// (1) written at 0xed7f00, away = Default via the
+		// common store at 0xed8084. DomCup (type 1): if the
+		// competition's tier ([comp+0x18]) is 1, each club
+		// gets RestPlayers (2) when its tier (GetTier(true)
+		// call at 0x1030dc0) is 1 and its raw tier byte
+		// ([club+0x3e]) is < 7, else its default preference
+		// (0x105fd74); non-tier-1 competitions fall back to
+		// both defaults (0xed860c). All other types: both
+		// clubs' GetDefaultSelectionPrefence (0xed8040).
+		// DEVIATIONS: (1) the neutral-venue/rating tail
+		// (0xed8068+: club-rating difference clamped to
+		// [-30,30], per-type thresholds, fixture-density
+		// loop over [date+1, date+7] via
+		// GetAllFixturesForClubBetweenDates) is omitted —
+		// preferences from the branches above stand;
+		// (2) the raw tier byte read at [club+0x3e] is
+		// reproduced via GetTier(false);
+		// (3) GetTier(true) split-counting follows the
+		// shape body of Club.GetTier.
+		FixtureType type = fixture._fixtureType;
+		if (type == FixtureType.Friendly)
+		{
+			homePreference = SquadController.SelectionPreference.RaiseSharpness;
+			awayPreference = SquadController.SelectionPreference.RaiseSharpness;
+			return;
+		}
+		if ((int)type <= 9 && ((0x2d0 >> (int)type) & 1) != 0)
+		{
+			homePreference = SquadController.SelectionPreference.Default;
+			awayPreference = SquadController.SelectionPreference.Default;
+			return;
+		}
+		if (type == FixtureType.DomCup)
+		{
+			Competition competition = CompetitionManager.GetCompetition(fixture._compID);
+			if (competition != null && competition._tier == 1)
+			{
+				homePreference = DomCupPreference(fixture._homeTeam);
+				awayPreference = DomCupPreference(fixture._awayTeam);
+				return;
+			}
+		}
+		homePreference = fixture._homeTeam != null ? fixture._homeTeam.GetDefaultSelectionPrefence() : SquadController.SelectionPreference.Default;
+		awayPreference = fixture._awayTeam != null ? fixture._awayTeam.GetDefaultSelectionPrefence() : SquadController.SelectionPreference.Default;
+	}
+
+	private static SquadController.SelectionPreference DomCupPreference(Club club)
+	{
+		// Branch helper for the DomCup tier-1 path decoded
+		// above (GetTier(true) == 1 && raw tier byte < 7
+		// -> RestPlayers, else club default).
+		if (club == null)
+			return SquadController.SelectionPreference.Default;
+		if (club.GetTier(true) == 1 && club.GetTier(false) < 7)
+			return SquadController.SelectionPreference.RestPlayers;
+		return club.GetDefaultSelectionPrefence();
+	}
