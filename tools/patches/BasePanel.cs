@@ -80,6 +80,8 @@ public class BasePanel : MonoBehaviour
 					EnsureComponents();
 					m_canvas.enabled = true;
 				}
+				if (SmokeTrace.Enabled)
+					SmokeTrace.Log("panel initial " + GetType().Name);
 			}
 			else
 			{
@@ -123,7 +125,13 @@ public class BasePanel : MonoBehaviour
 			UIManager.Instance.LockInput();
 			if (BringInStarted != null)
 				BringInStarted();
-			m_transitionManager.PlayTransition(TransitionPlacement.BringIn, BringInCompleteEvent);
+			m_transitionManager.PlayTransition(TransitionPlacement.BringIn, SmokeTrace.Enabled
+				? (Action)(() =>
+				{
+					BringInCompleteEvent();
+					SmokeTrace.Log("panel open " + GetType().Name);
+				})
+				: BringInCompleteEvent);
 		}
 		else
 		{
@@ -188,6 +196,8 @@ public class BasePanel : MonoBehaviour
 		m_bActive = false;
 		if (m_hideInactive)
 			m_canvas.enabled = false;
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Log("panel closed " + GetType().Name);
 	}
 
 	public virtual void Dismiss()

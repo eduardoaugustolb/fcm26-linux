@@ -84,3 +84,22 @@ public class UIManager : MonoBehaviour
 		m_canvasGroup.alpha = 1f;
 	}
 }
+
+internal static class SmokeTrace
+{
+	internal static readonly bool Enabled = Environment.GetEnvironmentVariable("FCM26_SMOKE") == "1";
+
+	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+	private static void ObserveScenes()
+	{
+		if (Enabled)
+			UnityEngine.SceneManagement.SceneManager.sceneLoaded += (scene, _) => Log("scene " + scene.name);
+	}
+
+	internal static void Log(string message)
+	{
+		if (Enabled)
+			Debug.Log("[smoke] " + message);
+	}
+
+}
