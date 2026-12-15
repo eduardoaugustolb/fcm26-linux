@@ -141,7 +141,7 @@ if (Bun.argv.includes("-version")) {
 await chmod(ripper, 0o755);
 await chmod(unity, 0o755);
 
-function writePackage(path: string, missing = false) {
+function writePackage(path: string, missing = false, tag = "synthetic dataset") {
   const result = Bun.spawnSync(["python3", "-c", `
 from io import BytesIO
 from sys import argv
@@ -153,11 +153,11 @@ names = ["ClubsBinary.csd", "DataSet1/PlayerBinary.csd", "DataSet1/StaffBinary.c
 payload = BytesIO() if path.suffix == ".xapk" else path
 with ZipFile(payload, "w") as apk:
     for name in names[int(argv[2]):]:
-        apk.writestr("assets/" + name, b"synthetic dataset")
+        apk.writestr("assets/" + name, argv[3].encode())
 if isinstance(payload, BytesIO):
     with ZipFile(path, "w") as xapk:
         xapk.writestr("dataset.apk", payload.getvalue())
-`, path, missing ? "1" : "0"]);
+`, path, missing ? "1" : "0", tag]);
   expect(result.exitCode, result.stderr.toString()).toBe(0);
 }
 
@@ -247,9 +247,29 @@ test("reuses the Unity workspace, restores removed patches and rejects stale pla
     await Bun.write(fragment, contents);
   }
 
+  const guard = Bun.spawn(["flock", join(root, "unity-build/incremental.lock"),
+    "sh", "-c", "printf locked; cat >/dev/null"], { stdin: "pipe", stdout: "pipe" });
+  try {
+    await guard.stdout.getReader().read();
+    const concurrent = await run(args);
+    expect(concurrent.code).toBe(1);
+    expect(concurrent.stderr).toContain("Já existe um rebuild incremental em execução.");
+    expect(await manifest.exists()).toBe(true);
+  } finally {
+    guard.stdin.end();
+    await guard.exited;
+  }
+
   const stale = await run(args, { NO_RECEIPT: "1" });
   expect(stale.code).toBe(1);
+  expect(stale.stderr).toContain("Build Linux falhou (Unity: 0)");
   expect(stale.stdout).not.toContain("Player Linux:");
-  expect(await manifest.exists()).toBe(false);
+  expect(await Bun.file(join(workspace, "latest.json")).exists()).toBe(false);
   expect(await Bun.file(player).exists()).toBe(true);
-}, 15_000);
+
+  writePackage(apk, false, "different input");
+  const changedSource = await run(args);
+  expect(changedSource.code, changedSource.stderr).toBe(0);
+  expect(changedSource.stdout).toContain("Ciclos de cena: 1");
+  expect(changedSource.stdout).not.toContain(`Player Linux: ${player}`);
+}, 30_000);
