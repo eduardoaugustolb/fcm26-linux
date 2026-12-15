@@ -64,7 +64,9 @@
 			{
 				string matchDayScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager
 					? "FTM - Match Day" : "FCM - Match Day";
+				UnityEngine.Debug.Log("[m41dbg] loading scene " + matchDayScene);
 				UnityEngine.SceneManagement.SceneManager.LoadScene(matchDayScene);
+				UnityEngine.Debug.Log("[m41dbg] scene load returned active=" + UnityEngine.SceneManagement.SceneManager.GetActiveScene().name);
 				yield break;
 			}
 			// State 4 (0xf76200): last week's fixtures.
