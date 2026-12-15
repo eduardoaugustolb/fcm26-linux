@@ -18,6 +18,7 @@
 				league.PopulateLeague(false);
 		}
 		_currentUser = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		UnityEngine.Debug.Log("[m41dbg] Initialise user=" + (_currentUser != null ? _currentUser._club.ToString() : "null") + " clubs=" + (DataManager.Instance != null && DataManager.Instance.Clubs != null ? DataManager.Instance.Clubs.Count.ToString() : -1));
 		_myClub = null;
 		if (_currentUser == null || DataManager.Instance == null || DataManager.Instance.Clubs == null)
 			return;
@@ -29,4 +30,5 @@
 				break;
 			}
 		}
+		UnityEngine.Debug.Log("[m41dbg] Initialise done myClub=" + (_myClub != null ? _myClub._clubID.ToString() : "null") + " inst=" + GetInstanceID());
 	}
