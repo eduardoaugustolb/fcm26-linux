@@ -196,9 +196,8 @@ selecionado (`tools/smoke_m42.sh`, evidência em `.quality/m42-final/`):
   (média 4.97, máximo 12 — distribuição alta, ver desvios);
   mirror Python das fórmulas (`test_goal_distribution_reference`)
   produz média 2.07 em elencos sintéticos. Sem exceções nos logs.
-- **Desvios restantes** (documentados nos corpos): pre-pass de
-  coverage do `CheckForChallenge` omitido (termos de coverage zerados
-  — principal suspeito da média alta); scans de receptor aproximados;
+- **Desvios restantes** (documentados nos corpos): scans de receptor
+  aproximados (fechados na M4.3 abaixo);
   getter inteiro `@0xfb330c` via proxy `GetGamePlan`; tabelas de
   `GetPositionOrigin` por formação não transcritas (template
   genérico); `GetScrenPosFromPitchCoord` linear; curva early-shootout
@@ -224,3 +223,51 @@ selecionado (`tools/smoke_m42.sh`, evidência em `.quality/m42-final/`):
   do save porque a lista de ligas do dataset não traz ligas U23
   (a factory de liga as geraria se existissem) — lacuna de dados,
   não de código.
+
+## Coverage do CheckForChallenge ([#27](https://github.com/eduardoaugustolb/fcm26-linux/issues/27))
+
+O pre-pass omitido na M4.2 foi transcrito do binário:
+`GenerateReceiverCoverageValues` (@0xee3b40, ~900 instruções;
+o rótulo TSV `Foul` está deslocado) roda dois loops de 10
+jogadores (`_activePlayers[1..10]`) com origem viva
+(`GetLivePositionOrigin`/`GetLiveDefPositionOrigin`), bandas
+de zona 0.002/0.00075/0.00125, `GetPace`, `DistanceTrue`
+(ao vivo) ou `Distance`, `GetReceiverAttackValue`/
+`GetReceiverDefensiveValue` com falloff 0.1 do chamador,
+clamp [0.1, 200] e multiplicadores táticos ao vivo
+(`GetOur/OppTacticalEffectiveness` @0xee8e60/@0xee8f2c,
+sessões Wide/Central por `covMod`). Os arrays de índices
+guardam **totais acumulados** (stores @0xee4068/@0xee4360),
+então os scans comparam `roll <= acumulado[i]` — seleção
+ponderada que sempre encontra receptor. `CheckForChallenge`
+consome `possCoverage` no lado completo e `offCoverage` no
+limiar, com bandas de `targetX` por `ExploitTactic`
+(jump table @0xee26c0), fator tático por `GetBuildTactic`
+(y<=10), `GetCreateTactic` (y<=17) e `GetPlayStyle(false)`
+(y>=18; getters re-fundamentados pelos campos armazenados:
+identidades reais @0xfb330c/@0xfb3564/@0xfb3844/@0xfb3b08/
+@0xfb3ef8/@0xfb3f98/@0xfb4038), outcomes via
+`ProcessChallenge` (@0xee4944: 0 jogada segue, 1 tackle,
+2 falta→`Foul` @0xee4b34 núcleo com `_foulsInHalf` e flags
+de restart). Getters do `Player` transcritos e validados
+no oráculo (`GetReceiverValue`/`Defensive`/`Attack`
+@0x1074208/@0x1074224/@0x10742a0 bit-exatos no Unicorn;
+`GetPace`/`GetGrowthMonth` espelhados).
+
+- **Evidência**: `make check` verde (209 testes); smoke m42
+  oficial OK no player incremental; distribuição medida em
+  save estendido (mesmos helpers de sessão do smoke,
+  41 dias de avanços com os matches do usuário jogados,
+  `.quality/m43-drive4/`): **416 fixtures jogados, média
+  total 2.67, sem gols 7.5% (31/416), máximo 17, placar
+  exato mais frequente 12.3% (1–0)** — dentro das faixas
+  da issue (média 2.0–3.8, sem-gols 3–20%), contra 4.97/
+  0.26% da M4.2.
+- **Desvios restantes**: `_activeRating` zerado
+  (`UpdateActiveRating`/`GetRatingForPosition` não
+  transcritos e o prep shape não chama o sweep real);
+  origens vivas são os templates genéricos da M4.2 (sem
+  mirroring/shift por bola); gates de debug e derivações
+  por game-plan dos getters táticos omitidas (campo
+  armazenado retorna no caminho comum); cauda de cartões
+  do `Foul` (@0xee4bf4+) não transcrita.
