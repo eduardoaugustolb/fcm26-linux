@@ -1,0 +1,104 @@
+	public void GenerateReceiverCoverageValues(PitchCoord passStartLoc, PitchCoord passDestLoc, out float[] possCovIndices, out float[] offCovIndices, out float possCoverage, out float offCoverage, bool excludeCurrentPlayer, float atkFalloff = 0.02f, float defFalloff = 0.02f, CoverageModifier covMod = CoverageModifier.None)
+	{
+		// Decoded at 0xee3b40 (issue #27; TSV label Foul is
+		// shifted - the CheckForChallenge call site at
+		// 0xee2bf4 passes this signature's outs: two float[10]
+		// arrays and the poss/off coverage totals, falloffs
+		// 0.1/0.1 from that caller, covMod 0/1/2). passStartLoc
+		// is unused by the binary (it reads _ballLoc); both
+		// loops run over _activePlayers[1..10] (GK excluded,
+		// array loads at +0x14 with i+1 bounds checks).
+		// Per player: clamped live origin, zone multiplier
+		// from the clamped x/y bands (pool 0.002/0.00075/
+		// 0.00125 at 0xee4000..0xee4014), pace falloff
+		// 1 - pace*zoneMult, value = receiverValue *
+		// (1.1 - falloffTerm*(dist+1)*falloff) clamped to
+		// [0.1, 200], then the live-only tactical
+		// effectiveness multiplier (@0xee8e60/@0xee8f2c,
+		// sessions attacking/defending Wide/Central by
+		// covMod; skipped for CoverageModifier.None).
+		// Null/excluded players take the running total as
+		// their index value without adding to it.
+		// DEVIATIONS: (1) the live-origin shift bodies
+		// (@0x15ac844/@0x15ac1cc) are the existing
+		// GetLivePositionOrigin/GetLiveDefPositionOrigin
+		// shapes (base origins); (2) the my-club test for
+		// Our/Opp effectiveness is _activeFixture club vs
+		// GetMyClub() (binary compares club ids loaded at
+		// 0xee3cb4/0xee3cdc); (3) missing array entries
+		// take the null-player path instead of throwing.
+		possCovIndices = new float[10];
+		offCovIndices = new float[10];
+		possCoverage = 0f;
+		offCoverage = 0f;
+		if (_teams == null || _teams.Length < 2 || _teams[_teamOnBall] == null || _teams[1 - _teamOnBall] == null)
+			return;
+		MatchSquad atkSquad = _teams[_teamOnBall];
+		MatchSquad defSquad = _teams[1 - _teamOnBall];
+		bool live = _liveMatch;
+		bool atkIsMine = false;
+		if (live && covMod != CoverageModifier.None && _activeFixture != null && GameController.Instance != null)
+		{
+			Club mine = GameController.Instance.GetMyClub();
+			Club atkClub = _teamOnBall == 0 ? _activeFixture._homeTeam : _activeFixture._awayTeam;
+			atkIsMine = mine != null && atkClub != null && mine._clubID == atkClub._clubID;
+		}
+		for (int i = 0; i < 10; i++)
+		{
+			Player player = atkSquad._activePlayers != null && i + 1 < atkSquad._activePlayers.Length ? atkSquad._activePlayers[i + 1] : null;
+			if (player == null || (excludeCurrentPlayer && player == _currentPlayer))
+			{
+				possCovIndices[i] = possCoverage;
+				continue;
+			}
+			PitchCoord clamped = FormationManager.GetLivePositionOrigin((FormationID)(int)atkSquad.GetGamePlan(), i + 1, (Mentality)(int)atkSquad.GetAgressionTactic(true), _ballLoc);
+			float zoneMult = clamped.x < 4 ? 0.002f : (clamped.y <= 18 ? 0.00075f : 0.00125f);
+			float pace = player.GetPace();
+			int dist = live ? clamped.DistanceTrue(passDestLoc) : clamped.Distance(passDestLoc);
+			float recv = player.GetReceiverAttackValue(passDestLoc.y, GetSquadModifier(_teamOnBall));
+			float falloffTerm = 1f - pace * zoneMult;
+			float value = recv * (1.1f - falloffTerm * (dist + 1) * atkFalloff);
+			if (value > 200f)
+				value = 200f;
+			else if (value < 0.1f)
+				value = 0.1f;
+			if (live && covMod != CoverageModifier.None)
+			{
+				DiarySession session = covMod == CoverageModifier.CentralPass ? DiarySession.attackingCentrally : DiarySession.attackingWideAreas;
+				value *= atkIsMine ? GetOurTacticalEffectiveness(session) : GetOppTacticalEffectiveness(session);
+			}
+			possCoverage += value;
+			possCovIndices[i] = value;
+		}
+		for (int i = 0; i < 10; i++)
+		{
+			Player player = defSquad._activePlayers != null && i + 1 < defSquad._activePlayers.Length ? defSquad._activePlayers[i + 1] : null;
+			if (player == null)
+			{
+				offCovIndices[i] = offCoverage;
+				continue;
+			}
+			PitchCoord clamped = FormationManager.GetLiveDefPositionOrigin((FormationID)(int)defSquad.GetGamePlan(), i + 1, (DefensiveTactic)(int)defSquad.GetPlayStyle(true), _ballLoc);
+			float zoneMult;
+			if (live)
+				zoneMult = clamped.x < 4 || clamped.x >= 17 ? 0.002f : 0.00075f;
+			else
+				zoneMult = clamped.x < 4 ? 0.002f : 0.00075f;
+			float pace = player.GetPace();
+			int dist = live ? clamped.DistanceTrue(passDestLoc) : clamped.Distance(passDestLoc);
+			float recv = player.GetReceiverDefensiveValue(passDestLoc.y, GetSquadModifier(1 - _teamOnBall));
+			float falloffTerm = 1f - pace * zoneMult;
+			float value = recv * (1.1f - falloffTerm * (dist + 1) * defFalloff);
+			if (value > 200f)
+				value = 200f;
+			else if (value < 0.1f)
+				value = 0.1f;
+			if (live && covMod != CoverageModifier.None)
+			{
+				DiarySession session = covMod == CoverageModifier.CentralPass ? DiarySession.defendingCentrally : DiarySession.defendingWideAreas;
+				value *= atkIsMine ? GetOppTacticalEffectiveness(session) : GetOurTacticalEffectiveness(session);
+			}
+			offCoverage += value;
+			offCovIndices[i] = value;
+		}
+	}
