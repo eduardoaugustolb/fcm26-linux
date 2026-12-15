@@ -118,3 +118,32 @@ esticar para o monitor desktop. Evidência: `.quality/smoke-lsg1.png`
   `SelectDataSetPanel.ActivePanelUpdate`.
 - **Evidência**: `tools/smoke_m23.sh` (retrato passo a passo +
   `--landscape`) com screenshots e asserts de log em `.quality/m23/`.
+
+## Match Day ponta a ponta ([#8](https://github.com/eduardoaugustolb/fcm26-linux/issues/8))
+
+Fluxo Game Hub → Match Day → Game Hub validado no player Linux
+(`tools/smoke_m41.sh`, evidência em `.quality/m41w/`):
+
+- **Geração**: ligas inicializadas antes da geração; calendário da
+  temporada gravado em `FixturesBinary.csd` (15424 registros × 28 B).
+  `ProcessMatches` (0xfacba0) simula os jogos do dia dos outros clubes
+  e marca `_matchDay` no jogo do meu clube; `AdvancementProcess`
+  carrega `FCM - Match Day`.
+- **Cena**: o painel prematch (`TeamSelection_Panel`, BringIn delegando
+  ao `BasePanel`) renderiza o campo de formação com os marcadores dos
+  jogadores; o gramado 3D renderiza atrás. Sem exceções e sem erros de
+  shader nos logs das duas fases. Correções que destravaram a cena:
+  overlay `Transition` (alpha=1 autorado) zerado no `Start`, painel
+  forçado visível, `MatchEnded` sem limpar `_matchDay` em sims de fundo
+  e bypass documentado do gate live do `QuickSimFixture` apenas para o
+  simulate invocado pelo usuário (`simmingMissedFixture=true`).
+- **Resultado**: START GAME (`TeamSelection_Panel.Confirm`) simula o
+  jogo do dia; `MatchEnded` registra (played, placar, vencedor) e
+  retorna ao hub via `PMResults_Panel.GoGackHome` (save + cena).
+  O hub atualiza NEXT MATCH (próximo jogo) já no retorno e após
+  restart+reload, com o hash do `.csd` idêntico antes/depois.
+- **Desvios documentados** (follow-up): playback ao vivo via
+  `MatchEngine.Update` não transcrito (simulação síncrona no lugar);
+  cadeia de gols do `MatchFrame` colapsada nos shapes atuais (sims
+  registram 0-0); população de marcadores (`SetupLists`) omitida
+  (slots autorados); fábricas não-liga ainda retornam listas vazias.
