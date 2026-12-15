@@ -1,0 +1,10 @@
+	public MatchEngine GetEngine()
+	{
+		// Shape reconstruction: the binary getter reads the
+		// cached _matchEngine field (set when the panel is
+		// brought in); resolving via FindObjectOfType keeps
+		// the runtime-created engine discoverable.
+		if (_matchEngine == null)
+			_matchEngine = UnityEngine.Object.FindObjectOfType<MatchEngine>();
+		return _matchEngine;
+	}

@@ -3,19 +3,17 @@
 		// Decoded at 0x135ec84: copies the starting-XI marker
 		// players ([this+0x8c] -> [this+0x50], indices 4..14)
 		// and substitutes ([this+0x90] -> [this+0x58], 4..10)
-		// via the markers' player fields (+0x10, isinst-checked
-		// against the destination element type), then calls
+		// via the markers' player fields, then calls
 		// ActionButton1_Pressed (0x135e8c4) and tail-calls the
-		// begin-match flow (0x135bd78).
-		// DEVIATION: marker population (SetupLists) is not
-		// transcribed, so the marker arrays hold authored
-		// placeholders and the copy is skipped; instead the
-		// START GAME button (scene wiring: Confirm on this
-		// panel) directly quick-sims today's fixture, which
-		// produces the simulated result and returns to the
-		// Game Hub through MatchEnded's gated GoGackHome
-		// path. The _played guard keeps a second click from
-		// re-simulating an already recorded fixture.
+		// begin-match flow (0x135bd78 cluster). With
+		// CreateYourMarkers populating the markers from the
+		// selected squad (#19), the live path prepares the
+		// fixture on the engine and brings in the active
+		// match panel (the DoBeginMatch shape decoded in
+		// SquadPreviewPanel). DEVIATION: the marker-copy
+		// field transfers are not reproduced - PrepFixture
+		// re-selects via AutoSelectSquad from the same
+		// match squads the markers were built from.
 		Fixture todays = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
 		if (todays == null || todays._played)
 			return;
@@ -25,5 +23,14 @@
 			UnityEngine.GameObject go = new UnityEngine.GameObject();
 			engine = go.AddComponent<MatchEngine>();
 		}
-		engine.QuickSimFixture(todays, false, false, true);
+		engine.PrepFixture(todays);
+		engine.StartMatch();
+		if (_matchPanel != null)
+		{
+			_matchPanel.BringIn(false);
+			return;
+		}
+		ActiveMatch_Panel panel = UnityEngine.Object.FindObjectOfType<ActiveMatch_Panel>();
+		if (panel != null)
+			panel.BringIn(false);
 	}

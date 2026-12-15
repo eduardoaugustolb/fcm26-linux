@@ -1,0 +1,37 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Shape reconstruction from the decoded wiring:
+		// ActiveMatch_Panel.GetEngine (@0x12fee44 region)
+		// resolves the scene MatchEngine, each display panel
+		// receives SetEngine, and the engine events are
+		// subscribed once (_initialised guard). Tick driving
+		// itself lives in MatchEngine.Update, not here.
+		base.BringIn(calledByManager);
+		MatchEngine eng = GetEngine();
+		if (eng == null)
+			return;
+		if (_displayPanels != null)
+		{
+			for (int i = 0; i < _displayPanels.Length; i++)
+			{
+				if (_displayPanels[i] != null)
+					_displayPanels[i].SetEngine(eng);
+			}
+		}
+		if (_initialised)
+			return;
+		_initialised = true;
+		eng.MatchUpdated_Event += MatchUpdated;
+		eng.Kickoff_Event += KickOff;
+		eng.ShotMade_Event += ShotMade;
+		eng.GoalScored_Event += GoalScored;
+		eng.EndOfHalf_Event += EndOfHalf;
+		eng.MatchEnded_Event += MatchEnded;
+		eng.CornerGiven_Event += CornerGiven;
+		eng.KeeperSave_Event += KeeperSave;
+		eng.PenaltyShootout_Event += PenaltyShootout;
+		eng.ParryTurnover_Event += ParryTurnover;
+		eng.SubstitutionEvent += SubMade;
+		eng.FoulEvent += FoulEvent;
+		_matchActive = true;
+	}

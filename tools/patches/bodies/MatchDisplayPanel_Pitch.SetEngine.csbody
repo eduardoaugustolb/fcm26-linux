@@ -1,0 +1,25 @@
+	public override void SetEngine(MatchEngine matchEngine)
+	{
+		// Shape reconstruction: stores the engine (base
+		// field) and subscribes the per-tick refresh once;
+		// player markers are repositioned from each
+		// player's last active pitch position.
+		if (engine == matchEngine)
+			return;
+		engine = matchEngine;
+		if (matchEngine != null)
+			matchEngine.MatchUpdated_Event += RefreshPlayers;
+	}
+
+	private void RefreshPlayers()
+	{
+		UpdateChevrons();
+		if (playerDisplay == null)
+			return;
+		MatchPlayerDisplay[] displays = playerDisplay.GetComponentsInChildren<MatchPlayerDisplay>(true);
+		for (int i = 0; i < displays.Length; i++)
+		{
+			if (displays[i] != null)
+				displays[i].UpdateDisplay();
+		}
+	}

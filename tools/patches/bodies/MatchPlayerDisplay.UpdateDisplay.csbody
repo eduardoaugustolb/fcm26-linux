@@ -1,0 +1,15 @@
+	public void UpdateDisplay()
+	{
+		// Shape reconstruction: positions the marker at the
+		// player's last active pitch coordinate on the pitch
+		// display and refreshes fitness/rating labels.
+		if (_player == null)
+			return;
+		UnityEngine.RectTransform parent = transform.parent as UnityEngine.RectTransform;
+		if (parent != null)
+			transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(_player.GetLastActivePosition(), parent, false);
+		if (_fitnessSlider != null)
+			_fitnessSlider.value = _player._fitness / 100f;
+		if (_ratingText != null)
+			_ratingText.text = ((int)_player.GetAverageMatchRating()).ToString();
+	}

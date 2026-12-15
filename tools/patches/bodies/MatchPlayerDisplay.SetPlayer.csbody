@@ -1,0 +1,9 @@
+	public void SetPlayer(Player player, Club club)
+	{
+		// Shape reconstruction: binds the player and club,
+		// fills the name label, then refreshes the display.
+		_player = player;
+		if (player != null && _nameText != null)
+			_nameText.text = player._playerName;
+		UpdateDisplay();
+	}
