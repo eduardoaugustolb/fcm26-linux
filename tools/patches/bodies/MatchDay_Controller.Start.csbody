@@ -17,6 +17,7 @@
 		// alpha 0 (black screen in smoke); BringIn(true)
 		// drives the panel's own transition to visible.
 		_matchFixture = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		UnityEngine.Debug.Log("[m41dbg] MatchDay Start fixture=" + (_matchFixture != null ? "set" : "null") + " prematch=" + (PrematchPanel != null ? PrematchPanel.gameObject.name : "null"));
 		if (_matchFixture == null)
 			return;
 		if (_matchFixture._fixtureType == FixtureType.TeamVTeam)
