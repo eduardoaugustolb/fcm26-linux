@@ -8,7 +8,7 @@ afterAll(() => rm(root, { recursive: true }));
 
 const tools = join(root, "tools");
 await mkdir(tools);
-for (const file of ["rebuild.ts", "Fcm26LocalBuild.cs", "fix_scene_ref_cycles.py", "rebind_ugui_scripts.py", "apply_body_patches.py", "copy_datasets.py"]) {
+for (const file of ["rebuild.ts", "rebuild_cache.ts", "unity_log_check.py", "Fcm26LocalBuild.cs", "fix_scene_ref_cycles.py", "rebind_ugui_scripts.py", "apply_body_patches.py", "copy_datasets.py"]) {
   await cp(join(import.meta.dir, file), join(tools, file));
 }
 // Keep this contract test independent of the growing set of reconstructed game classes.
@@ -122,11 +122,20 @@ if (Bun.argv.includes("-version")) {
   const tweener = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/Tweener.cs").text();
   if (tweener.includes("STUB_TWEENER") || !tweener.includes("Sinusoidal_EaseInOut")) fail("tweener patch: " + tweener.slice(0, 80));
   const pm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/PanelManager.cs").text();
-  if (!pm.includes("SetParentGroup")) fail("panelmanager awake patch");
+  if (pm.includes("SetParentGroup") === Boolean(process.env.EXPECT_STUB)) fail("panelmanager awake patch");
   const dm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/DataManager.cs").text();
   if (!dm.includes("return _instance;")) fail("datamanager accessor patch");
   if (process.env.FAIL_BUILD) process.exit(8);
-  await Bun.write(process.env.FCM26_LINUX_PLAYER, "synthetic player");
+  if (process.env.NO_RECEIPT) process.exit(0);
+  const player = process.env.FCM26_LINUX_PLAYER;
+  await Bun.write(player, "synthetic player");
+  const output = player.slice(0, player.lastIndexOf("/"));
+  await Bun.write(output + "/FCM26_Data/data", "synthetic data");
+  await Bun.write(output + "/UnityPlayer.so", "synthetic library");
+  Bun.spawnSync(["chmod", "+x", player]);
+  await Bun.write(process.env.FCM26_BUILD_RECEIPT, "synthetic receipt");
+  await Bun.write(Bun.argv[Bun.argv.indexOf("-logFile") + 1], "Exiting batchmode successfully now!");
+
 }
 `);
 await chmod(ripper, 0o755);
@@ -196,6 +205,7 @@ test("rejects invalid input and propagates a Unity build failure", async () => {
   expect(failed.stderr).toContain("Build Linux falhou (Unity: 8)");
 });
 
+
 test("rejects an incomplete APK and a corrupted package", async () => {
   const apk = join(root, "missing.apk");
   writePackage(apk, true);
@@ -207,3 +217,39 @@ test("rejects an incomplete APK and a corrupted package", async () => {
   expect(corrupted.code).toBe(1);
   expect(corrupted.stderr).toContain("Cópia de datasets falhou");
 });
+
+
+test("reuses the Unity workspace, restores removed patches and rejects stale players", async () => {
+  const apk = join(root, "incremental.apk");
+  writePackage(apk);
+  const args = ["--incremental", apk];
+  const cold = await run(args);
+  expect(cold.code, cold.stderr).toBe(0);
+  const player = cold.stdout.match(/^Player Linux: (.+)$/m)![1];
+  const workspace = join(player, "../..");
+  const manifest = Bun.file(join(workspace, "latest.json"));
+
+  const warm = await run(args);
+  expect(warm.code, warm.stderr).toBe(0);
+  expect(warm.stdout).toContain(`Player Linux: ${player}`);
+  expect(warm.stdout).toContain("Scripts atualizados: 0");
+  expect(warm.stdout).not.toContain("Ciclos de cena:");
+  expect((await manifest.json()).run).not.toBe(cold.stdout.match(/^Execução local: (.+)$/m)![1]);
+
+  const fragment = Bun.file(join(patches, "bodies/PanelManager.Awake.csbody"));
+  const contents = await fragment.text();
+  try {
+    await fragment.delete();
+    const restored = await run(args, { EXPECT_STUB: "1" });
+    expect(restored.code, restored.stderr).toBe(0);
+    expect(restored.stdout).toContain("Scripts atualizados: 1");
+  } finally {
+    await Bun.write(fragment, contents);
+  }
+
+  const stale = await run(args, { NO_RECEIPT: "1" });
+  expect(stale.code).toBe(1);
+  expect(stale.stdout).not.toContain("Player Linux:");
+  expect(await manifest.exists()).toBe(false);
+  expect(await Bun.file(player).exists()).toBe(true);
+}, 15_000);

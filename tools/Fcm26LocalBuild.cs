@@ -38,10 +38,16 @@ public static class Fcm26LocalBuild
             scenes = scenes,
             locationPathName = output,
             target = BuildTarget.StandaloneLinux64,
-            options = BuildOptions.None
+            options = Environment.GetEnvironmentVariable("FCM26_BUILD_CLEAN") == "1"
+                ? BuildOptions.CleanBuildCache : BuildOptions.None
         });
         if (report.summary.result != BuildResult.Succeeded)
             throw new BuildFailedException($"Linux build failed ({report.summary.result}).");
+
+        string receipt = Environment.GetEnvironmentVariable("FCM26_BUILD_RECEIPT");
+        if (!string.IsNullOrEmpty(receipt))
+            File.WriteAllLines(receipt, report.steps.Select(step =>
+                $"{step.duration.TotalMilliseconds:F0} ms {step.name}"));
     }
 
     private static int WindowSize(string name, int fallback)

@@ -1,13 +1,16 @@
-import { access, copyFile, mkdir, mkdtemp, realpath, stat } from "node:fs/promises";
+import { access, copyFile, mkdir, mkdtemp, realpath, rm, stat } from "node:fs/promises";
 import { constants } from "node:fs";
 import { dirname, extname, isAbsolute, join, resolve } from "node:path";
 
+import { fingerprint, lockRebuild, readJson, saveStubs, syncScripts, writeJson } from "./rebuild_cache";
+
 const root = resolve(import.meta.dir, "..");
 const version = "6000.0.63f1";
-const usage = "Uso: bun tools/rebuild.ts [--export-only] <jogo.xapk|jogo.apk>";
+const usage = "Uso: bun tools/rebuild.ts [--export-only|--incremental] <jogo.xapk|jogo.apk>";
 
-async function exportProject(input: string, run: string) {
-  const ripper = resolve(process.env.ASSETRIPPER ?? join(root, ".tools/assetripper/AssetRipper.GUI.Free"));
+const ripper = resolve(process.env.ASSETRIPPER ?? join(root, ".tools/assetripper/AssetRipper.GUI.Free"));
+
+async function exportProject(input: string, run: string, destination: string) {
   const log = join(run, "assetripper.log");
   await access(ripper, constants.X_OK);
 
@@ -43,7 +46,6 @@ async function exportProject(input: string, run: string) {
       await response.body?.cancel();
     };
     await post("/LoadFile", input);
-    const destination = join(run, "export");
     await post("/Export/UnityProject", destination);
     const project = join(destination, "ExportedProject");
     const projectVersion = Bun.file(join(project, "ProjectSettings/ProjectVersion.txt"));
@@ -176,6 +178,92 @@ async function ensureDatasetStreamingAssets(project: string, input: string) {
 }
 
 
+async function applySources(project: string, run: string, exportOnly = false) {
+  await applyScriptPatches(project);
+  await applyBodyPatches(project, run);
+  if (exportOnly) return;
+
+  // AssetRipper emits this internal DOTS attribute on a generated registration class.
+  const scripts = join(project, "Assets/Scripts/Assembly-CSharp");
+  for await (const name of new Bun.Glob("__JobReflectionRegistrationOutput__*.cs").scan({ cwd: scripts })) {
+    const path = join(scripts, name);
+    const original = await Bun.file(path).text();
+    const patched = original.replace(/^\[Unity\.Jobs\.DOTSCompilerGenerated\][ \t]*\r?\n/m, "");
+    if (original !== patched) await Bun.write(path, patched);
+  }
+}
+
+async function buildPlayer(unity: string, project: string, run: string, output: string, clean: boolean) {
+  const helper = join(project, "Assets/Editor/Fcm26LocalBuild.cs");
+  const source = join(import.meta.dir, "Fcm26LocalBuild.cs");
+  const contents = await Bun.file(source).text();
+  if (!(await Bun.file(helper).exists()) || await Bun.file(helper).text() !== contents) {
+    await Bun.write(helper, contents);
+  }
+  const player = join(output, "FCM26.x86_64");
+  const log = join(run, "unity.log");
+  const receipt = join(run, "player-report.txt");
+  let importCycle = false;
+  const builder = Bun.spawn(
+    [unity, "-batchmode", "-nographics", "-quit", "-buildTarget", "Linux64",
+      "-projectPath", project, "-executeMethod", "Fcm26LocalBuild.Build", "-logFile", log],
+    { env: { ...process.env, FCM26_LINUX_PLAYER: player, FCM26_BUILD_RECEIPT: receipt,
+        FCM26_BUILD_CLEAN: clean ? "1" : "0" }, stdout: "inherit", stderr: "inherit" },
+  );
+  let offset = 0;
+  let tail = "";
+  let repetitions = 0;
+  let reading = false;
+  const monitor = setInterval(async () => {
+    if (reading) return;
+    reading = true;
+    try {
+      const file = Bun.file(log);
+      const end = file.size;
+      if (end > offset) {
+        const lines = (tail + await file.slice(offset, end).text()).split("\n");
+        tail = lines.pop()!;
+        offset = end;
+        repetitions += lines.filter(line => line.includes("Do not use ReadObjectThreaded on scene objects!")).length;
+      }
+      if (repetitions >= 3) {
+        importCycle = true;
+        builder.kill(15);
+      }
+    } catch {
+      // Unity may still be creating the log. The final gate checks the full file.
+    } finally {
+      reading = false;
+    }
+  }, 2_000);
+  const timeout = setTimeout(() => builder.kill(9), 60 * 60 * 1000);
+  const interrupt = () => builder.kill(15);
+  process.once("SIGTERM", interrupt);
+  process.once("SIGINT", interrupt);
+  try {
+    const code = await builder.exited;
+    if (importCycle) {
+      throw new Error(`Unity encontrou um ciclo de importação de referências entre cenas. Log: ${log}`);
+    }
+    if (code !== 0 || !(await Bun.file(receipt).exists()) ||
+        !(await stat(join(output, "FCM26_Data")).catch(() => undefined))?.isDirectory() ||
+        !(await Bun.file(join(output, "UnityPlayer.so")).exists()) ||
+        !(await access(player, constants.X_OK).then(() => true, () => false))) {
+      throw new Error(`Build Linux falhou (Unity: ${code}). Log: ${log}`);
+    }
+  } finally {
+    clearTimeout(timeout);
+    clearInterval(monitor);
+    process.off("SIGTERM", interrupt);
+    process.off("SIGINT", interrupt);
+  }
+  const checked = Bun.spawnSync(["python3", join(import.meta.dir, "unity_log_check.py"), log], {
+    stdout: "inherit", stderr: "inherit",
+  });
+  if (checked.exitCode !== 0) throw new Error(`Log do build reprovado: ${log}`);
+  return player;
+}
+
 async function main(args: string[]) {
   if (args.length === 1 && args[0] === "--help") {
     console.log(usage);
@@ -183,12 +271,20 @@ async function main(args: string[]) {
   }
 
   const exportOnly = args[0] === "--export-only";
-  const packages = exportOnly ? args.slice(1) : args;
+  const incremental = args[0] === "--incremental";
+  const packages = exportOnly || incremental ? args.slice(1) : args;
   if (packages.length !== 1 || ![".apk", ".xapk"].includes(extname(packages[0]).toLowerCase())) {
     throw new Error(usage);
   }
   const input = await realpath(packages[0]);
   if (!(await stat(input)).isFile()) throw new Error(`Pacote inválido: ${input}`);
+
+  const outputRoot = join(root, "unity-build");
+  const lock = join(outputRoot, "incremental.lock");
+  if (incremental && process.env.FCM26_REBUILD_LOCK !== lock) {
+    process.exitCode = await lockRebuild(lock, Bun.argv.slice(1));
+    return;
+  }
 
   const unityPath = process.env.UNITY ?? join(process.env.HOME ?? "", "Unity/Hub/Editor", version, "Editor/Unity");
   const unity = isAbsolute(unityPath) ? unityPath : Bun.which(unityPath);
@@ -201,63 +297,75 @@ async function main(args: string[]) {
     }
   }
 
-  const outputRoot = join(root, "unity-build");
+  const times: Record<string, number> = {};
+  const timed = async <T>(stage: string, step: () => Promise<T>): Promise<T> => {
+    const start = performance.now();
+    try {
+      return await step();
+    } finally {
+      times[stage] = Math.round(performance.now() - start);
+      console.log(`${stage}: ${times[stage]} ms`);
+    }
+  };
+  const tool = (name: string) => join(import.meta.dir, name);
   await mkdir(outputRoot, { recursive: true });
-  const run = await mkdtemp(join(outputRoot, "rebuild-"));
+  const workspace = incremental ? join(outputRoot, "incremental", await timed("identificar insumos", () =>
+    fingerprint([input, ripper, unity!, tool("fix_scene_ref_cycles.py"), tool("rebind_ugui_scripts.py"),
+      tool("copy_datasets.py")], [version, 1]))) : outputRoot;
+  await mkdir(workspace, { recursive: true });
+  const run = await mkdtemp(join(workspace, "rebuild-"));
   console.log(`Execução local: ${run}`);
-  const project = await exportProject(input, run);
-  await repairSceneCycles(project, run);
-  await rebindUgui(project, run);
-  await applyScriptPatches(project);
-  await applyBodyPatches(project, run);
-  await ensureDatasetStreamingAssets(project, input);
-  if (exportOnly) {
-    console.log(`Projeto exportado: ${project}`);
-    return;
-  }
+  const latest = join(workspace, "latest.json");
+  const previous = incremental ? await readJson<{ window: string[] }>(latest) : undefined;
+  if (incremental) await rm(latest, { force: true });
 
-  // AssetRipper emits this internal DOTS attribute on a generated registration class.
-  const scripts = join(project, "Assets/Scripts/Assembly-CSharp");
-  for await (const name of new Bun.Glob("__JobReflectionRegistrationOutput__*.cs").scan({ cwd: scripts })) {
-    const path = join(scripts, name);
-    const original = await Bun.file(path).text();
-    const patched = original.replace(/^\[Unity\.Jobs\.DOTSCompilerGenerated\][ \t]*\r?\n/m, "");
-    if (original !== patched) await Bun.write(path, patched);
-  }
-
-  const helper = join(project, "Assets/Editor/Fcm26LocalBuild.cs");
-  await mkdir(dirname(helper), { recursive: true });
-  await copyFile(join(import.meta.dir, "Fcm26LocalBuild.cs"), helper, constants.COPYFILE_EXCL);
-  const player = join(run, "linux", "FCM26.x86_64");
-  const log = join(run, "unity.log");
-  let importCycle = false;
-  const builder = Bun.spawn(
-    [unity!, "-batchmode", "-nographics", "-quit", "-buildTarget", "Linux64",
-      "-projectPath", project, "-executeMethod", "Fcm26LocalBuild.Build", "-logFile", log],
-    { env: { ...process.env, FCM26_LINUX_PLAYER: player }, stdout: "inherit", stderr: "inherit" },
-  );
-  const monitor = setInterval(async () => {
-    const contents = await Bun.file(log).text().catch(() => "");
-    const repetitions = contents.match(/Do not use ReadObjectThreaded on scene objects!/g)?.length ?? 0;
-    if (repetitions >= 3) {
-      importCycle = true;
-      builder.kill(15);
-    }
-  }, 2_000);
-  const timeout = setTimeout(() => builder.kill(9), 60 * 60 * 1000);
   try {
-    const code = await builder.exited;
-    if (importCycle) {
-      throw new Error(`Unity encontrou um ciclo de importação de referências entre cenas. Log: ${log}`);
+    const seed = join(workspace, "prepared.json");
+    let project = incremental ? await readJson<string>(seed) : undefined;
+    let stubs = "";
+    if (project && await Bun.file(join(project, "ProjectSettings/ProjectVersion.txt")).exists()) {
+      stubs = join(resolve(project, "../.."), "stubs");
+      console.log(`Reusando projeto: ${project}`);
+    } else {
+      project = await timed("exportar", () => exportProject(input, run, join(run, "export")));
+      const exported = project;
+      await timed("reparar cenas", () => repairSceneCycles(exported, run));
+      await timed("rebind uGUI", () => rebindUgui(exported, run));
+      await timed("datasets", () => ensureDatasetStreamingAssets(exported, input));
+      if (incremental) {
+        stubs = join(run, "stubs");
+        await saveStubs(project, stubs);
+        await rm(join(workspace, "scripts.json"), { force: true });
+        await writeJson(seed, project);
+      }
     }
-    if (code !== 0 || !(await Bun.file(player).exists())) {
-      throw new Error(`Build Linux falhou (Unity: ${code}). Log: ${log}`);
+    const prepared = project;
+    await timed("patches", async () => {
+      if (!incremental) {
+        await applySources(prepared, run, exportOnly);
+        return;
+      }
+      const sources = await Array.fromAsync(new Bun.Glob("patches/**/*.{cs,csbody}").scan({ cwd: import.meta.dir }));
+      const key = await fingerprint([tool("apply_body_patches.py"), tool("rebuild.ts"), ...sources.map(tool)]);
+      const changed = await syncScripts(prepared, stubs, workspace, run, key, applySources);
+      console.log(`Scripts atualizados: ${changed}`);
+    });
+    if (exportOnly) {
+      console.log(`Projeto exportado: ${project}`);
+      return;
     }
+
+    const window = [process.env.FCM26_WINDOW_WIDTH ?? "", process.env.FCM26_WINDOW_HEIGHT ?? ""];
+    const clean = incremental && JSON.stringify(previous?.window) !== JSON.stringify(window);
+    const player = await timed("Unity", () => buildPlayer(unity!, prepared, run,
+      join(incremental ? workspace : run, "linux"), clean));
+    const result = { player, project, run, input, unity, window, times };
+    await writeJson(join(run, "build.json"), result);
+    if (incremental) await writeJson(latest, result);
+    console.log(`Player Linux: ${player}`);
   } finally {
-    clearTimeout(timeout);
-    clearInterval(monitor);
+    await writeJson(join(run, "timings.json"), times);
   }
-  console.log(`Player Linux: ${player}`);
 }
 
 try {
