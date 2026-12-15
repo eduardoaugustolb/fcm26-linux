@@ -1,0 +1,9 @@
+	public static void ReportMatchResult(Fixture fixture, bool skipChecks = false)
+	{
+		// Shape reconstruction (labelled body at 0x1383e80 is
+		// permuted in the codemap): forwards the result to
+		// the fixture's competition (league table update).
+		Competition competition = GetCompetition(fixture._compID);
+		if (competition != null)
+			competition.ReportMatchResult(fixture, skipChecks);
+	}

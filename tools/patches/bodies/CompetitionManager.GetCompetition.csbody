@@ -1,0 +1,7 @@
+	public static Competition GetCompetition(CompetitionID id)
+	{
+		// Shape reconstruction (labelled body permuted):
+		// league lookup by competition id (cups are not
+		// initialised in this build).
+		return GetLeagueByID(id);
+	}

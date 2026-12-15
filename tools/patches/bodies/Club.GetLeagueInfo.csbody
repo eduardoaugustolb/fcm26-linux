@@ -1,0 +1,7 @@
+	public LeagueInfo GetLeagueInfo()
+	{
+		// Shape reconstruction (labelled body at 0x103d5f4 is
+		// permuted in the codemap): returns the club's
+		// league record block.
+		return _leagueInfo;
+	}

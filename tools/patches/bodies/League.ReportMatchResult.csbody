@@ -1,0 +1,16 @@
+	public override void ReportMatchResult(Fixture fixture, bool skipChecks = false)
+	{
+		// Shape reconstruction (labelled body permuted):
+		// folds a league fixture result into both clubs'
+		// league records, then re-sorts and re-ranks.
+		// DEVIATION: playoff/headline-message side effects
+		// in the real body are not reproduced.
+		if (fixture._fixtureType != FixtureType.League)
+			return;
+		if (fixture._homeTeam != null)
+			fixture._homeTeam.AddLeagueResult(fixture._homeScore, fixture._awayScore);
+		if (fixture._awayTeam != null)
+			fixture._awayTeam.AddLeagueResult(fixture._awayScore, fixture._homeScore);
+		Sort();
+		SetClubRanks();
+	}

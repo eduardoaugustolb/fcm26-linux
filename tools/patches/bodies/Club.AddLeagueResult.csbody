@@ -1,0 +1,27 @@
+	public void AddLeagueResult(int goalsFor, int goalsAgainst)
+	{
+		// Shape reconstruction (labelled body at 0x1042ff4 is
+		// permuted in the codemap): folds one league result
+		// into _leagueInfo (played/won/drawn/lost, goals,
+		// goal difference and 3/1/0 points).
+		if (_leagueInfo == null)
+			_leagueInfo = new LeagueInfo();
+		_leagueInfo.played++;
+		_leagueInfo.goalsFor += goalsFor;
+		_leagueInfo.goalsAgainst += goalsAgainst;
+		_leagueInfo.goalDiff = _leagueInfo.goalsFor - _leagueInfo.goalsAgainst;
+		if (goalsFor > goalsAgainst)
+		{
+			_leagueInfo.won++;
+			_leagueInfo.points += 3;
+		}
+		else if (goalsFor == goalsAgainst)
+		{
+			_leagueInfo.drawn++;
+			_leagueInfo.points += 1;
+		}
+		else
+		{
+			_leagueInfo.lost++;
+		}
+	}
