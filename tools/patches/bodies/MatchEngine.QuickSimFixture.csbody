@@ -31,7 +31,18 @@
 		// teams to set _teamOnBall/_kickoff (r2=5 ShotType
 		// GoalScored call at 0xeda96c is the kickoff-reset
 		// path through GoalScored); (4) MatchTouch logging
-		// calls are kept as calls into stubbed bodies.
+		// calls are kept as calls into stubbed bodies;
+		// (5) DEVIATION (my-club bypass): the binary gate
+		// (0xeda614-0xeda6d8) returns false via Resume for
+		// my-club cup/league fixtures so Update drives live
+		// playback (not transcribed); when the user invokes
+		// simulate from the prematch screen
+		// (simmingMissedFixture=true, passed only by the
+		// Confirm/OnSimulateMatch shapes) the gate is
+		// bypassed and the synchronous tick loops run,
+		// producing the same recorded result as the real
+		// skip-to-end entry. ProcessMatches passes false
+		// and keeps the binary behaviour.
 		_activeFixture = fixture;
 		if (_halfTime == 0)
 			_halfTime = 45;
@@ -89,7 +100,7 @@
 		{
 			bool myClubGame = GameController.Instance != null && GameController.Instance.GetMyClub() != null
 				&& (fixture._homeTeam == GameController.Instance.GetMyClub() || fixture._awayTeam == GameController.Instance.GetMyClub());
-			if (skipping || forceDebugSkip || myClubGame)
+			if (skipping || forceDebugSkip || (myClubGame && !simmingMissedFixture))
 			{
 				Resume();
 				return false;
