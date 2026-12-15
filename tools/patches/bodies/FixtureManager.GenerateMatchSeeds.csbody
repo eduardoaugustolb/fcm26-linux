@@ -39,7 +39,11 @@
 		{
 			for (int r = 0; r < roundsMinus1; r++)
 			{
-				int down = roundsMinus1;
+				// down starts at roundsMinus1 + r (the
+				// [sp+4] counter increments per round at
+				// 0xf637e4) and decrements per match, so
+				// b = (r - m) mod (n-1) — the circle mirror.
+				int down = roundsMinus1 + r;
 				for (int m = 0; m < half; m++)
 				{
 					int a = (r + m) % roundsMinus1;
@@ -62,7 +66,7 @@
 		for (int r = 0; r < totalRounds; r++)
 		{
 			int sourceRound = r < roundsMinus1 ? r : r - roundsMinus1;
-			bool swap = (r % 2) == 1;
+			bool swap = (sourceRound % 2) == 1;
 			if (r >= roundsMinus1)
 				swap = !swap;
 			for (int m = 0; m < half; m++)
