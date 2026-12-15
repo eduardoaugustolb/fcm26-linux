@@ -30,9 +30,35 @@
 		// DEVIATION (fade-in): entering via direct LoadScene
 		// (AdvancementProcess wiring) bypasses the
 		// PanelManager transition that fades the black
-		// overlay out; force-end any scene transition so
-		// the prematch panel is visible.
+		// overlay out. The scene "Transition" object is
+		// authored with CanvasGroup alpha=1, so force-end
+		// alone (a no-op without active transitions)
+		// leaves a pure black screen; zero the overlay
+		// directly and end any panel transition so the
+		// prematch panel is visible.
 		TransitionManager transitionManager = UnityEngine.Object.FindObjectOfType<TransitionManager>();
 		if (transitionManager != null)
 			transitionManager.ForceEndTransitions();
+		UnityEngine.GameObject transitionObject = UnityEngine.GameObject.Find("Transition");
+		if (transitionObject != null)
+		{
+			UnityEngine.CanvasGroup overlay = transitionObject.GetComponent<UnityEngine.CanvasGroup>();
+			if (overlay != null)
+			{
+				overlay.alpha = 0f;
+				overlay.interactable = false;
+				overlay.blocksRaycasts = false;
+			}
+		}
+		if (PrematchPanel != null)
+		{
+			UnityEngine.CanvasGroup panelGroup = PrematchPanel.GetComponent<UnityEngine.CanvasGroup>();
+			if (panelGroup != null)
+			{
+				panelGroup.alpha = 1f;
+				panelGroup.interactable = true;
+				panelGroup.blocksRaycasts = true;
+			}
+		}
+		UnityEngine.Debug.Log("[m41dbg] MatchDay Start overlay cleared");
 	}
