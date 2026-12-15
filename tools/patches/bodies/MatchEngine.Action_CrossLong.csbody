@@ -1,0 +1,36 @@
+	private void Action_CrossLong()
+	{
+		// Decoded at 0xee1364: roll = Range(0, 100); the
+		// threshold base is _ballLoc.y adjusted by the
+		// ShootingTactic (+10 for 2, -10 for 0 at
+		// 0xee13b8/0xee13c4); band offsets by the squad int
+		// getter @0xfb330c(squad, 1) - 1 jump table at
+		// 0xee1414: {0, +10, +15, +15}; roll >= base+offset
+		// falls back to CheckForChallenge(Range(-2, 4));
+		// below it crosses with Range(0, 10) <= 1 -> Low
+		// else High. Band outside 1..4 challenges with 0.
+		// DEVIATION: int getter proxied by GetGamePlan.
+		if (_currentPlayer == null || _currentPlayer._squadRef == null)
+			return;
+		MatchSquad squad = _currentPlayer._squadRef;
+		int roll = UnityEngine.Random.Range(0, 100);
+		int baseThreshold = _ballLoc.y;
+		int shooting = (int)squad.GetShootingTactic();
+		if (shooting == 2)
+			baseThreshold += 10;
+		else if (shooting == 0)
+			baseThreshold -= 10;
+		int band = (int)squad.GetGamePlan() - 1;
+		if (band < 0 || band > 3)
+		{
+			CheckForChallenge(0, false);
+			return;
+		}
+		int[] offsets = { 0, 10, 15, 15 };
+		if (roll >= baseThreshold + offsets[band])
+		{
+			CheckForChallenge(UnityEngine.Random.Range(-2, 4), false);
+			return;
+		}
+		Cross(UnityEngine.Random.Range(0, 10) <= 1 ? CrossType.Low : CrossType.High);
+	}

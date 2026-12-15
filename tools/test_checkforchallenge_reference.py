@@ -47,6 +47,11 @@ class CheckForChallengeReferenceTest(unittest.TestCase):
             "MatchEngine.Action_Penetrate.csbody": ("CatchupMod(_teamOnBall) + 10f", "Range(-2, 4)"),
             "MatchEngine.Action_CrossMax.csbody": ("roll > 39", "CrossType.CutBack"),
             "MatchEngine.Cross.csbody": ("ShotType.Cross", "GetAttacking(true, GetSquadModifier(_teamOnBall))"),
+            "MatchEngine.Action_AttackingLong.csbody": ("0.8f, ShotType.LongShot", "Range(1, 4)"),
+            "MatchEngine.Action_AttackingMid.csbody": ("1f, ShotType.LongShot", "5 + mentality * 10"),
+            "MatchEngine.Action_AttackingShort.csbody": ("1f, ShotType.LongShot",),
+            "MatchEngine.Action_CrossLong.csbody": ("CrossType.Low", "Range(-2, 4)"),
+            "MatchEngine.Action_CrossShort.csbody": ("shooting * 25 + 10", "CrossType.High"),
         }
         for name, tokens in checks.items():
             text = (BODY.parent / name).read_text(encoding="utf-8")
