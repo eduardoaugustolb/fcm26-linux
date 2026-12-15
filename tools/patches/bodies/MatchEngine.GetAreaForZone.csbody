@@ -1,0 +1,57 @@
+	public ActionArea GetAreaForZone()
+	{
+		// Decoded at 0xee0914 (TSV label
+		// GenerateReceiverCoverageValues is shifted): switch
+		// on _ballLoc.y (byte +0x35) over a 29-entry jump
+		// table at 0xee096c; y > 28 keeps the initial result
+		// 1 (Possession) after an icall @0xee0ab0 whose result
+		// is discarded. Zones: y<=10 Defense; 11..17
+		// Possession; 18..20 Penetrate (x in [4,16]) else
+		// CrossLong; 21..22 AttackingLong else CrossLong;
+		// 23..24 AttackingMid else CrossLong; 25
+		// AttackingShort (x in [4,16]) else CrossShort;
+		// 26: Shooting central (x 5..15, edges 4/16 ->
+		// CrossMax) else CrossShort; 27: Shooting x 6..14,
+		// CrossMax x 4..5/15..16, else CrossShort; 28:
+		// Shooting x 8..12, CrossMax x 4..7/13..16, else
+		// CrossShort. x is _ballLoc.x (byte +0x34), bounds
+		// cmp #4 / #0x11 (17) in the case blocks.
+		int x = _ballLoc.x;
+		int y = _ballLoc.y;
+		if (y > 28)
+			return ActionArea.Possession;
+		if (y <= 10)
+			return ActionArea.Defense;
+		if (y <= 17)
+			return ActionArea.Possession;
+		if (y <= 20)
+			return x >= 4 && x < 17 ? ActionArea.Penetrate : ActionArea.CrossLong;
+		if (y <= 22)
+			return x >= 4 && x < 17 ? ActionArea.AttackingLong : ActionArea.CrossLong;
+		if (y <= 24)
+			return x >= 4 && x < 17 ? ActionArea.AttackingMid : ActionArea.CrossLong;
+		if (y == 25)
+			return x >= 4 && x < 17 ? ActionArea.AttackingShort : ActionArea.CrossShort;
+		if (y == 26)
+		{
+			if (x < 4 || x > 16)
+				return ActionArea.CrossShort;
+			if (x == 4 || x == 16)
+				return ActionArea.CrossMax;
+			return ActionArea.Shooting;
+		}
+		if (y == 27)
+		{
+			if (x < 4 || x > 16)
+				return ActionArea.CrossShort;
+			if (x < 6 || x >= 15)
+				return ActionArea.CrossMax;
+			return ActionArea.Shooting;
+		}
+		// y == 28
+		if (x < 4 || x > 16)
+			return ActionArea.CrossShort;
+		if (x < 8 || x >= 13)
+			return ActionArea.CrossMax;
+		return ActionArea.Shooting;
+	}

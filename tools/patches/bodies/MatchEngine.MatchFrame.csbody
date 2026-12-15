@@ -1,67 +1,127 @@
 	private void MatchFrame()
 	{
-		// Decoded at 0xed8d9c (per-tick driver called by the
-		// prep-sim loops). Head (0xed8e40): advances the
-		// float timer at [this+0x3c], invokes
-		// MatchUpdated_Event with the (possibly mirrored)
-		// ball location, decays _matchPaused ([this+0x38]),
-		// and when _stateIndex ([this+0x48]) >= 0 runs
-		// CheckForChallenge(_stateIndex) then resets it to
-		// -1 and returns (0xed8ec4). State-byte dispatches:
-		// [this+0x44] -> InInjuryTime tail, [this+0x45] ->
-		// HalfTime tail, [this+0x47] ball-in-play touch
-		// registration (MatchTouch.SetPlayer), [this+0x46]
-		// kickoff (touch logging + delegate at [this+0x6c]
-		// + Kickoff_Event via CheckForChallenge path).
-		// Middle: substitution/tactical frame counters at
-		// [this+0xd0] compared against _matchTicks
-		// ([this+0xc0]) with SetState coin flips
-		// (Random.Range(0,2)/(0,4) by fixture type).
-		// Fitness/injury sweep per team (0xed92ac and the
-		// mirrored second-team block): players with
-		// fitness field ([player+0x6c]) <= 11 lose fitness
-		// by position distance (ApplyFitnessChange with
-		// GetPositionOrigin distance + 15 offset), then an
-		// injury roll (Random.Range(0, 1000000 +
-		// player byte [+0x74] * 10000) vs (factor -
-		// playerMatchSharpness [+0x30]) * 0.7f...) calls
-		// GetRandomInjury/InjurePlayer, increments squad
-		// _injuries ([squad+0x6c]) and substitutes when
-		// the player is not academy or the current
-		// player matches the saved index.
-		// DEVIATIONS: (1) ball-in-play touch registration
-		// and the kickoff delegate tail are collapsed to
-		// CheckForChallenge-driven possession (display
-		// touches are cosmetic); (2) the float timer,
-		// MatchUpdated_Event invoke and sub/tactical
-		// counter coin flips are omitted (their field
-		// identities are only partially anchored);
-		// (3) GetPositionOrigin/Distance are stubbed in
-		// the export (distance degenerates to ball-only);
-		// (4) the injury roll's exact constants
-		// (0xf4240 + byte*10000, 0x3fb33333 = 0.7f factor)
-		// are reproduced from the immediates at
-		// 0xed95dc/0xed9680.
-		_timeSinceLastUpdate += 1f;
-		if (_matchPaused > 0)
-			_matchPaused--;
-		if (_stateIndex >= 0)
+		// Decoded at 0xed8d9c (TSV label StartMatch is
+		// shifted; the per-tick body called by MatchUpdate
+		// and the QuickSim loops). Head: possession timer
+		// [squad._stats._possession float at +0x3c] += 1 for
+		// the team on the ball; HeatAdded_Event (delegate
+		// +0xb4) invoked with the ball location mirrored
+		// (20-x, 28-y) when team 1 has possession; then a
+		// helper @0xede310 (DEVIATION: identity not isolated,
+		// skipped). _activeCounter (+0x38) decays by 1 when
+		// >= 1. _kickoff (+0x48) >= 0 runs KickOff(_kickoff)
+		// then resets to -1 and returns. Flag bytes dispatch
+		// in order: _freekickGiven (+0x44) -> FreeKick tail
+		// @0xede670; _penaltyGiven (+0x45) -> Penalty tail
+		// @0xedeb24; _reboundShot (+0x47) -> touch register
+		// then Shoot(ballLoc, y > 22 ? 1.0f/ShortShot :
+		// 0.8f/LongShot) and return; _cornerGiven (+0x46) ->
+		// live touch logging, CornerGiven_Event(_teamOnBall),
+		// Corner tail @0xedfc28, return. Substitution frames
+		// (_nextSubFrame[team] vs _matchTicks): on a hit for
+		// the defending side ProcessSubstitution(team, true)
+		// runs, plus a coin flip (Random.Range(0, 2) for
+		// friendlies else Range(0, 4) by fixture+0x28 type)
+		// == 1 repeats it; on the attacking side the frame
+		// is deferred (++). Fitness/injury sweeps per team
+		// (players 0..10): fitness <= 11 loses fitness by
+		// origin distance + 15 (ApplyFitnessChange), then
+		// the injury roll Range(0, 1000000 +
+		// player._personality * 10000) vs Pow(100 -
+		// _matchSharpness, 0.7f) (powf, immediates at
+		// 0xed95dc/0xed9680) injures (U23 excluded),
+		// increments _injuries, substitutes academy players
+		// directly and runs ProcessSubstitution otherwise.
+		// Tail: touch registration, then the ActionArea
+		// switch (jump table at 0xed9ec4): Defense/Possession/
+		// Penetrate/AttackingLong/AttackingMid/CrossLong/
+		// AttackingShort/CrossShort/CrossMax call their
+		// Action_* bodies, Shooting calls Shoot(_ballLoc,
+		// 0.6f, ShortShot), area > 9 falls to Possession.
+		MatchSquad possessionSquad = GetTeam(_teamOnBall);
+		if (possessionSquad != null && possessionSquad._stats != null)
+			possessionSquad._stats._possession += 1f;
+		if (HeatAddedEvent != null)
 		{
-			CheckForChallenge(_stateIndex, false);
-			_stateIndex = -1;
+			PitchCoord heatLoc = _ballLoc;
+			if (_teamOnBall != 0)
+				heatLoc = new PitchCoord((byte)(20 - _ballLoc.x), (byte)(28 - _ballLoc.y));
+			HeatAddedEvent(heatLoc);
+		}
+		if (_activeCounter >= 1)
+			_activeCounter--;
+		if (_kickoff >= 0)
+		{
+			KickOff(_kickoff);
+			_kickoff = -1;
 			return;
 		}
-		if (_inInjuryTime)
+		if (_freekickGiven)
 		{
-			InInjuryTime();
+			FreeKick();
 			return;
+		}
+		if (_penaltyGiven)
+		{
+			Penalty();
+			return;
+		}
+		if (_reboundShot)
+		{
+			MatchTouch.SetPlayer(0, _teamOnBall);
+			if (_ballLoc.y > 22)
+				Shoot(_ballLoc, 1f, ShotType.ShortShot);
+			else
+				Shoot(_ballLoc, 0.8f, ShotType.LongShot);
+			return;
+		}
+		if (_cornerGiven)
+		{
+			if (_liveMatch && _teams != null && _teams.Length > 1 && _teams[0] != null && _teams[1] != null)
+				MatchTouch.StartLogging(_teams[0], _teams[1], _hGoals, _aGoals, _stateIndex);
+			if (CornerGiven_Event != null)
+				CornerGiven_Event(_teamOnBall);
+			Corner();
+			return;
+		}
+		if (_nextSubFrame != null && _nextSubFrame.Length > 1)
+		{
+			if (_nextSubFrame[0] == _matchTicks)
+			{
+				if (_teamOnBall == 1)
+				{
+					ProcessSubstitution(0, true);
+					int coinMax = _activeFixture != null && _activeFixture._fixtureType == FixtureType.Friendly ? 2 : 4;
+					if (UnityEngine.Random.Range(0, coinMax) == 1)
+						ProcessSubstitution(0, true);
+				}
+				else
+				{
+					_nextSubFrame[0]++;
+				}
+			}
+			if (_nextSubFrame[1] == _matchTicks)
+			{
+				if (_teamOnBall == 0)
+				{
+					ProcessSubstitution(1, true);
+					int coinMax = _activeFixture != null && _activeFixture._fixtureType == FixtureType.Friendly ? 2 : 4;
+					if (UnityEngine.Random.Range(0, coinMax) == 1)
+						ProcessSubstitution(1, true);
+				}
+				else
+				{
+					_nextSubFrame[1]++;
+				}
+			}
 		}
 		for (int team = 0; team < 2; team++)
 		{
-			MatchSquad squad = _teams[team];
+			MatchSquad squad = GetTeam(team);
 			if (squad == null || squad._activePlayers == null)
 				continue;
-			for (int i = 0; i < squad._activePlayers.Length; i++)
+			int count = squad._activePlayers.Length < 11 ? squad._activePlayers.Length : 11;
+			for (int i = 0; i < count; i++)
 			{
 				Player player = squad._activePlayers[i];
 				if (player == null)
@@ -73,17 +133,54 @@
 				player.ApplyFitnessChange(distance + 15, team == _teamOnBall);
 				if (_activeFixture != null && _activeFixture._fixtureType == FixtureType.U23)
 					continue;
-				int roll = UnityEngine.Random.Range(0, 1000000);
-				float sharpness = player._matchSharpness;
-				if (UnityEngine.Random.Range(0f, 1f) * 0.7f < sharpness)
+				int roll = UnityEngine.Random.Range(0, 1000000 + player._personality * 10000);
+				float threshold = UnityEngine.Mathf.Pow(100f - player._matchSharpness, 0.7f);
+				if (roll >= threshold)
 					continue;
-				sbyte injury = InjuryData.GetRandomInjury();
+				sbyte injury = InjuryData.GetRandomInjury(false);
 				player.InjurePlayer(injury);
 				squad._injuries++;
-				if (!player.IsAcademyPlayer() || _currentPlayer == player)
+				if (player.IsAcademyPlayer())
 					DoSubstitution(team, i, null);
+				ProcessSubstitution(team, false);
 			}
 		}
-		if (MatchUpdated_Event != null)
-			MatchUpdated_Event();
+		MatchTouch.SetPlayer(0, _teamOnBall);
+		MatchTouch.SetCurrentPosition(_ballLoc);
+		switch (GetAreaForZone())
+		{
+			case ActionArea.Defense:
+				Action_Defense();
+				break;
+			case ActionArea.Possession:
+				Action_Possession();
+				break;
+			case ActionArea.Penetrate:
+				Action_Penetrate();
+				break;
+			case ActionArea.AttackingLong:
+				Action_AttackingLong();
+				break;
+			case ActionArea.AttackingMid:
+				Action_AttackingMid();
+				break;
+			case ActionArea.CrossLong:
+				Action_CrossLong();
+				break;
+			case ActionArea.AttackingShort:
+				Action_AttackingShort();
+				break;
+			case ActionArea.CrossShort:
+				Action_CrossShort();
+				break;
+			case ActionArea.CrossMax:
+				Action_CrossMax();
+				break;
+			case ActionArea.Shooting:
+				Shoot(_ballLoc, 0.6f, ShotType.ShortShot);
+				break;
+			default:
+				Action_Possession();
+				break;
+		}
 	}
