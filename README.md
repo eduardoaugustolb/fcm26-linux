@@ -28,11 +28,28 @@ Reconstrução nativa para Linux de **Football Club Manager 26** em **Unity `600
 bun tools/rebuild.ts /caminho/jogo.xapk
 bun tools/rebuild.ts /caminho/jogo.apk
 bun tools/rebuild.ts --export-only /caminho/jogo.xapk
+bun tools/rebuild.ts --incremental /caminho/jogo.xapk
 ```
 
-Use um XAPK ou APK completo com os dados Unity. Cada execução cria um diretório ignorado em `unity-build/rebuild-*/`. O projeto exportado fica em `export/ExportedProject/` e o player, quando o build termina, em `linux/FCM26.x86_64`. Os logs `assetripper.log` e `unity.log` ficam no diretório da execução. Defina `ASSETRIPPER` ou `UNITY` para usar outros caminhos de instalação.
+Use um XAPK ou APK completo com os cinco datasets Unity. O rebuild frio continua criando um diretório em `unity-build/rebuild-*/`, com o projeto em `export/ExportedProject/` e o player, quando aprovado, em `linux/FCM26.x86_64`. Defina `ASSETRIPPER` ou `UNITY` para escolher outras instalações. O pipeline corrige ciclos de cena, rebind do uGUI e o atributo DOTS antes do build.
 
-O pipeline aplica a correção DOTS antes do build. O pacote atual ainda depende da correção do ciclo de importação da cena. Use `--export-only` para verificar a extração. [Bloqueio de importação](https://github.com/eduardoaugustolb/fcm26-linux/issues/12)
+`--incremental` reaproveita o projeto gerado, o `Library/` e a mesma saída Linux. Edite os patches em `tools/patches/`. O próximo build reaplica o conjunto a partir dos stubs originais e atualiza apenas os scripts alterados. Cada execução tem um diretório de logs, `timings.json` por etapa e `build.json` quando aprovada. Os caminhos impressos por `Player Linux` e o `latest.json` do workspace são atualizados depois do gate do Unity. Use o rebuild frio para release ou para repetir a validação desde o pacote.
+
+### Smoke Linux
+
+O player gerado registra eventos de observação quando chamado pelos smokes. A máquina precisa de Xvfb, `xauth`, Pillow e `python-xlib`. Cada chamada cria um subdiretório de evidências com display e perfil próprios.
+
+```bash
+make smoke SMOKE_PLAYER="$PLAYER"
+bash tools/smoke_m23.sh "$PLAYER"
+bash tools/smoke_m42.sh "$PLAYER" .quality/m42 "$PROFILE_SRC"
+bash tools/smoke_m42.sh "$PLAYER" .quality/prepare "$PROFILE_SRC" --prepare-fast
+bash tools/smoke_m42.sh "$PLAYER" .quality/fast "$NEAR_MATCH_PROFILE" --fast
+```
+
+`PLAYER` é o caminho emitido pelo rebuild. `PROFILE_SRC` é uma cópia local de uma carreira criada no slot 1, com `prefs` e os arquivos binários de clube, jogadores, staff e usuário. O caminho histórico padrão é `.quality/career-boot87/before-reload`. O percurso completo rege a validação de partida e reload. `--prepare-fast` usa os mesmos cliques de avanço e grava um `next-match-profile` imediatamente antes do Match Day. Passe o caminho emitido como `NEAR_MATCH_PROFILE`. `--fast` retoma esse save, observa o início da partida na cadência normal e acelera o tempo após 50 ticks, com menos frames renderizados durante o restante da partida. Os checkpoints mantêm a resolução e a configuração gráfica do player. Ambos conferem o placar do fixture no save e no player reiniciado.
+
+Guarde fora de `.quality/` os perfis de teste que pretende reutilizar após `make clean`.
 
 ```bash
 bun test tools/rebuild.test.ts
