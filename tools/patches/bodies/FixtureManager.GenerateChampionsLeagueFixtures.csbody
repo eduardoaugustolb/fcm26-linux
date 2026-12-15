@@ -1,0 +1,103 @@
+	private static List<Fixture> GenerateChampionsLeagueFixtures()
+	{
+		// Shape reconstruction from the decoded segment at
+		// 0xf58598 (206..280-insn factories sharing the
+		// AddFixture local-helper + InitializeArray round
+		// tables + Saturday alignment callees; the group
+		// stage structure was not transcribed). DEVIATION:
+		// a single knockout bracket of the top 32 tier-1
+		// clubs interleaved across the major European
+		// countries (dataset order), compID 104 anchored by
+		// the segment's fixture-creation sites, type
+		// Champs; later rounds use -1 placeholders.
+		List<Fixture> result = new List<Fixture>();
+		if (DataManager.Instance == null || DataManager.Instance.Clubs == null)
+			return result;
+		Country[] countries = new Country[]
+		{
+			Country.England, Country.Spain, Country.Italy, Country.Germany,
+			Country.France, Country.Portugal, Country.Netherlands, Country.Russia,
+			Country.Turkey, Country.Belgium, Country.Scotland, Country.Serbia,
+			Country.RestOfEurope
+		};
+		List<Club> teams = new List<Club>();
+		bool added = true;
+		while (teams.Count < 32 && added)
+		{
+			added = false;
+			foreach (Country country in countries)
+			{
+				if (teams.Count >= 32)
+					break;
+				int taken = 0;
+				foreach (Club club in DataManager.Instance.Clubs)
+				{
+					if (club._countryID == country && club.GetTier(false) == 1 && !teams.Contains(club))
+					{
+						// take at most `round` clubs per country per pass
+						int seen = 0;
+						foreach (Club t in teams)
+						{
+							if (t._countryID == country)
+								seen++;
+						}
+						if (seen > taken)
+							continue;
+						teams.Add(club);
+						added = true;
+						break;
+					}
+					taken++;
+				}
+			}
+		}
+		DateTime date = weekOne.AddDays(60.0);
+		while (date.DayOfWeek != DayOfWeek.Saturday)
+			date = date.AddDays(1);
+		int round = 1;
+		List<Club> current = teams;
+		while (current.Count >= 2)
+		{
+			int pairs = current.Count / 2;
+			for (int m = 0; m < pairs; m++)
+			{
+				Fixture fixture = new Fixture();
+				fixture._fixtureType = FixtureType.Champs;
+				fixture._compID = CompetitionID.ChampionsLeague;
+				fixture.SetMatchDate(date);
+				Club home = current[m * 2];
+				Club away = current[m * 2 + 1];
+				if (home != null)
+				{
+					fixture._homeTeam = home;
+					fixture._homeTeamID = home._clubID;
+				}
+				else
+				{
+					fixture._homeTeamID = -1;
+				}
+				if (away != null)
+				{
+					fixture._awayTeam = away;
+					fixture._awayTeamID = away._clubID;
+				}
+				else
+				{
+					fixture._awayTeamID = -1;
+				}
+				fixture._played = false;
+				fixture._replay = -1;
+				fixture._round = (byte)round;
+				result.Add(fixture);
+			}
+			List<Club> next = new List<Club>();
+			for (int m = 0; m < pairs; m++)
+				next.Add(null);
+			current = next;
+			round++;
+			date = date.AddDays(7.0);
+			while (date.DayOfWeek != DayOfWeek.Saturday)
+				date = date.AddDays(1);
+		}
+		return result;
+	}
