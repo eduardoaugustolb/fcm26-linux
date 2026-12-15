@@ -253,7 +253,7 @@ test("reuses the Unity workspace, restores removed patches and rejects stale pla
     await guard.stdout.getReader().read();
     const concurrent = await run(args);
     expect(concurrent.code).toBe(1);
-    expect(concurrent.stderr).toContain("Já existe um rebuild incremental em execução.");
+    expect(concurrent.stderr).toContain("Workspace incremental ocupado por build ou smoke.");
     expect(await manifest.exists()).toBe(true);
   } finally {
     guard.stdin.end();

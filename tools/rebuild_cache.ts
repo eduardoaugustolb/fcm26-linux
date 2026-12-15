@@ -83,7 +83,7 @@ export async function lockRebuild(lock: string, args: string[]) {
   process.once("SIGINT", interrupt);
   try {
     const code = await worker.exited;
-    if (code === 75) throw new Error("Já existe um rebuild incremental em execução.");
+    if (code === 75) throw new Error("Workspace incremental ocupado por build ou smoke.");
     return code;
   } finally {
     process.off("SIGTERM", interrupt);
