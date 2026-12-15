@@ -20,18 +20,40 @@
 			_allMarkers.Clear();
 		FormationID formation = _matchSquad.GetFormation();
 		Club club = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		// DEVIATION: the exported scene leaves the
+		// _startingEleven/_substitutes arrays null-wired
+		// (fileID 0 slots), so authored scene markers are
+		// reused by order from the pitch display hierarchy
+		// and only instantiated (scaled down) when none are
+		// left; authored transforms are kept.
+		System.Collections.Generic.List<PlayerSelectMarker> sceneMarkers = new System.Collections.Generic.List<PlayerSelectMarker>();
+		if (_pitchDisplay != null)
+			sceneMarkers.AddRange(_pitchDisplay.GetComponentsInChildren<PlayerSelectMarker>(true));
+		int sceneIndex = 0;
 		for (int i = 0; i < _matchSquad._activePlayers.Length; i++)
 		{
 			Player player = _matchSquad._activePlayers[i];
 			if (player == null)
 				continue;
 			PlayerSelectMarker marker = i < 11 && _startingEleven != null && i < _startingEleven.Length ? _startingEleven[i] : null;
+			bool reused = marker != null;
+			if (marker == null && sceneIndex < sceneMarkers.Count)
+			{
+				marker = sceneMarkers[sceneIndex];
+				reused = true;
+			}
+			sceneIndex++;
 			if (marker == null)
+			{
 				marker = UnityEngine.Object.Instantiate(_playerPrefab, _pitchDisplay);
+				marker.transform.localScale = new UnityEngine.Vector3(0.25f, 0.25f, 1f);
+			}
 			marker.SetPlayer(player, club, this);
-			PitchCoord origin = FormationManager.GetPositionOrigin(formation, i);
-			if (_pitchDisplay != null)
+			if (!reused && _pitchDisplay != null)
+			{
+				PitchCoord origin = FormationManager.GetPositionOrigin(formation, i);
 				marker.transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(origin, _pitchDisplay, false);
+			}
 			_allMarkers.Add(marker);
 			if (i < 11 && _startingEleven != null && i < _startingEleven.Length)
 				_startingEleven[i] = marker;

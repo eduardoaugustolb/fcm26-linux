@@ -13,13 +13,49 @@
 
 	private void RefreshPlayers()
 	{
+		// DEVIATION: the binary pitch handlers animate the
+		// displays per match event (kickoff/shot/save
+		// sections @0xee7d48+ not transcribed); here each
+		// marker is blended halfway from its formation
+		// origin toward the ball for the team in possession
+		// (origin only otherwise), which follows the play.
 		UpdateChevrons();
-		if (playerDisplay == null)
+		if (playerDisplay == null || engine == null)
 			return;
 		MatchPlayerDisplay[] displays = playerDisplay.GetComponentsInChildren<MatchPlayerDisplay>(true);
+		UnityEngine.RectTransform pitchRect = playerDisplay.GetComponent<UnityEngine.RectTransform>();
+		PitchCoord ball = engine.GetBallPos(true);
 		for (int i = 0; i < displays.Length; i++)
 		{
-			if (displays[i] != null)
-				displays[i].UpdateDisplay();
+			MatchPlayerDisplay display = displays[i];
+			if (display == null)
+				continue;
+			display.UpdateDisplay();
+			Player player = display.GetPlayer();
+			if (player == null || pitchRect == null || player._squadRef == null)
+				continue;
+			int index = -1;
+			if (player._squadRef._activePlayers != null)
+			{
+				for (int p = 0; p < player._squadRef._activePlayers.Length; p++)
+				{
+					if (player._squadRef._activePlayers[p] == player)
+					{
+						index = p;
+						break;
+					}
+				}
+			}
+			if (index < 0)
+				continue;
+			PitchCoord origin = FormationManager.GetPositionOrigin(player._squadRef.GetFormation(), index);
+			int x = origin.x;
+			int y = origin.y;
+			if (player._squadRef == engine.GetTeam(engine._teamOnBall))
+			{
+				x = (origin.x + ball.x) / 2;
+				y = (origin.y + ball.y) / 2;
+			}
+			display.transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(new PitchCoord((byte)x, (byte)y), pitchRect, false);
 		}
 	}
