@@ -44,7 +44,13 @@
 			otherSquad._stats._conceeded += 1f;
 			if (otherSquad._activePlayers.Length > 0 && otherSquad._activePlayers[0] != null)
 				otherSquad._activePlayers[0].AdjustMatchRating(Player.MatchRatingEvent.Conceded);
-			for (int i = 0; i < otherSquad._activePlayers.Length; i++)
+			// DEVIATION (bounds guard): the binary loops over
+			// the conceding squad's length while indexing the
+			// scoring squad (crashes when squads differ in
+			// size, e.g. small-club pools under 15 in the
+			// shape AutoSelectSquad); bound by the shorter.
+			int concedingCount = otherSquad._activePlayers.Length < scorerSquad._activePlayers.Length ? otherSquad._activePlayers.Length : scorerSquad._activePlayers.Length;
+			for (int i = 0; i < concedingCount; i++)
 			{
 				Player player = scorerSquad._activePlayers[i];
 				if (player == null)
