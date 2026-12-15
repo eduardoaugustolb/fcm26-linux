@@ -1,0 +1,22 @@
+	public static Fixture GetNextFixtureForClub(Club club)
+	{
+		// Shape reconstruction (labelled bodies in the
+		// FixtureManager cluster are permuted; the real
+		// next-fixture query was not isolated): earliest
+		// unplayed fixture for the club on/after today by
+		// match date, via the decoded
+		// GetAllFixturesForClub(Club) query.
+		if (club == null)
+			return null;
+		List<Fixture> fixtures = GetAllFixturesForClub(club);
+		if (fixtures == null)
+			return null;
+		DateTime today = DateManager.GetDate().Date;
+		fixtures.Sort(delegate (Fixture a, Fixture b) { return a.GetMatchDate().CompareTo(b.GetMatchDate()); });
+		foreach (Fixture fixture in fixtures)
+		{
+			if (!fixture._played && fixture.GetMatchDate().Date >= today)
+				return fixture;
+		}
+		return null;
+	}
