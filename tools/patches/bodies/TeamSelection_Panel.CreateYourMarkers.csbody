@@ -1,0 +1,53 @@
+	private void CreateYourMarkers()
+	{
+		// Shape reconstruction (DEVIATION): the labelled
+		// body at 0x135d898 is a formation/style refresh in
+		// the shifted cluster (SetDefensiveFormation +
+		// playstyle text + RepositionActiveElevenForNew-
+		// Formation tail), not marker creation. Marker
+		// population follows the BringInCompleteEvent
+		// skeleton @0x135d334 (formation origins via
+		// GetPositionOrigin, screen positions via
+		// GetScrenPosFromPitchCoord): instantiate the
+		// marker prefab per selected player into
+		// _pitchDisplay, bind via SetPlayer, and fill
+		// _startingEleven (0..10) / _substitutes (11..).
+		if (_matchSquad == null || _matchSquad._activePlayers == null || _playerPrefab == null)
+			return;
+		if (_allMarkers == null)
+			_allMarkers = new System.Collections.Generic.List<PlayerSelectMarker>();
+		else
+			_allMarkers.Clear();
+		FormationID formation = _matchSquad.GetFormation();
+		Club club = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		for (int i = 0; i < _matchSquad._activePlayers.Length; i++)
+		{
+			Player player = _matchSquad._activePlayers[i];
+			if (player == null)
+				continue;
+			PlayerSelectMarker marker = UnityEngine.Object.Instantiate(_playerPrefab, _pitchDisplay);
+			marker.SetPlayer(player, club, this);
+			PitchCoord origin = FormationManager.GetPositionOrigin(formation, i);
+			if (_pitchDisplay != null)
+				marker.transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(origin, _pitchDisplay, false);
+			_allMarkers.Add(marker);
+			if (i < 11 && _startingEleven != null && i < _startingEleven.Length)
+				_startingEleven[i] = marker;
+			else if (i >= 11 && _substitutes != null && i - 11 < _substitutes.Length)
+				_substitutes[i - 11] = marker;
+		}
+		if (_unselected != null)
+		{
+			_unselected.Clear();
+			for (int i = 0; i < _matchSquad._activePlayers.Length; i++)
+			{
+				Player player = _matchSquad._activePlayers[i];
+				if (player != null && i >= 11)
+				{
+					PlayerSelectMarker marker = UnityEngine.Object.Instantiate(_playerPrefab, _pitchDisplay);
+					marker.SetPlayer(player, club, this);
+					_unselected.Add(marker);
+				}
+			}
+		}
+	}

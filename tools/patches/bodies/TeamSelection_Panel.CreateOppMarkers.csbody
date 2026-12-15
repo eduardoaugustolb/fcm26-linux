@@ -1,0 +1,54 @@
+	private void CreateOppMarkers(MatchSquad matchSquad)
+	{
+		// Shape reconstruction from the decoded callees at
+		// 0x135bd78: opponent rating texts/colours
+		// (GetDefensiveRating/GetMidRating/GetAttackRating
+		// labelled @0xfb55a8/@0xfb5878/@0xfb5b48,
+		// RatingColour.SetRating, Int32.ToString) and a
+		// marker loop over the opponent squad at formation
+		// origins (GetPositionOrigin @0x15ac7c0,
+		// GetRatingForPosition). DEVIATION: the 1700+
+		// instruction body (per-marker text/layout passes)
+		// is approximated by the same Instantiate/SetPlayer
+		// pattern as CreateYourMarkers on the opponent
+		// pitch; authored scene slots remain fallback when
+		// the prefab/display refs are missing.
+		if (matchSquad == null)
+			return;
+		if (_oppDefenseRatingNum != null)
+			_oppDefenseRatingNum.text = ((int)matchSquad.GetDefensiveRating(true, false)).ToString();
+		if (_oppMidfieldRatingNum != null)
+			_oppMidfieldRatingNum.text = ((int)matchSquad.GetMidRating(true, false)).ToString();
+		if (_oppAttackRatingNum != null)
+			_oppAttackRatingNum.text = ((int)matchSquad.GetAttackRating(true, false)).ToString();
+		if (_oppdefratingCol != null)
+			_oppdefratingCol.SetRating(matchSquad.GetDefensiveRating(true, false));
+		if (_oppmidratingCol != null)
+			_oppmidratingCol.SetRating(matchSquad.GetMidRating(true, false));
+		if (_oppattratingCol != null)
+			_oppattratingCol.SetRating(matchSquad.GetAttackRating(true, false));
+		if (_playerPrefab == null || matchSquad._activePlayers == null)
+			return;
+		FormationID formation = matchSquad.GetFormation();
+		Club club = null;
+		Fixture todays = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (todays != null)
+		{
+			Club myClub = GameController.Instance.GetMyClub();
+			club = myClub != null && todays._homeTeam == myClub ? todays._awayTeam : todays._homeTeam;
+		}
+		int count = matchSquad._activePlayers.Length < 11 ? matchSquad._activePlayers.Length : 11;
+		for (int i = 0; i < count; i++)
+		{
+			Player player = matchSquad._activePlayers[i];
+			if (player == null)
+				continue;
+			PlayerSelectMarker marker = UnityEngine.Object.Instantiate(_playerPrefab, _oppPitchDisplay);
+			marker.SetPlayer(player, club, this);
+			PitchCoord origin = FormationManager.GetPositionOrigin(formation, i);
+			if (_oppPitchDisplay != null)
+				marker.transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(origin, _oppPitchDisplay, false);
+			if (_oppStartingEleven != null && i < _oppStartingEleven.Length)
+				_oppStartingEleven[i] = marker;
+		}
+	}
