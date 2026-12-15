@@ -1,0 +1,13 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Shape reconstruction: the exported override is empty,
+		// so the prematch panel stayed at its authored
+		// off-screen anchored position (2695,2035) after the
+		// direct scene load and the Match Day screen showed
+		// only the pitch (smoke #8). Delegate to
+		// BasePanel.BringIn so the slide-in transition plays.
+		// DEVIATION: starting-XI/opponent marker population
+		// from the real body is not reproduced — authored
+		// panel content shows as-is.
+		base.BringIn(calledByManager);
+	}

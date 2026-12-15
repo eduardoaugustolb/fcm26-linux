@@ -1,0 +1,10 @@
+	public override void BringInCompleteEvent()
+	{
+		// Shape reconstruction: the exported override is empty,
+		// which drops the UIManager UnlockInput paired with
+		// BringIn's LockInput (input would stay locked after
+		// the prematch panel slides in). Delegate to base.
+		// DEVIATION: post-entry list refresh from the real
+		// body is not reproduced.
+		base.BringInCompleteEvent();
+	}

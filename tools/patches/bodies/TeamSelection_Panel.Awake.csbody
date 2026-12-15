@@ -1,0 +1,10 @@
+	public override void Awake()
+	{
+		// Shape reconstruction: the exported override is empty,
+		// which leaves BasePanel's component caches (canvas,
+		// canvas group, transition manager) unassigned and
+		// BringIn unable to run. Delegate to base; marker /
+		// list setup from the real body is not reproduced
+		// (authored panel content shows as-is). DEVIATION.
+		base.Awake();
+	}
