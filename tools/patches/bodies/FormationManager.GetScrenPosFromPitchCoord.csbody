@@ -1,0 +1,25 @@
+	public static Vector2 GetScrenPosFromPitchCoord(PitchCoord playerLoc, RectTransform _pitchDisplay, bool showLandscapePitch, bool flipDirection = false, float scalar = 1f)
+	{
+		// Shape reconstruction (DEVIATION): the binary body
+		// was not isolated in the shifted FormationManager
+		// cluster (labelled @0x15acdb4 is GetPosForPitchCoord,
+		// already transcribed in the stub). Linear map of the
+		// 21x29 pitch grid (x 0..20, y 0..28) onto the display
+		// rect, centred, with landscape transpose and flip;
+		// the exported stub returned Vector2.zero, collapsing
+		// every marker to the origin.
+		if (_pitchDisplay == null)
+			return Vector2.zero;
+		float w = _pitchDisplay.rect.width;
+		float h = _pitchDisplay.rect.height;
+		float fx = playerLoc.x / 20f;
+		float fy = playerLoc.y / 28f;
+		if (flipDirection)
+		{
+			fx = 1f - fx;
+			fy = 1f - fy;
+		}
+		if (showLandscapePitch)
+			return new Vector2((fy - 0.5f) * h * scalar, (fx - 0.5f) * w * scalar);
+		return new Vector2((fx - 0.5f) * w * scalar, (fy - 0.5f) * h * scalar);
+	}
