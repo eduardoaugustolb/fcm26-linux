@@ -1,0 +1,17 @@
+	public override void BringInCompleteEvent()
+	{
+		// Shape reconstruction (labelled body at 0x1182e68
+		// is a long refresh routine also covering mail,
+		// finance and snapshot sub-panels): refreshes the
+		// hub panels so NEXT MATCH reflects the current
+		// fixture list after day advancement / match return.
+		RefreshPanel();
+		if (financePanel != null)
+			financePanel.RefreshPanel();
+		if (leagePanel != null)
+			leagePanel.RefreshPanel();
+		if (fixturePanel != null)
+			fixturePanel.RefreshPanel();
+		if (BoardPanel != null)
+			BoardPanel.RefreshPanel();
+	}
