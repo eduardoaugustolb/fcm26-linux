@@ -1,0 +1,31 @@
+	public static sbyte GetRandomInjury(bool mildOnly = false)
+	{
+		// Decoded at 0x15a020c: mildOnly rolls Range(0, 24)
+		// offset by +24 (fallback 47). Full rolls pick a
+		// severity band first: <=2 severe Range(0, 4),
+		// <=11 Range(0, 8) + 4, <=39 Range(0, 12) + 12,
+		// otherwise the mild band above. sxtb on return.
+		if (mildOnly)
+		{
+			int mild = UnityEngine.Random.Range(0, 24);
+			return (sbyte)(mild < 24 ? mild + 24 : 47);
+		}
+		int roll = UnityEngine.Random.Range(0, 100);
+		if (roll <= 2)
+		{
+			int severe = UnityEngine.Random.Range(0, 4);
+			return (sbyte)(severe < 4 ? severe : 47);
+		}
+		if (roll <= 11)
+		{
+			int mid = UnityEngine.Random.Range(0, 8);
+			return (sbyte)(mid < 8 ? mid + 4 : 47);
+		}
+		if (roll <= 39)
+		{
+			int low = UnityEngine.Random.Range(0, 12);
+			return (sbyte)(low < 12 ? low + 12 : 47);
+		}
+		int mildRoll = UnityEngine.Random.Range(0, 24);
+		return (sbyte)(mildRoll < 24 ? mildRoll + 24 : 47);
+	}

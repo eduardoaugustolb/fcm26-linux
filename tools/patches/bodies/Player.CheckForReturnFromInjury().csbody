@@ -1,0 +1,16 @@
+	private void CheckForReturnFromInjury()
+	{
+		// Decoded at 0x1073574: injured players whose _fitness
+		// recovered to >= 60 (literal) return: _injuryIndex =
+		// -1, _fitness = 60, _morale moves halfway to 90
+		// (vmla with 0.5). The club-news tail (my-club gate at
+		// 0x1073630 + message dispatch @0x13d8c54) is omitted
+		// (DEVIATION: return-from-injury message not transcribed).
+		if (_injuryIndex < 0)
+			return;
+		if (_fitness < 60f)
+			return;
+		_injuryIndex = -1;
+		_fitness = 60f;
+		_morale = _morale + (90f - _morale) * 0.5f;
+	}
