@@ -18,25 +18,26 @@ import statistics
 import sys
 from pathlib import Path
 
-RECORD = 28
+from smoke_fixtures import read_results
 
 
 def main(argv: list[str]) -> int:
     if len(argv) != 2:
         print(__doc__)
         return 2
-    data = Path(argv[1]).read_bytes()
-    if len(data) % RECORD != 0:
-        print(f"WARN: size {len(data)} is not a multiple of {RECORD}")
-    records = [data[i:i + RECORD] for i in range(0, len(data) - RECORD + 1, RECORD)]
-    played = [r for r in records if r[14]]
-    scored = [r for r in played if r[15] or r[16]]
-    totals = [r[15] + r[16] for r in played]
+    try:
+        records = read_results(Path(argv[1]))
+    except (OSError, ValueError) as error:
+        print(f"FAIL: {error}", file=sys.stderr)
+        return 1
+    played = [r for r in records if r.played]
+    scored = [r for r in played if r.home_score or r.away_score]
+    totals = [r.home_score + r.away_score for r in played]
     print(f"records={len(records)} played={len(played)} with_goals={len(scored)}")
     if played:
         print(f"scoreless={len(played) - len(scored)}/{len(played)} "
               f"mean_total={statistics.mean(totals):.2f} max_total={max(totals)}")
-        sample = [(r[15], r[16]) for r in played[:12]]
+        sample = [(r.home_score, r.away_score) for r in played[:12]]
         print(f"first_played_scores={sample}")
     if not scored:
         print("FAIL: no played fixture has a non-zero score")
