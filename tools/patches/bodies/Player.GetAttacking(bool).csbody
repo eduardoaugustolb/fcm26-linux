@@ -1,0 +1,6 @@
+	public float GetAttacking(bool withMods)
+	{
+		// Decoded wrapper (shared stat template): matchMod
+		// 1.0f, then the (bool, float) core.
+		return GetAttacking(withMods, 1f);
+	}

@@ -1,0 +1,19 @@
+	public float GetPossession(bool withMods, float matchMod)
+	{
+		// Decoded at 0x1073f64: stat byte is m_midfielding
+		// ([this+0x3a] ldrb), same template/clamp as the
+		// other stat getters.
+		if (!withMods)
+		{
+			float growthNoMods = _baseLevel + _cumulativeGrowth * (100 - _baseLevel);
+			return growthNoMods / 100f * (7f + 0.35f * m_midfielding);
+		}
+		float growth = _baseLevel + _cumulativeGrowth * (100 - _baseLevel);
+		float result = matchMod * _statModifier;
+		result *= growth / 100f * (7f + 0.35f * m_midfielding);
+		if (result > 95f)
+			return 95f;
+		if (result < 0f)
+			return 0f;
+		return result;
+	}
