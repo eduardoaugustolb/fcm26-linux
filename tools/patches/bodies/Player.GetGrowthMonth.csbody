@@ -1,0 +1,14 @@
+	public int GetGrowthMonth()
+	{
+		// Decoded at 0x106d3f8 (the helper GetPace calls):
+		// dob is the DateTime at Player+0xa8 (_dob); today is
+		// DateManager's static gameDate (loaded via the
+		// [.+0x5c] static at 0x106d4d0). Year diff is clamped
+		// at 0 by the bic/asr31 trick at 0x106d554; result is
+		// 12*years + (today.Month - dob.Month) + 1.
+		DateTime today = DateManager.GetDate();
+		int years = today.Year - _dob.Year;
+		if (years < 0)
+			years = 0;
+		return (today.Month - _dob.Month) + years * 12 + 1;
+	}

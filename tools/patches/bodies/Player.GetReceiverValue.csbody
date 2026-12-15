@@ -1,0 +1,8 @@
+	public float GetReceiverValue(float zone, float matchMod)
+	{
+		// Decoded at 0x1074208 (issue #27): seven
+		// instructions, zone ignored. Returns
+		// _activeRating ([this+0x8c]) * _statModifier
+		// ([this+0xa0]) * matchMod.
+		return _activeRating * _statModifier * matchMod;
+	}
