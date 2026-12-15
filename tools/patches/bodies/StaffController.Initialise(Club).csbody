@@ -1,0 +1,6 @@
+	public void Initialise(Club parentClub)
+	{
+		// Shape reconstruction (labelled body permuted):
+		// binds the parent club.
+		_parentClub = parentClub;
+	}

@@ -98,6 +98,11 @@
 			Club club = new Club();
 			clubIndex = club.Deserialize(clubBytes, clubIndex, saveVersion);
 			Clubs.Add(club);
+			// Issue #8: controllers (staff/squad) are created
+			// per club after load so fixture generation and
+			// match prep find them initialized (binary call
+			// site not isolated; shape placement deviation).
+			club.PostInitialisation();
 		}
 		_clubsInit = true;
 		System.GC.Collect();

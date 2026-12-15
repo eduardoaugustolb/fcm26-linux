@@ -40,6 +40,10 @@
 		SquadController.SelectionPreference homePreference;
 		SquadController.SelectionPreference awayPreference;
 		GetSelectionPolicy(fixture, out homePreference, out awayPreference);
+		if (fixture._homeTeam._squadController == null)
+			fixture._homeTeam.PostInitialisation();
+		if (fixture._awayTeam._squadController == null)
+			fixture._awayTeam.PostInitialisation();
 		fixture._homeTeam._squadController.AutoSelectSquad(homePreference, fixture._compID, true);
 		fixture._awayTeam._squadController.AutoSelectSquad(awayPreference, fixture._compID, true);
 		MatchSquad homeSquad = fixture._homeTeam._squadController.GetMatchDaySquad();

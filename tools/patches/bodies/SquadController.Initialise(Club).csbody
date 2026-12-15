@@ -1,0 +1,16 @@
+	public void Initialise(Club parentClub)
+	{
+		// Shape reconstruction (labelled body permuted):
+		// binds the parent club and builds the player pool
+		// from the loaded dataset players of that club.
+		_parentClub = parentClub;
+		_allPlayers = new List<Player>();
+		if (parentClub != null && DataManager.Instance != null && DataManager.Instance.Players != null)
+		{
+			foreach (Player p in DataManager.Instance.Players)
+			{
+				if (p._clubID == parentClub._clubID)
+					_allPlayers.Add(p);
+			}
+		}
+	}
