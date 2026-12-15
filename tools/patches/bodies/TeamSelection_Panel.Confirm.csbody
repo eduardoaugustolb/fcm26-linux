@@ -1,0 +1,29 @@
+	public void Confirm()
+	{
+		// Decoded at 0x135ec84: copies the starting-XI marker
+		// players ([this+0x8c] -> [this+0x50], indices 4..14)
+		// and substitutes ([this+0x90] -> [this+0x58], 4..10)
+		// via the markers' player fields (+0x10, isinst-checked
+		// against the destination element type), then calls
+		// ActionButton1_Pressed (0x135e8c4) and tail-calls the
+		// begin-match flow (0x135bd78).
+		// DEVIATION: marker population (SetupLists) is not
+		// transcribed, so the marker arrays hold authored
+		// placeholders and the copy is skipped; instead the
+		// START GAME button (scene wiring: Confirm on this
+		// panel) directly quick-sims today's fixture, which
+		// produces the simulated result and returns to the
+		// Game Hub through MatchEnded's gated GoGackHome
+		// path. The _played guard keeps a second click from
+		// re-simulating an already recorded fixture.
+		Fixture todays = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (todays == null || todays._played)
+			return;
+		MatchEngine engine = UnityEngine.Object.FindObjectOfType<MatchEngine>();
+		if (engine == null)
+		{
+			UnityEngine.GameObject go = new UnityEngine.GameObject();
+			engine = go.AddComponent<MatchEngine>();
+		}
+		engine.QuickSimFixture(todays, false, false, true);
+	}
