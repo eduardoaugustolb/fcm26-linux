@@ -1,0 +1,8 @@
+	private static List<Fixture> GenerateCupFixtures()
+	{
+		// Shape reconstruction: the domestic-cup entry the
+		// GenerateFixtures orchestration drives via
+		// GenerateFixturesForCup(null) (see that body); this
+		// private entry delegates so both call shapes agree.
+		return GenerateFixturesForCup(null);
+	}
