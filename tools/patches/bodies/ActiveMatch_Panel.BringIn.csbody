@@ -10,6 +10,11 @@
 		MatchEngine eng = GetEngine();
 		if (eng == null)
 			return;
+		// DEVIATION: the exported scene leaves _displayPanels
+		// unwired (null slots), so resolve display panels by
+		// type when the serialized array is empty.
+		if (_displayPanels == null || _displayPanels.Length == 0)
+			_displayPanels = UnityEngine.Object.FindObjectsOfType<MatchDisplayPanel>();
 		if (_displayPanels != null)
 		{
 			for (int i = 0; i < _displayPanels.Length; i++)

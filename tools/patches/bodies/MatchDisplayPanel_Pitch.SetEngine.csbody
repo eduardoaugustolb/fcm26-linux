@@ -60,7 +60,10 @@
 				}
 				index++;
 				if (display != null)
+				{
+					display.gameObject.SetActive(true);
 					display.SetPlayer(player, club);
+				}
 			}
 		}
 	}
