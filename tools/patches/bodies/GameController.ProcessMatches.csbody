@@ -37,6 +37,7 @@
 			if (!fixture._played && fixture._homeTeam != null && fixture._awayTeam != null)
 			{
 				bool isMyClub = fixture._homeTeam == _myClub || fixture._awayTeam == _myClub;
+				UnityEngine.Debug.Log("[m41dbg] fixture idx=" + idx + " " + fixture._homeTeamID + "v" + fixture._awayTeamID + " my=" + isMyClub);
 				if (!isMyClub)
 				{
 					if (matchEngine.QuickSimFixture(fixture, false, false, false))
