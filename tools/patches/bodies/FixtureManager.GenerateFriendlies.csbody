@@ -14,11 +14,11 @@
 		Club mine = userClub;
 		if (mine == null && GameController.Instance != null)
 			mine = GameController.Instance.GetMyClub();
-		if (mine == null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+		if (mine == null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser._currentClubRecords != null)
 		{
 			foreach (Club candidate in DataManager.Instance.Clubs)
 			{
-				if (candidate._clubID == DataManager.Instance.CurrentUser.clubID)
+				if (candidate._clubID == DataManager.Instance.CurrentUser._currentClubRecords._clubID)
 				{
 					mine = candidate;
 					break;
