@@ -1,0 +1,32 @@
+	public void ResetMatchData()
+	{
+		// Shape reconstruction from the constructor stores
+		// decoded at 0xed8bc8 (the binary reset entry was
+		// not isolated in the shifted cluster): zeroes the
+		// score bytes (+0x3c strh), state flags (+0x44..0x4d),
+		// _activeCounter (+0x38), shootoutOver (+0x152),
+		// _matchTicks (+0xc0) and _foulsInHalf (+0x1c), and
+		// restores the period constants (_stateIndex = 1,
+		// _halfTime = 450, ExtraTimeDur = 300, MatchDur = 900)
+		// that HalfTime mutates during a match. ProcessMatches
+		// reuses one engine for a whole day of fixtures, so
+		// without this reset scores accumulate across games
+		// (observed as clustered totals in the m42 smokes).
+		_stateIndex = 1;
+		_halfTime = 450;
+		ExtraTimeDur = 300;
+		MatchDur = 900;
+		_hGoals = 0;
+		_aGoals = 0;
+		_inInjuryTime = false;
+		_isShootOut = false;
+		_freekickGiven = false;
+		_penaltyGiven = false;
+		_cornerGiven = false;
+		_reboundShot = false;
+		_activeCounter = 0;
+		shootoutOver = false;
+		_matchTicks = 0;
+		_foulsInHalf = 0;
+		_kickoff = 0;
+	}

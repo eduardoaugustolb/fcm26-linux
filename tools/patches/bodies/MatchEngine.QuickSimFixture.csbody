@@ -29,6 +29,7 @@
 		// PenaltyShootout (event + ShootoutPenalty loop),
 		// then MatchEnded and true.
 		_activeFixture = fixture;
+		ResetMatchData();
 		_forceLoss = forceLoss;
 		SquadController.SelectionPreference homePreference;
 		SquadController.SelectionPreference awayPreference;

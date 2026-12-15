@@ -12,6 +12,7 @@
 		// MatchEnded and returns true. No gate, no extra
 		// time, no shootout (U23 league path).
 		_activeFixture = fixture;
+		ResetMatchData();
 		_teams = new MatchSquad[2];
 		_teams[0] = homeTeam;
 		_teams[1] = awayTeam;
