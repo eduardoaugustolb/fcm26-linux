@@ -16,6 +16,7 @@
 		_matchSquad = new MatchSquad();
 		_matchSquad._stats = new MatchStats();
 		_matchSquad._initialised = true;
+		_matchSquad.ForceSetGamePlan(GamePlan.Normal);
 		List<Player> pool = _allPlayers;
 		if ((pool == null || pool.Count == 0) && DataManager.Instance != null && DataManager.Instance.Players != null && _parentClub != null)
 		{

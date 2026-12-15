@@ -67,6 +67,11 @@
 		if (receiver != null)
 			_currentPlayer = receiver;
 		float modifier = crossType == CrossType.High ? 0.8f : 1f;
-		PitchCoord target = new PitchCoord((byte)(20 - _ballLoc.x), (byte)(28 - _ballLoc.y));
+		// DEVIATION: the binary shot-setup section
+		// (@0xee8008+) was not transcribed; the receiver
+		// shoots from the six-yard spot like Corner/Penalty
+		// (mirroring the ball loc would target the wrong
+		// goal and zero the distance factor).
+		PitchCoord target = new PitchCoord(10, 26);
 		Shoot(target, modifier, ShotType.Cross);
 	}
