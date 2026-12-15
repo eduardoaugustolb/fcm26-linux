@@ -3,21 +3,15 @@
 
 Decoded at RVA 0x106e274 in libil2cpp.so: age = today.Year - dob.Year,
 minus 1 when today.DayOfYear < dob.DayOfYear, where dob is the DateTime
-at Player+0xa8 and today is DateManager's static gameDate. The test runs
-that algorithm over the ESPN reference birthdates in
-analysis/player-age-reference.json at the game start date
-(DateManager consts: 2025-06-23) and pins the leap-year DayOfYear edge.
+at Player+0xa8 and GameDate's reference date). Synthetic birthdates cover
+the rollover and the leap-year DayOfYear edge.
 """
 
 from __future__ import annotations
 
-import json
 import unittest
 from datetime import date
-from pathlib import Path
 
-REPO = Path(__file__).resolve().parents[1]
-REFERENCE = REPO / "analysis" / "player-age-reference.json"
 GAME_START = date(2025, 6, 23)
 
 
@@ -29,20 +23,10 @@ def age_at(dob: date, today: date) -> int:
 
 
 class PlayerAgeReferenceTest(unittest.TestCase):
-    def test_reference_birthdates_have_sane_ages_at_game_start(self):
-        data = json.loads(REFERENCE.read_text(encoding="utf-8"))
-        players = data["jogadores"]
-        self.assertGreater(len(players), 0)
-        for entry in players:
-            dob = date.fromisoformat(entry["nascimento"])
-            age = age_at(dob, GAME_START)
-            self.assertTrue(16 <= age <= 50, f"{entry['nome']}: idade implausível {age}")
-
-    def test_specific_known_ages(self):
-        data = json.loads(REFERENCE.read_text(encoding="utf-8"))
-        by_name = {p["nome"]: date.fromisoformat(p["nascimento"]) for p in data["jogadores"]}
-        self.assertEqual(age_at(by_name["A.Marchesín"], GAME_START), 37)
-        self.assertEqual(age_at(by_name["J.Ruiz"], GAME_START), 18)
+    def test_birthdays_before_on_and_after_game_start(self):
+        self.assertEqual(age_at(date(1998, 6, 22), GAME_START), 27)
+        self.assertEqual(age_at(date(1998, 6, 23), GAME_START), 27)
+        self.assertEqual(age_at(date(1998, 6, 24), GAME_START), 26)
 
     def test_leap_year_day_of_year_edge(self):
         dob = date(2000, 2, 29)

@@ -25,16 +25,24 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: '1.4.2'
+
+      - name: Install test dependencies
+        run: python3 -m pip install unicorn==2.1.4
+
       - name: Check commit rules and run tests
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           PR_HEAD: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
         run: |
-          make check-fast
           if [ -n "$PR_BASE" ]; then
             python3 tools/check_changes.py --range "$PR_BASE..$PR_HEAD"
           elif [ -n "$PUSH_BEFORE" ] && git cat-file -e "$PUSH_BEFORE^{commit}"; then
             python3 tools/check_changes.py --range "$PUSH_BEFORE..HEAD"
           fi
           make check
+          bun test tools/rebuild.test.ts
