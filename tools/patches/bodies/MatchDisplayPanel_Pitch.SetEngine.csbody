@@ -120,6 +120,17 @@
 				y = (origin.y + ball.y) / 2;
 			}
 			UnityEngine.Vector2 pitchLocal = FormationManager.GetScrenPosFromPitchCoord(new PitchCoord((byte)x, (byte)y), pitchRect, false);
-			display.transform.position = pitchRect.TransformPoint(pitchLocal);
+			UnityEngine.RectTransform displayRect = display.transform as UnityEngine.RectTransform;
+			if (displayRect != null)
+			{
+				displayRect.anchorMin = new UnityEngine.Vector2(0.5f, 0.5f);
+				displayRect.anchorMax = new UnityEngine.Vector2(0.5f, 0.5f);
+				displayRect.pivot = new UnityEngine.Vector2(0.5f, 0.5f);
+				displayRect.anchoredPosition = pitchLocal;
+			}
+			else
+			{
+				display.transform.localPosition = pitchLocal;
+			}
 		}
 	}
