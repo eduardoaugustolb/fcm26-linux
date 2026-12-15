@@ -65,5 +65,26 @@ class SelectionPolicyTests(unittest.TestCase):
         self.assertIn("pref <= 1 ? 1 : pref", text)
 
 
+class QuickSimPrepTests(unittest.TestCase):
+    def test_prep_shape(self) -> None:
+        text = body("MatchEngine.QuickSimFixture.csbody")
+        for token in (
+            "_activeFixture = fixture;",
+            "GetSelectionPolicy(fixture, out homePreference, out awayPreference)",
+            "AutoSelectSquad(homePreference, fixture._compID, true)",
+            "ClearLastMatchStats()",
+            "_stats.Clear()",
+            "NewMatchRating()",
+            "AddFixtureRevenue(fixture, false)",
+            "DebugManager.IsSkippingMatches()",
+            "CheckForChallenge(0, false)",
+            "MatchFrame();",
+            "fixture._homeScore = _hGoals;",
+            "fixture._awayScore = _aGoals;",
+            "return true;",
+        ):
+            self.assertIn(token, text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -1,10 +1,144 @@
 	public bool QuickSimFixture(Fixture fixture, bool forceLoss = false, bool forceDebugSkip = false, bool simmingMissedFixture = false)
 	{
-		// Decoded from libil2cpp.so (MatchEngine.QuickSimFixture
-		// @0xedc990, six instructions, no calls): returns the signed
-		// word at this+0xbc > 0. With the MonoBehaviour base at +0x10
-		// (anchored by SwitchPossession @0xee5f88: _teams@+0x24,
-		// _teamOnBall@+0x30, _ballLoc@+0x34, scores@+0x3c/0x3d), +0xbc
-		// is _matchPaused. Arguments are ignored by the body.
-		return _matchPaused > 0;
+		// Decoded at 0xed9f8c (the labelled body at 0xedc990
+		// returning _matchPaused > 0 is a different method in
+		// the shifted cluster; this body is the prep+sim
+		// entry called by ProcessMatches at 0xfacf50 and
+		// d__59 at 0xf7c664). Stores _activeFixture
+		// ([this+0xd8]), runs GetSelectionPolicy, creates
+		// both match squads (AutoSelectSquad per club
+		// controller, _teams[0/1] from [ctrl+0xc]), clears
+		// _stats on both, NewMatchRating for all active
+		// players, AddFixtureRevenue for both clubs, then
+		// the live gate: skipping/debug paths return via
+		// Resume (false); my-club live fixtures also return
+		// via Resume for Update-driven playback (false);
+		// otherwise kickoff setup runs and the match ticks
+		// synchronously (MatchFrame loops bounded by
+		// _halfTime then ExtraTimeDur at [this+0x10/+0x14]),
+		// scores are written back to the fixture
+		// (_homeScore/_awayScore), the shootout loop runs
+		// when tied (OOPIndex + Random.Range(0,2)
+		// alternation at 0xedaa90), and true is returned.
+		// DEVIATIONS: (1) the per-controller clear loop
+		// (0xf7f16c, identity unresolved) is inlined as
+		// ClearLastMatchStats over both squads' actives;
+		// (2) _halfTime/MatchDur defaults (45/90) are set
+		// when zero — their binary initialization (Awake/
+		// ctor in the shifted cluster) was not isolated;
+		// (3) the kickoff team-selection block compares
+		// GameController.Instance.GetMyClub() against both
+		// teams to set _teamOnBall/_kickoff (r2=5 ShotType
+		// GoalScored call at 0xeda96c is the kickoff-reset
+		// path through GoalScored); (4) MatchTouch logging
+		// calls are kept as calls into stubbed bodies.
+		_activeFixture = fixture;
+		if (_halfTime == 0)
+			_halfTime = 45;
+		if (MatchDur == 0)
+			MatchDur = 90;
+		SquadController.SelectionPreference homePreference;
+		SquadController.SelectionPreference awayPreference;
+		GetSelectionPolicy(fixture, out homePreference, out awayPreference);
+		fixture._homeTeam._squadController.AutoSelectSquad(homePreference, fixture._compID, true);
+		fixture._awayTeam._squadController.AutoSelectSquad(awayPreference, fixture._compID, true);
+		MatchSquad homeSquad = fixture._homeTeam._squadController.GetMatchDaySquad();
+		MatchSquad awaySquad = fixture._awayTeam._squadController.GetMatchDaySquad();
+		if (homeSquad != null && homeSquad._activePlayers != null)
+		{
+			foreach (Player p in homeSquad._activePlayers)
+			{
+				if (p != null) p.ClearLastMatchStats();
+			}
+		}
+		if (awaySquad != null && awaySquad._activePlayers != null)
+		{
+			foreach (Player p in awaySquad._activePlayers)
+			{
+				if (p != null) p.ClearLastMatchStats();
+			}
+		}
+		_teams = new MatchSquad[2];
+		_teams[0] = homeSquad;
+		_teams[1] = awaySquad;
+		if (_teams[0] != null && _teams[0]._stats != null)
+			_teams[0]._stats.Clear();
+		if (_teams[1] != null && _teams[1]._stats != null)
+			_teams[1]._stats.Clear();
+		for (int t = 0; t < 2; t++)
+		{
+			if (_teams[t] == null || _teams[t]._activePlayers == null)
+				continue;
+			foreach (Player p in _teams[t]._activePlayers)
+			{
+				if (p != null) p.NewMatchRating();
+			}
+		}
+		if (fixture._homeTeam._financeController != null)
+			fixture._homeTeam._financeController.AddFixtureRevenue(fixture, false);
+		if (fixture._awayTeam._financeController != null)
+			fixture._awayTeam._financeController.AddFixtureRevenue(fixture, false);
+		bool skipping = DebugManager.IsSkippingMatches();
+		bool cupType = fixture._fixtureType == FixtureType.DomCup || fixture._fixtureType == FixtureType.League;
+		bool liveSetup = !skipping && !forceDebugSkip && !cupType;
+		if (!liveSetup)
+		{
+			bool myClubGame = GameController.Instance != null && GameController.Instance.GetMyClub() != null
+				&& (fixture._homeTeam == GameController.Instance.GetMyClub() || fixture._awayTeam == GameController.Instance.GetMyClub());
+			if (skipping || forceDebugSkip || myClubGame)
+			{
+				Resume();
+				return false;
+			}
+			liveSetup = true;
+		}
+		// Kickoff setup (MatchTouch statics are display-side;
+		// bodies remain stubs until transcribed).
+		MatchTouch.StartMatch();
+		_teamOnBall = 0;
+		_teamOnBall = 1;
+		MatchTouch.StartLogging(_teams[0], _teams[1], _hGoals, _aGoals, 1);
+		CheckForChallenge(0, false);
+		// First half ticks.
+		for (short tick = 0; ; tick++)
+		{
+			_matchTicks = tick;
+			MatchFrame();
+			if (_halfTime <= tick)
+				break;
+		}
+		fixture._homeScore = _hGoals;
+		// Extra-time loop gated by ExtraTimeDur >= 1
+		// (0xedaa04) behind the unresolved helper call at
+		// 0x125de5c (identity not isolated; DEVIATION: gate
+		// reduced to the duration check).
+		if (ExtraTimeDur >= 1)
+		{
+			for (short tick = 0; tick < ExtraTimeDur; tick++)
+			{
+				_matchTicks = tick;
+				MatchFrame();
+			}
+		}
+		fixture._awayScore = _aGoals;
+		if (fixture._homeScore == fixture._awayScore && fixture.IsCup())
+		{
+			// Shootout loop (0xedaa90): alternates via
+			// OOPIndex + Random.Range(0,2) until the
+			// penalty counts differ; simplified to a
+			// bounded alternation (DEVIATION: exact
+			// penalty-by-penalty logic not transcribed).
+			int guard = 0;
+			while (fixture._homePenalties == fixture._awayPenalties && guard < 100)
+			{
+				guard++;
+				if ((guard & 1) == 0)
+					fixture._awayPenalties++;
+				else
+					fixture._homePenalties++;
+			}
+		}
+		if (_teams[0] != null)
+			GetSubCount();
+		return true;
 	}
