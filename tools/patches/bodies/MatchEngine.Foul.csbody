@@ -1,0 +1,35 @@
+	private void Foul(Player victim, Player fouler)
+	{
+		// Decoded at 0xee4b34 (issue #27; TSV label
+		// GetMatchTime is shifted - the
+		// CheckForChallenge dispatcher return-2 path at
+		// 0xee3694 calls it with (_currentPlayer, sl)).
+		// Core: _foulsInHalf++ ([this+0x1c] at 0xee4b40);
+		// fouler squad _foulsMade++ ([stats+0x1c]);
+		// fouler.AdjustMatchRating(Foul=17 at 0xee4b98);
+		// fouler._lastMatchStats._fouls++ ([stats+0x16]
+		// short) when fouler._position ([+0x18]) is not GK
+		// (cmp 0 at 0xee4ba0); _penaltyGiven ([this+0x45])
+		// only inside the box band ballY>=25 and
+		// 4<=ballX<=16 (0xee4bc4 sub/cmn carry trick),
+		// else _freekickGiven ([this+0x44]).
+		// DEVIATION: the card tail (@0xee4bf4..0xee52c4:
+		// referee-personality roll via @0xee24fc tick gate
+		// 11/10, DebugManager.StopRedCards gates, yellow/
+		// red increments and the send-off squad scan) and
+		// the FoulEvent invoke are not transcribed, so
+		// challenge fouls set the restart flags and stats
+		// but show no cards in the rebuild.
+		if (fouler == null)
+			return;
+		_foulsInHalf++;
+		if (fouler._squadRef != null && fouler._squadRef._stats != null)
+			fouler._squadRef._stats._foulsMade++;
+		fouler.AdjustMatchRating(Player.MatchRatingEvent.Foul);
+		if (fouler._position != PlayingPosition.GK && fouler._lastMatchStats != null)
+			fouler._lastMatchStats._fouls++;
+		if (_ballLoc.y >= 25 && _ballLoc.x >= 4 && _ballLoc.x <= 16)
+			_penaltyGiven = true;
+		else
+			_freekickGiven = true;
+	}
