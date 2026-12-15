@@ -1,13 +1,15 @@
 """Exercise the real Hub, live Match Day, save and reload."""
 
+import hashlib
 import json
 import os
 import re
+import shutil
 from pathlib import Path
 
 from PIL import ImageChops
 
-from smoke_fixtures import Result, next_fixture, verify_saved
+from smoke_fixtures import Result, next_fixture, read_results, verify_saved
 from smoke_session import SmokeError
 
 MATCH = r"(-?\d+(?: -?\d+){9})"
@@ -16,6 +18,8 @@ HUB = r"\[smoke\] scene (?:FCM|FTM) - Game Hub"
 MATCHDAY = r"\[smoke\] scene (?:FCM|FTM) - Match Day"
 ADVANCE = r"\[smoke\] advance (\d+) ([01])"
 SAVE = r"\[smoke\] save 1 (\d+)"
+PROFILE = ("ClubsBinary.csd", "PlayerBinary.csd", "StaffBinary.csd", "UserBinary.csd",
+           "FixturesBinary.csd", "prefs")
 
 
 def coordinate(name, fallback):
@@ -39,7 +43,7 @@ def image_delta(a, b, crop):
     return 1 - hist[0] / sum(hist)
 
 
-def live(smoke, club, mode):
+def live(smoke, club, fast, mode):
     start = smoke.click(*coordinate("M41_SIMULATE_XY" if mode == "m41" else "M42_START_XY",
                                      "395,1145"))
     fixture = Result.from_log(smoke.event(r"\[smoke\] start " + MATCH, start)[1])
@@ -57,10 +61,15 @@ def live(smoke, club, mode):
         and image_delta(first, frame, pitch) > 0.001
     ), timeout=20)
     smoke.shot("05-live-mid.png")
-    if os.environ.get("M42_SKIP_XY"):
+    if fast:
+        smoke.event(r"\[smoke\] fast-rate 6 render-interval 8", start)
+        smoke.event(r"\[smoke\] tick (?:700|800)", start, timeout=300)
+        smoke.shot("06-live-late.png")
+    if mode != "m41" and os.environ.get("M42_SKIP_XY"):
         smoke.click(*coordinate("M42_SKIP_XY", ""))
 
-    finished = Result.from_log(smoke.event(r"\[smoke\] finished " + MATCH, start, 900)[1])
+    timeout = 360 if fast else 900
+    finished = Result.from_log(smoke.event(r"\[smoke\] finished " + MATCH, start, timeout)[1])
     ticks = int(smoke.event(r"\[smoke\] end-tick (\d+)", start)[1])
     if finished.identity != fixture.identity or not finished.played or ticks < 900:
         raise SmokeError(f"fim da partida não confirmou o fixture inicial e os 900 ticks: {finished}, {ticks}")
@@ -71,15 +80,59 @@ def live(smoke, club, mode):
     return finished, ticks
 
 
-def match_flow(smoke, variant, mode):
-    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
-    smoke.seed(source)
-    smoke.start("player1")
-    (club, today), load = load_hub(smoke)
-    smoke.event(r"\[smoke\] fixtures generated", load)
-    files = smoke.config / "unity3d/Go Play Games/FCM26/LastSave1"
+def profile_manifest(source):
+    hashes = {}
+    for name in PROFILE:
+        with (source / name).open("rb") as file:
+            hashes[name] = hashlib.sha256(file.read()).hexdigest()
+    return hashes
 
-    for _ in range(75):
+
+def save_checkpoint(smoke, files, club, today, expected):
+    saved = smoke.event(SAVE, smoke.click(505, 85), timeout=45)
+    results = read_results(files / "FixturesBinary.csd")
+    next_game = next_fixture(results, club, today)
+    if int(saved[1]) != today or next_game != expected or next_game.date != today + 1:
+        raise SmokeError("o checkpoint não contém o fixture pendente do dia seguinte")
+    dest = smoke.out / "next-match-profile"
+    dest.mkdir()
+    for name in PROFILE:
+        shutil.copyfile((files.parent if name == "prefs" else files) / name, dest / name)
+    (dest / "profile.json").write_text(json.dumps({
+        "club": club, "today": today, "next_game": next_game.game, "sha256": profile_manifest(dest),
+    }, indent=2) + "\n")
+    print(f"Perfil rápido: {dest}", flush=True)
+
+
+def match_flow(smoke, variant, mode):
+    fast = mode == "m42-fast"
+    prepare = mode == "m42-prepare"
+    if fast and not variant:
+        raise SmokeError("informe o next-match-profile gerado por um smoke completo")
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    manifest = None
+    if fast:
+        manifest = json.loads((source / "profile.json").read_text())
+        keys = {"club", "today", "next_game", "sha256"}
+        if not isinstance(manifest, dict) or not keys <= manifest.keys():
+            raise SmokeError("manifesto do perfil rápido incompleto")
+        if manifest["sha256"] != profile_manifest(source):
+            raise SmokeError("o perfil rápido diverge do seu manifesto")
+    smoke.seed(source, fixtures=fast)
+    smoke.start("player1", FCM26_SMOKE_FAST="1" if fast else "")
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures loaded \d+" if fast else r"\[smoke\] fixtures generated", load)
+    files = smoke.config / "unity3d/Go Play Games/FCM26/LastSave1"
+    initial_next = Result.from_log(smoke.event(r"\[smoke\] next " + MATCH, load)[1])
+    if manifest and (club, today, initial_next.game) != (
+        manifest["club"], manifest["today"], manifest["next_game"]
+    ):
+        raise SmokeError("clube, data ou fixture carregado diverge do perfil rápido")
+
+    for _ in range(1 if fast else 75):
+        if prepare and initial_next.date == today + 1:
+            save_checkpoint(smoke, files, club, today, initial_next)
+            return
         result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=1200)
         if int(result[1]) != today + 1:
             raise SmokeError("Advance não avançou exatamente um dia")
@@ -88,12 +141,16 @@ def match_flow(smoke, variant, mode):
             break
     else:
         raise SmokeError("calendário não chegou ao Match Day no limite de avanços")
+    if prepare:
+        raise SmokeError("o calendário não apresentou um checkpoint antes do Match Day")
     smoke.event(MATCHDAY, timeout=60)
     smoke.event(r"\[smoke\] panel (?:open|initial) TeamSelection_Panel", timeout=30, unlocked=True)
     smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
     smoke.shot("03-matchday.png")
 
-    finished, ticks = live(smoke, club, mode)
+    finished, ticks = live(smoke, club, fast, mode)
+    if manifest and finished.game != manifest["next_game"]:
+        raise SmokeError("fixture jogado diverge do manifesto do percurso rápido")
 
     saved = smoke.event(SAVE, smoke.click(505, 85), timeout=45)
     fixtures = files / "FixturesBinary.csd"

@@ -29,6 +29,7 @@
 			{
 				SmokeTrace.Fixture("finished", _activeFixture);
 				SmokeTrace.Log($"end-tick {_matchTicks}");
+				SmokeTrace.ResetRate();
 			}
 		}
 		_isSkipping = false;

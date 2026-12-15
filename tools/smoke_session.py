@@ -163,6 +163,11 @@ class SmokeSession:
                 self.offset = log.tell()
             lines = (self.partial + new.decode(errors="replace")).split("\n")
             self.partial = lines.pop()
+            events = [line for line in lines if line.startswith("[smoke] ")]
+            if events:
+                timestamp = time.monotonic() - self.started
+                with (self.out / "events.tsv").open("a", encoding="utf-8") as trace:
+                    trace.writelines(f"{timestamp:.3f}\t{self.log.stem}\t{line}\n" for line in events)
             for line in lines:
                 if FATAL.search(line):
                     raise SmokeError(f"{self.log.name}: {line}")

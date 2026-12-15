@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
 
 [RequireComponent(typeof(CanvasGroup))]
 public class UIManager : MonoBehaviour
@@ -88,6 +89,9 @@ public class UIManager : MonoBehaviour
 internal static class SmokeTrace
 {
 	internal static readonly bool Enabled = Environment.GetEnvironmentVariable("FCM26_SMOKE") == "1";
+	private static readonly bool Fast = Enabled && Environment.GetEnvironmentVariable("FCM26_SMOKE_FAST") == "1";
+	private static float? originalTimeScale;
+	private static int originalRenderInterval;
 
 	[RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
 	private static void ObserveScenes()
@@ -117,5 +121,23 @@ internal static class SmokeTrace
 			return;
 		if (tick == 5 || tick == 25 || tick % 100 == 0)
 			Log($"tick {tick}");
+		if (Fast && tick == 50 && originalTimeScale == null)
+		{
+			originalTimeScale = Time.timeScale;
+			originalRenderInterval = OnDemandRendering.renderFrameInterval;
+			Time.timeScale = 6f;
+			OnDemandRendering.renderFrameInterval = 8;
+			Log("fast-rate 6 render-interval 8");
+		}
+	}
+
+	internal static void ResetRate()
+	{
+		if (originalTimeScale is float saved)
+		{
+			Time.timeScale = saved;
+			OnDemandRendering.renderFrameInterval = originalRenderInterval;
+			originalTimeScale = null;
+		}
 	}
 }
