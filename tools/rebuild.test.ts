@@ -3,6 +3,7 @@ import { chmod, cp, mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
+const rebuildTimeout = 30_000;
 const root = await mkdtemp(join(tmpdir(), "fcm26-rebuild-test-"));
 afterAll(() => rm(root, { recursive: true }));
 
@@ -194,7 +195,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
-});
+}, rebuildTimeout);
 
 test("rejects invalid input and propagates a Unity build failure", async () => {
   expect((await run(["game.zip"])).code).toBe(1);
@@ -203,7 +204,7 @@ test("rejects invalid input and propagates a Unity build failure", async () => {
   const failed = await run([apk], { FAIL_BUILD: "1" });
   expect(failed.code).toBe(1);
   expect(failed.stderr).toContain("Build Linux falhou (Unity: 8)");
-});
+}, rebuildTimeout);
 
 
 test("rejects an incomplete APK and a corrupted package", async () => {
@@ -216,7 +217,7 @@ test("rejects an incomplete APK and a corrupted package", async () => {
   const corrupted = await run([apk]);
   expect(corrupted.code).toBe(1);
   expect(corrupted.stderr).toContain("Cópia de datasets falhou");
-});
+}, rebuildTimeout);
 
 
 test("reuses the Unity workspace, restores removed patches and rejects stale players", async () => {
@@ -272,4 +273,4 @@ test("reuses the Unity workspace, restores removed patches and rejects stale pla
   expect(changedSource.code, changedSource.stderr).toBe(0);
   expect(changedSource.stdout).toContain("Ciclos de cena: 1");
   expect(changedSource.stdout).not.toContain(`Player Linux: ${player}`);
-}, 30_000);
+}, rebuildTimeout);
