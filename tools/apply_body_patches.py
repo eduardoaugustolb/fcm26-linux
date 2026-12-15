@@ -19,7 +19,7 @@ import sys
 
 
 _TRIVIAL_BODY = re.compile(
-    r"^\s*(return\s+(null|default|-?\d+(?:\.\d+)?f?|false|[\w]+\.[\w]+|default\([^)]*\))\s*;)?\s*"
+    r"^\s*(return\s+(null|default|-?\d+(?:\.\d+)?f?|false|[\w]+(?:\.[\w]+)+|default\([^)]*\))\s*;)?\s*"
     r"(?:[A-Za-z_][\w]*\s*=\s*default(?:\([^)]*\))?\s*;\s*)*$"
 )
 
@@ -218,7 +218,7 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
             if re.search(r"\b" + re.escape(cls) + r"\s*\(\s*\)\s*\{", text):
                 report["applied"].append(f"{cls}.{method}")
                 continue
-            span = find_stub(text, cls, indent=frag_indent, param_count=0, param_types=())
+            span = find_stub(text, cls, indent=frag_indent, param_count=frag_params, param_types=frag_types)
             if span is None:
                 decl = re.search(r"\bclass\s+" + re.escape(cls) + r"\b[^;{}]*\{", text)
                 if decl is not None:

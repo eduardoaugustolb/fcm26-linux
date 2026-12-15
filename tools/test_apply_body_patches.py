@@ -171,6 +171,38 @@ class OutDefaultStubPatchTest(unittest.TestCase):
             self.assertIn("aggHomeScore = default;", text)
 
 
+STUB_CTOR_PARAMS = """public class League
+{
+\tpublic League(int tier, int teamCount)
+\t{
+\t}
+}
+"""
+
+FRAGMENT_CTOR_PARAMS = """\tpublic League(int tier, int teamCount)
+\t{
+\t\t_tier = tier;
+\t\t_teamCount = teamCount;
+\t}
+"""
+
+
+class ParameterizedCtorPatchTest(unittest.TestCase):
+    def test_apply_replaces_parameterized_ctor_stub(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "League.cs", STUB_CTOR_PARAMS)
+            bodies = root / "bodies"
+            write(bodies / "League..ctor.csbody", FRAGMENT_CTOR_PARAMS)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["League..ctor"])
+            text = (assets / "League.cs").read_text(encoding="utf-8")
+            self.assertEqual(text.count("public League(int tier, int teamCount)"), 1)
+            self.assertIn("_teamCount = teamCount;", text)
+
+
 STUB_PROP = """public class DataManager : MonoBehaviour
 {
 \tpublic static DataManager Instance
