@@ -165,6 +165,7 @@ sleep 3
 FIXTURES="$UNITY_DIR/LastSave1/FixturesBinary.csd"
 [ -s "$FIXTURES" ] || fail "FixturesBinary.csd missing/empty after save"
 echo "FixturesBinary.csd size: $(stat -c%s "$FIXTURES") bytes"
+python3 tools/check_fixture_scores.py "$FIXTURES" || fail "no non-zero scores in saved fixtures (goal chain broken)"
 sha256sum "$FIXTURES" | awk '{print $1}' > "$OUT_DIR/fixtures.sha1.before"
 stop_player
 
