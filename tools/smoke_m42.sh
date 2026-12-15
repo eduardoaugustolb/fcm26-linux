@@ -95,16 +95,26 @@ scene_changed() {
 # --- Phase 1: boot, hub, advance to match day, play live, home, save ---
 run_player "$OUT_DIR/player1.log"
 probe 01-loadsave.png --wait 12
-probe 02-hub.png --wait 0 --click 380,420
+probe 02-hub.png --wait 6 --click 380,420
 
 MATCHDAY=0
+PREV_ADV=""
 for i in $(seq 1 75); do
   probe "adv-$i.png" --wait 1 --click 300,990 >/dev/null 2>&1 || true
   if scene_changed "$OUT_DIR/adv-$i.png" >/dev/null 2>&1; then
-    MATCHDAY=1
-    echo "Match Day scene loaded after $i advances"
-    break
+    # Require stability: the candidate frame must match the
+    # next settled frame (guards hub-transition false hits).
+    probe "adv-$i-settle.png" --wait 3 >/dev/null 2>&1 || true
+    spct=$(changed_vs "$OUT_DIR/adv-$i.png" "$OUT_DIR/adv-$i-settle.png")
+    stable=$(python3 -c "import sys; print(1 if float(sys.argv[1]) < 0.10 else 0)" "$spct")
+    if [ "$stable" = "1" ]; then
+      MATCHDAY=1
+      echo "Match Day scene loaded after $i advances (settle change $spct)"
+      break
+    fi
+    echo "scene change at $i rejected as transition (settle change $spct)"
   fi
+  PREV_ADV="$OUT_DIR/adv-$i.png"
 done
 # Background sims now run the full 900/1200-tick loops per
 # fixture (decoded QuickSim); day processing is slower than
