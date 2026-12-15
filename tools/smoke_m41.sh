@@ -99,10 +99,11 @@ for i in $(seq 1 75); do
   fi
 done
 # Sims for the remaining fixtures of the day run synchronously
-# in ProcessMatches before the scene load; give them time.
-for w in $(seq 1 18); do
+# in ProcessMatches before the scene load (371 fixtures on
+# round-1 day, ~0.5/s under llvmpipe); give them generous time.
+for w in $(seq 1 90); do
   [ "$MATCHDAY" = "1" ] && break
-  sleep 10
+  sleep 20
   probe "waitload-$w.png" --wait 0 >/dev/null 2>&1 || true
   if scene_changed "$OUT_DIR/waitload-$w.png" >/dev/null 2>&1; then
     MATCHDAY=1
