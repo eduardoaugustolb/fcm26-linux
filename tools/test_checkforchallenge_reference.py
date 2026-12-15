@@ -80,7 +80,7 @@ class CheckForChallengeReferenceTest(unittest.TestCase):
             "table2 * passDist", "possCoverage + 2f * atkRating * atkMod",
             "offCoverage + 2f * defRating * defMod",
             "GenerateReceiverCoverageValues(_ballLoc", "CoverageModifier.CentralPass",
-            "CoverageModifier.WidePass", "GetFinal3rdTactic()", "Range(16, 21)",
+            "CoverageModifier.WidePass", "GetExploitTactic()", "Range(16, 21)",
             "Range(15, 21)", "roll <= completeSide", "ScanByCoverage(atkSquad, possCovIndices, possCoverage)",
             "offCovIndices[idx - 5]", "ProcessChallenge(interceptor, receiver2",
             "SwitchPossession(interceptor",

@@ -51,7 +51,7 @@
 				possCovIndices[i] = possCoverage;
 				continue;
 			}
-			PitchCoord clamped = FormationManager.GetLivePositionOrigin((FormationID)(int)atkSquad.GetGamePlan(), i + 1, (Mentality)(int)atkSquad.GetAgressionTactic(true), _ballLoc);
+			PitchCoord clamped = FormationManager.GetLivePositionOrigin((FormationID)(int)atkSquad.GetGamePlan(), i + 1, atkSquad.GetMentality(true), _ballLoc);
 			float zoneMult = clamped.x < 4 ? 0.002f : (clamped.y <= 18 ? 0.00075f : 0.00125f);
 			float pace = player.GetPace();
 			int dist = live ? clamped.DistanceTrue(passDestLoc) : clamped.Distance(passDestLoc);
@@ -78,7 +78,7 @@
 				offCovIndices[i] = offCoverage;
 				continue;
 			}
-			PitchCoord clamped = FormationManager.GetLiveDefPositionOrigin((FormationID)(int)defSquad.GetGamePlan(), i + 1, (DefensiveTactic)(int)defSquad.GetPlayStyle(true), _ballLoc);
+			PitchCoord clamped = FormationManager.GetLiveDefPositionOrigin((FormationID)(int)defSquad.GetGamePlan(), i + 1, defSquad.GetDefensiveTactic(true), _ballLoc);
 			float zoneMult;
 			if (live)
 				zoneMult = clamped.x < 4 || clamped.x >= 17 ? 0.002f : 0.00075f;
