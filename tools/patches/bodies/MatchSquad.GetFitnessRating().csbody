@@ -1,24 +1,20 @@
 	public int GetFitnessRating()
 	{
-		// Shape reconstruction (DEVIATION): the binary fitness
-		// rater was not isolated in the shifted MatchSquad
-		// cluster (the labelled @0xfb5878 is the midfield
-		// rater). Mirrors the other raters' active-player
-		// averaging over Player._fitness, truncated to int
-		// per the stub signature.
-		if (!_initialised || _activePlayers == null)
+		// Decoded at 0xfb54c8 (TSV label GetStaffMod is
+		// shifted): sums _fitness ([player+0x30]) over every
+		// _activePlayers slot (nulls skipped in the sum but
+		// counted in the divisor, the array length), divides,
+		// and truncates to int. The infinity compare at the
+		// tail is the vcvt NaN guard and never fires for
+		// finite fitness values.
+		if (_activePlayers == null || _activePlayers.Length == 0)
 			return 0;
 		float sum = 0f;
-		int count = 0;
 		for (int i = 0; i < _activePlayers.Length; i++)
 		{
 			Player player = _activePlayers[i];
-			if (player == null)
-				continue;
-			sum += player._fitness;
-			count++;
+			if (player != null)
+				sum += player._fitness;
 		}
-		if (count == 0)
-			return 0;
-		return (int)(sum / count);
+		return (int)(sum / _activePlayers.Length);
 	}

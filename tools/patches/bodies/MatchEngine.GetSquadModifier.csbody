@@ -1,0 +1,77 @@
+	private float GetSquadModifier(int teamIndex)
+	{
+		// Decoded at 0xee2004 (TSV label MatchFrame is
+		// shifted; callers pass (team, 1, 0)). Tick factor:
+		// _matchTicks source call @0xee24fc not isolated
+		// (DEVIATION: _matchTicks used) - 11 -> 1.0, 10 ->
+		// 0.8, else 0.6 (table at 0xee2460). Team ratio:
+		// avg(GetDefensiveRating, GetMidRating,
+		// GetAttackRating of team) / avg(of opponent),
+		// clamped [0.85, 1.15] (0xee22d4 constants), cached
+		// in cachedTeamMods when > 0. On-ball: catch-up
+		// factor max(0.94, 1 - 0.01 * CatchupMod(team)) and
+		// home boost x1.025 (team 0, not neutral). Off-ball:
+		// momentum (1 - 0.01 * _activeCounter) when
+		// _activeCounter >= 1 and ballY <= 22, same home
+		// boost. Staff factor cached in cachedStaffMods
+		// (DEVIATION: binary calls ForceSetGamePlan /
+		// UpdateActivePlayers returning the modifier;
+		// GetStaffMod used here).
+		if (cachedTeamMods == null)
+			cachedTeamMods = new float[2];
+		if (cachedStaffMods == null)
+			cachedStaffMods = new float[2];
+		float factor = _matchTicks == 11 ? 1f : (_matchTicks == 10 ? 0.8f : 0.6f);
+		float ratio;
+		if (cachedTeamMods[teamIndex] > 0f)
+		{
+			ratio = cachedTeamMods[teamIndex];
+		}
+		else
+		{
+			MatchSquad mine = GetTeam(teamIndex);
+			MatchSquad theirs = GetTeam(1 - teamIndex);
+			float mineAvg = 0f;
+			float theirsAvg = 0f;
+			if (mine != null)
+				mineAvg = (mine.GetDefensiveRating(true, true) + mine.GetMidRating(true, true) + mine.GetAttackRating(true, true)) / 3f;
+			if (theirs != null)
+				theirsAvg = (theirs.GetDefensiveRating(true, true) + theirs.GetMidRating(true, true) + theirs.GetAttackRating(true, true)) / 3f;
+			ratio = theirsAvg != 0f ? mineAvg / theirsAvg : 1f;
+			if (ratio > 1.15f)
+				ratio = 1.15f;
+			else if (ratio < 0.85f)
+				ratio = 0.85f;
+			cachedTeamMods[teamIndex] = ratio;
+		}
+		factor *= ratio;
+		bool homeBoost = teamIndex == 0 && !_isNeutral;
+		if (_teamOnBall == teamIndex)
+		{
+			float catchupFactor = 1f - 0.01f * CatchupMod(teamIndex);
+			if (homeBoost)
+				factor *= 1.025f;
+			if (catchupFactor < 0.94f)
+				catchupFactor = 0.94f;
+			factor *= catchupFactor;
+		}
+		else
+		{
+			if (_activeCounter >= 1 && _ballLoc.y <= 22)
+				factor *= 1f - 0.01f * _activeCounter;
+			if (homeBoost)
+				factor *= 1.025f;
+		}
+		float staffMod;
+		if (cachedStaffMods[teamIndex] > 0f)
+		{
+			staffMod = cachedStaffMods[teamIndex];
+		}
+		else
+		{
+			MatchSquad squad = GetTeam(teamIndex);
+			staffMod = squad != null ? squad.GetStaffMod() : 1f;
+			cachedStaffMods[teamIndex] = staffMod;
+		}
+		return factor * staffMod;
+	}

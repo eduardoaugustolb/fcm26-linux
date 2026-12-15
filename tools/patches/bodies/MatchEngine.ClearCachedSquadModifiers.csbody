@@ -1,0 +1,16 @@
+	private void ClearCachedSquadModifiers()
+	{
+		// Shape reconstruction (DEVIATION): binary body at
+		// the labelled 0xede2d4 was not isolated in the
+		// shifted cluster. GetSquadModifier re-derives the
+		// caches only when the stored value is <= 0, so
+		// clearing zeroes both arrays (allocating if null).
+		if (cachedTeamMods == null)
+			cachedTeamMods = new float[2];
+		if (cachedStaffMods == null)
+			cachedStaffMods = new float[2];
+		for (int i = 0; i < cachedTeamMods.Length; i++)
+			cachedTeamMods[i] = 0f;
+		for (int i = 0; i < cachedStaffMods.Length; i++)
+			cachedStaffMods[i] = 0f;
+	}
