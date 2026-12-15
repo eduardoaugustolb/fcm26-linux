@@ -15,6 +15,9 @@
 			activeMatchPanel.BringIn(false);
 			return;
 		}
-		if (newsBar != null)
-			newsBar.BringIn(false);
+		// The [+0x7c] fallback panel in the binary is a
+		// BasePanel; the stub's newsBar field (NewsBar :
+		// MonoBehaviour) does not carry BringIn, so the
+		// fallback is omitted here (DEVIATION: field-offset
+		// identity of [+0x7c] vs the stub layout).
 	}
