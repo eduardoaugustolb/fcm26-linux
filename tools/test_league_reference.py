@@ -59,5 +59,28 @@ class LeagueMethodTests(unittest.TestCase):
         self.assertIn("return _tier;", body("Club.GetTier.csbody"))
 
 
+class InitialiseLeaguesTests(unittest.TestCase):
+    def test_forty_one_leagues(self) -> None:
+        text = body("CompetitionManager.InitialiseLeagues.csbody")
+        self.assertEqual(text.count("Add(CompetitionID."), 41)
+        for token in (
+            "CompetitionID.ArgentinaLeague1",
+            "CompetitionID.EnglandLeague1",
+            "CompetitionID.RoELeague2",
+            "CompetitionID.USALeague2",
+        ):
+            self.assertIn(token, text)
+
+    def test_getters_shape(self) -> None:
+        self.assertIn("league._country == country", body("CompetitionManager.GetLeagueCountForCountry.csbody"))
+        self.assertIn("league._tier == tier", body("CompetitionManager.GetLeague(Country,int).csbody"))
+        self.assertIn("league._compID == id", body("CompetitionManager.GetLeagueByID.csbody"))
+
+    def test_initialise_wiring(self) -> None:
+        text = body("GameController.Initialise.csbody")
+        self.assertLess(text.index("CompetitionManager.InitialiseLeagues();"),
+                        text.index("league.PopulateLeague(false);"))
+
+
 if __name__ == "__main__":
     unittest.main()

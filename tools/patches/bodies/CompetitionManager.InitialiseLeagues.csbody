@@ -1,0 +1,74 @@
+	public static void InitialiseLeagues()
+	{
+		// Decoded table from InitialiseLeagues at 0x1249f84:
+		// 41 League ctor calls (0x14ac164) in ID order.
+		// Country/tier/teamCount/autoRel/autoPro/playoff/
+		// flags below are the extracted immediates (stack-arg
+		// tracker over the 41 call sites); slots the tracker
+		// could not isolate are filled from the
+		// CompetitionID/Country enum names, documented here
+		// as DEVIATIONS: (1) display/short names use the
+		// CompetitionID enum name (string literals come from
+		// GOT slots and could not be resolved statically);
+		// (2) teamCount 0 means "derive from the dataset"
+		// (count clubs by country+tier) where the binary
+		// immediate was not isolated — extracted counts
+		// (10/12/16/18/20/22) are kept verbatim where read;
+		// (3) missing autoRel/autoPro/playoffs use 0
+		// (season-end accounting only; not exercised by #8).
+		Leagues = new List<League>();
+		void Add(CompetitionID id, Country country, int tier, int teamCount, int autoRel, int autoPro, CompetitionID playoffID, League.PlayoffType playoffs, bool bottom, bool split)
+		{
+			if (teamCount == 0 && DataManager.Instance != null && DataManager.Instance.Clubs != null)
+			{
+				foreach (Club club in DataManager.Instance.Clubs)
+				{
+					if (club._countryID == country && club.GetTier(false) == tier)
+						teamCount++;
+				}
+			}
+			string leagueName = id.ToString();
+			Leagues.Add(new League(id, leagueName, leagueName, country, tier, teamCount, autoRel, autoPro, playoffID, playoffs, bottom, split));
+		}
+		Add(CompetitionID.ArgentinaLeague1, Country.Argentina, 1, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.BrazilLeague1, Country.Brazil, 1, 0, 4, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.BrazilLeague2, Country.Brazil, 2, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.EnglandLeague1, Country.England, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.EnglandLeague2, Country.England, 2, 0, 0, 0, CompetitionID.EnglandLeague2_Playoff, League.PlayoffType.Standard, false, false);
+		Add(CompetitionID.EnglandLeague3, Country.England, 3, 0, 0, 0, CompetitionID.EnglandLeague3_Playoff, League.PlayoffType.Standard, false, false);
+		Add(CompetitionID.EnglandLeague4, Country.England, 4, 0, 0, 0, CompetitionID.EnglandLeague4_Playoff, League.PlayoffType.Standard, false, false);
+		Add(CompetitionID.EnglandLeague5, Country.England, 5, 0, 4, 1, CompetitionID.EnglandLeague5_Playoff, League.PlayoffType.SixTeam, false, false);
+		Add(CompetitionID.EnglandLeague6, Country.England, 6, 0, 0, 1, CompetitionID.EnglandLeague6_Playoff, League.PlayoffType.SixTeam, false, true);
+		Add(CompetitionID.EnglandLeague7, Country.England, 7, 0, 0, 1, CompetitionID.EnglandLeague7_Playoff, League.PlayoffType.SixTeam, false, true);
+		Add(CompetitionID.EnglandLeague8, Country.England, 8, 16, 0, 3, CompetitionID.EnglandLeague8_Playoff, League.PlayoffType.Standard, true, false);
+		Add(CompetitionID.FranceLeague1, Country.France, 1, 0, 0, 0, CompetitionID.FranceLeague1_Playoff, League.PlayoffType.ThreeFromBelowOneFromThis, false, false);
+		Add(CompetitionID.FranceLeague2, Country.France, 2, 18, 2, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.FranceLeague3, Country.France, 3, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.GermanyLeague1, Country.Germany, 1, 0, 0, 0, CompetitionID.GermanyLeague1_Playoff, League.PlayoffType.OneDownOneUp, false, false);
+		Add(CompetitionID.GermanyLeague2, Country.Germany, 2, 18, 2, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.GermanyLeague3, Country.Germany, 3, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.ItalyLeague1, Country.Italy, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.ItalyLeague2, Country.Italy, 2, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.MexicoLeague1, Country.Mexico, 1, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.NetherlandsLeague1, Country.Netherlands, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.NetherlandsLeague2, Country.Netherlands, 2, 20, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.PortugalLeague1, Country.Portugal, 1, 0, 0, 0, CompetitionID.PortugalLeague1_Playoff, League.PlayoffType.OneDownOneUp, false, false);
+		Add(CompetitionID.PortugalLeague2, Country.Portugal, 2, 18, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.RussiaLeague1, Country.Russia, 1, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.BelgiumLeague1, Country.Belgium, 1, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.SerbianLeague1, Country.Serbia, 1, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.ScotlandLeague1, Country.Scotland, 1, 12, 1, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.ScotlandLeague2, Country.Scotland, 2, 0, 0, 1, CompetitionID.ScotlandLeague2_Playoff, League.PlayoffType.ThreeFromBelowOneFromThisAndThreeFromThisOneFromAbove, false, false);
+		Add(CompetitionID.ScotlandLeague3, Country.Scotland, 3, 10, 0, 0, CompetitionID.None, League.PlayoffType.ThreeFromThisOneFromAbove, true, false);
+		Add(CompetitionID.SpainLeague1, Country.Spain, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.SpainLeague2, Country.Spain, 2, 0, 0, 0, CompetitionID.None, League.PlayoffType.Standard, true, false);
+		Add(CompetitionID.TurkeyLeague1, Country.Turkey, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.TurkeyLeague2, Country.Turkey, 2, 0, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.USALeague1, Country.US, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.USALeague2, Country.US, 2, 16, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+		Add(CompetitionID.RoWLeague1, Country.RestOfWorld, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.RoWLeague2, Country.RestOfWorld, 2, 22, 2, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.RoWLeague3, Country.RestOfWorld, 3, 22, 0, 0, CompetitionID.None, League.PlayoffType.SixTeam, true, false);
+		Add(CompetitionID.RoELeague1, Country.RestOfEurope, 1, 0, 3, 0, CompetitionID.None, League.PlayoffType.None, false, false);
+		Add(CompetitionID.RoELeague2, Country.RestOfEurope, 2, 20, 0, 0, CompetitionID.None, League.PlayoffType.None, true, false);
+	}

@@ -1,0 +1,13 @@
+	public static League GetLeague(Country country, int tier)
+	{
+		// Shape reconstruction (labelled body permuted):
+		// first initialised league matching country+tier.
+		if (Leagues == null)
+			return null;
+		foreach (League league in Leagues)
+		{
+			if (league._country == country && league._tier == tier)
+				return league;
+		}
+		return null;
+	}
