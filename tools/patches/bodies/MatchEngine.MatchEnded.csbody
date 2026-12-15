@@ -37,15 +37,21 @@
 		// DEVIATION (return-to-hub): the binary shows the
 		// end-game stats panel and returns via
 		// PMResults_Panel.GoGackHome (save + hub scene);
-		// those panel bodies are not transcribed, so the
-		// quick-sim path (not _liveMatch) returns to the
-		// Game Hub directly after recording, clearing the
-		// match-day flag the way ResumeAdvance does.
-		if (!_liveMatch)
+		// those panel bodies are not transcribed, so when
+		// MY match-day fixture is simulated from the
+		// Match Day scene (_matchDay set, fixture involves
+		// my club) we return to the Game Hub directly
+		// after recording (the GoGackHome shape).
+		// Background quick sims (other clubs, inside
+		// ProcessMatches) record ONLY: an earlier shape
+		// returned to the hub and cleared _matchDay on
+		// every background fixture, which wiped the
+		// match-day flag set for my fixture moments
+		// earlier in the same day loop (smoke #8).
+		if (!_liveMatch && GameController.Instance != null && GameController.Instance.IsMatchDay())
 		{
-			if (GameController.Instance != null)
-				GameController.Instance.ResumeAdvance();
-			string hubScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager ? "FTM - Game Hub" : "FCM - Game Hub";
-			UnityEngine.SceneManagement.SceneManager.LoadScene(hubScene);
+			Club myClub = GameController.Instance.GetMyClub();
+			if (myClub != null && (_activeFixture._homeTeam == myClub || _activeFixture._awayTeam == myClub))
+				PMResults_Panel.GoGackHome();
 		}
 	}
