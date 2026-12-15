@@ -1,0 +1,30 @@
+	public void CheckForChallenge(int passDist, bool reduceDistPenalty)
+	{
+		// Decoded at 0xed8c78: scans _teams[passDist]
+		// ._activePlayers from index 14 down while null
+		// (loop exit when (i-4) <= 1 unsigned, i.e. last
+		// checked index 6), then SwitchPossession(player,
+		// 10, 14) (real body at 0xee5f88; bool arg defaults
+		// false in the call at 0xed8d64: r2=10, r3=14, stack
+		// MethodInfo) and finally invokes Kickoff_Event
+		// (delegate at this+0x68, between PenaltyShootout
+		// +0x64 and CornerGiven +0x6c per the event layout
+		// anchored by GoalScored_Event@+0x7c) if set.
+		// NOTE: despite the parameter name, the binary uses
+		// the first argument as the _teams index (prep calls
+		// with 0 at 0xeda738); the bool argument is not read.
+		Player found = null;
+		for (int i = 14; i > 5; i--)
+		{
+			Player candidate = _teams[passDist]._activePlayers[i];
+			if (candidate != null)
+			{
+				found = candidate;
+				break;
+			}
+		}
+		if (found != null)
+			SwitchPossession(found, 10, 14);
+		if (Kickoff_Event != null)
+			Kickoff_Event();
+	}
