@@ -38,6 +38,26 @@ class FixtureFactoriesReferenceTest(unittest.TestCase):
         ):
             self.assertIn(token, text)
 
+    def test_continental_factories(self) -> None:
+        checks = {
+            "FixtureManager.GenerateChampionsLeagueFixtures.csbody": (
+                "CompetitionID.ChampionsLeague", "FixtureType.Champs"),
+            "FixtureManager.GenerateEuropaFixtures.csbody": (
+                "CompetitionID.EuropaLeague", "FixtureType.Europa"),
+            "FixtureManager.GenerateEuropaConferenceFixtures.csbody": (
+                "CompetitionID.EuropaConference", "FixtureType.EuropaConf"),
+            "FixtureManager.GenerateCopaLiberatoresFixtures.csbody": (
+                "CompetitionID.Copa", "FixtureType.Copa", "Country.Brazil"),
+            "FixtureManager.GenerateWinnersCups.csbody": (
+                "CompetitionID.ClubWC", "FixtureType.WinnersCup", "_homeTeamID = -1"),
+            "FixtureManager.GenerateFriendlies.csbody": (
+                "FixtureType.Friendly", "CompetitionID.Friendly", "GetMyClub()"),
+        }
+        for name, tokens in checks.items():
+            text = (BODIES / name).read_text(encoding="utf-8")
+            for token in tokens:
+                self.assertIn(token, text, f"{name}: {token}")
+
     def test_cup_fixtures_delegates(self) -> None:
         text = (BODIES / "FixtureManager.GenerateCupFixtures.csbody").read_text(encoding="utf-8")
         self.assertIn("GenerateFixturesForCup(null)", text)

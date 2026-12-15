@@ -1,0 +1,43 @@
+	public static void GenerateFriendlies(Club userClub = null, bool teamSwitch = false, bool newSeason = true)
+	{
+		// Shape reconstruction: pre-season friendlies for
+		// the user's club against the first same-country
+		// tier-1 opponents in dataset order, on the two
+		// Saturdays before weekOne (binary pot-based
+		// selection via GenerateFixturesForFriendlyPots was
+		// not transcribed). DEVIATION: pot ranking and the
+		// teamSwitch/newSeason date branches are approximated
+		// by the fixed -14/-7 day offsets; fixtures append
+		// directly to AllFixtures with Friendly comp/type.
+		if (AllFixtures == null)
+			AllFixtures = new List<Fixture>();
+		Club mine = userClub;
+		if (mine == null && GameController.Instance != null)
+			mine = GameController.Instance.GetMyClub();
+		if (mine == null || DataManager.Instance == null || DataManager.Instance.Clubs == null)
+			return;
+		int made = 0;
+		foreach (Club opponent in DataManager.Instance.Clubs)
+		{
+			if (made >= 2)
+				break;
+			if (opponent == mine || opponent._countryID != mine._countryID || opponent.GetTier(false) != 1)
+				continue;
+			DateTime date = weekOne.AddDays(made == 0 ? -14.0 : -7.0);
+			while (date.DayOfWeek != DayOfWeek.Saturday)
+				date = date.AddDays(1);
+			Fixture fixture = new Fixture();
+			fixture._fixtureType = FixtureType.Friendly;
+			fixture._compID = CompetitionID.Friendly;
+			fixture.SetMatchDate(date);
+			fixture._homeTeam = mine;
+			fixture._homeTeamID = mine._clubID;
+			fixture._awayTeam = opponent;
+			fixture._awayTeamID = opponent._clubID;
+			fixture._played = false;
+			fixture._replay = -1;
+			fixture._round = 1;
+			AllFixtures.Add(fixture);
+			made++;
+		}
+	}
