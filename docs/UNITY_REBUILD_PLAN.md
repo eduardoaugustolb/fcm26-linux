@@ -147,3 +147,65 @@ Fluxo Game Hub → Match Day → Game Hub validado no player Linux
   cadeia de gols do `MatchFrame` colapsada nos shapes atuais (sims
   registram 0-0); população de marcadores (`SetupLists`) omitida
   (slots autorados); fábricas não-liga ainda retornam listas vazias.
+
+## Fidelidade do playback ao vivo ([#19](https://github.com/eduardoaugustolb/fcm26-linux/issues/19))
+
+A partida ao vivo roda via `MatchEngine.Update` com jogadores
+visíveis no campo, as simulações registram placares construídos pela
+cadeia decodificada e os marcadores prematch refletem o elenco
+selecionado (`tools/smoke_m42.sh`, evidência em `.quality/m42-final/`):
+
+- **Driver**: `Update` (@0xedc9a4: gate `_matchPaused`, contagem de
+  `_delay`, acumulação até `_tickDelay`) chama `MatchUpdate`
+  (@0xedca40: shootout, injury-time por tabela de divisores de faltas,
+  tick ordinário com `MatchFrame`, timer, `_matchTicks++`, advice,
+  trigger tático e comentário silencioso). `SkipToEnd`, `StartMatch`
+  e o ciclo de speed-boost (timescale 4 por 15 minutos de jogo)
+  transcritos dos corpos reais isolados no cluster deslocado.
+- **Cadeia de gols**: `MatchFrame` (@0xed8d9c) despacha kickoff
+  (`KickOff` @0xed8c78), free-kick/penalty/rebound/corner, frames de
+  substituição e sweeps de fitness/lesão (roll
+  `Pow(100-sharpness, 0.7)`), terminando no switch por `ActionArea`
+  (`GetAreaForZone` @0xee0914, jump table de 29 zonas). Os dez
+  `Action_*` chamam `CheckForChallenge` (@0xee2574: roll com fatores
+  de distância/largura/altura/tática do pool literal e desfechos por
+  `SwitchPossession`), `Cross` (@0xee7d48) ou `Shoot` (@0xededdc:
+  fator `Pow(2.6, 29-y) + Pow(2.5, 10-x)` via `powf` resolvido no GOT
+  do PLT, faixas gol/save/canto/parry), além de
+  `Corner`/`FreeKick`/`Penalty`/`Parry`/`KeeperSave`/`HalfTime`
+  (períodos 450/900/1050/1200) e o shootout completo.
+  `QuickSimFixture` (@0xed9f8c) volta aos loops reais de 900 ticks
+  (+ extra-time de copa e shootout), com `ResetMatchData` entre
+  fixtures do mesmo dia no `ProcessMatches`.
+- **Ratings/marcadores**: template de stats do `Player`
+  (finishing/goalkeeping/defense/attacking/possession com clamp
+  [0,95]), ratings ponderados por posição do `MatchSquad`
+  (defesa/meio/ataque com tabelas de weighting extraídas do binário),
+  `PitchCoord` fiel, fitness/lesões/`GetNewStatModifier` e origens
+  genéricas de formação. O prematch (`BringInCompleteEvent` +
+  `CreateYourMarkers`/`CreateOppMarkers`) resolve os elencos do
+  fixture do dia, auto-seleciona, popula marcadores reutilizando os
+  autorados da cena e mostra ratings reais; ao vivo, o pitch vincula
+  displays aos elencos e os reposiciona por tick (origem mesclada à
+  bola do time com posse).
+- **Evidência**: smoke m42 no player incremental da HEAD —
+  partida ao vivo Ipswich 93 × Manchester U 201 termina **3–3**,
+  retorna ao hub via `GoGackHome`, salva e o reload confirma o mesmo
+  placar (`match.json`: `ticks: 900`, `played: 1`, `{3,3}` antes e
+  depois); os 386 fixtures jogados no save têm 385 com gols
+  (média 4.97, máximo 12 — distribuição alta, ver desvios);
+  mirror Python das fórmulas (`test_goal_distribution_reference`)
+  produz média 2.07 em elencos sintéticos. Sem exceções nos logs.
+- **Desvios restantes** (documentados nos corpos): pre-pass de
+  coverage do `CheckForChallenge` omitido (termos de coverage zerados
+  — principal suspeito da média alta); scans de receptor aproximados;
+  getter inteiro `@0xfb330c` via proxy `GetGamePlan`; tabelas de
+  `GetPositionOrigin` por formação não transcritas (template
+  genérico); `GetScrenPosFromPitchCoord` linear; curva early-shootout
+  aproximada; gate do `QuickSimFixture` prepara ao vivo apenas
+  liga/copa do meu clube (o binário compara só o mandante e delega
+  ao worker `@0xed1e34`); displays de pitch por mescla
+  origem→bola (animações por evento do binário não transcritas).
+  As fábricas não-liga (`GenerateSuperCups`, copas continentais,
+  `GenerateFixturesForCup`, U23) seguem retornando listas vazias —
+  fora dos critérios de aceite desta issue, registradas como lacuna.
