@@ -24,6 +24,7 @@
 		// additionally sets an unresolved static byte at
 		// 0xfad3a4, omitted with the gates.
 		List<Fixture> todaysFixtures = FixtureManager.GetFixturesForDate(date);
+		UnityEngine.Debug.Log("[m41dbg] ProcessMatches " + date.ToString("yyyy-MM-dd") + " count=" + (todaysFixtures == null ? -1 : todaysFixtures.Count) + " myClub=" + (_myClub != null ? _myClub._clubID.ToString() : "null"));
 		if (todaysFixtures == null || todaysFixtures.Count < 1)
 			yield break;
 		UnityEngine.GameObject engineObject = new UnityEngine.GameObject();
@@ -37,6 +38,7 @@
 			if (!fixture._played && fixture._homeTeam != null && fixture._awayTeam != null)
 			{
 				bool isMyClub = fixture._homeTeam == _myClub || fixture._awayTeam == _myClub;
+				UnityEngine.Debug.Log("[m41dbg] fixture " + fixture._homeTeamID + "v" + fixture._awayTeamID + " type=" + fixture._fixtureType + " my=" + isMyClub);
 				if (!isMyClub)
 				{
 					if (matchEngine.QuickSimFixture(fixture, false, false, false))
