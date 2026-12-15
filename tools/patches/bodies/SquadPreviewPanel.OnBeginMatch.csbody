@@ -1,0 +1,15 @@
+	public void OnBeginMatch()
+	{
+		// Decoded at 0x134f018: resolves the PanelManager
+		// singleton (statics field) via
+		// GetGeneralPlayerDataCard call (0x13de89c), then
+		// FindFirstObjectByType icall (0x1e8d008) on the
+		// result; when found, tail-calls
+		// FCMTVTransition.DisplayTransition with an Action
+		// delegate to DoBeginMatch (0x1360b48); otherwise
+		// calls DoBeginMatch directly (0x134f154).
+		// DEVIATION: the transition is skipped (direct
+		// DoBeginMatch call) — FCMTVTransition display
+		// logic is not transcribed.
+		DoBeginMatch();
+	}
