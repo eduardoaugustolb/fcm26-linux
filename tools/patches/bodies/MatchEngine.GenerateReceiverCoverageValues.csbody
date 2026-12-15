@@ -18,7 +18,11 @@
 		// sessions attacking/defending Wide/Central by
 		// covMod; skipped for CoverageModifier.None).
 		// Null/excluded players take the running total as
-		// their index value without adding to it.
+		// their index value without adding to it. The index
+		// arrays hold running totals (the store at
+		// 0xee4068/0xee4360 writes the accumulated total,
+		// not the per-player value), so the receiver scans
+		// in CheckForChallenge pick by cumulative coverage.
 		// DEVIATIONS: (1) the live-origin shift bodies
 		// (@0x15ac844/@0x15ac1cc) are the existing
 		// GetLivePositionOrigin/GetLiveDefPositionOrigin
@@ -68,7 +72,7 @@
 				value *= atkIsMine ? GetOurTacticalEffectiveness(session) : GetOppTacticalEffectiveness(session);
 			}
 			possCoverage += value;
-			possCovIndices[i] = value;
+			possCovIndices[i] = possCoverage;
 		}
 		for (int i = 0; i < 10; i++)
 		{
@@ -99,6 +103,6 @@
 				value *= atkIsMine ? GetOppTacticalEffectiveness(session) : GetOurTacticalEffectiveness(session);
 			}
 			offCoverage += value;
-			offCovIndices[i] = value;
+			offCovIndices[i] = offCoverage;
 		}
 	}

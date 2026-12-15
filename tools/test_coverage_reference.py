@@ -54,6 +54,8 @@ def cover_value(recv: float, pace: float, zone: float, dist: int, falloff: float
 
 
 def coverage(recv: float, pace: float, dest, live: bool, attack: bool, falloff=0.1):
+    # Index arrays hold running totals (cumulative), per
+    # the stores at 0xee4068/0xee4360.
     total = 0.0
     values = []
     for i in range(1, 11):
@@ -62,7 +64,7 @@ def coverage(recv: float, pace: float, dest, live: bool, attack: bool, falloff=0
         dist = distance_true(pos, dest) if live else distance(pos, dest)
         value = cover_value(recv, pace, zone, dist, falloff)
         total += value
-        values.append(value)
+        values.append(total)
     return total, values
 
 
@@ -90,8 +92,9 @@ class CoverageReferenceTest(unittest.TestCase):
         self.assertGreater(atk_total, 25.0)
         self.assertLess(atk_total, 220.0)
         self.assertGreater(def_total, 25.0)
-        # the closest origin (13,19) must outscore the deepest (8,4)
-        self.assertGreater(atk_values[9], atk_values[1])
+        # cumulative indices are non-decreasing and end at the total
+        self.assertEqual(atk_values[-1], atk_total)
+        self.assertTrue(all(b >= a for a, b in zip(atk_values, atk_values[1:])))
 
     def test_live_uses_true_distance(self) -> None:
         dest = (10, 20)
