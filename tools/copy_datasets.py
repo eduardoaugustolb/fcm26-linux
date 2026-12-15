@@ -1,17 +1,11 @@
 #!/usr/bin/env python3
-"""Embed the .csd dataset files from the input APK/XAPK into the exported
-project's Assets/StreamingAssets so the Linux player can load them at
-runtime (the Android game ships them as APK assets and copies them to the
-persistent data path; see DataManager.CopyFilesToPersistentDataPath).
+"""Copy the five required career datasets from an APK or XAPK into StreamingAssets."""
 
-Usage: copy_datasets.py <input.apk|input.xapk> <project-dir>
-Prints the number of files copied (0 when the input is not a readable zip
-or carries no dataset entries, e.g. synthetic test fixtures).
-"""
-import io
-import os
+import shutil
 import sys
+import tempfile
 import zipfile
+from pathlib import Path
 
 WANTED = {
     "assets/ClubsBinary.csd",
@@ -22,38 +16,41 @@ WANTED = {
 }
 
 
-def copy_from_zip(zf, dest):
-    count = 0
-    for name in zf.namelist():
+def read_datasets(archive, datasets, nested=False):
+    for entry in archive.infolist():
+        name = entry.filename
         if name in WANTED:
-            rel = name[len("assets/"):]
-            out = os.path.join(dest, rel)
-            os.makedirs(os.path.dirname(out), exist_ok=True)
-            with open(out, "wb") as fh:
-                fh.write(zf.read(name))
-            count += 1
-        elif name.endswith(".apk"):
-            try:
-                count += copy_from_zip(zipfile.ZipFile(io.BytesIO(zf.read(name))), dest)
-            except Exception:
-                pass
-    return count
+            data = archive.read(entry)
+            if not data or (name in datasets and datasets[name] != data):
+                raise ValueError(f"dataset vazio ou conflitante: {name}")
+            datasets[name] = data
+        elif nested and name.lower().endswith(".apk"):
+            with archive.open(entry) as source, tempfile.TemporaryFile() as package:
+                shutil.copyfileobj(source, package)
+                with zipfile.ZipFile(package) as apk:
+                    read_datasets(apk, datasets)
 
 
-def main():
-    if len(sys.argv) != 3:
-        print("0")
-        return 0
-    source, project = sys.argv[1], sys.argv[2]
-    dest = os.path.join(project, "Assets", "StreamingAssets")
+def main(source, project):
+    datasets = {}
     try:
-        zf = zipfile.ZipFile(source)
-    except Exception:
-        print("0")
-        return 0
-    print(copy_from_zip(zf, dest))
+        with zipfile.ZipFile(source) as archive:
+            read_datasets(archive, datasets, nested=source.suffix.lower() == ".xapk")
+        missing = WANTED - datasets.keys()
+        if missing:
+            raise ValueError("datasets ausentes: " + ", ".join(sorted(missing)))
+        for name, data in datasets.items():
+            target = project / "Assets" / "StreamingAssets" / name.removeprefix("assets/")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+    except (OSError, ValueError, zipfile.BadZipFile, RuntimeError) as error:
+        print(f"{source}: {error}", file=sys.stderr)
+        return 1
+    print(len(datasets))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    if len(sys.argv) != 3:
+        sys.exit("Uso: copy_datasets.py <input.apk|input.xapk> <project-dir>")
+    sys.exit(main(*map(Path, sys.argv[1:])))

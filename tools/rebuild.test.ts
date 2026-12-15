@@ -132,6 +132,26 @@ if (Bun.argv.includes("-version")) {
 await chmod(ripper, 0o755);
 await chmod(unity, 0o755);
 
+function writePackage(path: string, missing = false) {
+  const result = Bun.spawnSync(["python3", "-c", `
+from io import BytesIO
+from sys import argv
+from zipfile import ZipFile
+from pathlib import Path
+path = Path(argv[1])
+names = ["ClubsBinary.csd", "DataSet1/PlayerBinary.csd", "DataSet1/StaffBinary.csd",
+         "DataSet2/PlayerBinary.csd", "DataSet2/StaffBinary.csd"]
+payload = BytesIO() if path.suffix == ".xapk" else path
+with ZipFile(payload, "w") as apk:
+    for name in names[int(argv[2]):]:
+        apk.writestr("assets/" + name, b"synthetic dataset")
+if isinstance(payload, BytesIO):
+    with ZipFile(path, "w") as xapk:
+        xapk.writestr("dataset.apk", payload.getvalue())
+`, path, missing ? "1" : "0"]);
+  expect(result.exitCode, result.stderr.toString()).toBe(0);
+}
+
 async function run(args: string[], env: Record<string, string> = {}) {
   const process = Bun.spawn([Bun.which("bun")!, join(tools, "rebuild.ts"), ...args], {
     env: { ...Bun.env, ASSETRIPPER: ripper, UNITY: unity, ...env },
@@ -146,8 +166,8 @@ async function run(args: string[], env: Record<string, string> = {}) {
 test("exports an XAPK and builds an APK in separate runs", async () => {
   const xapk = join(root, "com jogo.xapk");
   const apk = join(root, "com jogo.apk");
-  await Bun.write(xapk, "synthetic");
-  await Bun.write(apk, "synthetic");
+  writePackage(xapk);
+  writePackage(apk);
 
   const exported = await run(["--export-only", xapk]);
   expect(exported.code, exported.stderr).toBe(0);
@@ -161,7 +181,7 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
   expect(built.stdout).toContain("Patch de script aplicado: Tweener.cs");
   expect(built.stdout).toContain("Corpo de método aplicado: PanelManager.Awake");
   expect(built.stdout).toContain("Corpo de método aplicado: DataManager.Instance.get");
-  expect(built.stdout).toContain("Datasets copiados para StreamingAssets: 0 arquivos.");
+  expect(built.stdout).toContain("Datasets copiados para StreamingAssets: 5 arquivos.");
   const player = built.stdout.match(/^Player Linux: (.+)$/m)![1];
   expect(await Bun.file(player).text()).toBe("synthetic player");
   expect(player).not.toContain(project.split("/export/")[0]);
@@ -170,8 +190,20 @@ test("exports an XAPK and builds an APK in separate runs", async () => {
 test("rejects invalid input and propagates a Unity build failure", async () => {
   expect((await run(["game.zip"])).code).toBe(1);
   const apk = join(root, "failure.apk");
-  await Bun.write(apk, "synthetic");
+  writePackage(apk);
   const failed = await run([apk], { FAIL_BUILD: "1" });
   expect(failed.code).toBe(1);
   expect(failed.stderr).toContain("Build Linux falhou (Unity: 8)");
+});
+
+test("rejects an incomplete APK and a corrupted package", async () => {
+  const apk = join(root, "missing.apk");
+  writePackage(apk, true);
+  const missing = await run([apk]);
+  expect(missing.code).toBe(1);
+  expect(missing.stderr).toContain("datasets ausentes: assets/ClubsBinary.csd");
+  await Bun.write(apk, "not a zip");
+  const corrupted = await run([apk]);
+  expect(corrupted.code).toBe(1);
+  expect(corrupted.stderr).toContain("Cópia de datasets falhou");
 });
