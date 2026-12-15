@@ -16,7 +16,16 @@
 		Player found = null;
 		for (int i = 14; i > 5; i--)
 		{
-			Player candidate = _teams[passDist]._activePlayers[i];
+			// DEVIATION: bounds guard — the binary throws
+			// IndexOutOfRange when _activePlayers is shorter
+			// than 15 (squad selection guarantees 15+ there);
+			// our shape selection may produce shorter arrays.
+			if (_teams == null || passDist < 0 || passDist >= _teams.Length)
+				break;
+			MatchSquad squad = _teams[passDist];
+			if (squad == null || squad._activePlayers == null || i >= squad._activePlayers.Length)
+				continue;
+			Player candidate = squad._activePlayers[i];
 			if (candidate != null)
 			{
 				found = candidate;
