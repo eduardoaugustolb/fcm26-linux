@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Goal-distribution mirror (#19, criterion 2).
+"""Goal-distribution mirror (#19, coverage #27).
 
 Replays the decoded tick chain in Python with synthetic
 squads: GetAreaForZone dispatch (@0xee0914), the
-CheckForChallenge roll (@0xee2574 constants) for
+CheckForChallenge roll (@0xee2574 constants) including
+the coverage pre-pass totals (@0xee3b40, #27) for
 build-up play, and the Shoot probability/bands (@0xededdc)
 for Shooting areas. Seeded RNG keeps the run reproducible.
 Asserts the decoded formulas produce plausible football
@@ -30,6 +31,7 @@ class Player:
         self.goalkeeping = stat_value(70, 0.5, rng.uniform(60, 88))
         self.defense = stat_value(70, 0.5, rng.uniform(60, 88))
         self.attacking = stat_value(70, 0.5, rng.uniform(60, 88))
+        self.pace_byte = rng.uniform(50, 90)
 
 
 def area(x: int, y: int) -> str:
@@ -60,6 +62,31 @@ def area(x: int, y: int) -> str:
     return "CrossMax" if x < 8 or x >= 13 else "Shooting"
 
 
+# Template live origins for _activePlayers[1..10] (the
+# bodied FormationManager shape the coverage loops read).
+ORIGINS = [(3, 6), (8, 4), (12, 4), (17, 6), (5, 10),
+           (15, 10), (3, 13), (17, 13), (7, 19), (13, 19)]
+
+
+def coverage_total(squad, dest, attack: bool) -> float:
+    # Non-live GenerateReceiverCoverageValues loop (#27):
+    # falloff 0.1, Distance (not True), zone bands by
+    # clamped x/y, receiver stat as the cached template.
+    total = 0.0
+    for player, pos in zip(squad[1:11], ORIGINS):
+        if attack:
+            zone = 0.002 if pos[0] < 4 else (0.00075 if pos[1] <= 18 else 0.00125)
+            recv = player.attacking
+        else:
+            zone = 0.002 if pos[0] < 4 else 0.00075
+            recv = player.defense
+        pace = 7 + 0.35 * player.pace_byte
+        dist = abs(dest[1] - pos[1]) + (abs(dest[0] - pos[0]) >> 1)
+        value = recv * (1.1 - (1 - pace * zone) * (dist + 1) * 0.1)
+        total += max(0.1, min(200.0, value))
+    return total
+
+
 def challenge(rng, atk, dfn, ball_x, ball_y, target_x, target_y, pd):
     in_width = 4 <= ball_x <= 16
     dist = max(0.0, min(20.0, 29 + abs(target_x - 10) - target_y))
@@ -69,8 +96,11 @@ def challenge(rng, atk, dfn, ball_x, ball_y, target_x, target_y, pd):
     s22 = max(0.2, 1 + t1 * (target_y - 18)) + (6.0 if in_width else 1.0) / max(dist, 0.0001) + t2 * pd
     atk_rating = sum(p.attacking for p in atk) / len(atk)
     def_rating = sum(p.defense for p in dfn) / len(dfn)
-    complete = (1.4 - 0.08 * pd) * height * (2 * atk_rating)
-    threshold = complete + s22 * (2 * def_rating)
+    dest = (target_x, target_y)
+    cov_atk = coverage_total(atk, dest, True)
+    cov_def = coverage_total(dfn, dest, False)
+    complete = (1.4 - 0.08 * pd) * height * (cov_atk + 2 * atk_rating)
+    threshold = complete + s22 * (cov_def + 2 * def_rating)
     return rng.uniform(0, threshold) <= complete
 
 
