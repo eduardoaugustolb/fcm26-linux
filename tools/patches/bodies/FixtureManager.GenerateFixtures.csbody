@@ -21,6 +21,18 @@
 		// GenerateLeagueFixtures); AddRange guards keep the
 		// orchestration safe meanwhile.
 		Reset(firstSeason);
+		// Leagues must exist before the factories run (the
+		// binary initializes them earlier in LoadData1; the
+		// exact call site was not isolated in the shifted
+		// cluster — DEVIATION: initialize here so generation
+		// is self-contained; GameController.Initialise also
+		// calls it after load, which is idempotent).
+		CompetitionManager.InitialiseLeagues();
+		if (CompetitionManager.Leagues != null)
+		{
+			foreach (League league in CompetitionManager.Leagues)
+				league.PopulateLeague(false);
+		}
 		if (AllFixtures == null)
 			AllFixtures = new List<Fixture>();
 		List<Fixture> generated;
