@@ -118,5 +118,20 @@ class AdjustMatchRatingBodyTests(unittest.TestCase):
         self.assertIn("if (rating <= 400)", text)
 
 
+class ClearLastMatchStatsTests(unittest.TestCase):
+    def test_clear_shape(self) -> None:
+        text = (REPO / "tools" / "patches" / "bodies" / "Player.ClearLastMatchStats.csbody").read_text(encoding="utf-8")
+        for token in (
+            "_lastMatchStats._shots = 0;",
+            "_lastMatchStats._assists = 0;",
+            "_lastMatchStats._endTime = -1;",
+            "_lastClubMatchStartTime = -1;",
+            "cachedDefending = -1f;",
+            "cachedAttacking = -1f;",
+        ):
+            self.assertIn(token, text)
+        self.assertNotIn("_fouls = 0;", text)
+
+
 if __name__ == "__main__":
     unittest.main()
