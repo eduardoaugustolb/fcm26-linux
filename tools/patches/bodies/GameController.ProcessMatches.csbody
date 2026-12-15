@@ -26,6 +26,8 @@
 		List<Fixture> todaysFixtures = FixtureManager.GetFixturesForDate(date);
 		if (todaysFixtures == null || todaysFixtures.Count < 1)
 			yield break;
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Log($"round-start {todaysFixtures.Count}");
 		UnityEngine.GameObject engineObject = new UnityEngine.GameObject();
 		MatchEngine matchEngine = engineObject.AddComponent<MatchEngine>();
 		int matchesSimmed = 0;
@@ -66,4 +68,6 @@
 				yield return null;
 			}
 		}
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Log("round-end");
 	}

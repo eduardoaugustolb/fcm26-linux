@@ -142,9 +142,18 @@
 		if (loadLocal && System.IO.File.Exists(prefix + "FixturesBinary.csd"))
 			FixtureManager.LoadFixtures(prefix + "FixturesBinary.csd");
 		else
+		{
 			FixtureManager.GenerateFixtures(true);
+			if (SmokeTrace.Enabled)
+				SmokeTrace.Log("fixtures generated");
+		}
 		if (GameController.Instance != null)
 			GameController.Instance.Initialise();
+		if (SmokeTrace.Enabled && loadLocal && GameController.Instance?.GetMyClub() is Club smokeClub)
+		{
+			SmokeTrace.Log($"career {saveSlot} {smokeClub._clubID} {(int)DateManager.GetDate().ToOADate()}");
+			SmokeTrace.Fixture("next", FixtureManager.GetNextFixtureForClub(smokeClub));
+		}
 		_fixturesInit = true;
 		DataLoaded = true;
 		yield return null;

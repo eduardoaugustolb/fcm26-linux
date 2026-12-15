@@ -28,4 +28,12 @@
 		for (int i = 0; i < AllFixtures.Count; i++)
 			AllFixtures[i].Initialise();
 		nextFixtureID = AllFixtures.Count;
+		if (SmokeTrace.Enabled)
+		{
+			SmokeTrace.Log($"fixtures loaded {AllFixtures.Count}");
+			if (int.TryParse(System.Environment.GetEnvironmentVariable("FCM26_SMOKE_FIXTURE"), out int expectedId))
+				foreach (Fixture fixture in AllFixtures)
+					if (fixture._gameID == expectedId)
+						SmokeTrace.Fixture("reloaded", fixture);
+		}
 	}

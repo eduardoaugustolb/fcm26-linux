@@ -12,4 +12,6 @@
 			_awayScoreText.text = eng.GetAwayScore().ToString();
 		if (_matchTimeDisplay != null)
 			_matchTimeDisplay.text = eng.GetMatchTimeString(false);
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Tick(eng.GetMatchTicks());
 	}

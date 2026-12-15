@@ -13,4 +13,6 @@
 		_advancing = false;
 		if (AdvanceFinished != null)
 			AdvanceFinished();
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Log($"advance {(int)DateManager.GetDate().ToOADate()} {(_matchDay ? 1 : 0)}");
 	}

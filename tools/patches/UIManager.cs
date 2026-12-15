@@ -102,4 +102,20 @@ internal static class SmokeTrace
 			Debug.Log("[smoke] " + message);
 	}
 
+	internal static void Fixture(string action, Fixture fixture)
+	{
+		if (!Enabled || fixture == null)
+			return;
+		Log($"{action} {(byte)fixture._compID} {fixture._gameID} {(int)fixture.GetMatchDate().ToOADate()} "
+			+ $"{fixture._homeTeamID} {fixture._awayTeamID} {(fixture._played ? 1 : 0)} "
+			+ $"{fixture._homeScore} {fixture._awayScore} {fixture._homePenalties} {fixture._awayPenalties}");
+	}
+
+	internal static void Tick(int tick)
+	{
+		if (!Enabled)
+			return;
+		if (tick == 5 || tick == 25 || tick % 100 == 0)
+			Log($"tick {tick}");
+	}
 }

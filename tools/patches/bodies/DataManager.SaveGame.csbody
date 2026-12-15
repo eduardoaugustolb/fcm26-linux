@@ -23,5 +23,7 @@
 				datePref = "localSaveGameDate" + currentSaveSlot;
 			PlayerPrefs.SetString(datePref, DateManager.GetDate().ToString("yyyy-MM-dd"));
 			PlayerPrefs.Save();
+			if (SmokeTrace.Enabled)
+				SmokeTrace.Log($"save {currentSaveSlot} {(int)DateManager.GetDate().ToOADate()}");
 		})))));
 	}

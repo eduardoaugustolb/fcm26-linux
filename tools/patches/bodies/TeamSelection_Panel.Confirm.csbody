@@ -26,6 +26,7 @@
 		Debugger.Print("Confirm live: " + todays._homeTeam._clubID + " vs " + todays._awayTeam._clubID);
 		engine.PrepFixture(todays);
 		engine.StartMatch();
+		SmokeTrace.Fixture("start", todays);
 		Dismiss(true);
 		if (_matchPanel != null)
 		{

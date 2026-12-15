@@ -22,6 +22,15 @@
 		// ReportMatchResult fan-out further down the body
 		// is called here directly with the same arguments.
 		_activeFixture._played = true;
+		if (SmokeTrace.Enabled && (_liveMatch || GameController.Instance?.IsMatchDay() == true))
+		{
+			Club smokeClub = GameController.Instance?.GetMyClub();
+			if (smokeClub != null && (_activeFixture._homeTeam == smokeClub || _activeFixture._awayTeam == smokeClub))
+			{
+				SmokeTrace.Fixture("finished", _activeFixture);
+				SmokeTrace.Log($"end-tick {_matchTicks}");
+			}
+		}
 		_isSkipping = false;
 		if (MatchEnded_Event != null)
 			MatchEnded_Event();
