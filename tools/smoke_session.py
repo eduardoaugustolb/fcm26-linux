@@ -1,0 +1,179 @@
+"""Drive a real Linux player inside the display and output directory of one smoke run."""
+
+import os
+import re
+import shutil
+import signal
+import subprocess
+import time
+from pathlib import Path
+
+from Xlib import display
+
+from smoke_probe import capture, click, press_key
+
+FATAL = re.compile(
+    r"\b(?:[A-Za-z]+Exception:|NullReferenceException|Unhandled exception|Fatal Error|"
+    r"Shader error|failed to compile shader|shader .* is not supported)", re.IGNORECASE,
+)
+LOCK = re.compile(r"\[ui-lock\] .* count=(\d+)$")
+
+
+class SmokeError(RuntimeError):
+    pass
+
+
+class SmokeSession:
+    def __init__(self, player: Path, out: Path, size: tuple[int, int]):
+        self.player = player
+        self.out = out
+        self.size = size
+        self.profile = out / "profile"
+        self.config = self.profile / ".config"
+        self.data = self.profile / ".local/share"
+        self.display = display.Display()
+        self.process = None
+        self.started = time.monotonic()
+        self.timings = self.out / "timings.tsv"
+
+    def __enter__(self):
+        sink = self.out / "bin"
+        sink.mkdir()
+        opener = sink / "xdg-open"
+        opener.write_text('#!/bin/sh\nprintf "%s\\n" "$*" >> "$FCM26_SMOKE_URLS"\n')
+        opener.chmod(0o755)
+        for program in ("gio", "sensible-browser"):
+            (sink / program).symlink_to(opener)
+        self.open_url = opener
+        return self
+
+    def __exit__(self, kind, error, traceback):
+        try:
+            if error is not None:
+                try:
+                    self.shot("failure.png", require_image=False)
+                except Exception:
+                    pass
+            self.stop()
+        finally:
+            self.display.close()
+
+    def start(self, phase="player", **overrides):
+        self.stop()
+        self.lines = []
+        self.lock_count = 0
+        self.offset = 0
+        self.partial = ""
+        self.log = self.out / f"{phase}.log"
+        env = {
+            **os.environ,
+            "HOME": str(self.profile),
+            "XDG_CONFIG_HOME": str(self.config),
+            "XDG_DATA_HOME": str(self.data),
+            "XDG_CACHE_HOME": str(self.profile / ".cache"),
+            "PATH": f"{self.open_url.parent}:{os.environ['PATH']}",
+            "BROWSER": str(self.open_url),
+            "FCM26_SMOKE": "1",
+            "FCM26_SMOKE_URLS": str(self.out / "urls.log"),
+            "FCM26_SMOKE_FIXTURE": "",
+            "FCM26_SMOKE_FAST": "",
+            **overrides,
+        }
+        with (self.out / f"{phase}.out").open("wb") as stdout:
+            self.process = subprocess.Popen(
+                [self.player, "-logFile", self.log, "-screen-width", str(self.size[0]),
+                 "-screen-height", str(self.size[1]), "-screen-fullscreen", "0"],
+                env=env, stdout=stdout, stderr=subprocess.STDOUT, start_new_session=True,
+            )
+
+    def stop(self):
+        if self.process is None:
+            return
+        try:
+            os.killpg(self.process.pid, signal.SIGTERM)
+        except ProcessLookupError:
+            pass
+        try:
+            self.process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            os.killpg(self.process.pid, signal.SIGKILL)
+            self.process.wait()
+        self.process = None
+
+    def refresh(self):
+        if self.log.is_file():
+            with self.log.open("rb") as log:
+                log.seek(self.offset)
+                new = log.read()
+                self.offset = log.tell()
+            lines = (self.partial + new.decode(errors="replace")).split("\n")
+            self.partial = lines.pop()
+            for line in lines:
+                if FATAL.search(line):
+                    raise SmokeError(f"{self.log.name}: {line}")
+                match = LOCK.search(line)
+                if match:
+                    self.lock_count = int(match[1])
+            self.lines.extend(lines)
+        code = self.process.poll()
+        if code is not None:
+            raise SmokeError(f"player encerrou com código {code}; consulte {self.log.name}")
+
+    def mark(self):
+        self.refresh()
+        return len(self.lines)
+
+    def wait(self, label, predicate, timeout=30):
+        deadline = time.monotonic() + timeout
+        while True:
+            self.refresh()
+            value = predicate()
+            if value:
+                with self.timings.open("a", encoding="utf-8") as timings:
+                    timings.write(f"{time.monotonic() - self.started:.3f}\t{label}\n")
+                return value
+            if time.monotonic() >= deadline:
+                raise SmokeError(f"tempo esgotado esperando {label}; consulte {self.log.name}")
+            time.sleep(0.08)
+
+    def event(self, pattern, since=0, timeout=30, unlocked=False):
+        regex = re.compile(pattern)
+        return self.wait(pattern, lambda: next(
+            (match for line in self.lines[since:] if (match := regex.fullmatch(line))), None
+        ) if not unlocked or self.lock_count == 0 else None, timeout)
+
+    def click(self, x, y):
+        mark = self.mark()
+        click(self.display, x, y)
+        return mark
+
+    def key(self, name):
+        mark = self.mark()
+        press_key(self.display, name)
+        return mark
+
+    def frame(self):
+        root = self.display.screen()
+        return capture(self.display, root.width_in_pixels, root.height_in_pixels)
+
+    def shot(self, name, require_image=True):
+        image = self.frame()
+        image.save(self.out / name)
+        if require_image and image.getcolors(999) is not None:
+            raise SmokeError(f"frame vazio ou praticamente uniforme: {name}")
+        return image
+
+    def seed(self, source, fixtures=False):
+        required = ["ClubsBinary.csd", "PlayerBinary.csd", "StaffBinary.csd", "UserBinary.csd", "prefs"]
+        if fixtures:
+            required.append("FixturesBinary.csd")
+        for name in required:
+            path = source / name
+            if not path.is_file() or path.stat().st_size == 0:
+                raise SmokeError(f"entrada do perfil ausente ou vazia: {path}")
+        for location in (self.config, self.data):
+            base = location / "unity3d/Go Play Games/FCM26"
+            target = base / "LastSave1"
+            target.mkdir(parents=True)
+            for name in required:
+                shutil.copyfile(source / name, (base if name == "prefs" else target) / name)
