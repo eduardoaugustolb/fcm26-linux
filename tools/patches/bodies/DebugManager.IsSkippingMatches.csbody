@@ -1,0 +1,10 @@
+	public static bool IsSkippingMatches()
+	{
+		// Decoded at 0xf25428: FindFirstObjectByType icall
+		// (0x1e8d008) null -> false; otherwise compares
+		// Instance.skipMatches ([instance+0x14]) against 3
+		// (SkipType.skipAlwaysAndSkipSim).
+		if (UnityEngine.Object.FindFirstObjectByType<DebugManager>() == null)
+			return false;
+		return Instance.skipMatches == SkipType.skipAlwaysAndSkipSim;
+	}
