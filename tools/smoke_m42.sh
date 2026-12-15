@@ -92,6 +92,20 @@ scene_changed() {
   python3 -c "import sys; sys.exit(0 if float(sys.argv[1]) > 0.35 else 1)" "$pct"
 }
 
+is_matchday_frame() {
+  # Match Day prematch is a dark-navy pitch filling the centre
+  # of the portrait frame; the hub centre is the bright stadium
+  # photograph. Mean luminance of the centre crop separates them.
+  python3 - "$1" <<'PY'
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert("L").crop((200, 400, 400, 800))
+px = list(im.getdata())
+mean = sum(px) / len(px)
+sys.exit(0 if mean < 85 else 1)
+PY
+}
+
 # --- Phase 1: boot, hub, advance to match day, play live, home, save ---
 run_player "$OUT_DIR/player1.log"
 probe 01-loadsave.png --wait 12
@@ -101,13 +115,13 @@ MATCHDAY=0
 PREV_ADV=""
 for i in $(seq 1 75); do
   probe "adv-$i.png" --wait 1 --click 300,990 >/dev/null 2>&1 || true
-  if scene_changed "$OUT_DIR/adv-$i.png" >/dev/null 2>&1; then
+  if scene_changed "$OUT_DIR/adv-$i.png" >/dev/null 2>&1 && is_matchday_frame "$OUT_DIR/adv-$i.png"; then
     # Require stability: the candidate frame must match the
     # next settled frame (guards hub-transition false hits).
     probe "adv-$i-settle.png" --wait 3 >/dev/null 2>&1 || true
     spct=$(changed_vs "$OUT_DIR/adv-$i.png" "$OUT_DIR/adv-$i-settle.png")
     stable=$(python3 -c "import sys; print(1 if float(sys.argv[1]) < 0.10 else 0)" "$spct")
-    if [ "$stable" = "1" ]; then
+    if [ "$stable" = "1" ] && is_matchday_frame "$OUT_DIR/adv-$i-settle.png"; then
       MATCHDAY=1
       echo "Match Day scene loaded after $i advances (settle change $spct)"
       break
@@ -123,7 +137,7 @@ for w in $(seq 1 120); do
   [ "$MATCHDAY" = "1" ] && break
   sleep 20
   probe "waitload-$w.png" --wait 0 >/dev/null 2>&1 || true
-  if scene_changed "$OUT_DIR/waitload-$w.png" >/dev/null 2>&1; then
+  if scene_changed "$OUT_DIR/waitload-$w.png" >/dev/null 2>&1 && is_matchday_frame "$OUT_DIR/waitload-$w.png"; then
     MATCHDAY=1
     echo "Match Day scene loaded after extra wait $w"
     break
