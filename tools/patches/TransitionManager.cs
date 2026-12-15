@@ -46,6 +46,8 @@ public class TransitionManager : MonoBehaviour
 
 	public void ForceEndTransitions()
 	{
+		if (m_activeTransitions == null)
+			return;
 		for (int i = 0; i < m_activeTransitions.Count;)
 		{
 			Transition transition = m_activeTransitions[i];
