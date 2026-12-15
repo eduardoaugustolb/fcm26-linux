@@ -1,0 +1,77 @@
+	public void AutoSelectSquad(SelectionPreference method, CompetitionID compID, bool resetPrefs)
+	{
+		// SHAPE reconstruction (real body at 0xf89ab4, ~5500
+		// instructions, not transcribed): builds _matchSquad
+		// with _activePlayers selected from the club pool.
+		// DEVIATIONS: (1) formation is a fixed 4-4-2 slot
+		// list (the binary formation table in
+		// FormationManager was not extracted); (2) selection
+		// ranks by the decoded static rating routine
+		// Player.GetRatingForPositionFromStats instead of
+		// the binary's full preference/fitness/sharpness
+		// scoring; (3) the pool falls back to
+		// DataManager.Players filtered by club when
+		// _allPlayers is empty; (4) preference (method) and
+		// resetPrefs effects are not applied.
+		_matchSquad = new MatchSquad();
+		_matchSquad._stats = new MatchStats();
+		List<Player> pool = _allPlayers;
+		if ((pool == null || pool.Count == 0) && DataManager.Instance != null && DataManager.Instance.Players != null && _parentClub != null)
+		{
+			pool = new List<Player>();
+			foreach (Player p in DataManager.Instance.Players)
+			{
+				if (p._clubID == _parentClub._clubID)
+					pool.Add(p);
+			}
+		}
+		if (pool == null || pool.Count == 0)
+		{
+			_matchSquad._activePlayers = new Player[0];
+			_matchSquad._reserves = new List<Player>();
+			return;
+		}
+		PlayingPosition[] slots = new PlayingPosition[]
+		{
+			PlayingPosition.GK, PlayingPosition.LB, PlayingPosition.CB, PlayingPosition.CB, PlayingPosition.RB,
+			PlayingPosition.LM, PlayingPosition.CM, PlayingPosition.CM, PlayingPosition.RM, PlayingPosition.CF, PlayingPosition.CF
+		};
+		List<Player> picked = new List<Player>();
+		foreach (PlayingPosition slot in slots)
+		{
+			Player best = null;
+			float bestRating = -1f;
+			foreach (Player p in pool)
+			{
+				if (picked.Contains(p))
+					continue;
+				float r = p.GetRatingForPosition(slot);
+				if (r > bestRating)
+				{
+					bestRating = r;
+					best = p;
+				}
+			}
+			if (best != null)
+				picked.Add(best);
+		}
+		// Bench: next best by overall rating (total 15 in
+		// _activePlayers so challenge scans over indices
+		// 6..14 keep working, remainder as reserves).
+		List<Player> rest = new List<Player>(pool);
+		rest.Sort(delegate (Player a, Player b) { return b.GetRoundedOverallRating().CompareTo(a.GetRoundedOverallRating()); });
+		foreach (Player p in rest)
+		{
+			if (picked.Count >= 15)
+				break;
+			if (!picked.Contains(p))
+				picked.Add(p);
+		}
+		_matchSquad._activePlayers = picked.ToArray();
+		_matchSquad._reserves = new List<Player>();
+		foreach (Player p in pool)
+		{
+			if (!picked.Contains(p))
+				_matchSquad._reserves.Add(p);
+		}
+	}

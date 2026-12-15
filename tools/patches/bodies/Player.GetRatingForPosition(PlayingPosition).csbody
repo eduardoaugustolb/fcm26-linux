@@ -1,0 +1,19 @@
+	public float GetRatingForPosition(PlayingPosition pos)
+	{
+		// Shape reconstruction following the decoded
+		// GetPotential pattern (0x106d814): forwards the
+		// 7 + stat*0.35 attribute transforms into the decoded
+		// static rating routine. DEVIATION: goalkeeper and
+		// modifier branches of the real body (withMods /
+		// usePositionalModifier overloads nearby in the stub)
+		// are not isolated.
+		if (pos == PlayingPosition.GK)
+			return 7f + m_goalkeeping * 0.35f;
+		return GetRatingForPositionFromStats(pos,
+			7f + m_defending * 0.35f,
+			7f + m_midfielding * 0.35f,
+			7f + m_attacking * 0.35f,
+			7f + m_finishing * 0.35f,
+			7f + _crossing * 0.35f,
+			7f + m_pace * 0.35f);
+	}
