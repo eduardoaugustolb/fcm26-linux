@@ -37,6 +37,8 @@
 			if (!fixture._played && fixture._homeTeam != null && fixture._awayTeam != null)
 			{
 				bool isMyClub = fixture._homeTeam == _myClub || fixture._awayTeam == _myClub;
+				if (isMyClub)
+					UnityEngine.Debug.Log("[m41dbg] myfixture type=" + fixture._fixtureType + " skip=" + DebugManager.IsSkippingMatches() + " assist=" + (DataManager.Instance != null && DataManager.Instance.CurrentUser != null ? DataManager.Instance.CurrentUser.leaveFriendliesToAssistant.ToString() : "nouser"));
 				if (!isMyClub)
 				{
 					if (matchEngine.QuickSimFixture(fixture, false, false, false))

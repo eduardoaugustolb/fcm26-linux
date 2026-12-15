@@ -60,6 +60,7 @@
 			// the d__29 body, so the scene load is wired here
 			// shape-based (documented deviation).
 			yield return StartCoroutine(ProcessMatches(DateManager.GetDate()));
+			UnityEngine.Debug.Log("[m41dbg] after ProcessMatches matchDay=" + _matchDay + " date=" + DateManager.GetDate().ToString("yyyy-MM-dd"));
 			if (_matchDay)
 			{
 				string matchDayScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager
