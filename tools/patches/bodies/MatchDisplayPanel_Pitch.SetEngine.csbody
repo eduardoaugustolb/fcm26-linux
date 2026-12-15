@@ -1,14 +1,64 @@
 	public override void SetEngine(MatchEngine matchEngine)
 	{
 		// Shape reconstruction: stores the engine (base
-		// field) and subscribes the per-tick refresh once;
-		// player markers are repositioned from each
-		// player's last active pitch position.
+		// field), subscribes the per-tick refresh once, and
+		// binds/binds-clones player displays to both starting
+		// elevens (the binary instantiates displays per
+		// player; the exported scene ships no bound
+		// MatchPlayerDisplay children under playerDisplay,
+		// only the template at playerDisplayScalar 0.48).
 		if (engine == matchEngine)
 			return;
 		engine = matchEngine;
-		if (matchEngine != null)
-			matchEngine.MatchUpdated_Event += RefreshPlayers;
+		if (matchEngine == null)
+			return;
+		matchEngine.MatchUpdated_Event += RefreshPlayers;
+		BindPlayers();
+	}
+
+	private void BindPlayers()
+	{
+		if (playerDisplay == null || engine == null)
+			return;
+		System.Collections.Generic.List<MatchPlayerDisplay> pool = new System.Collections.Generic.List<MatchPlayerDisplay>(playerDisplay.GetComponentsInChildren<MatchPlayerDisplay>(true));
+		MatchPlayerDisplay template = playerDisplay.GetComponent<MatchPlayerDisplay>();
+		if (template == null && pool.Count > 0)
+			template = pool[0];
+		Fixture todays = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		int index = 0;
+		for (int team = 0; team < 2; team++)
+		{
+			MatchSquad squad = engine.GetTeam(team);
+			if (squad == null || squad._activePlayers == null)
+				continue;
+			Club club = todays != null ? (team == 0 ? todays._homeTeam : todays._awayTeam) : null;
+			int count = squad._activePlayers.Length < 11 ? squad._activePlayers.Length : 11;
+			for (int i = 0; i < count; i++)
+			{
+				Player player = squad._activePlayers[i];
+				if (player == null)
+					continue;
+				MatchPlayerDisplay display;
+				if (index < pool.Count)
+				{
+					display = pool[index];
+				}
+				else if (template != null)
+				{
+					UnityEngine.GameObject clone = UnityEngine.Object.Instantiate(template.gameObject, playerDisplay.transform);
+					clone.transform.localScale = new UnityEngine.Vector3(0.48f, 0.48f, 1f);
+					display = clone.GetComponent<MatchPlayerDisplay>();
+					pool.Add(display);
+				}
+				else
+				{
+					continue;
+				}
+				index++;
+				if (display != null)
+					display.SetPlayer(player, club);
+			}
+		}
 	}
 
 	private void RefreshPlayers()

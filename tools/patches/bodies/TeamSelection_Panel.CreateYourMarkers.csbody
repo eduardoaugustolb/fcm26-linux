@@ -29,6 +29,8 @@
 		System.Collections.Generic.List<PlayerSelectMarker> sceneMarkers = new System.Collections.Generic.List<PlayerSelectMarker>();
 		if (_pitchDisplay != null)
 			sceneMarkers.AddRange(_pitchDisplay.GetComponentsInChildren<PlayerSelectMarker>(true));
+		if (sceneMarkers.Count == 0)
+			sceneMarkers.AddRange(GetComponentsInChildren<PlayerSelectMarker>(true));
 		int sceneIndex = 0;
 		for (int i = 0; i < _matchSquad._activePlayers.Length; i++)
 		{
