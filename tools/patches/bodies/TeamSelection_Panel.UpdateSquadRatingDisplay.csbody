@@ -1,0 +1,28 @@
+	private void UpdateSquadRatingDisplay()
+	{
+		// Shape reconstruction from the rating-display
+		// callees in CreateOppMarkers @0x135bd78 (defense/
+		// midfield/attack raters + Int32.ToString +
+		// RatingColour.SetRating): fills the own-squad
+		// rating labels/sliders and overall from the match
+		// squad when present.
+		if (_matchSquad == null)
+			return;
+		float def = _matchSquad.GetDefensiveRating(true, false);
+		float mid = _matchSquad.GetMidRating(true, false);
+		float atk = _matchSquad.GetAttackRating(true, false);
+		if (_defenseRatingNum != null)
+			_defenseRatingNum.text = ((int)def).ToString();
+		if (_midfieldRatingNum != null)
+			_midfieldRatingNum.text = ((int)mid).ToString();
+		if (_attackRatingNum != null)
+			_attackRatingNum.text = ((int)atk).ToString();
+		if (_defenseRating != null)
+			_defenseRating.value = def / 100f;
+		if (_midfieldRating != null)
+			_midfieldRating.value = mid / 100f;
+		if (_attackRating != null)
+			_attackRating.value = atk / 100f;
+		if (_activeSquadOverall != null)
+			_activeSquadOverall.text = ((int)((def + mid + atk) / 3f)).ToString();
+	}

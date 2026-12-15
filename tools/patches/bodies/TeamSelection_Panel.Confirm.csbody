@@ -25,6 +25,7 @@
 		}
 		engine.PrepFixture(todays);
 		engine.StartMatch();
+		Dismiss();
 		if (_matchPanel != null)
 		{
 			_matchPanel.BringIn(false);

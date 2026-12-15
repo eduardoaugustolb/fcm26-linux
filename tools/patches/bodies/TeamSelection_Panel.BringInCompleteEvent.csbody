@@ -27,6 +27,7 @@
 				_oppMatchSquad = theirs._squadController.GetMatchDaySquad();
 		}
 		CreateYourMarkers();
+		UpdateSquadRatingDisplay();
 		if (_oppMatchSquad != null)
 			CreateOppMarkers(_oppMatchSquad);
 	}
