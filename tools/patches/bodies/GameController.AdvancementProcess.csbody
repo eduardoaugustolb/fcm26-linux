@@ -62,7 +62,7 @@
 			yield return StartCoroutine(ProcessMatches(DateManager.GetDate()));
 			if (_matchDay)
 			{
-				string matchDayScene = DataManager.Instance != null && DataManager.Instance.GetGameType() == GameType.FirstTeamManager
+				string matchDayScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager
 					? "FTM - Match Day" : "FCM - Match Day";
 				UnityEngine.SceneManagement.SceneManager.LoadScene(matchDayScene);
 				yield break;
