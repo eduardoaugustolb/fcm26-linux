@@ -14,14 +14,29 @@
 		Club mine = userClub;
 		if (mine == null && GameController.Instance != null)
 			mine = GameController.Instance.GetMyClub();
-		if (mine == null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser._currentClubRecords != null)
+		if (mine == null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
 		{
-			foreach (Club candidate in DataManager.Instance.Clubs)
+			// LoadData1 runs GenerateFixtures BEFORE
+			// GameController.Initialise sets _myClub, and the
+			// club/manager records may still be unpopulated;
+			// the serialized user club id (_club) is the
+			// reliable source at generation time.
+			int wantedClubID = DataManager.Instance.CurrentUser._club;
+			if ((wantedClubID == -999 || wantedClubID == 0) && DataManager.Instance.CurrentUser._currentClubRecords != null)
+				wantedClubID = DataManager.Instance.CurrentUser._currentClubRecords._clubID;
+			if ((wantedClubID == -999 || wantedClubID == 0) && DataManager.Instance.CurrentUser._currentManagerRecords != null)
+				wantedClubID = DataManager.Instance.CurrentUser._currentManagerRecords._clubID;
+			if (wantedClubID == -999 || wantedClubID == 0)
+				wantedClubID = DataManager.Instance.CurrentUser.CustomClub;
+			if (DataManager.Instance.Clubs != null)
 			{
-				if (candidate._clubID == DataManager.Instance.CurrentUser._currentClubRecords._clubID)
+				foreach (Club candidate in DataManager.Instance.Clubs)
 				{
-					mine = candidate;
-					break;
+					if (candidate != null && candidate._clubID == wantedClubID)
+					{
+						mine = candidate;
+						break;
+					}
 				}
 			}
 		}
