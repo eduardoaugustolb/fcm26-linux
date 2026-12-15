@@ -1,0 +1,6 @@
+	public int GetRemainingMatchDurationInMinutes()
+	{
+		// Decoded at 0xee5a70: signed (MatchDur -
+		// _matchTicks) / 5 via the 0x66666667 smmul idiom.
+		return (MatchDur - _matchTicks) / 5;
+	}

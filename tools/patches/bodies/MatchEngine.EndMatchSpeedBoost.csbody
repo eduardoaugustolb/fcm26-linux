@@ -1,0 +1,14 @@
+	public void EndMatchSpeedBoost()
+	{
+		// Decoded at 0xee08c8: no-op when
+		// matchSpeedBoostStartTime ([this+0x100]) is -1;
+		// otherwise Time.timeScale = 1 (icall 0x1e8d018 with
+		// 1.0f), start time reset to -1, and
+		// MatchSpeedBoostEnd_Event (+0xac) invoked.
+		if (matchSpeedBoostStartTime == -1)
+			return;
+		UnityEngine.Time.timeScale = 1f;
+		matchSpeedBoostStartTime = -1;
+		if (MatchSpeedBoostEnd_Event != null)
+			MatchSpeedBoostEnd_Event();
+	}

@@ -141,7 +141,7 @@
 				player.InjurePlayer(injury);
 				squad._injuries++;
 				if (player.IsAcademyPlayer())
-					DoSubstitution(team, i, null);
+					EndMatchSpeedBoost();
 				ProcessSubstitution(team, false);
 			}
 		}

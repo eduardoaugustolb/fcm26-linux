@@ -1,0 +1,23 @@
+	public void ApplyTeamTalkFitnessChanges(MatchSquad team, float multiplier)
+	{
+		// Decoded at 0xee1da4 (HalfTime calls it for both
+		// squads with multiplier 4.0): every non-null,
+		// non-injured active player gains
+		// 28 / GetAge() * multiplier fitness via
+		// ApplyFitnessChange(float) (28.0f const at
+		// 0xee1db8, division at 0xee1ed8).
+		// DEVIATION: age <= 0 players are skipped (the
+		// binary would divide by zero into +infinity).
+		if (team == null || team._activePlayers == null)
+			return;
+		for (int i = 0; i < team._activePlayers.Length; i++)
+		{
+			Player player = team._activePlayers[i];
+			if (player == null || player.IsInjured())
+				continue;
+			int age = player.GetAge();
+			if (age <= 0)
+				continue;
+			player.ApplyFitnessChange(28f / age * multiplier);
+		}
+	}

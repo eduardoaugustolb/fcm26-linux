@@ -1,0 +1,53 @@
+	private bool ProcessSubstitution(int teamIndex, bool activePlay)
+	{
+		// Shape reconstruction from the decoded head at
+		// 0xedd178: compares the engine subCount ([this+0x50])
+		// against the squad stats _subsMade ([stats+0x44]),
+		// then score-difference branches choose targets via
+		// GetGamePlan/GetPositionOrigin/GetAttackRating/
+		// GetActiveRating/GetRatingForLocation and the
+		// advice manager HandleSubstitution hook. The full
+		// body (922 instructions) was not transcribed.
+		// DEVIATION: substitutes the lowest-rated active
+		// player (GetActiveRating) with GetBestSub at his
+		// origin, capped at three substitutions, and fires
+		// SubstitutionEvent; the binary's score-state
+		// branches and advice hook are approximated.
+		MatchSquad squad = GetTeam(teamIndex);
+		if (squad == null || squad._activePlayers == null)
+			return false;
+		if (subCount >= 3)
+			return false;
+		int worstIndex = -1;
+		float worstRating = float.MaxValue;
+		int count = squad._activePlayers.Length < 11 ? squad._activePlayers.Length : 11;
+		for (int i = 0; i < count; i++)
+		{
+			Player player = squad._activePlayers[i];
+			if (player == null)
+				continue;
+			float rating = player.GetActiveRating();
+			if (rating < worstRating)
+			{
+				worstRating = rating;
+				worstIndex = i;
+			}
+		}
+		if (worstIndex < 0)
+			return false;
+		Player off = squad._activePlayers[worstIndex];
+		Player on = squad.GetBestSub(FormationManager.GetPositionOrigin(squad.GetFormation(), worstIndex));
+		if (on == null)
+			return false;
+		squad.SubstitutePlayer(worstIndex, on);
+		subCount++;
+		if (squad._stats != null)
+			squad._stats._subsMade++;
+		if (SubstitutionEvent != null && _activeFixture != null)
+		{
+			Club club = teamIndex == 0 ? _activeFixture._homeTeam : _activeFixture._awayTeam;
+			if (club != null)
+				SubstitutionEvent(club, off, on);
+		}
+		return true;
+	}
