@@ -17,26 +17,29 @@
 		// by third and Exploit/Build tactic (0xee293c+);
 		// passDist reduced by 3 when reduceDistPenalty
 		// (subne at 0xee2b30). s22 = max(0.2, 1 + table1 *
-		// (targetY-18)) + width/distFactor + table2 * pd;
+		// (targetY-18)) + width/distFactor + table2 *
+		// passDist (original, not pd: vcvt at 0xee2c74);
 		// complete-side = (1.4 - 0.08*pd) * tacticFactor *
-		// heightFactor * (covAtk + 2*atkRating*atkMod);
-		// threshold = complete-side + s22 * (covDef +
-		// 2*defRating*defMod); roll = Range(0, threshold);
+		// heightFactor * (possCoverage + 2*atk*atkMod);
+		// threshold = complete-side + s22 * (offCoverage +
+		// 2*def*defMod); roll = Range(0, threshold);
 		// success iff roll <= complete-side.
-		// DEVIATIONS: (1) the coverage/foul pre-pass call
-		// (@0xee2bf4 to the @0xee3b40 helper filling the
-		// [sp+0x38]/[sp+0x3c] coverage locals) is omitted,
-		// so both coverage terms are 0 and _foulsInHalf is
-		// not incremented here; (2) targetX band selection
-		// below 22 is simplified to fixed ranges (the binary
-		// switches on Final3rdTactic with per-case ranges);
-		// (3) the receiver scan by coverage values
-		// (@0xee2f40/@0xee2de4 loops) and the outcome
-		// dispatcher @0xee4944 are approximated: success
-		// picks a random teammate, failure picks the first
-		// defender from index 5 (keeper fallback), with the
-		// decoded stats/rating immediates (attempted +
-		// successful challenges, Tackle/UnSuccessfulDribble).
+		// Coverage pre-pass (#27): the call at 0xee2bf4 to
+		// GenerateReceiverCoverageValues (@0xee3b40) fills
+		// possCoverage [sp+0x3c] / offCoverage [sp+0x38]
+		// and both float[10] index arrays; covMod is
+		// CentralPass when live and targetX in [5,15],
+		// WidePass when live outside, else None; falloffs
+		// 0.1/0.1, excludeCurrentPlayer=true.
+		// Outcomes (#27): success scans possCovIndices
+		// (@0xee2f40; CF receivers may be swapped at
+		// 0xee3488) then SwitchPossession; failure scans
+		// offCovIndices (@0xee2de4), rescans receivers
+		// (@0xee3030) and resolves via ProcessChallenge
+		// (@0xee4944: 0 play-on, 1 tackle, 2 Foul).
+		// DEVIATIONS: MatchTouch cosmetic calls in the
+		// outcome tails are omitted; missing squad entries
+		// take the null paths instead of throwing.
 		if (_teams == null || _teams.Length < 2 || _teams[_teamOnBall] == null)
 			return;
 		MatchSquad atkSquad = _teams[_teamOnBall];
@@ -54,9 +57,9 @@
 			longWide = true;
 			MatchTouch.AddActionFlags(SSCEngine.EEventFlags.Dribble);
 			if (ballX <= 1)
-				targetX = ballX + 2;
+				targetX = UnityEngine.Random.Range(ballX, ballX | 2);
 			else if (ballX >= 19)
-				targetX = ballX - 1;
+				targetX = UnityEngine.Random.Range(ballX - 1, ballX + 1);
 			else
 				targetX = UnityEngine.Random.Range(ballX - 1, ballX + 2);
 		}
@@ -67,10 +70,64 @@
 				targetX = UnityEngine.Random.Range(4, 17);
 			else if (_ballLoc.y >= 22)
 				targetX = UnityEngine.Random.Range(2, 19);
-			else if (_ballLoc.y >= 18)
-				targetX = UnityEngine.Random.Range(1, 20);
 			else
-				targetX = UnityEngine.Random.Range(0, 20);
+			{
+				// Final3rdTactic switch (jump table at
+				// 0xee26c0: Patient->0xee26e0,
+				// Balanced->0xee27e8, CrossEarly->0xee2774,
+				// 3->0xee27b0, 4->0xee2738; >4 -> 0).
+				int tactic = (int)atkSquad.GetFinal3rdTactic();
+				if (tactic == 0)
+				{
+					if (ballX <= 4)
+						targetX = UnityEngine.Random.Range(0, 15) <= 0 ? UnityEngine.Random.Range(16, 21) : UnityEngine.Random.Range(2, 11);
+					else if (ballX >= 16)
+						targetX = UnityEngine.Random.Range(0, 15) <= 0 ? UnityEngine.Random.Range(0, 5) : UnityEngine.Random.Range(9, 18);
+					else
+						targetX = UnityEngine.Random.Range(1, 20);
+				}
+				else if (tactic == 1)
+				{
+					if (ballX <= 4)
+						targetX = UnityEngine.Random.Range(0, 10) > 3 ? UnityEngine.Random.Range(6, 15) : UnityEngine.Random.Range(0, 6);
+					else if (ballX >= 16)
+						targetX = UnityEngine.Random.Range(0, 10) <= 3 ? UnityEngine.Random.Range(15, 21) : UnityEngine.Random.Range(6, 15);
+					else
+						targetX = UnityEngine.Random.Range(2, 19);
+				}
+				else if (tactic == 2)
+				{
+					int roll10 = UnityEngine.Random.Range(0, 10);
+					if (ballX <= 4)
+						targetX = roll10 > 3 ? UnityEngine.Random.Range(0, 6) : UnityEngine.Random.Range(6, 15);
+					else if (ballX >= 16)
+						targetX = roll10 > 3 ? UnityEngine.Random.Range(15, 21) : UnityEngine.Range(6, 15);
+					else
+						targetX = roll10 <= 4 ? UnityEngine.Random.Range(0, 8) : UnityEngine.Random.Range(13, 21);
+				}
+				else if (tactic == 3)
+				{
+					int roll10 = UnityEngine.Random.Range(0, 10);
+					if (ballX <= 4)
+						targetX = roll10 > 2 ? UnityEngine.Random.Range(0, 6) : UnityEngine.Random.Range(6, 15);
+					else if (ballX >= 16)
+						targetX = roll10 > 6 ? UnityEngine.Random.Range(15, 21) : UnityEngine.Random.Range(6, 15);
+					else
+						targetX = roll10 <= 5 ? UnityEngine.Random.Range(0, 7) : UnityEngine.Random.Range(14, 21);
+				}
+				else if (tactic == 4)
+				{
+					int roll10 = UnityEngine.Random.Range(0, 10);
+					if (ballX <= 4)
+						targetX = roll10 > 6 ? UnityEngine.Random.Range(0, 6) : UnityEngine.Random.Range(6, 15);
+					else if (ballX >= 16)
+						targetX = roll10 <= 2 ? UnityEngine.Random.Range(6, 15) : UnityEngine.Random.Range(15, 21);
+					else
+						targetX = roll10 <= 3 ? UnityEngine.Random.Range(0, 7) : UnityEngine.Random.Range(14, 21);
+				}
+				else
+					targetX = 0;
+			}
 		}
 		if (targetX < 0)
 			targetX = 0;
@@ -99,6 +156,15 @@
 			int build = (int)atkSquad.GetBuildTactic();
 			tacticFactor = build == 0 ? 1.1f : (build == 1 ? 0.5f : 0.4f);
 		}
+		else
+		{
+			// Final3rdTactic band (0xee294c): 1 -> 1.0
+			// (preset), 2 -> 0.5 (0xee29e4), 3 -> 0.4 and
+			// else 0.35 (pool at 0xee3b1c/0xee3b20 via the
+			// cold block at 0xee378c).
+			int final3rd = (int)atkSquad.GetFinal3rdTactic();
+			tacticFactor = final3rd == 1 ? 1f : (final3rd == 2 ? 0.5f : (final3rd == 3 ? 0.4f : 0.35f));
+		}
 		int pd = passDist;
 		if (reduceDistPenalty)
 			pd -= 3;
@@ -107,54 +173,166 @@
 			s22 = 0.2f;
 		float safeDist = distFactor < 0.0001f ? 0.0001f : distFactor;
 		s22 += widthFactor / safeDist;
-		s22 += table2 * pd;
+		s22 += table2 * passDist;
+		// Coverage pre-pass (0xee2b20..0xee2bf4): covMod by
+		// live/targetX band, falloffs 0.1/0.1.
+		CoverageModifier covMod = CoverageModifier.None;
+		if (_liveMatch)
+			covMod = targetX >= 5 && targetX <= 15 ? CoverageModifier.CentralPass : CoverageModifier.WidePass;
+		float[] possCovIndices;
+		float[] offCovIndices;
+		float possCoverage;
+		float offCoverage;
+		GenerateReceiverCoverageValues(_ballLoc, new PitchCoord((byte)targetX, (byte)targetY), out possCovIndices, out offCovIndices, out possCoverage, out offCoverage, true, 0.1f, 0.1f, covMod);
 		float defRating = defSquad.GetDefensiveRating(true, true);
 		float defMod = GetSquadModifier(1 - _teamOnBall);
 		float atkRating = atkSquad.GetAttackRating(true, true);
 		float atkMod = GetSquadModifier(_teamOnBall);
-		float completeSide = (1.4f - 0.08f * pd) * tacticFactor * heightFactor * (2f * atkRating * atkMod);
-		float threshold = completeSide + s22 * (2f * defRating * defMod);
+		float completeSide = (1.4f - 0.08f * pd) * tacticFactor * heightFactor * (possCoverage + 2f * atkRating * atkMod);
+		float threshold = completeSide + s22 * (offCoverage + 2f * defRating * defMod);
 		float roll = UnityEngine.Random.Range(0f, threshold);
+		Player ActivePlayer(MatchSquad squad, int index)
+		{
+			return squad != null && squad._activePlayers != null && index >= 0 && index < squad._activePlayers.Length ? squad._activePlayers[index] : null;
+		}
+		Player ScanByCoverage(MatchSquad squad, float[] indices, float total)
+		{
+			float scanRoll = UnityEngine.Random.Range(0f, total);
+			for (int i = 0; i < 10; i++)
+			{
+				Player candidate = ActivePlayer(squad, i + 1);
+				if (candidate != null && scanRoll <= indices[i])
+					return candidate;
+			}
+			return null;
+		}
+		Player CfSwap(Player receiver)
+		{
+			// CF receivers ([player+0x18]==13) may be
+			// replaced by _activePlayers[Range(7,11)]
+			// (0xee3488 / 0xee317c).
+			if (receiver != null && receiver._position == PlayingPosition.CF && UnityEngine.Random.Range(0, 10) <= 1)
+			{
+				Player alt = ActivePlayer(atkSquad, UnityEngine.Random.Range(7, 11));
+				if (alt != null && alt != _currentPlayer)
+					return alt;
+			}
+			return receiver;
+		}
 		if (roll <= completeSide)
 		{
-			// Success: long-wide balls keep the passer at the
-			// target (SwitchPossession same-player path at
-			// 0xee2e9c); otherwise a teammate receives.
-			Player receiver = _currentPlayer;
-			if (!longWide && atkSquad._activePlayers != null)
+			// Success (0xee2e78): long-wide keeps the
+			// passer at the target; otherwise the
+			// coverage scan at 0xee2f40 picks the receiver
+			// and the common tail at 0xee354c records the
+			// successful pass before switching.
+			if (longWide)
 			{
-				int pick = UnityEngine.Random.Range(1, 11);
-				if (pick < atkSquad._activePlayers.Length && atkSquad._activePlayers[pick] != null)
-					receiver = atkSquad._activePlayers[pick];
+				if (_currentPlayer != null)
+					SwitchPossession(_currentPlayer, (byte)targetX, (byte)targetY);
+				return;
 			}
+			Player receiver = CfSwap(ScanByCoverage(atkSquad, possCovIndices, possCoverage));
+			if (_currentPlayer != null && _currentPlayer._lastMatchStats != null)
+				_currentPlayer._lastMatchStats._successfulPasses++;
+			if (atkSquad._stats != null)
+				atkSquad._stats._successfulPasses++;
+			if (_currentPlayer != null)
+				_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.SuccessfulPass);
 			if (receiver != null)
 				SwitchPossession(receiver, (byte)targetX, (byte)targetY);
 			return;
 		}
-		// Failure: defender wins the challenge.
+		// Failure (0xee2d64): attempted challenge, then the
+		// interceptor scan over offCovIndices (loop index
+		// 5..14 maps to _activePlayers[1..10] via the
+		// +0x10 array header load at 0xee2e18).
 		if (defSquad._stats != null)
 			defSquad._stats._attemptedChallenges++;
 		Player interceptor = null;
-		if (defSquad._activePlayers != null)
+		float failRoll = UnityEngine.Random.Range(0f, offCoverage);
+		for (int idx = 5; idx < 15; idx++)
 		{
-			for (int i = 5; i < defSquad._activePlayers.Length && i < 15; i++)
+			Player candidate = ActivePlayer(defSquad, idx - 4);
+			if (candidate != null && failRoll <= offCovIndices[idx - 5])
 			{
-				if (defSquad._activePlayers[i] != null)
-				{
-					interceptor = defSquad._activePlayers[i];
-					break;
-				}
+				interceptor = candidate;
+				break;
 			}
-			if (interceptor == null && defSquad._activePlayers.Length > 0)
-				interceptor = defSquad._activePlayers[0];
 		}
-		if (interceptor != null)
+		Player receiver2;
+		if (longWide)
 		{
-			if (defSquad._stats != null)
-				defSquad._stats._successfulChallenges++;
-			interceptor.AdjustMatchRating(Player.MatchRatingEvent.Tackle);
-			if (_currentPlayer != null)
-				_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.UnSuccessfulDribble);
-			SwitchPossession(interceptor, (byte)targetX, (byte)targetY, true);
+			receiver2 = _currentPlayer;
 		}
+		else
+		{
+			// Second receiver scan (0xee3030) with the
+			// CF swap gate at <=2 (0xee3198).
+			receiver2 = ScanByCoverage(atkSquad, possCovIndices, possCoverage);
+			if (receiver2 != null && receiver2._position == PlayingPosition.CF && UnityEngine.Random.Range(0, 10) <= 2)
+			{
+				Player alt = ActivePlayer(atkSquad, UnityEngine.Random.Range(7, 11));
+				if (alt != null && alt != _currentPlayer)
+					receiver2 = alt;
+			}
+		}
+		if (interceptor == null || receiver2 == null)
+			return;
+		int outcome = ProcessChallenge(interceptor, receiver2, new PitchCoord((byte)targetX, (byte)targetY), passDist, distFactor);
+		if (outcome == 0)
+		{
+			// Play on (0xee35ec): pass/dribble credit,
+			// possession to the scanned receiver.
+			if (longWide)
+			{
+				if (_currentPlayer != null)
+					_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.SuccessfulDribble);
+			}
+			else
+			{
+				if (atkSquad._stats != null)
+					atkSquad._stats._successfulPasses++;
+				if (_currentPlayer != null && _currentPlayer._lastMatchStats != null)
+					_currentPlayer._lastMatchStats._successfulPasses++;
+				if (_currentPlayer != null)
+					_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.SuccessfulPass);
+			}
+			SwitchPossession(receiver2, (byte)targetX, (byte)targetY);
+			return;
+		}
+		if (outcome == 1)
+		{
+			// Tackle wins (0xee32c4): long-wide paths take
+			// the UnSuccessfulDribble credit; the ground
+			// path rolls Range(0,5) <= 1 for the tackle
+			// credit and always records the failed pass.
+			if (longWide)
+			{
+				if (defSquad._stats != null)
+					defSquad._stats._successfulChallenges++;
+				interceptor.AdjustMatchRating(Player.MatchRatingEvent.Tackle);
+				if (_currentPlayer != null)
+					_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.UnSuccessfulDribble);
+			}
+			else
+			{
+				if (UnityEngine.Random.Range(0, 5) <= 1)
+				{
+					interceptor.AdjustMatchRating(Player.MatchRatingEvent.Tackle);
+					if (defSquad._stats != null)
+						defSquad._stats._successfulChallenges++;
+				}
+				if (_currentPlayer != null && _currentPlayer._lastMatchStats != null)
+					_currentPlayer._lastMatchStats._failedPasses++;
+				if (_currentPlayer != null)
+					_currentPlayer.AdjustMatchRating(Player.MatchRatingEvent.FailedPass);
+				if (atkSquad._stats != null)
+					atkSquad._stats._failedPasses++;
+			}
+			SwitchPossession(interceptor, (byte)targetX, (byte)targetY, true);
+			return;
+		}
+		// Outcome 2: foul (0xee3694).
+		Foul(_currentPlayer, interceptor);
 	}
