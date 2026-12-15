@@ -61,7 +61,6 @@
 				nextFixtureID++;
 			}
 		}
-		UnityEngine.Debug.Log("[m41dbg] GenerateFixtures done count=" + AllFixtures.Count);
 		if (!firstSeason)
 			SendFixtureEmails();
 	}

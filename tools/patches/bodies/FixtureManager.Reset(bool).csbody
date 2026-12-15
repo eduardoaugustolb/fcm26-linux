@@ -11,8 +11,9 @@
 		// _weekends (statics +0x20) and _midWeek (+0x24) as
 		// List<CompetitionID>[49] with a fresh list per week;
 		// then clears weeks 4..52 of both (loop at 0xf546e0).
-		// Non-first-season resets also clear AllFixtures and
-		// zero nextFixtureID (statics +4) at 0xf547f4.
+		// First-season resets clear AllFixtures and zero
+		// nextFixtureID (statics +4) at 0xf547f4 (bne on
+		// firstSeason at 0xf547a0 jumps to the clear block).
 		// DEVIATIONS: the initialised=true store on the
 		// allocation path was not isolated (the flag is
 		// simply set here); week clearing uses 4..48 to stay
@@ -39,7 +40,7 @@
 			if (_weekends[i] != null)
 				_weekends[i].Clear();
 		}
-		if (!firstSeason)
+		if (firstSeason)
 		{
 			if (AllFixtures != null)
 				AllFixtures.Clear();
