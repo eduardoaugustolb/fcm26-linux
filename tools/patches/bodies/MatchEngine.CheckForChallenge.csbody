@@ -101,7 +101,7 @@
 					if (ballX <= 4)
 						targetX = roll10 > 3 ? UnityEngine.Random.Range(0, 6) : UnityEngine.Random.Range(6, 15);
 					else if (ballX >= 16)
-						targetX = roll10 > 3 ? UnityEngine.Random.Range(15, 21) : UnityEngine.Range(6, 15);
+						targetX = roll10 > 3 ? UnityEngine.Random.Range(15, 21) : UnityEngine.Random.Range(6, 15);
 					else
 						targetX = roll10 <= 4 ? UnityEngine.Random.Range(0, 8) : UnityEngine.Random.Range(13, 21);
 				}
