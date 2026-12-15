@@ -228,6 +228,37 @@ class OutNullStubPatchTest(unittest.TestCase):
             self.assertIn("possCovIndices = new float[10];", text)
 
 
+STUB_CAST_ENUM = """public class MatchSquad
+{
+\tpublic PlayStyle GetPlayStyle(bool withGamePlan = true)
+\t{
+\t\treturn (PlayStyle)0;
+\t}
+}
+"""
+
+FRAGMENT_CAST_ENUM = """\tpublic PlayStyle GetPlayStyle(bool withGamePlan = true)
+\t{
+\t\treturn _playStyle;
+\t}
+"""
+
+
+class CastEnumStubPatchTest(unittest.TestCase):
+    def test_apply_replaces_cast_enum_stub(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "MatchSquad.cs", STUB_CAST_ENUM)
+            bodies = root / "bodies"
+            write(bodies / "MatchSquad.GetPlayStyle(bool).csbody", FRAGMENT_CAST_ENUM)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["MatchSquad.GetPlayStyle"])
+            text = (assets / "MatchSquad.cs").read_text(encoding="utf-8")
+            self.assertIn("return _playStyle;", text)
+
+
 class ParameterizedCtorPatchTest(unittest.TestCase):
     def test_apply_replaces_parameterized_ctor_stub(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
