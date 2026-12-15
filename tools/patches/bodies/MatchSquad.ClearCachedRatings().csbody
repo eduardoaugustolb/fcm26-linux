@@ -1,0 +1,11 @@
+	public void ClearCachedRatings()
+	{
+		// Shape reconstruction (DEVIATION): the labelled body
+		// at 0xfb330c is a staff-role getter in the shifted
+		// cluster. The rating heads (@0xfb55f8/@0xfb58c8/
+		// @0xfb5b98) reuse cached values only when >= 0, so
+		// clearing stores -1 into the three caches.
+		cachedDefenseRatingWithModsAndMentality = -1f;
+		cachedMidfieldRatingWithModsAndMentality = -1f;
+		cachedAttackRatingWithModsAndMentality = -1f;
+	}

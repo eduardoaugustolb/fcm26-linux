@@ -1,0 +1,8 @@
+	public static PitchCoord GetLivePositionOrigin(FormationID form, int posNum, Mentality ment, PitchCoord relativeBallPos)
+	{
+		// Shape reconstruction (DEVIATION): see
+		// GetLiveDefPositionOrigin — the ball-relative live
+		// shift (@0x15acae8) was not transcribed; base origin
+		// is used for the midfield/attack weighting.
+		return GetPositionOrigin(form, posNum);
+	}

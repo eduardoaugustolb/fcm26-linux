@@ -1,0 +1,7 @@
+	public static PitchCoord GetPositionOrigin(FormationID form, int posNum)
+	{
+		// See the (FormationID, int, DefensiveTactic) overload:
+		// shared generic-template shape (DEVIATION: binary
+		// per-formation tables not transcribed).
+		return GetPositionOrigin(form, posNum, default(DefensiveTactic));
+	}

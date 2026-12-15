@@ -1,0 +1,28 @@
+	public float GetMidRating(bool withMods, bool useMentality)
+	{
+		// Decoded at 0xfb5878 (cache +0x78 =
+		// cachedMidfieldRatingWithModsAndMentality; body
+		// weights Player.GetPossession by
+		// GetMidfieldWeighting).
+		if (!_initialised)
+			return 0f;
+		if (withMods && useMentality && cachedMidfieldRatingWithModsAndMentality >= 0f)
+			return cachedMidfieldRatingWithModsAndMentality;
+		float sum = 0f;
+		float weights = 0f;
+		for (int i = 1; i <= 10; i++)
+		{
+			Player player = _activePlayers != null && i < _activePlayers.Length ? _activePlayers[i] : null;
+			PitchCoord origin = useMentality
+				? FormationManager.GetLivePositionOrigin(GetFormation(), i, _mentality, default(PitchCoord))
+				: FormationManager.GetPositionOrigin(GetFormation(), i, default(DefensiveTactic));
+			float w = Player.GetMidfieldWeighting(origin.y);
+			if (player != null)
+				sum += w * player.GetPossession(withMods);
+			weights += w;
+		}
+		float result = weights != 0f ? sum / weights : 0f;
+		if (withMods && useMentality)
+			cachedMidfieldRatingWithModsAndMentality = result;
+		return result;
+	}

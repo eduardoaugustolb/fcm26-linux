@@ -1,0 +1,9 @@
+	public static PitchCoord GetLiveDefPositionOrigin(FormationID form, int posNum, DefensiveTactic defStrat, PitchCoord relativeBallPos)
+	{
+		// Shape reconstruction (DEVIATION): the binary live
+		// origin (@0x15ac9ec) shifts the base origin by the
+		// ball-relative tactical block; that shift was not
+		// transcribed. Falls back to the base origin so the
+		// defensive rating weighting sees realistic rows.
+		return GetPositionOrigin(form, posNum, defStrat);
+	}

@@ -1,0 +1,33 @@
+	public float GetDefensiveRating(bool withMods, bool useDefTactic)
+	{
+		// Decoded at 0xfb55a8 (TSV label GetStyleRating is
+		// shifted; the cache field +0x74 is
+		// cachedDefenseRatingWithModsAndMentality and the body
+		// weights Player.GetDefense by GetDefenseWeighting):
+		// uninitialised squads return 0; the cached value is
+		// reused only when both flags are set and it is >= 0;
+		// otherwise positions 1..10 are averaged with
+		// GetDefenseWeighting(origin.y) weights (live-def
+		// origins when useDefTactic, plain origins otherwise).
+		if (!_initialised)
+			return 0f;
+		if (withMods && useDefTactic && cachedDefenseRatingWithModsAndMentality >= 0f)
+			return cachedDefenseRatingWithModsAndMentality;
+		float sum = 0f;
+		float weights = 0f;
+		for (int i = 1; i <= 10; i++)
+		{
+			Player player = _activePlayers != null && i < _activePlayers.Length ? _activePlayers[i] : null;
+			PitchCoord origin = useDefTactic
+				? FormationManager.GetLiveDefPositionOrigin(GetFormation(), i, _defenseTactic, default(PitchCoord))
+				: FormationManager.GetPositionOrigin(GetFormation(), i, default(DefensiveTactic));
+			float w = Player.GetDefenseWeighting(origin.y);
+			if (player != null)
+				sum += w * player.GetDefense(withMods);
+			weights += w;
+		}
+		float result = weights != 0f ? sum / weights : 0f;
+		if (withMods && useDefTactic)
+			cachedDefenseRatingWithModsAndMentality = result;
+		return result;
+	}
