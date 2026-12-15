@@ -47,6 +47,16 @@ class ProcessMatchesTests(unittest.TestCase):
         self.assertLess(text.index("leaveFriendliesToAssistant"), text.index("_matchDay = true;"))
 
 
+class AdvancementWiringTests(unittest.TestCase):
+    def test_process_matches_wired_after_advance_date(self) -> None:
+        text = body("GameController.AdvancementProcess.csbody")
+        self.assertLess(text.index("StartCoroutine(AdvanceDate())"),
+                        text.index("StartCoroutine(ProcessMatches(DateManager.GetDate()))"))
+        self.assertIn('LoadScene(matchDayScene)', text)
+        self.assertIn('"FTM - Match Day"', text)
+        self.assertIn('"FCM - Match Day"', text)
+
+
 class DebugGateTests(unittest.TestCase):
     def test_is_skipping_matches_shape(self) -> None:
         text = body("DebugManager.IsSkippingMatches.csbody")

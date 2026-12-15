@@ -49,6 +49,24 @@
 			// not yet transcribed, so the date advance is placed
 			// here to preserve the one-day-per-Advance invariant.
 			yield return StartCoroutine(AdvanceDate());
+			// Issue #8 wiring: process the new day's fixtures
+			// (ProcessMatches body decoded at 0xfacba0; its
+			// exact slot in the real state 8-13 flow is not
+			// transcribed, so it is placed here shape-based to
+			// preserve the one-day-per-Advance invariant).
+			// When it flags my-club match day (_matchDay), the
+			// real flow leaves processing (state 3) and the hub
+			// presents the match; no LoadScene site exists in
+			// the d__29 body, so the scene load is wired here
+			// shape-based (documented deviation).
+			yield return StartCoroutine(ProcessMatches(DateManager.GetDate()));
+			if (_matchDay)
+			{
+				string matchDayScene = DataManager.Instance != null && DataManager.Instance.GetGameType() == GameType.FirstTeamManager
+					? "FTM - Match Day" : "FCM - Match Day";
+				UnityEngine.SceneManagement.SceneManager.LoadScene(matchDayScene);
+				yield break;
+			}
 			// State 4 (0xf76200): last week's fixtures.
 			yield return StartCoroutine(CheckAllLastWeeksFixturesArePlayed(date));
 			// State 5 (0xf7649c): season processing done,
