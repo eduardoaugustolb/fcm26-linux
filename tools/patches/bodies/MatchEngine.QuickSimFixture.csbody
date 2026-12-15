@@ -139,6 +139,6 @@
 			}
 		}
 		if (_teams[0] != null)
-			GetSubCount();
+			MatchEnded();
 		return true;
 	}
