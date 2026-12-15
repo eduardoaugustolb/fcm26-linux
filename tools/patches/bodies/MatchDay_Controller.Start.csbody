@@ -34,11 +34,12 @@
 		// authored with CanvasGroup alpha=1, so force-end
 		// alone (a no-op without active transitions)
 		// leaves a pure black screen; zero the overlay
-		// directly and end any panel transition so the
-		// prematch panel is visible.
-		TransitionManager transitionManager = UnityEngine.Object.FindObjectOfType<TransitionManager>();
-		if (transitionManager != null)
-			transitionManager.ForceEndTransitions();
+		// directly and force the prematch panel visible.
+		// (ForceEndTransitions on the scene manager threw
+		// a NullReferenceException — its active list is
+		// null until a transition plays — aborting Start
+		// before this block in smoke #8; the manager now
+		// null-guards, and this call is dropped.)
 		UnityEngine.GameObject transitionObject = UnityEngine.GameObject.Find("Transition");
 		if (transitionObject != null)
 		{
