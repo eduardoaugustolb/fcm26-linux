@@ -21,10 +21,25 @@
 			bool mineHome = myClub != null && todays._homeTeam == myClub;
 			Club mine = mineHome ? todays._homeTeam : todays._awayTeam;
 			Club theirs = mineHome ? todays._awayTeam : todays._homeTeam;
-			if (mine != null && mine._squadController != null)
+			SquadController.SelectionPreference homePref;
+			SquadController.SelectionPreference awayPref;
+			MatchEngine.GetSelectionPolicy(todays, out homePref, out awayPref);
+			if (mine != null)
+			{
+				if (mine._squadController == null)
+					mine.PostInitialisation();
+				mine._squadController.AutoSelectSquad(mineHome ? homePref : awayPref, todays._compID, true);
 				_matchSquad = mine._squadController.GetMatchDaySquad();
-			if (theirs != null && theirs._squadController != null)
+			}
+			if (theirs != null)
+			{
+				if (theirs._squadController == null)
+					theirs.PostInitialisation();
+				theirs._squadController.AutoSelectSquad(mineHome ? awayPref : homePref, todays._compID, true);
 				_oppMatchSquad = theirs._squadController.GetMatchDaySquad();
+			}
+			Debugger.Print("BringInComplete squads: mine=" + (_matchSquad != null && _matchSquad._activePlayers != null ? _matchSquad._activePlayers.Length.ToString() : "null")
+				+ " opp=" + (_oppMatchSquad != null && _oppMatchSquad._activePlayers != null ? _oppMatchSquad._activePlayers.Length.ToString() : "null"));
 		}
 		CreateYourMarkers();
 		UpdateSquadRatingDisplay();

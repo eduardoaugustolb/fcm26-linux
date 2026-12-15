@@ -23,9 +23,10 @@
 			UnityEngine.GameObject go = new UnityEngine.GameObject();
 			engine = go.AddComponent<MatchEngine>();
 		}
+		Debugger.Print("Confirm live: " + todays._homeTeam._clubID + " vs " + todays._awayTeam._clubID);
 		engine.PrepFixture(todays);
 		engine.StartMatch();
-		Dismiss();
+		Dismiss(true);
 		if (_matchPanel != null)
 		{
 			_matchPanel.BringIn(false);
