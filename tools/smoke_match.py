@@ -104,7 +104,48 @@ def save_checkpoint(smoke, files, club, today, expected):
     print(f"Perfil rápido: {dest}", flush=True)
 
 
+def cup_flow(smoke, variant, mode):
+    """Advance ~48 days playing every user matchday, so background
+    quick sims reach continental qualifying and the first domestic
+    cup rounds; cup progression evidence lives in the saved
+    FixturesBinary.csd (played cup fixtures carry real teams and
+    next-round slots are filled by the winners)."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source, fixtures=False)
+    smoke.start("player1", FCM26_SMOKE_FAST="1")
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures generated", load)
+    files = smoke.config / "unity3d/Go Play Games/FCM26/LastSave1"
+    deadline = today + 48
+    played_matches = []
+    for _ in range(220):
+        if today >= deadline:
+            break
+        result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=1200)
+        if int(result[1]) != today + 1:
+            raise SmokeError("Advance não avançou exatamente um dia")
+        today = int(result[1])
+        if result[2] == "1":
+            smoke.event(MATCHDAY, timeout=60)
+            smoke.event(r"\[smoke\] panel (?:open|initial) TeamSelection_Panel", timeout=30, unlocked=True)
+            finished, ticks = live(smoke, club, True, mode)
+            played_matches.append({"fixture": finished.__dict__, "ticks": ticks})
+    else:
+        raise SmokeError("calendário da progressão de copas excedeu o limite")
+    saved = smoke.event(SAVE, smoke.click(505, 85), timeout=45)
+    if int(saved[1]) != today:
+        raise SmokeError("save final da progressão diverge da data corrente")
+    results = read_results(files / "FixturesBinary.csd")
+    evidence = {"club": club, "today": today, "deadline": deadline,
+                "played_matches": played_matches,
+                "played": sum(1 for r in results if r.played)}
+    (smoke.out / "match.json").write_text(json.dumps(evidence, indent=2) + "\n")
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m44":
+        cup_flow(smoke, variant, mode)
+        return
     fast = mode == "m42-fast"
     prepare = mode == "m42-prepare"
     if fast and not variant:
