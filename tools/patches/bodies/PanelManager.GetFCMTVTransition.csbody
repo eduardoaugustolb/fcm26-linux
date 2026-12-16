@@ -1,0 +1,6 @@
+	public FCMTVTransition GetFCMTVTransition()
+	{
+		if (fcmTVTransition == null)
+			fcmTVTransition = GetComponentInChildren<FCMTVTransition>(true);
+		return fcmTVTransition;
+	}

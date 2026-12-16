@@ -1,0 +1,6 @@
+	public SquadList_Panel GetSquadListEditorPanel()
+	{
+		if (squadListPanelEditor == null)
+			squadListPanelEditor = GetComponentInChildren<SquadList_Panel>(true);
+		return squadListPanelEditor;
+	}

@@ -1,0 +1,6 @@
+	public EndSeasonUserRewards GetEndSeasonUserRewardsPanel()
+	{
+		if (endSeasonUserRewardsPanel == null)
+			endSeasonUserRewardsPanel = GetComponentInChildren<EndSeasonUserRewards>(true);
+		return endSeasonUserRewardsPanel;
+	}

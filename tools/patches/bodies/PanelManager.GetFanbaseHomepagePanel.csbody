@@ -1,0 +1,6 @@
+	public FanbaseHomepagePanel GetFanbaseHomepagePanel()
+	{
+		if (fanbaseHomepagePanel == null)
+			fanbaseHomepagePanel = GetComponentInChildren<FanbaseHomepagePanel>(true);
+		return fanbaseHomepagePanel;
+	}

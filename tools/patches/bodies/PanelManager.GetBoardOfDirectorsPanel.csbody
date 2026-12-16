@@ -1,0 +1,6 @@
+	public BoardOfDirectorsPanel GetBoardOfDirectorsPanel()
+	{
+		if (boardOfDirectorsPanel == null)
+			boardOfDirectorsPanel = GetComponentInChildren<BoardOfDirectorsPanel>(true);
+		return boardOfDirectorsPanel;
+	}

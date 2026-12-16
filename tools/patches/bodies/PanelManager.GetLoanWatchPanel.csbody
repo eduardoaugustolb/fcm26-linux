@@ -1,0 +1,6 @@
+	public LoanWatchPanel GetLoanWatchPanel()
+	{
+		if (loanWatchPanel == null)
+			loanWatchPanel = GetComponentInChildren<LoanWatchPanel>(true);
+		return loanWatchPanel;
+	}
