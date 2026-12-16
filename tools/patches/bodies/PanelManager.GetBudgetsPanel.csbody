@@ -1,0 +1,6 @@
+	public BudgetsPanel GetBudgetsPanel()
+	{
+		if (budgetsPanel == null)
+			budgetsPanel = GetComponentInChildren<BudgetsPanel>(true);
+		return budgetsPanel;
+	}

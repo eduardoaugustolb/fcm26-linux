@@ -1,0 +1,6 @@
+	public MailBox_Panel GetMailBoxPanel()
+	{
+		if (mailBoxPanel == null)
+			mailBoxPanel = GetComponentInChildren<MailBox_Panel>(true);
+		return mailBoxPanel;
+	}

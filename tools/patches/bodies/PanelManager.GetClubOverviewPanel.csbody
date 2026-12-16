@@ -1,0 +1,7 @@
+	public ClubOverviewPanel GetClubOverviewPanel()
+	{
+		// Field anchored at +0x70 (getter at 0x13dad18).
+		if (clubOverviewPanel == null)
+			clubOverviewPanel = GetComponentInChildren<ClubOverviewPanel>(true);
+		return clubOverviewPanel;
+	}

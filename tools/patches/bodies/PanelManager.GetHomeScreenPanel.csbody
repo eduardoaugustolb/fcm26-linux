@@ -1,0 +1,10 @@
+	public HomeScreen_Panel GetHomeScreenPanel()
+	{
+		// Binary getter pattern (verified at 0x13d7d24/0x13d8094/
+		// 0x13d85ec): if the private panel field is null, resolve it
+		// with GetComponentInChildren<T>(true) on this manager and
+		// cache it; otherwise return the cached field.
+		if (homeScreen == null)
+			homeScreen = GetComponentInChildren<HomeScreen_Panel>(true);
+		return homeScreen;
+	}

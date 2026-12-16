@@ -1,0 +1,6 @@
+	public FinancialBreakdown_Panel GetFinancialBreakdownPanel()
+	{
+		if (financialBreakdownPanel == null)
+			financialBreakdownPanel = GetComponentInChildren<FinancialBreakdown_Panel>(true);
+		return financialBreakdownPanel;
+	}

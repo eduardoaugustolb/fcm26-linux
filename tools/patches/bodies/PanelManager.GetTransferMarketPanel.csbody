@@ -1,0 +1,6 @@
+	public TransferMarket_Panel GetTransferMarketPanel()
+	{
+		if (transferMarketPanel == null)
+			transferMarketPanel = GetComponentInChildren<TransferMarket_Panel>(true);
+		return transferMarketPanel;
+	}

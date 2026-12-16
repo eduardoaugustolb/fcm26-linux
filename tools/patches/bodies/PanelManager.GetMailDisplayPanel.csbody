@@ -1,0 +1,6 @@
+	public MailDisplay_Panel GetMailDisplayPanel()
+	{
+		if (mailDisplayPanel == null)
+			mailDisplayPanel = GetComponentInChildren<MailDisplay_Panel>(true);
+		return mailDisplayPanel;
+	}
