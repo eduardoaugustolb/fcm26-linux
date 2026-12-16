@@ -192,7 +192,39 @@ def cup_flow(smoke, variant, mode):
     (smoke.out / "match.json").write_text(json.dumps(evidence, indent=2) + "\n")
 
 
+def hub_nav_flow(smoke, variant):
+    """M6.1 (#30): every primary bottom-nav target opened from the
+    seeded Hub, Home returns, ESC closes, LockInput back to 0 and
+    zero fatal log lines (refresh raises on FATAL matches)."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded|generated) \d+", load)
+    icons = [(50, "left1"), (156, "left2"), (411, "right1"), (526, "right2")]
+    opened = {}
+    for x, label in icons:
+        mark = smoke.click(x, 1130)
+        match = smoke.event(r"\[smoke\] panel open (\w+)", mark, timeout=30, unlocked=True)
+        opened[label] = match[1]
+        smoke.shot(f"hub-{label}.png")
+        back = smoke.click(281, 1130)
+        smoke.event(r"\[smoke\] panel open HomeScreen_Panel", back, timeout=30, unlocked=True)
+    mark = smoke.click(50, 1130)
+    match = smoke.event(r"\[smoke\] panel open (\w+)", mark, timeout=30, unlocked=True)
+    esc_mark = smoke.key("Escape")
+    smoke.event(r"\[smoke\] panel closed " + match[1], esc_mark, timeout=30, unlocked=True)
+    smoke.event(r"\[smoke\] panel open HomeScreen_Panel", esc_mark, timeout=30, unlocked=True)
+    smoke.shot("hub-esc-home.png")
+    evidence = {"club": club, "today": today, "panels": opened, "esc_closed": match[1]}
+    (smoke.out / "hub-nav.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Hub nav (#30): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m61":
+        hub_nav_flow(smoke, variant)
+        return
     if mode == "m44":
         cup_flow(smoke, variant, mode)
         return
