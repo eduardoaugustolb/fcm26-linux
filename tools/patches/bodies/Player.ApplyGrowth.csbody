@@ -1,0 +1,133 @@
+	public void ApplyGrowth()
+	{
+		// Decoded at 0x1077808. Guard: (ushort)(_clubID-1) >
+		// 0xfffa -> return (0x1077880; _clubID is the short at
+		// Player+0x14). Growth month from GetGrowthMonth().
+		// Decline branch (>= monthGrowthDeclineStarts=384,
+		// 0x1077940): cumulativeGrowth *= 1 - (0.0002 +
+		// (50-_behaviour)*1e-06) * min(36, month-384), with
+		// _behaviour the byte at Player+0x75 (layout-anchored
+		// before _dominantFoot at +0x7c); return when the new
+		// value drops below 0.5f; then overall + best-position
+		// tail shared with the growth branch exit (0x1078074).
+		// Growth branch: caps at cumulativeGrowth >= 1.05f and
+		// _overall > 93f (literals 1.05/93.0 at 0x1077a5c);
+		// training factor from the user's-club staff coaching
+		// level for _currentClub players (0x1077a78),
+		// GetClubRating() for foreign-club players (0x1077928,
+		// Club+0x58 lazy rating getter at 0x1035d7c), and for
+		// club-less players GetPotential()-4 (0x1077a44)
+		// except _clubID == -10 (0xfff6), which uses the
+		// user's-club coaching level when present (0x1077a08).
+		// Monthly factor from CurrentUser.userMessageData
+		// (the f0e6e8 getter chain ([self+0x14].field+0x118)):
+		// playersGivenGrowthBoost.Contains((sbyte)_pID)
+		// doubles the percent (sb flag at 0x1077c28, vmovne at
+		// 0x1077ff0); monthlyPlayerGrowth hit adds value+1 to
+		// the factor and resets the entry (0x1077e0c,
+		// ResetMonthlyPlayerGrowth at 0x1077e7c); under-21
+		// eligible players get factor 0.5 (0x1077f90).
+		// Tail (0x1077fa0): pct = GetGrowthPercent(month,-1)
+		// (doubled when boosted); new = old + factor * pct *
+		// (1 + (training/(potential-10) - 1)*0.4) *
+		// (1 + (_behaviour-70)*0.0005); clamp 1.05; revert
+		// when rounded overall >= 94 (0x5e); best-position
+		// refresh with Debug.Log of the change (0x107850c).
+		// DEVIATION: the foreign-club transferState/squad-list
+		// eligibility gate (SquadController list at +0x1c,
+		// 0xf80e84) is treated as not-listed; null guards
+		// replace throw-on-null singleton checks.
+		if ((ushort)(_clubID - 1) > 0xFFFA)
+			return;
+		int growthMonth = GetGrowthMonth();
+		if (growthMonth >= monthGrowthDeclineStarts)
+		{
+			double declineRate = 0.0002 + (50 - _behaviour) * 1e-06;
+			double cappedMonths = growthMonth - monthGrowthDeclineStarts;
+			if (cappedMonths > 36.0)
+				cappedMonths = 36.0;
+			_cumulativeGrowth *= (float)(1.0 - declineRate * cappedMonths);
+			if (_cumulativeGrowth < 0.5f)
+				return;
+			UpdateOverallRating();
+			if (GetBestPosition() != _position && _currentClub != null)
+			{
+				CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+				if (user == null || user._club != (sbyte)_currentClub._clubID)
+				{
+					UnityEngine.Debug.Log(string.Concat(_position.ToString(), GetBestPosition().ToString()));
+					_position = GetBestPosition();
+				}
+			}
+			return;
+		}
+		if (_cumulativeGrowth >= 1.05f)
+			return;
+		if (_overall > 93f)
+			return;
+		float trainingLevel;
+		Club userClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (_currentClub != null)
+		{
+			if (_currentClub == userClub)
+				trainingLevel = _currentClub._staffController.GetCoachingLevel(GetRole());
+			else
+				trainingLevel = _currentClub.GetClubRating();
+		}
+		else if (_clubID == -10 && userClub != null)
+			trainingLevel = userClub._staffController.GetCoachingLevel(GetRole());
+		else
+			trainingLevel = GetPotential() - 4f;
+		float growthFactor = 1f;
+		bool boosted = false;
+		UserMessageData userMessageData = null;
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+			userMessageData = DataManager.Instance.CurrentUser.userMessageData;
+		if (userMessageData != null && userMessageData.playersGivenGrowthBoost != null
+			&& userMessageData.playersGivenGrowthBoost.Contains((sbyte)_pID))
+			boosted = true;
+		bool eligible = false;
+		if (_currentClub == null)
+			eligible = _clubID <= -10;
+		else if (_currentClub == userClub)
+			eligible = true;
+		if (eligible && userMessageData != null && userMessageData.monthlyPlayerGrowth != null
+			&& userMessageData.monthlyPlayerGrowth.ContainsKey((short)(sbyte)_pID))
+		{
+			float stored;
+			if (userMessageData.monthlyPlayerGrowth.TryGetValue((short)(sbyte)_pID, out stored))
+			{
+				growthFactor = stored + 1f;
+				userMessageData.ResetMonthlyPlayerGrowth((short)(sbyte)_pID);
+			}
+		}
+		else if (eligible && GetAge() <= 20)
+			growthFactor = 0.5f;
+		float oldGrowth = _cumulativeGrowth;
+		float potential = GetPotential();
+		float pct = GetGrowthPercent(growthMonth, -1);
+		if (boosted)
+			pct *= 2f;
+		float ratio = trainingLevel / (potential - 10f);
+		float a = 1f + (ratio - 1f) * 0.4f;
+		float b = 1f + (_behaviour - 70) * 0.0005f;
+		float newGrowth = oldGrowth + growthFactor * (pct * a * b);
+		if (newGrowth > 1.05f)
+			newGrowth = 1.05f;
+		_cumulativeGrowth = newGrowth;
+		UpdateOverallRating();
+		if (GetRoundedOverallRating() >= 94)
+		{
+			_cumulativeGrowth = oldGrowth;
+			UpdateOverallRating();
+		}
+		if (GetBestPosition() != _position && _currentClub != null)
+		{
+			CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+			if (user == null || user._club != (sbyte)_currentClub._clubID)
+			{
+				UnityEngine.Debug.Log(string.Concat(_position.ToString(), GetBestPosition().ToString()));
+				_position = GetBestPosition();
+			}
+		}
+	}
