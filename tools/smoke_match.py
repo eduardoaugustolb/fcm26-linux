@@ -130,7 +130,15 @@ def cup_flow(smoke, variant, mode):
             smoke.event(r"\[smoke\] panel (?:open|initial) TeamSelection_Panel", timeout=30, unlocked=True)
             smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
             smoke.shot(f"{len(played_matches):02d}-matchday.png")
-            finished, ticks = live(smoke, club, True, mode)
+            try:
+                finished, ticks = live(smoke, club, True, mode)
+            except SmokeError as error:
+                if "\\[smoke\\] start" not in str(error):
+                    raise
+                # START click landed during a UI lock/animation:
+                # still on TeamSelection, click once more.
+                smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
+                finished, ticks = live(smoke, club, True, mode)
             played_matches.append({"fixture": finished.__dict__, "ticks": ticks})
     else:
         raise SmokeError("calendário da progressão de copas excedeu o limite")
