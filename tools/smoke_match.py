@@ -105,11 +105,22 @@ def live(smoke, club, fast, mode):
         smoke.event(r"\[smoke\] fast-rate 6 render-interval 8", start)
         smoke.event(r"\[smoke\] tick (?:700|800)", start, timeout=300)
         smoke.shot("06-live-late.png")
-    if mode != "m41" and os.environ.get("M42_SKIP_XY"):
-        smoke.click(*coordinate("M42_SKIP_XY", ""))
-
     timeout = 360 if fast else 900
-    finished = Result.from_log(smoke.event(r"\[smoke\] finished " + MATCH, start, timeout)[1])
+    finished_line = None
+    if mode != "m41" and os.environ.get("M42_SKIP_XY"):
+        # SKIP clicks can land during panel animation/input
+        # lock and be dropped; retry until the finished event
+        # arrives (the skip path then runs ticks at skip speed).
+        for _attempt in range(4):
+            smoke.click(*coordinate("M42_SKIP_XY", ""))
+            try:
+                finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, 90)[1]
+                break
+            except SmokeError:
+                continue
+    if finished_line is None:
+        finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout)[1]
+    finished = Result.from_log(finished_line)
     ticks = int(smoke.event(r"\[smoke\] end-tick (\d+)", start)[1])
     if finished.identity != fixture.identity or not finished.played or ticks < 900:
         raise SmokeError(f"fim da partida não confirmou o fixture inicial e os 900 ticks: {finished}, {ticks}")
