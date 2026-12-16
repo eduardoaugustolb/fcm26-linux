@@ -377,3 +377,40 @@ shape-based no `AdvancementProcess` fora de match day
   `GetMatchDaySquad` dentro do `QuickSimU23Fixture`);
   apresentação assistida na tela de Match Day do fixture
   transitório original não reproduzida (quick-sim direto).
+
+## Release M5.1: build Linux e smoke reproduzível ([#9](https://github.com/eduardoaugustolb/fcm26-linux/issues/9))
+
+Verificação final do rebuild sobre a issue-mãe que dependia de
+#8 (fechada) e dos sub-steps M5.1a–h, M4.3–M4.5. Novo alvo
+`make smoke-release` (`tools/smoke_release.sh`, mode m42) para o
+percurso completo num comando só — o `make smoke` padrão cobre
+apenas boot/desktop.
+
+- **Critério 1 (`make check` sem XAPK/exportação)**: worktree
+  detached em `d443659`, sem `extracted/`, `unity-project/`,
+  `unity-build/` nem `*.xapk`: **225 testes OK (skipped=21 —
+  oráculos/datasets que exigem `libil2cpp.so`)**, exit 0; o CI
+  do push (`49697303069`) repete o mesmo `make check` +
+  `bun test tools/rebuild.test.ts` (4 pass) em checkout limpo
+  com sucesso.
+- **Critério 2 (smoke boot→carreira→partida→reload)**: rebuild
+  incremental na HEAD (`passed: true`, 0 erros de compilação,
+  0 scripts alterados) e `make smoke-release` exit 0
+  (`.quality/smoke-release/run-CfX1pQ/`): boot→LoadSave→hub
+  (clube 201), avanço até o Match Day (data 45836), partida ao
+  vivo de **900 ticks** encerrada **4–1** (201 × 66, fixture
+  16490), save e reload no player reiniciado confirmando o
+  mesmo fixture/placar (`match.json`: `played: 1` antes e
+  depois), **zero exceções** nos dois logs do player.
+- **Critério 3 (árvore Git sem assets originais)**:
+  `git ls-files | rg -i
+  "\.(xapk|apk|unity|prefab|asset)$|^(unity-project|unity-build|extracted|\.tools)/"`
+  vazio (629 arquivos); o gate `tools/check_changes.py` barra
+  esses caminhos em todo commit.
+
+- **Desvios restantes**: o smoke de release semeia a carreira
+  local `.quality/career-boot87/before-reload` (perfil fora do
+  Git, como os demais smokes de partida); a evidência completa
+  (frames, logs, `match.json`) fica em `.quality/` e o resumo
+  reproduzível acima. Distribuição pública segue fora do
+  escopo da issue.
