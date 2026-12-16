@@ -1,0 +1,6 @@
+	public OpponentScoutReportPanel GetOpponentScoutReportPanel()
+	{
+		if (opponentScoutReportPanel == null)
+			opponentScoutReportPanel = GetComponentInChildren<OpponentScoutReportPanel>(true);
+		return opponentScoutReportPanel;
+	}

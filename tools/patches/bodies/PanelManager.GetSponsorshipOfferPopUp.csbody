@@ -1,0 +1,6 @@
+	public SponsorshipOfferPopUp GetSponsorshipOfferPopUp()
+	{
+		if (sponsorshipOfferPopUp == null)
+			sponsorshipOfferPopUp = GetComponentInChildren<SponsorshipOfferPopUp>(true);
+		return sponsorshipOfferPopUp;
+	}

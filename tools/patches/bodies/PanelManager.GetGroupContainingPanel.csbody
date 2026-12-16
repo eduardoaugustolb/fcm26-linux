@@ -1,0 +1,20 @@
+	public PanelGroup GetGroupContainingPanel(BasePanel panel)
+	{
+		// Decoded at 0x13d88b0 (labelled IsUserCreationWarningActive
+		// in the shifted codemap): nested scan groups x panels,
+		// returns the first group containing panel, else null.
+		if (m_panelGroups == null || panel == null)
+			return null;
+		for (int i = 0; i < m_panelGroups.Length; i++)
+		{
+			PanelGroup group = m_panelGroups[i];
+			if (group == null || group.m_panels == null)
+				continue;
+			for (int j = 0; j < group.m_panels.Length; j++)
+			{
+				if (group.m_panels[j] == panel)
+					return group;
+			}
+		}
+		return null;
+	}

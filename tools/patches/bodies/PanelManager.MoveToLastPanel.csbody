@@ -1,0 +1,9 @@
+	public void MoveToLastPanel(string groupID)
+	{
+		// Decoded at 0x13d875c: GetPanelGroup(groupID); null returns,
+		// otherwise tail-calls PanelGroup.PreviousPanel (0x13d7028).
+		PanelGroup group = GetPanelGroup(groupID);
+		if (group == null)
+			return;
+		group.PreviousPanel();
+	}

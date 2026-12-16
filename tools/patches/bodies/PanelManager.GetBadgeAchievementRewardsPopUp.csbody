@@ -1,0 +1,6 @@
+	public BadgeAchievementRewardPopUp GetBadgeAchievementRewardsPopUp()
+	{
+		if (badgeAchievementEewardsPopUp == null)
+			badgeAchievementEewardsPopUp = GetComponentInChildren<BadgeAchievementRewardPopUp>(true);
+		return badgeAchievementEewardsPopUp;
+	}
