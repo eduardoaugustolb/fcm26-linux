@@ -414,3 +414,39 @@ apenas boot/desktop.
   (frames, logs, `match.json`) fica em `.quality/` e o resumo
   reproduzível acima. Distribuição pública segue fora do
   escopo da issue.
+
+## Hub: navegação do PanelManager ([#30](https://github.com/eduardoaugustolb/fcm26-linux/issues/30))
+
+- **Getters do `PanelManager`**: todos os ~60 getters reconstruídos
+  no padrão verificado no binário (campo nulo → `GetComponentInChildren<T>(true)`
+  cacheado; amostras decodificadas nos offsets +0x70/+0x90/+0xa0/+0xc8/+0xe4).
+  O codemap `method-rvas.tsv` está deslocado no cluster
+  PanelManager/PanelGroup (identidades ancoradas por offset de campo
+  e callees, não pelo rótulo).
+- **Navegação por grupo**: `GetPanelGroup` (0x13d8774),
+  `GetGroupContainingPanel` (0x13d88b0), `MoveToLastPanel`
+  (0x13d875c)/`MoveToNextPanel` (0x13d8824), `IsPopUpActive`
+  (0x13d6760) e `IsUserCreationWarning*` (0x13d66e0/0x13d869c)
+  decodificados; literais estáticos de runtime não recuperáveis
+  ficam como desvio documentado para a #52.
+- **`MainHubManager`/`MainNavPanel`**: `BringIn`/`Dismiss`, ciclo
+  de áudio em 3 estados (`ToggleMusic`/`ToggleSFX` nos flags
+  +0x38/+0x39), `OnClubOverView` (ShowClub + BringIn(false)),
+  `OnSaveAndQuit`, `OnGoToEditor`, filosofia/resign/restart via
+  ticker (tipos 44/408/409/410) e `MainNavPanel.Start`
+  (`NewsBar.Startup` por barra).
+- **Painéis primários do Hub**: overrides vazios de
+  `BringIn(bool)`/`BringInCompleteEvent`/`DismissCompleteEvent`
+  encaminham para a base (o vazio descartava o `UnlockInput` e
+  vazava um lock por transição); inclui TrainingPlanner,
+  SocialMediaNews, TransferMarketMain e `ShowSquadList`. Correções
+  colaterais no caminho de retorno: `HomeScreen_Panel` completion/
+  dismiss → base, `Club.GetCurrentLeague` implementado (era stub
+  nulo) e guardas nulas em `LeagueSnapshotPanel.RefreshPanel`.
+- **Evidência**: rebuild incremental verde (0 erros), `make check`
+  (225 testes) e `bun test tools/rebuild.test.ts` (4 pass) verdes;
+  novo smoke `tools/smoke_m61.sh` (`.quality/m61/run-4MGiKF/`):
+  ícones Facilities/Transfers/Squad/Mail abrem
+  ClubOverview/TransferMarketMain/SquadList/MailBox, Home retorna,
+  ESC fecha para a Home, `[ui-lock] count=0` após cada transição e
+  zero exceções; regressão `smoke_m23` OK no mesmo player.
