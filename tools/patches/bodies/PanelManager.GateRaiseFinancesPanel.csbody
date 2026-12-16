@@ -1,0 +1,7 @@
+	public RaiseFinanceScreenUtil GateRaiseFinancesPanel()
+	{
+		// Field anchored at +0xc8 (getter at 0x13d8094).
+		if (raiseFinances == null)
+			raiseFinances = GetComponentInChildren<RaiseFinanceScreenUtil>(true);
+		return raiseFinances;
+	}
