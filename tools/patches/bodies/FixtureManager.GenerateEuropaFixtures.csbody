@@ -1,14 +1,102 @@
 	private static List<Fixture> GenerateEuropaFixtures()
 	{
-		// Shape reconstruction (see GenerateChampionsLeague-
-		// Fixtures for the shared template): segment at
-		// 0xf589c4, compID 105 (EuropaLeague), type Europa.
-		// DEVIATION: knockout-only bracket of 32 tier-1
-		// clubs interleaved across European countries;
-		// binary group stage not transcribed.
+		// Decoded segment at 0xf589c4: same factory shape as
+		// GenerateChampionsLeagueFixtures (0xf58598) with
+		// compID 0x69 (105) into the 0xf62800 round-table
+		// switch and fixture type 4 (Europa) stored at
+		// fixture+0x28. DEVIATIONS: the per-fixture week-
+		// registration call (0xf608ec) is omitted and the
+		// participant draw is not transcribed (see the
+		// Champions body): qualifying round 1 (32 teams) is
+		// paired sequentially, league phase round 2 (36
+		// teams, 144 matches = 8 round-robin rounds) uses
+		// the circle method, and rounds 3-5 are zero-count
+		// pads in the binary table, so knockout slots come
+		// from cup progression into the round 6 fixtures.
 		List<Fixture> result = new List<Fixture>();
-		if (DataManager.Instance == null || DataManager.Instance.Clubs == null)
+		TargetDate[] dates = GetTargetDates(CompetitionID.EuropaLeague);
+		if (dates == null)
 			return result;
+		foreach (TargetDate td in dates)
+		{
+			DateTime date = weekOne.AddDays(7.0 * (td.targetWeek - 1));
+			while (date.DayOfWeek != td.targetDay)
+				date = date.AddDays(1.0);
+			for (int m = 0; m < td.matchCount; m++)
+			{
+				Fixture fixture = new Fixture();
+				fixture._fixtureType = FixtureType.Europa;
+				fixture._compID = CompetitionID.EuropaLeague;
+				fixture.SetMatchDate(date);
+				fixture._homeTeamID = -1;
+				fixture._awayTeamID = -1;
+				fixture._played = false;
+				fixture._replay = -1;
+				fixture._round = td.round;
+				result.Add(fixture);
+			}
+		}
+		List<Club> Draw(int target, Country[] countries)
+		{
+			List<Club> teams = new List<Club>();
+			if (DataManager.Instance == null || DataManager.Instance.Clubs == null)
+				return teams;
+			bool added = true;
+			while (teams.Count < target && added)
+			{
+				added = false;
+				foreach (Country country in countries)
+				{
+					if (teams.Count >= target)
+						break;
+					foreach (Club club in DataManager.Instance.Clubs)
+					{
+						if (club._countryID == country && club.GetTier(false) == 1 && !teams.Contains(club))
+						{
+							teams.Add(club);
+							added = true;
+							break;
+						}
+					}
+				}
+			}
+			return teams;
+		}
+		void AssignPair(List<Fixture> fixtures, byte round, List<Club> teams)
+		{
+			List<Fixture> roundFixtures = fixtures.FindAll(delegate (Fixture f) { return f._round == round; });
+			for (int i = 0; i < roundFixtures.Count && i * 2 + 1 < teams.Count; i++)
+			{
+				roundFixtures[i]._homeTeam = teams[i * 2];
+				roundFixtures[i]._homeTeamID = teams[i * 2]._clubID;
+				roundFixtures[i]._awayTeam = teams[i * 2 + 1];
+				roundFixtures[i]._awayTeamID = teams[i * 2 + 1]._clubID;
+			}
+		}
+		void AssignRoundRobin(List<Fixture> fixtures, byte round, List<Club> drawn)
+		{
+			if (drawn.Count < 2)
+				return;
+			int n = drawn.Count - drawn.Count % 2;
+			List<Club> ring = drawn.GetRange(0, n);
+			List<Fixture> roundFixtures = fixtures.FindAll(delegate (Fixture f) { return f._round == round; });
+			int index = 0;
+			while (index < roundFixtures.Count)
+			{
+				for (int i = 0; i < n / 2 && index < roundFixtures.Count; i++)
+				{
+					roundFixtures[index]._homeTeam = ring[i];
+					roundFixtures[index]._homeTeamID = ring[i]._clubID;
+					roundFixtures[index]._awayTeam = ring[n - 1 - i];
+					roundFixtures[index]._awayTeamID = ring[n - 1 - i]._clubID;
+					index++;
+				}
+				Club last = ring[n - 1];
+				for (int j = n - 1; j >= 2; j--)
+					ring[j] = ring[j - 1];
+				ring[1] = last;
+			}
+		}
 		Country[] countries = new Country[]
 		{
 			Country.England, Country.Spain, Country.Italy, Country.Germany,
@@ -16,73 +104,7 @@
 			Country.Turkey, Country.Belgium, Country.Scotland, Country.Serbia,
 			Country.RestOfEurope
 		};
-		List<Club> teams = new List<Club>();
-		bool added = true;
-		while (teams.Count < 32 && added)
-		{
-			added = false;
-			foreach (Country country in countries)
-			{
-				if (teams.Count >= 32)
-					break;
-				foreach (Club club in DataManager.Instance.Clubs)
-				{
-					if (club._countryID == country && club.GetTier(false) == 1 && !teams.Contains(club))
-					{
-						teams.Add(club);
-						added = true;
-						break;
-					}
-				}
-			}
-		}
-		DateTime date = weekOne.AddDays(67.0);
-		while (date.DayOfWeek != DayOfWeek.Saturday)
-			date = date.AddDays(1);
-		int round = 1;
-		List<Club> current = teams;
-		while (current.Count >= 2)
-		{
-			int pairs = current.Count / 2;
-			for (int m = 0; m < pairs; m++)
-			{
-				Fixture fixture = new Fixture();
-				fixture._fixtureType = FixtureType.Europa;
-				fixture._compID = CompetitionID.EuropaLeague;
-				fixture.SetMatchDate(date);
-				Club home = current[m * 2];
-				Club away = current[m * 2 + 1];
-				if (home != null)
-				{
-					fixture._homeTeam = home;
-					fixture._homeTeamID = home._clubID;
-				}
-				else
-				{
-					fixture._homeTeamID = -1;
-				}
-				if (away != null)
-				{
-					fixture._awayTeam = away;
-					fixture._awayTeamID = away._clubID;
-				}
-				else
-				{
-					fixture._awayTeamID = -1;
-				}
-				fixture._played = false;
-				fixture._replay = -1;
-				fixture._round = (byte)round;
-				result.Add(fixture);
-			}
-			List<Club> next = new List<Club>();
-			for (int m = 0; m < pairs; m++)
-				next.Add(null);
-			current = next;
-			round++;
-			date = date.AddDays(7.0);
-			while (date.DayOfWeek != DayOfWeek.Saturday)
-				date = date.AddDays(1);
-		}
+		AssignPair(result, 1, Draw(32, countries));
+		AssignRoundRobin(result, 2, Draw(36, countries));
 		return result;
 	}
