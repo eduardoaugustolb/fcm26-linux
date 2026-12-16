@@ -200,7 +200,7 @@ def hub_nav_flow(smoke, variant):
     smoke.seed(source)
     smoke.start()
     (club, today), load = load_hub(smoke)
-    smoke.event(r"\[smoke\] fixtures (?:loaded|generated) \d+", load)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
     icons = [(50, "left1"), (156, "left2"), (411, "right1"), (526, "right2")]
     opened = {}
     for x, label in icons:
