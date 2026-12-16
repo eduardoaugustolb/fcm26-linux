@@ -266,12 +266,16 @@ def season_flow(smoke, variant):
         # advance still processing) and be silently dropped by
         # the EventSystem; retry like cup_flow's START retry.
         result = None
-        for _attempt in range(6):
+        for _attempt in range(8):
             try:
-                result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=600)
+                smoke.wait("input destravado", lambda: smoke.lock_count == 0, timeout=60)
+            except SmokeError:
+                pass
+            try:
+                result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=180)
                 break
             except SmokeError:
-                if _attempt == 5:
+                if _attempt == 7:
                     raise
                 try:
                     smoke.stable("Hub renderizado", (230, 920, 350, 1040))
