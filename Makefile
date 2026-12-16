@@ -33,4 +33,9 @@ smoke:
 	@test -n "$(SMOKE_PLAYER)" || { echo "uso: make smoke SMOKE_PLAYER=<player>" >&2; exit 1; }
 	bash tools/smoke.sh "$(SMOKE_PLAYER)" "$(SMOKE_OUT)"
 
-.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles verify-import-log smoke
+# Release smoke (#9): boot -> hub da carreira -> Match Day ao vivo -> save -> reload.
+smoke-release:
+	@test -n "$(SMOKE_PLAYER)" || { echo "uso: make smoke-release SMOKE_PLAYER=<player>" >&2; exit 1; }
+	bash tools/smoke_release.sh "$(SMOKE_PLAYER)" "$(SMOKE_OUT)"
+
+.PHONY: check-fast check audit clean fix-scene-cycles verify-scene-cycles verify-import-log smoke smoke-release

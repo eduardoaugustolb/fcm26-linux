@@ -41,6 +41,7 @@ O player gerado registra eventos de observação quando chamado pelos smokes. A 
 
 ```bash
 make smoke SMOKE_PLAYER="$PLAYER"
+make smoke-release SMOKE_PLAYER="$PLAYER" SMOKE_OUT=.quality/smoke-release
 bash tools/smoke_m23.sh "$PLAYER"
 bash tools/smoke_m42.sh "$PLAYER" .quality/m42 "$PROFILE_SRC"
 bash tools/smoke_m42.sh "$PLAYER" .quality/prepare "$PROFILE_SRC" --prepare-fast

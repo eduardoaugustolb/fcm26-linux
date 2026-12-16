@@ -11,8 +11,13 @@ class MakefileTargetsTest(unittest.TestCase):
     def test_makefile_exposes_unity_rebuild_targets(self):
         root = Path(__file__).resolve().parent.parent
         makefile = (root / "Makefile").read_text(encoding="utf-8")
-        for target in ("check-fast:", "check:", "audit:", "clean:"):
+        for target in ("check-fast:", "check:", "audit:", "clean:", "smoke:", "smoke-release:"):
             self.assertIn(target, makefile)
+
+    def test_release_smoke_runs_the_full_match_flow(self):
+        root = Path(__file__).resolve().parent.parent
+        wrapper = (root / "tools/smoke_release.sh").read_text(encoding="utf-8")
+        self.assertIn('smoke_run.sh" m42', wrapper)
 
 
 class CommitBudgetTest(unittest.TestCase):
