@@ -1,0 +1,11 @@
+	public void OnPostToSocialMedia()
+	{
+		// Decoded at 0x11bc438: tail-call on SocialManager.Instance
+		// to 0x13bee9c (guard flag at +0x2c, then
+		// StartCoroutine(TakeScreenshotAndShare())) — the body of
+		// SocialManager.ShareScreenshot. The stub stays a no-op in
+		// the offline Linux build (native share is out of scope,
+		// M10.3), so this never leaves the device.
+		if (SocialManager.Instance != null)
+			SocialManager.Instance.ShareScreenshot();
+	}

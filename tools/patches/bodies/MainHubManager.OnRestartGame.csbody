@@ -1,0 +1,22 @@
+	public void OnRestartGame()
+	{
+		// Decoded at 0x11bc0d4: club = GameController._myClub; the
+		// ticker core 0x13d8a80 is called with panelType
+		// Restart=408 and the club, or (club null) an int agent
+		// from a static getter (0x13bb108, identity unresolved;
+		// CurrentUser.currentAgent is the shape equivalent).
+		if (PanelManager.Instance == null)
+			return;
+		Club club = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (club != null)
+			PanelManager.Instance.ShowTickerTapeMessage(club,
+				TickerTapeEntry.TickerTapePanelType.Restart,
+				null, null, -1, -1, -1, -1, null);
+		else
+		{
+			CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+			PanelManager.Instance.ShowTickerTapeMessage(user != null ? user.currentAgent : 0,
+				TickerTapeEntry.TickerTapePanelType.Restart,
+				null, null, -1, -1, -1, -1, null);
+		}
+	}
