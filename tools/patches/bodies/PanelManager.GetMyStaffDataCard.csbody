@@ -1,0 +1,6 @@
+	public MyStaffDataCard GetMyStaffDataCard()
+	{
+		if (myStaffDataCard == null)
+			myStaffDataCard = GetComponentInChildren<MyStaffDataCard>(true);
+		return myStaffDataCard;
+	}

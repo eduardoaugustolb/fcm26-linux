@@ -1,0 +1,6 @@
+	public TransferAuctionPanel GetTransferAuctionPanel()
+	{
+		if (transferAuctionPanel == null)
+			transferAuctionPanel = GetComponentInChildren<TransferAuctionPanel>(true);
+		return transferAuctionPanel;
+	}

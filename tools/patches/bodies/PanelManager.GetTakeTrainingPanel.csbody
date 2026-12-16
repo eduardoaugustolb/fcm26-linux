@@ -1,0 +1,6 @@
+	public TakeTrainingPanel GetTakeTrainingPanel()
+	{
+		if (takeTrainingPanel == null)
+			takeTrainingPanel = GetComponentInChildren<TakeTrainingPanel>(true);
+		return takeTrainingPanel;
+	}

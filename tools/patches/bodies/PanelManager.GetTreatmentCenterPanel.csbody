@@ -1,0 +1,6 @@
+	public TreatmentCenterPanel GetTreatmentCenterPanel()
+	{
+		if (treatmentCenterPanel == null)
+			treatmentCenterPanel = GetComponentInChildren<TreatmentCenterPanel>(true);
+		return treatmentCenterPanel;
+	}
