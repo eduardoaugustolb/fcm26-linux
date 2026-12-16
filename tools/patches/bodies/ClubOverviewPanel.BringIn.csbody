@@ -1,0 +1,10 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Empty exported override made the Hub ClubOverview button
+		// dead. Forward to base, then run the panel's own setup
+		// hook when called by the manager (DoBringIn body is
+		// domain scope, M7.6).
+		base.BringIn(calledByManager);
+		if (calledByManager)
+			DoBringIn();
+	}

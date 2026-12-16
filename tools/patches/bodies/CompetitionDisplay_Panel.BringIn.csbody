@@ -1,0 +1,7 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Empty exported override makes the Hub Competitions
+		// button dead; forward to BasePanel.BringIn (competition
+		// setup in M6.3).
+		base.BringIn(calledByManager);
+	}

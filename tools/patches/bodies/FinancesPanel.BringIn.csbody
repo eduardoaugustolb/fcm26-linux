@@ -1,0 +1,7 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Binary (0x116830c cluster) calls BasePanel.BringIn
+		// (0x13d5978) at instruction ~57; forward (finance setup
+		// in M7.3).
+		base.BringIn(calledByManager);
+	}

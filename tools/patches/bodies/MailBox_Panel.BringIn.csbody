@@ -1,0 +1,6 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Empty exported override makes the Hub MailBox button
+		// dead; forward to BasePanel.BringIn (mail setup in M7.7).
+		base.BringIn(calledByManager);
+	}

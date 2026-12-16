@@ -1,0 +1,9 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// The exported override is empty, so Hub nav buttons wired
+		// to this panel never show it (group ShowPanel calls this
+		// virtual). The binary override calls BasePanel.BringIn
+		// (0x13d5978 claiming pattern verified on sibling panels);
+		// squad/domain setup stays out of scope (M7.4).
+		base.BringIn(calledByManager);
+	}
