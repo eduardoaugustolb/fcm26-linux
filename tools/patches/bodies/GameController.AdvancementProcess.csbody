@@ -60,6 +60,14 @@
 			// the d__29 body, so the scene load is wired here
 			// shape-based (documented deviation).
 			yield return StartCoroutine(ProcessMatches(DateManager.GetDate()));
+			// M4.5 wiring (shape-based, same status as the
+			// ProcessMatches placement above): weekly U23 check
+			// for the user club (binary caller @0x11b3370 gates
+			// QuickSimU23Match on GameController._myClub). Runs
+			// only off match day so the live fixture presentation
+			// below is never pre-empted.
+			if (weeklyProcessingDay && !_matchDay && _myClub != null)
+				_myClub.CheckForU23Game();
 			if (_matchDay)
 			{
 				string matchDayScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager
