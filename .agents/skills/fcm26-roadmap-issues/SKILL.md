@@ -67,6 +67,8 @@ Toda issue deve ter **exatamente 1 label de cada grupo obrigatório** (+ status 
 
 Nunca feche uma issue sem prova reproduzível. Use:
 
+A issue só fecha **depois do merge do PR** (fluxo autônomo de PR/merge/delete-branch em `fcm26-implement` e na regra 6 de `docs/QUALITY.md`):
+
 ```bash
-gh issue close <N> --comment "Concluído no commit <sha>. Verificação: `<comando>` -> <resultado observado>."
+gh issue close <N> --comment "Mergeado no PR #<pr> (commit <sha>). Verificação: `<comando>` -> <resultado observado>."
 ```

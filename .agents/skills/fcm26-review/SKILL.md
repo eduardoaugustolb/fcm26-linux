@@ -8,5 +8,6 @@ Leia o diff contra a base e confirme que os testes e verificações realmente ex
 - Verifique risco de **drift**: fórmulas alteradas sem referência a `libil2cpp.so`/oráculo ARMv7, testes tautológicos ou stubs que silenciosamente quebram fluxo de cena.
 - Verifique **segurança de repositório**: nenhum asset, cena, prefab ou binário do XAPK vazou para o staged.
 - Verifique **governança de roadmap**: novos steps ou bloqueios descobertos na revisão devem virar issues padronizadas via `fcm26-roadmap-issues`.
+- Verifique **fluxo de PR**: a mudança entrou via Pull Request (nunca commit direto na `main`), a descrição traz escopo + evidência dos comandos + `Refs #N` + trailer `Co-authored-by: Ivvo <ivvo@eduardoaugusto.work>`, os gates (CI verde + `make check` verde, ou "Não executado" declarado com bloqueio registrado) precederam o merge e a branch foi apagada (remota e local) após o merge.
 
 Reporte cada achado com arquivo, cenário, impacto e comando para reproduzir.
