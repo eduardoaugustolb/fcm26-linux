@@ -219,10 +219,9 @@ selecionado (`tools/smoke_m42.sh`, evidência em `.quality/m42-final/`):
   Evidência no save do smoke final: 15905 registros =
   15424 de liga + 355 DomCup + 31 Champs + 31 Europa + 31 EuropaConf +
   15 Copa + 13 SuperCup + 3 WinnersCup + 2 Friendly, com DomCup e
-  SuperCup já jogados/simulados pelo dia de jogo. U23 segue ausente
-  do save porque a lista de ligas do dataset não traz ligas U23
-  (a factory de liga as geraria se existissem) — lacuna de dados,
-  não de código.
+  SuperCup já jogados/simulados pelo dia de jogo. A ausência de
+  U23 neste save foi investigada na M4.5 abaixo (mecanismo sob
+  demanda do clube do usuário, não ligas do dataset).
 
 ## Coverage do CheckForChallenge ([#27](https://github.com/eduardoaugustolb/fcm26-linux/issues/27))
 
@@ -319,3 +318,62 @@ nos corpos.
   dinâmica de rodadas do `RoundComplete` real, mensagens,
   prêmios, replay/extra-time e agregado de duas pernas
   fora da fatia mínima.
+
+## Fixtures U23 sob demanda ([#29](https://github.com/eduardoaugustolb/fcm26-linux/issues/29))
+
+Investigação da ausência de U23 no save da M4.2. Os datasets
+(`ClubsBinary`/`PlayerBinary`/`StaffBinary` em
+`extracted/datasets/assets/DataSet{1,2}/`) não contêm
+competições: `InitialiseLeagues` cria exatamente 41 ligas
+profissionais e `GenerateLeagueFixtures` (@0xf59428) tem só
+dois stores de `_fixtureType` (#2 liga @0xf5acc8, #3 playoffs
+@0xf5b41c). Varredura de encoding em todo o `libil2cpp.so`
+encontra **um único** sítio `mov #10 -> [fixture+0x28]`:
+@0x1044730, dentro de `Club.GetU23MatchFixture`
+(@0x10444b8), que monta **um** fixture sob demanda —
+`_compID=2` (Under23), `_played=false`, `_replay=-1`, data
+`DateManager.GetDate()` (statics+0 via getter inlinado) e
+mando decidido por `Random 0..99 < 51` — passando pelos
+gates de U23Manager contratado (`GetStaffMember(9)`,
+@0xfb892c) e do oponente já selecionado no registro do
+usuário (campo +0xe4 `!= -1`). Chamadores: `QuickSimU23Match`
+(@0x1045164, único caller é o gate `_myClub` @0x11b3370) e o
+slot transitório `_todaysFixture` (@0x11b69dc). Ou seja: no
+jogo original U23 é jogo único semanal do clube do usuário
+com manager contratado — não há liga U23 para gerar, e o
+fixture nem persiste (desvio M4.5 registra via
+`FixtureManager.AddFixture` para persistir no save).
+
+Transcritos: `Club.GetU23MatchFixture`,
+`Club.QuickSimU23Match` (engine + squads U23 +
+`QuickSimU23Fixture` @0xed8700), `Club.CanPlayU23GameThisWeek`
+(cadência: 1 U23/7 dias lida dos fixtures registrados),
+`Club.SelectU23OpponentAndSendMail` e `Club.CheckForU23Game`
+(shapes ancorados nos gates; pool/mails não isolados),
+`StaffController.GetStaffMember` (@0xfb892c, slots por papel
+com scan do dataset como desvio), `Staff.GetStaffType` e
+`FixtureManager.AddFixture` (shape ancorado). Fiação semanal
+shape-based no `AdvancementProcess` fora de match day
+(slots 8-13 não transcritos).
+
+- **Evidência (critério 1)**: varredura reproduzível dos
+  datasets (só clubes/jogadores/staff) + dos dois stores da
+  factory de liga + sítio único tipo 10 @0x1044730 (comando no
+  corpo da issue).
+- **Evidência (critérios 2-3)**: `make check` verde (224
+  testes); rebuild incremental `passed: true` (0 erros de
+  compilação); smoke novo `m45` OK
+  (`.quality/m45/run-N5LZXE/`): save com **1 fixture U23
+  jogado** (comp=2, tipo=10, `played=1`, Parma visitante,
+  oponente 773 mandante, 2-2) gravado no primeiro avanço
+  semanal. O seed m45 aponta `_club` para o Parma (1) —
+  único desvio de fixture de teste, documentado no smoke: o
+  clube 201 do seed `career-boot87` não tem U23Manager em
+  nenhum dos dois datasets, então o gate decodificado nunca
+  dispararia para ele.
+- **Desvios restantes**: predicado do pool de oponentes e
+  `0x106f0d0` do `CanPlay` real não isolados; escalação U23
+  dedicada (`GetU23MatchDaySquad`) segue stub (fallback para
+  `GetMatchDaySquad` dentro do `QuickSimU23Fixture`);
+  apresentação assistida na tela de Match Day do fixture
+  transitório original não reproduzida (quick-sim direto).
