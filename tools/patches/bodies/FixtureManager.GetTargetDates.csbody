@@ -1,0 +1,87 @@
+	public static TargetDate[] GetTargetDates(CompetitionID competitionID)
+	{
+		// Decoded at 0xf62800: switch on competitionID - 104
+		// (0x68) with a 4-entry jump table at 0xf62848
+		// (rel32 0x424/0x894/0x10/0x10 -> cases at 0xf62c6c
+		// ChampionsLeague, 0xf630dc EuropaLeague and the
+		// shared 0xf62858 case for EuropaConference/Copa).
+		// Each case array-news a TargetDate[] (lengths 27/
+		// 26/28) and stores (targetWeek, targetDay,
+		// matchCount, round) per 16-byte element; elements
+		// with only the round byte stored keep week/day/
+		// count zero (matchCount 0 = no fixtures generated).
+		// DEVIATION: entries are built with field
+		// assignments because the exported TargetDate
+		// constructor stub zeroes its fields.
+		TargetDate Td(int week, DayOfWeek day, int count, byte round)
+		{
+			TargetDate t = default(TargetDate);
+			t.targetWeek = week;
+			t.targetDay = day;
+			t.matchCount = count;
+			t.round = round;
+			return t;
+		}
+		if (competitionID == CompetitionID.ChampionsLeague)
+		{
+			return new TargetDate[]
+			{
+				Td(2, DayOfWeek.Tuesday, 6, 1), Td(3, DayOfWeek.Tuesday, 6, 1),
+				Td(0, DayOfWeek.Sunday, 0, 2), Td(0, DayOfWeek.Sunday, 0, 2),
+				Td(12, DayOfWeek.Tuesday, 9, 3), Td(12, DayOfWeek.Wednesday, 9, 3),
+				Td(14, DayOfWeek.Tuesday, 9, 3), Td(14, DayOfWeek.Wednesday, 9, 3),
+				Td(17, DayOfWeek.Tuesday, 9, 3), Td(17, DayOfWeek.Wednesday, 9, 3),
+				Td(19, DayOfWeek.Tuesday, 9, 3), Td(19, DayOfWeek.Wednesday, 9, 3),
+				Td(22, DayOfWeek.Tuesday, 9, 3), Td(22, DayOfWeek.Wednesday, 9, 3),
+				Td(24, DayOfWeek.Tuesday, 9, 3), Td(24, DayOfWeek.Wednesday, 9, 3),
+				Td(30, DayOfWeek.Tuesday, 18, 3), Td(0, DayOfWeek.Sunday, 0, 3),
+				Td(33, DayOfWeek.Tuesday, 8, 4), Td(34, DayOfWeek.Tuesday, 8, 4),
+				Td(36, DayOfWeek.Tuesday, 8, 5), Td(37, DayOfWeek.Tuesday, 8, 5),
+				Td(41, DayOfWeek.Tuesday, 4, 6), Td(42, DayOfWeek.Tuesday, 4, 6),
+				Td(44, DayOfWeek.Wednesday, 2, 7), Td(45, DayOfWeek.Wednesday, 2, 7),
+				Td(47, DayOfWeek.Saturday, 1, 8)
+			};
+		}
+		if (competitionID == CompetitionID.EuropaLeague)
+		{
+			return new TargetDate[]
+			{
+				Td(2, DayOfWeek.Tuesday, 8, 1), Td(4, DayOfWeek.Tuesday, 8, 1),
+				Td(12, DayOfWeek.Tuesday, 9, 2), Td(12, DayOfWeek.Wednesday, 9, 2),
+				Td(14, DayOfWeek.Tuesday, 9, 2), Td(14, DayOfWeek.Wednesday, 9, 2),
+				Td(17, DayOfWeek.Tuesday, 9, 2), Td(17, DayOfWeek.Wednesday, 9, 2),
+				Td(19, DayOfWeek.Tuesday, 9, 2), Td(19, DayOfWeek.Wednesday, 9, 2),
+				Td(22, DayOfWeek.Tuesday, 9, 2), Td(22, DayOfWeek.Wednesday, 9, 2),
+				Td(24, DayOfWeek.Tuesday, 9, 2), Td(24, DayOfWeek.Wednesday, 9, 2),
+				Td(30, DayOfWeek.Tuesday, 9, 2), Td(30, DayOfWeek.Wednesday, 9, 2),
+				Td(31, DayOfWeek.Wednesday, 18, 2),
+				Td(0, DayOfWeek.Sunday, 0, 3), Td(0, DayOfWeek.Sunday, 0, 3),
+				Td(0, DayOfWeek.Sunday, 0, 4), Td(0, DayOfWeek.Sunday, 0, 4),
+				Td(0, DayOfWeek.Sunday, 0, 5), Td(0, DayOfWeek.Sunday, 0, 5),
+				Td(44, DayOfWeek.Wednesday, 2, 6), Td(45, DayOfWeek.Wednesday, 2, 6),
+				Td(47, DayOfWeek.Saturday, 1, 7)
+			};
+		}
+		if (competitionID == CompetitionID.EuropaConference || competitionID == CompetitionID.Copa)
+		{
+			return new TargetDate[]
+			{
+				Td(12, DayOfWeek.Tuesday, 8, 1), Td(12, DayOfWeek.Wednesday, 8, 1),
+				Td(14, DayOfWeek.Tuesday, 8, 1), Td(14, DayOfWeek.Wednesday, 8, 1),
+				Td(17, DayOfWeek.Tuesday, 8, 1), Td(17, DayOfWeek.Wednesday, 8, 1),
+				Td(19, DayOfWeek.Tuesday, 8, 1), Td(19, DayOfWeek.Wednesday, 8, 1),
+				Td(22, DayOfWeek.Tuesday, 8, 1), Td(22, DayOfWeek.Wednesday, 8, 1),
+				Td(24, DayOfWeek.Tuesday, 8, 1), Td(24, DayOfWeek.Wednesday, 8, 1),
+				Td(30, DayOfWeek.Tuesday, 8, 1), Td(30, DayOfWeek.Wednesday, 8, 1),
+				Td(31, DayOfWeek.Wednesday, 16, 1),
+				Td(33, DayOfWeek.Tuesday, 8, 2), Td(34, DayOfWeek.Tuesday, 8, 2),
+				Td(36, DayOfWeek.Tuesday, 8, 3), Td(37, DayOfWeek.Tuesday, 8, 3),
+				Td(41, DayOfWeek.Tuesday, 4, 4), Td(42, DayOfWeek.Tuesday, 4, 4),
+				Td(44, DayOfWeek.Wednesday, 2, 5), Td(45, DayOfWeek.Wednesday, 2, 5),
+				Td(47, DayOfWeek.Saturday, 1, 6),
+				Td(0, DayOfWeek.Sunday, 0, 0), Td(0, DayOfWeek.Sunday, 0, 0),
+				Td(0, DayOfWeek.Sunday, 0, 0), Td(0, DayOfWeek.Sunday, 0, 0)
+			};
+		}
+		return null;
+	}
