@@ -201,16 +201,19 @@ def hub_nav_flow(smoke, variant):
     smoke.start()
     (club, today), load = load_hub(smoke)
     smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
-    icons = [(50, "left1"), (156, "left2"), (411, "right1"), (526, "right2")]
+    # Bottom-nav icon centres measured on the 540x1170 player window;
+    # targets are the scene-wired onClick panels of Main Buttons.
+    icons = [(57, "ClubOverviewPanel"), (159, "TransferMarketMain_Panel"),
+             (375, "SquadList_Panel"), (481, "MailBox_Panel")]
     opened = {}
-    for x, label in icons:
-        mark = smoke.click(x, 1130)
-        match = smoke.event(r"\[smoke\] panel open (\w+)", mark, timeout=30, unlocked=True)
-        opened[label] = match[1]
-        smoke.shot(f"hub-{label}.png")
-        back = smoke.click(281, 1130)
+    for x, expected in icons:
+        mark = smoke.click(x, 1085)
+        smoke.event(r"\[smoke\] panel open " + expected, mark, timeout=30, unlocked=True)
+        opened[expected] = x
+        smoke.shot(f"hub-{expected}.png")
+        back = smoke.click(270, 1085)
         smoke.event(r"\[smoke\] panel open HomeScreen_Panel", back, timeout=30, unlocked=True)
-    mark = smoke.click(50, 1130)
+    mark = smoke.click(57, 1085)
     match = smoke.event(r"\[smoke\] panel open (\w+)", mark, timeout=30, unlocked=True)
     esc_mark = smoke.key("Escape")
     smoke.event(r"\[smoke\] panel closed " + match[1], esc_mark, timeout=30, unlocked=True)
