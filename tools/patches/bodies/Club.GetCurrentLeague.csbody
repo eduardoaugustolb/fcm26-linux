@@ -1,0 +1,10 @@
+	public League GetCurrentLeague()
+	{
+		// Shape reconstruction (exported stub returns null, which
+		// NREs LeagueSnapshotPanel.RefreshPanel on the Hub return
+		// path): the club's league is the initialised League for
+		// its country and tier (CompetitionManager.GetLeague over
+		// InitialiseLeagues registrations). May return null when
+		// no league is registered for the pair; callers guard.
+		return CompetitionManager.GetLeague(_countryID, GetTier(false));
+	}

@@ -52,7 +52,8 @@
 			numberOfTeamsToShow = teamNames.Length;
 		if (myRank != -1)
 		{
-			int count = myClub.GetCurrentLeague().GetTeamCount();
+			League currentLeague = myClub.GetCurrentLeague();
+			int count = currentLeague != null ? currentLeague.GetTeamCount() : table.Count;
 			if (count > numberOfTeamsToShow)
 			{
 				startRow = count - numberOfTeamsToShow;
