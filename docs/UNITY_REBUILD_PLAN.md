@@ -450,3 +450,57 @@ apenas boot/desktop.
   ClubOverview/TransferMarketMain/SquadList/MailBox, Home retorna,
   ESC fecha para a Home, `[ui-lock] count=0` após cada transição e
   zero exceções; regressão `smoke_m23` OK no mesmo player.
+
+## Loop de temporada: AdvancementProcess estados 0–13 ([#31](https://github.com/eduardoaugustolb/fcm26-linux/issues/31))
+
+- **`Player.ApplyGrowth`** (@0x1077808 + overload @0x1078324):
+  guard de `_clubID`, declínio a partir do mês 384
+  (`1 - (0.0002 + (50-_behaviour)·1e-6)·min(36, mês-384)`,
+  retorno abaixo de 0.5), crescimento com fator de treino
+  (coaching level do staff do clube do usuário,
+  `GetClubRating` para clubes estrangeiros,
+  `GetPotential()-4` sem clube), boost via
+  `playersGivenGrowthBoost` (dobra `pct`), dicionário
+  `monthlyPlayerGrowth` (+1 e reset), fator 0.5 para sub-21
+  elegíveis, clamp 1.05 e reversão com overall arredondado
+  ≥ 94. **`GetGrowthPercent`** (@0x10777b8) é folha pura:
+  tabela de 19 floats indexada por idade−16 (mágica
+  div-por-12), verificada bit-a-bit no oráculo Unicorn.
+- **`AdvancementProcess`** (@0xf75f18): gate do estado 1
+  corrigido (`Month!=6` também dispara `CheckAllLastMonths`),
+  bloco compartilhado de junho (Day7
+  `GetSecondAssistantManager`, Day8
+  `PromoteAssistantManagerToManager` com `StaffType` de
+  `year==2025`, gate de vencedores Jun7/2026+, Day30
+  `FinaliseSeasonTicketSales` por clube com liga), flags do
+  estado 7 + loops `ProcessStaffActions`, gate de papel do
+  estado 8 (fixture em 2 dias → halt quando
+  `!managerTookTodaysTraining`), loop mensal (`ApplyGrowth`
+  em todos os jogadores, `monthlyPlayerGrowth.Clear()`,
+  `UpdateSquadStatuses` por clube, moral Nov/Dec/Jan/Mai,
+  `CheckOnYouthContracts` Mar/Abr, `UpdateMonthlyFinances`,
+  `FanbaseCampaign.MonthlyUpdate`), janela semanal de quinta
+  (halt), loop de retreino do estado 9, janela
+  `[31/mai, 7/jun)` com yield para `PrepareNewSeason`,
+  caminho de quarta-feira por targets, miolo semanal de
+  segunda (`FinalWeeklyUpdate` + `CheckTrainingFocus`),
+  `FanbaseCampaign.DailyUpdate` e polls dos estados 12/13.
+- **`PrepareNewSeason`** (@0xf7d980): corpo mínimo fiel com
+  `FixtureManager.GenerateFixtures(false)` (o passo que gera
+  o calendário da nova temporada); estados de reciclagem de
+  staff/árbitros ficam para a sub-step M6.2a (#54), junto dos
+  hooks de notícias/mail/diário já isolados com guardas.
+- **Desvios documentados** no corpo: placement shape do
+  `AdvanceDate`/`ProcessMatches` (mantido do M4.1 para
+  preservar +1 dia/Advance), calls sem identidade isolada no
+  cluster deslocado (`0x126cccc`, `0xfe7b1c/0xf6915c/
+  0xf69834`, `0xfa66f0/0xfc7538`, rotativos `0xfd44e4/
+  0xfd6a20`, rumours `0xf73d7c/0xf74294/0xf73ab4/0xf6a79c`)
+  e templates de notícia/mail (M7.7).
+- **Evidência**: rebuild incremental verde (0 erros),
+  `make check` verde com oráculo de `GetGrowthPercent` e
+  referências de crescimento/avanço; smoke
+  `tools/smoke_m62.sh` de temporada completa (avanço contínuo
+  de 380 dias cruzando 30/jun→01/jul, `season.json` com
+  fixtures da nova temporada e crescimento mensal no
+  `PlayerBinary.csd`, zero exceções).

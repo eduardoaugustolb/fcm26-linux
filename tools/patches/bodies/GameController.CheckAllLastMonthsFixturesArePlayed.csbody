@@ -14,7 +14,10 @@
 		// fixtures (-1/-1) would otherwise be quick-simmed
 		// daily and stall the advance (observed in the m62
 		// full-season smoke at the Apr29 CheckAllLastMonths
-		// pass, 2026-04-29).
+		// pass, 2026-04-29). Same-club placeholders
+		// (_homeTeamID == _awayTeamID, e.g. comp 105/107
+		// 887x887, 280x280) are also excluded: quick-simming
+		// them stalls the advance inside MatchFrame.
 		// DEVIATIONS: (1) the FindAll predicate body is not
 		// isolated; it is reproduced as unplayed fixtures older
 		// than one month before today (the real code filters on
@@ -34,7 +37,7 @@
 		{
 			unplayedFixtures = FixtureManager.GetAllFixturesBetweenDates(System.DateTime.MinValue, today.AddDays(-1));
 			if (unplayedFixtures != null)
-				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f._homeTeam != null && f._awayTeam != null && f.GetMatchDate() < cutoff; });
+				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f._homeTeam != null && f._awayTeam != null && f._homeTeamID != f._awayTeamID && f.GetMatchDate() < cutoff; });
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{
 				done = true;

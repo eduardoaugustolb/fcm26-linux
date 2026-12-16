@@ -13,7 +13,10 @@
 		// fixtures (-1/-1) would otherwise be quick-simmed
 		// daily and stall the advance (observed in the m62
 		// full-season smoke at the Apr29 CheckAllLastMonths
-		// pass, 2026-04-29).
+		// pass, 2026-04-29). Same-club placeholders
+		// (_homeTeamID == _awayTeamID, e.g. comp 105/107
+		// 887x887, 280x280) are also excluded: quick-simming
+		// them stalls the advance inside MatchFrame.
 		// DEVIATIONS: (1) the sim call at 0xed9f8c is identified
 		// as MatchEngine.QuickSimFixture by argument shape
 		// (fixture, false, false, true) — its TSV label reads
@@ -33,7 +36,7 @@
 		{
 			List<Fixture> unplayedFixtures = FixtureManager.GetAllFixturesBetweenDates(lastWeek, yesterday);
 			if (unplayedFixtures != null)
-				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f._homeTeam != null && f._awayTeam != null; });
+				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f._homeTeam != null && f._awayTeam != null && f._homeTeamID != f._awayTeamID; });
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{
 				done = true;
