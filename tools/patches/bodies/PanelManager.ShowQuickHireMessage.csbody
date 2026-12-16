@@ -1,0 +1,7 @@
+	public void ShowQuickHireMessage(Staff staff)
+	{
+		if (notification == null)
+			notification = GetComponentInChildren<NotificationPopUp>(true);
+		if (notification != null)
+			notification.BringIn();
+	}

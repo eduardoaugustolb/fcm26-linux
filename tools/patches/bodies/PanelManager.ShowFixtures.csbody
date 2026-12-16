@@ -1,0 +1,6 @@
+	public void ShowFixtures()
+	{
+		FixturesSnapshotPanel panel = GetComponentInChildren<FixturesSnapshotPanel>(true);
+		if (panel != null)
+			panel.BringIn();
+	}
