@@ -107,3 +107,47 @@ class PrepareNewSeasonTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PlayerBinaryParseTest(unittest.TestCase):
+    def test_synthetic_record_roundtrip(self) -> None:
+        import struct as _st
+        import tempfile
+        from pathlib import Path as _P
+
+        from tools.smoke_match import _parse_players
+
+        def record(pid, club, cum, attrs, overall):
+            out = _st.pack("<h", pid)
+            name = b"Test Player"
+            out += _st.pack("<h", len(name)) + name
+            out += _st.pack("<i", 40000)  # dob index
+            out += _st.pack("<h", 7)  # country
+            out += _st.pack("<h", club)
+            out += _st.pack("<i", 1000) + _st.pack("<i", 44000) + _st.pack("<h", 2028)
+            out += bytes([3, 1])  # position, playstyle
+            out += _st.pack("<ff", 50.0, 0.0)  # morale
+            out += bytes([10, 80])  # aggression, baseLevel
+            out += _st.pack("<ff", 90.0, 80.0)  # fitness, sharpness
+            out += bytes(attrs)
+            out += _st.pack("<f", cum)
+            out += _st.pack("<ii", 5, 100) + bytes([1])
+            out += _st.pack("<f", overall)
+            out += _st.pack("<h", -1) + bytes([2]) + _st.pack("<i", 0) + bytes([0, 1])
+            out += bytes(21 + 8 + 8)
+            out += _st.pack("<hhh", 1, 2, 3)
+            out += bytes([1, 2, 3])  # personality/behaviour/loan
+            out += _st.pack("<h", 4)  # totalMatches
+            out += bytes([1, 9, 80, 180])  # foot, shirt, weight, height
+            out += _st.pack("<h", 5) + bytes([0])
+            return out
+
+        blob = record(42, 7, 0.75, [70, 71, 72, 73, 74, 75, 76], 88.5)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = _P(tmp) / "PlayerBinary.csd"
+            path.write_bytes(blob)
+            parsed = _parse_players(path)
+        self.assertEqual(parsed[42][0], 7)
+        self.assertAlmostEqual(parsed[42][1], 0.75, places=6)
+        self.assertEqual(parsed[42][2], bytes([70, 71, 72, 73, 74, 75, 76]))
+        self.assertAlmostEqual(parsed[42][3], 88.5, places=4)

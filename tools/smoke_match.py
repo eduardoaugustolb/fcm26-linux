@@ -192,6 +192,137 @@ def cup_flow(smoke, variant, mode):
     (smoke.out / "match.json").write_text(json.dumps(evidence, indent=2) + "\n")
 
 
+def _parse_players(path):
+    """Sequential PlayerBinary.csd parse mirroring
+    Player.Deserialize (tools/patches/bodies): returns
+    {_pID: (clubID, cumulativeGrowth, attrs bytes, overall)}.
+    Sub-stats have fixed sizes (21+8+8 bytes)."""
+    data = Path(path).read_bytes()
+    index = 0
+    players = {}
+    while index < len(data):
+        pid = struct.unpack_from("<h", data, index)[0]
+        index += 2
+        length = struct.unpack_from("<h", data, index)[0]
+        index += 2 + max(length, 0)
+        index += 4  # dob index
+        index += 2  # countryID
+        club_id = struct.unpack_from("<h", data, index)[0]
+        index += 2
+        index += 4 + 4 + 2 + 1 + 1  # wages, contract start, contract end, position, playstyle
+        index += 8  # morale, moraleChange
+        index += 2  # aggression, baseLevel
+        index += 8  # fitness, matchSharpness
+        attrs = data[index:index + 7]
+        index += 7
+        cum_growth = struct.unpack_from("<f", data, index)[0]
+        index += 4
+        index += 8 + 1  # avatarID, listedValue, transferState
+        overall = struct.unpack_from("<f", data, index)[0]
+        index += 4
+        index += 2 + 1 + 4 + 1 + 1  # lastClubID, squadStatus, lastFitnessUpdate, injury, secondary
+        index += 21 + 8 + 8  # season/historical/career stats (fixed)
+        index += 6  # matchRating shorts
+        index += 3 + 2 + 1 + 1 + 1 + 1  # personality/behaviour/loan, totalMatches, foot, shirt, weight, height
+        index += 2 + 1  # lastClubMatchStartTime, flags
+        players[pid] = (club_id, cum_growth, bytes(attrs), overall)
+    return players
+
+
+def season_flow(smoke, variant):
+    """M6.2 (#31): continuous advance across a full season.
+
+    Advances day by day from the seeded career date for 380
+    days (crossing the 30/Jun -> 01/Jul season turn), playing
+    every user matchday live-fast like cup_flow. Evidence:
+    the saved FixturesBinary.csd carries fixtures dated in the
+    new season (PrepareNewSeason GenerateFixtures(false)) and
+    PlayerBinary.csd cumulativeGrowth/attributes changed
+    under the monthly ApplyGrowth processing. Zero fatal log
+    lines is enforced by smoke.refresh() raising on FATAL.
+    """
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    players_before = _parse_players(source / "PlayerBinary.csd")
+    smoke.seed(source, fixtures=False)
+    smoke.start("player1", FCM26_SMOKE_FAST="1")
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures generated", load)
+    files = smoke.config / "unity3d/Go Play Games/FCM26/LastSave1"
+    start_today = today
+    deadline = today + 380
+    played_matches = []
+    advances = 0
+    for _ in range(900):
+        if today >= deadline:
+            break
+        result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=1200)
+        if int(result[1]) != today + 1:
+            raise SmokeError("Advance não avançou exatamente um dia")
+        today = int(result[1])
+        advances += 1
+        if result[2] == "1":
+            smoke.event(MATCHDAY, timeout=60)
+            smoke.event(r"\[smoke\] panel (?:open|initial) TeamSelection_Panel", timeout=30, unlocked=True)
+            smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
+            try:
+                finished, ticks = live(smoke, club, True, "m62")
+            except SmokeError as error:
+                if "\\[smoke\\] start" not in str(error):
+                    raise
+                smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
+                finished, ticks = live(smoke, club, True, "m62")
+            played_matches.append({"fixture": finished.__dict__, "ticks": ticks})
+            if len(played_matches) % 10 == 0:
+                smoke.shot(f"season-{len(played_matches):02d}-matches.png")
+    else:
+        raise SmokeError("temporada completa excedeu o limite de avanços")
+    saved = smoke.event(SAVE, smoke.click(505, 85), timeout=45)
+    if int(saved[1]) != today:
+        raise SmokeError("save final da temporada diverge da data corrente")
+    results = read_results(files / "FixturesBinary.csd")
+    import datetime as _dt
+    epoch = _dt.date(1899, 12, 30)
+    # New-season fixtures: dated on/after 1 Jul of the year after
+    # the seed year (seed date is in June of the first season).
+    seed_date = epoch + _dt.timedelta(days=start_today)
+    next_july = _dt.date(seed_date.year + (1 if seed_date.month >= 7 else 0), 7, 1)
+    if next_july <= seed_date:
+        next_july = _dt.date(seed_date.year + 1, 7, 1)
+    next_july_oa = next_july.toordinal() - epoch.toordinal()
+    new_season = [r for r in results if r.date >= next_july_oa]
+    if not new_season:
+        raise SmokeError("calendário da nova temporada ausente no save (sem fixtures em julho+)")
+    players_after = _parse_players(files / "PlayerBinary.csd")
+    changed_growth = []
+    changed_attrs = []
+    for pid, before in players_before.items():
+        after = players_after.get(pid)
+        if after is None:
+            continue
+        if before[1] != after[1]:
+            changed_growth.append(pid)
+        if before[2] != after[2]:
+            changed_attrs.append(pid)
+    if len(players_after) != len(players_before):
+        raise SmokeError(
+            f"contagem de jogadores divergiu: {len(players_before)} -> {len(players_after)}")
+    if not changed_growth and not changed_attrs:
+        raise SmokeError("ApplyGrowth mensal não alterou cumulativeGrowth nem atributos")
+    evidence = {
+        "club": club, "start_today": start_today, "today": today,
+        "advances": advances,
+        "played_matches": played_matches,
+        "played_fixtures_total": sum(1 for r in results if r.played),
+        "new_season_fixtures": len(new_season),
+        "new_season_first_date_oa": min(r.date for r in new_season),
+        "players": len(players_after),
+        "changed_cumulative_growth": len(changed_growth),
+        "changed_attributes": len(changed_attrs),
+    }
+    (smoke.out / "season.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Temporada completa (#31): {evidence}", flush=True)
+
+
 def hub_nav_flow(smoke, variant):
     """M6.1 (#30): every primary bottom-nav target opened from the
     seeded Hub, Home returns, ESC closes, LockInput back to 0 and
@@ -232,6 +363,9 @@ def match_flow(smoke, variant, mode):
         return
     if mode == "m44":
         cup_flow(smoke, variant, mode)
+        return
+    if mode == "m62":
+        season_flow(smoke, variant)
         return
     fast = mode == "m42-fast"
     prepare = mode == "m42-prepare"
