@@ -1,0 +1,6 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Empty exported override makes the Hub News button dead;
+		// forward to BasePanel.BringIn (news setup in M7.7).
+		base.BringIn(calledByManager);
+	}

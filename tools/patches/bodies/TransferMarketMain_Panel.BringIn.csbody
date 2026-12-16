@@ -1,0 +1,6 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Empty exported override makes the Hub Transfers button
+		// dead; forward to BasePanel.BringIn (market setup in M7.1).
+		base.BringIn(calledByManager);
+	}
