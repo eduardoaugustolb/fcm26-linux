@@ -75,7 +75,13 @@ class QuickSimReferenceTest(unittest.TestCase):
         self.assertIn("SelectU23OpponentAndSendMail()", check)
         self.assertIn("QuickSimU23Match();", check)
         can_play = body("Club.CanPlayU23GameThisWeek.csbody")
-        self.assertIn("GetStaffMember(StaffType.U23Manager) != null", can_play)
+        for token in (
+            "GetStaffMember(StaffType.U23Manager) == null",
+            "FixtureManager.GetAllFixturesForClub(this)",
+            "fixture._fixtureType != FixtureType.U23",
+            "(today - fixtureDate).Days < 7",
+        ):
+            self.assertIn(token, can_play)
 
 
 class StaffAndRegistrationReferenceTest(unittest.TestCase):
@@ -110,7 +116,7 @@ class WiringReferenceTest(unittest.TestCase):
         matchday = text.index("SceneManager.LoadScene(matchDayScene)")
         self.assertLess(process, check)
         self.assertLess(check, matchday)
-        self.assertIn("weeklyProcessingDay && !_matchDay", text)
+        self.assertIn("!_matchDay && _myClub != null", text)
 
 
 if __name__ == "__main__":

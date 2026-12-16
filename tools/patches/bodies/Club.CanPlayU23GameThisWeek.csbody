@@ -1,13 +1,32 @@
 	public bool CanPlayU23GameThisWeek()
 	{
 		// Shape reconstruction anchored by the decoded creator
-		// gate (@0x10444b8/@0x1045164): the U23-manager staff
-		// slot (role 9) must be filled. The codemap body at
+		// gate (@0x10444b8/@0x1045164: U23-manager staff slot,
+		// role 9) and by the name's weekly cadence: at most one
+		// U23 fixture per club per rolling 7 days, read back
+		// from the registered fixtures. The codemap body at
 		// 0x107e2bc negates a helper at 0x106f0d0 whose identity
 		// could not be isolated in the shifted cluster.
-		// DEVIATION: exact weekly predicate not isolated; this
-		// mirrors the creator's manager gate so CheckForU23Game
-		// and the creator share one eligibility source.
-		return _staffController != null
-			&& _staffController.GetStaffMember(StaffType.U23Manager) != null;
+		// DEVIATION: the exact weekly predicate (@0x106f0d0) is
+		// not isolated; the manager gate plus the 7-day scan
+		// reproduce the observable cadence (one U23 game per
+		// week for an eligible club).
+		if (_staffController == null || _staffController.GetStaffMember(StaffType.U23Manager) == null)
+			return false;
+		DateTime today = DateTime.Today;
+		if (DataManager.Instance != null)
+			today = DateManager.GetDate();
+		System.Collections.Generic.List<Fixture> mine = FixtureManager.GetAllFixturesForClub(this);
+		if (mine != null)
+		{
+			foreach (Fixture fixture in mine)
+			{
+				if (fixture == null || fixture._fixtureType != FixtureType.U23)
+					continue;
+				DateTime fixtureDate = fixture.GetMatchDate();
+				if (fixtureDate <= today && (today - fixtureDate).Days < 7)
+					return false;
+			}
+		}
+		return true;
 	}
