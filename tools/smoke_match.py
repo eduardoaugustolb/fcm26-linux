@@ -128,6 +128,8 @@ def cup_flow(smoke, variant, mode):
         if result[2] == "1":
             smoke.event(MATCHDAY, timeout=60)
             smoke.event(r"\[smoke\] panel (?:open|initial) TeamSelection_Panel", timeout=30, unlocked=True)
+            smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
+            smoke.shot(f"{len(played_matches):02d}-matchday.png")
             finished, ticks = live(smoke, club, True, mode)
             played_matches.append({"fixture": finished.__dict__, "ticks": ticks})
     else:
