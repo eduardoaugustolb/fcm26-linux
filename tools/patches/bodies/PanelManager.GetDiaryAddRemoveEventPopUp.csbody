@@ -1,0 +1,6 @@
+	public DiaryAddRemoveEventPopUp GetDiaryAddRemoveEventPopUp()
+	{
+		if (diaryAddRemoveEventPopUp == null)
+			diaryAddRemoveEventPopUp = GetComponentInChildren<DiaryAddRemoveEventPopUp>(true);
+		return diaryAddRemoveEventPopUp;
+	}

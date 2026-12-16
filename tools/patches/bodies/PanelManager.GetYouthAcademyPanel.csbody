@@ -1,0 +1,6 @@
+	public YouthAcademyPanel GetYouthAcademyPanel()
+	{
+		if (youthAcadameyPanel == null)
+			youthAcadameyPanel = GetComponentInChildren<YouthAcademyPanel>(true);
+		return youthAcadameyPanel;
+	}

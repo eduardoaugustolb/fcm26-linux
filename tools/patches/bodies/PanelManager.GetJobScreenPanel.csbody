@@ -1,0 +1,6 @@
+	public JobsScreen_Panel GetJobScreenPanel()
+	{
+		if (jobScreenPanel == null)
+			jobScreenPanel = GetComponentInChildren<JobsScreen_Panel>(true);
+		return jobScreenPanel;
+	}

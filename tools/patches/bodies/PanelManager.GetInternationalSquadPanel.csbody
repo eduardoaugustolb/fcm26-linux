@@ -1,0 +1,6 @@
+	public InternationalSquadPanel GetInternationalSquadPanel()
+	{
+		if (internationalSquadPanel == null)
+			internationalSquadPanel = GetComponentInChildren<InternationalSquadPanel>(true);
+		return internationalSquadPanel;
+	}
