@@ -1,0 +1,8 @@
+	public override void BringInCompleteEvent()
+	{
+		// Empty exported override drops the base completion
+		// (UnlockInput + BringInComplete action), leaking one
+		// input lock per showing (same defect fixed for
+		// JobsScreen_Panel). Forward to base.
+		base.BringInCompleteEvent();
+	}
