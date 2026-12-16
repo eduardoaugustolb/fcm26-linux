@@ -1,0 +1,7 @@
+	public void StartPhoneCall(PhoneCallPopUp.PhoneCallType callType, Staff staffCaller, Player playerArg, int arg1, int arg2, int arg3, int arg4)
+	{
+		if (phoneCallPopUp == null)
+			phoneCallPopUp = GetComponentInChildren<PhoneCallPopUp>(true);
+		if (phoneCallPopUp != null)
+			phoneCallPopUp.StartPhoneCall(callType, staffCaller, playerArg, arg1, arg2, arg3, arg4);
+	}

@@ -1,0 +1,21 @@
+	public void ShowTickerTapeMessage(Club club, TickerTapeEntry.TickerTapePanelType panelType, string backBtnText, string advanceBtnText, int delay = 0, int param1 = -1, int param2 = -1, int param3 = -1, string stringParam = null)
+	{
+		// Shape reconstruction: the binary funnel at 0x13d8a80
+		// builds a TickerTapeEntry from these arguments and hands
+		// it to TickerTapePopUp.ShowMessage; field-by-field entry
+		// construction matches TickerTapeEntry's serialized shape.
+		TickerTapePopUp popUp = GetTickerTapePopUp();
+		if (popUp == null)
+			return;
+		TickerTapeEntry entry = new TickerTapeEntry();
+		entry.panelType = panelType;
+		entry.backBtnText = backBtnText;
+		entry.advanceBtnText = advanceBtnText;
+		entry.delay = delay;
+		entry.param1 = param1;
+		entry.param2 = param2;
+		entry.param3 = param3;
+		entry.stringParam = stringParam;
+		entry.SetMsgClub(club);
+		popUp.ShowMessage(entry);
+	}
