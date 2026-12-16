@@ -5,11 +5,12 @@ import json
 import os
 import re
 import shutil
+import struct
 from pathlib import Path
 
 from PIL import ImageChops
 
-from smoke_fixtures import Result, next_fixture, read_results, verify_saved
+from smoke_fixtures import RECORD, Result, next_fixture, read_results, verify_saved
 from smoke_session import SmokeError
 
 MATCH = r"(-?\d+(?: -?\d+){9})"
@@ -24,6 +25,45 @@ PROFILE = ("ClubsBinary.csd", "PlayerBinary.csd", "StaffBinary.csd", "UserBinary
 
 def coordinate(name, fallback):
     return tuple(map(int, os.environ.get(name, fallback).split(",")))
+
+
+def _m45_seed(smoke, source):
+    """Local seed with the user club pointed at a U23-staffed club.
+
+    The decoded creator gate (@0x10444b8) requires a role-9
+    (U23Manager) staff member; club 201 of the career-boot87 seed
+    has none in either dataset (StaffBinary.csd parse: DataSet1
+    302/835 and DataSet2 303/837 clubs staffed, club 201 absent),
+    so the faithful flow can never fire for it. Parma (club 1)
+    has one. Only the CSDUser._club int32 is patched in the copy
+    (offset mirrored from CSDUser.Deserialize: 4 strings,
+    _prefCountry, then _avatar/_coins/_directorsPoints/_tokens);
+    fixtures regenerate on load, everything else is untouched.
+    """
+    dest = smoke.out / "m45-seed"
+    shutil.copytree(source, dest)
+    user = dest / "UserBinary.csd"
+    data = bytearray(user.read_bytes())
+    index = 0
+    for _ in range(4):
+        length = struct.unpack_from("<h", data, index)[0]
+        index += 2 + max(length, 0)
+    index += 2 + 16
+    club = struct.unpack_from("<i", data, index)[0]
+    if club != 201:
+        raise SmokeError(f"seed m45: _club esperado 201, lido {club} no offset {index}")
+    struct.pack_into("<i", data, index, 1)
+    user.write_bytes(data)
+    return dest
+
+
+def _u23_evidence(fixtures):
+    total = played = 0
+    for row in RECORD.iter_unpack(Path(fixtures).read_bytes()):
+        if row[-1] == 10:
+            total += 1
+            played += row[5]
+    return {"total": total, "played": played}
 
 
 def load_hub(smoke, restarted=False):
@@ -161,6 +201,8 @@ def match_flow(smoke, variant, mode):
     if fast and not variant:
         raise SmokeError("informe o next-match-profile gerado por um smoke completo")
     source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    if mode == "m45":
+        source = _m45_seed(smoke, source)
     manifest = None
     if fast:
         manifest = json.loads((source / "profile.json").read_text())
@@ -206,6 +248,12 @@ def match_flow(smoke, variant, mode):
     saved = smoke.event(SAVE, smoke.click(505, 85), timeout=45)
     fixtures = files / "FixturesBinary.csd"
     results = verify_saved(fixtures, finished)
+    u23 = None
+    if mode == "m45":
+        u23 = _u23_evidence(fixtures)
+        if not u23["total"] or not u23["played"]:
+            raise SmokeError(f"m45: fixtures U23 ausentes ou nao jogados no save: {u23}")
+        print(f"U23 no save: {u23}", flush=True)
     smoke.shot("09-save.png")
 
     smoke.start("player2", FCM26_SMOKE_FIXTURE=str(finished.game))
@@ -222,4 +270,6 @@ def match_flow(smoke, variant, mode):
         if reported != next_game:
             raise SmokeError(f"próximo fixture divergente após reload: {reported}")
     evidence = {"fixture": finished.__dict__, "reloaded": loaded.__dict__, "ticks": ticks, "club": club}
+    if u23 is not None:
+        evidence["u23"] = u23
     (smoke.out / "match.json").write_text(json.dumps(evidence, indent=2) + "\n")
