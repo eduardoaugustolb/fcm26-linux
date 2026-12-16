@@ -1,0 +1,9 @@
+	public StaffType GetStaffType()
+	{
+		// Shape reconstruction: the stored role byte decoded by
+		// Staff.Deserialize (@0x108614c store) exposed for the
+		// StaffController dataset scan (see GetStaffMember).
+		// DEVIATION: GetStaffRole(bool) may apply a no-club
+		// default; the raw stored role is returned here.
+		return _position;
+	}

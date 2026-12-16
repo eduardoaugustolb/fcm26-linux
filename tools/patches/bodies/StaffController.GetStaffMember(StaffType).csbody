@@ -1,0 +1,29 @@
+	public Staff GetStaffMember(StaffType role)
+	{
+		// Decoded at 0xfb892c: jump-table switch over _allStaff
+		// (this+0x10) with bounds-checked identity slots (role 9
+		// case @0xfb8a84: Length > 9, element at array+0x34);
+		// an empty slot falls through the shared tail @0xfb8c38
+		// to per-role-group fallbacks (roles 4/2/0 chains),
+		// role 9 returning null.
+		// DEVIATIONS: (1) the role 0/2/4 fallback chains
+		// (@0xfb8d70, @0xfb8ce8, helper 0xfb8148) are omitted;
+		// (2) the rebuilt StaffController.Initialise shape never
+		// populates _allStaff, so a dataset scan by (club, role)
+		// stands in when the slot is empty; (3) out-of-range
+		// roles throw IndexOutOfRangeException here instead of
+		// the binary's native bounds traps (0xdfe180/0xdfe17c).
+		if ((int)role < 0 || (int)role > 16)
+			throw new System.IndexOutOfRangeException();
+		if (_allStaff != null && (int)role < _allStaff.Length && _allStaff[(int)role] != null)
+			return _allStaff[(int)role];
+		if (_parentClub != null && DataManager.Instance != null && DataManager.Instance.Staffs != null)
+		{
+			foreach (Staff staff in DataManager.Instance.Staffs)
+			{
+				if (staff != null && staff._clubID == _parentClub._clubID && staff.GetStaffType() == role)
+					return staff;
+			}
+		}
+		return null;
+	}
