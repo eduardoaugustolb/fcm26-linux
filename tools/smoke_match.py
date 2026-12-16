@@ -207,6 +207,7 @@ def hub_nav_flow(smoke, variant):
              (375, "SquadList_Panel"), (481, "MailBox_Panel")]
     opened = {}
     for x, expected in icons:
+        smoke.stable("Hub renderizado", (230, 920, 350, 1040))
         mark = smoke.click(x, 1085)
         smoke.event(r"\[smoke\] panel open " + expected, mark, timeout=30, unlocked=True)
         opened[expected] = x
