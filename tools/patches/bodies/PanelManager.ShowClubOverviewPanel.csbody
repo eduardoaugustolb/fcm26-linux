@@ -1,0 +1,6 @@
+	public void ShowClubOverviewPanel()
+	{
+		ClubOverviewPanel panel = GetClubOverviewPanel();
+		if (panel != null)
+			panel.BringIn();
+	}

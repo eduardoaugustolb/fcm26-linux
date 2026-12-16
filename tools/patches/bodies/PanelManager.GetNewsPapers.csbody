@@ -1,0 +1,4 @@
+	public Newspaper[] GetNewsPapers()
+	{
+		return FindObjectsByType<Newspaper>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+	}
