@@ -271,3 +271,51 @@ no oráculo (`GetReceiverValue`/`Defensive`/`Attack`
   por game-plan dos getters táticos omitidas (campo
   armazenado retorna no caminho comum); cauda de cartões
   do `Foul` (@0xee4bf4+) não transcrita.
+
+## Fases de grupo continentais e progressão de copas ([#28](https://github.com/eduardoaugustolb/fcm26-linux/issues/28))
+
+O switch em `0xf62800` (`GetTargetDates`, chave
+compID-104, jump table @0xf62848) foi decodificado por
+parser dos stores: ChampionsLeague (27 entradas, caso
+@0xf62c6c), EuropaLeague (26, @0xf630dc) e o caso
+compartilhado EuropaConference/Copa (28, @0xf62858;
+entradas com só o byte de round zeram semana/dia/contagem
+— `matchCount` 0 não gera fixtures). As quatro fábricas
+continentais (segmentos Copa @0xf58138 tipo7/comp107,
+Champions @0xf58598 tipo6/comp104, Europa @0xf589c4
+tipo4/comp105, EuropaConf @0xf58df0 tipo5/comp106) agora
+geram fixtures da tabela com `-1/-1`, `replay=-1` e
+round/data do `TargetDate`; qualificatórias pareadas e
+fases de liga (Champions 36×7=126, Europa 36×8=144,
+EuropaConf/Copa 32×8=128) usam round-robin por círculo
+— desvio documentado, pois o draw real vive no
+`CupData.InitialiseCups` não transcrito. A progressão é a
+fatia mínima prevista no critério de bloqueio: varredura
+idempotente de `CupData.RoundComplete` (corpos reais no
+cluster deslocado não isolados) preenche a segunda perna
+(participantes trocados) e escreve o vencedor (`GetWinner`
+literal) na primeira vaga livre da rodada seguinte;
+`CompetitionManager.ReportMatchResult` roteia copas para
+um `CupData` transitório porque `GetCompetition` só
+resolve ligas. Avanço de fase de liga é sequencial (não
+por pontos) e o mata-mata em duas pernas usa o resultado
+da segunda perna, não o agregado — desvios registrados
+nos corpos.
+
+- **Evidência**: `make check` verde; rebuild incremental
+  OK; smoke novo `m44` (48 dias jogando todos os matchdays
+  do usuário, `.quality/m44-long/run-pioPS7/`): **16491
+  registros, contagens 183/165/173/173 = soma das tabelas
+  (Champions/Europa/EuropaConf/Copa), 60 fixtures de copa
+  jogados (Champions qualificatória 12, Europa 16, DomCup
+  32) com 0 placeholders jogados**; copas domésticas 70/71
+  com rodada 1 completa e rodada 2 14/14 e 10/10 slots
+  preenchidos pelos vencedores reais (o 15º vencedor da
+  copa 70 é o time ímpar descartado pelo halving pré-existente
+  da fábrica da M4.2).
+- **Desvios restantes**: registro de semana via chamada
+  `0xf608ec(date, blob)` omitido nas fábricas; draw e
+  ranking de fase de liga não transcritos; criação
+  dinâmica de rodadas do `RoundComplete` real, mensagens,
+  prêmios, replay/extra-time e agregado de duas pernas
+  fora da fatia mínima.
