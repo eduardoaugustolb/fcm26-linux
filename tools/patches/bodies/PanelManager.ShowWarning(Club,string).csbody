@@ -1,0 +1,10 @@
+	public void ShowWarning(Club fromClub, string message)
+	{
+		// Wrapper at 0x13d8a38 funnels into the ticker core
+		// (0x13d8a80) with panelType GenericWarning=403, the club
+		// as agent, backBtnText null, a localized advance text and
+		// the message as stringParam.
+		ShowTickerTapeMessage(fromClub,
+			TickerTapeEntry.TickerTapePanelType.GenericWarning,
+			null, null, 0, -1, -1, -1, message);
+	}

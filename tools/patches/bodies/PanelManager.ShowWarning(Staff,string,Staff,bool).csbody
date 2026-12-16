@@ -1,0 +1,6 @@
+	public void ShowWarning(Staff fromStaff, string message, Staff paramStaff, bool offeringNewRole)
+	{
+		ShowTickerTapeMessage(fromStaff,
+			TickerTapeEntry.TickerTapePanelType.GenericWarningStaff,
+			null, null, 0, -1, -1, -1, message);
+	}

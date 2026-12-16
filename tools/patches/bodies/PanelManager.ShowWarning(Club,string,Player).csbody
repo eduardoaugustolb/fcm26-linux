@@ -1,0 +1,6 @@
+	public void ShowWarning(Club fromClub, string message, Player paramPlayer)
+	{
+		ShowTickerTapeMessage(fromClub,
+			TickerTapeEntry.TickerTapePanelType.GenericWarning,
+			null, null, 0, -1, -1, -1, message);
+	}
