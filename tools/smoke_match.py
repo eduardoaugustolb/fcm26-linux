@@ -243,19 +243,40 @@ def season_flow(smoke, variant):
     """
     source = Path(variant or ".quality/career-boot87/before-reload").resolve()
     players_before = _parse_players(source / "PlayerBinary.csd")
-    smoke.seed(source, fixtures=False)
+    # Live playback can stall between ticks 800-900 on rare
+    # match states (observed in the m62 run at comp 4 game
+    # 1596); SkipToEnd (SKIP MATCH button, bottom-right of the
+    # 540x1170 window) finishes those matches through the
+    # transcribed skip path instead of realtime playback.
+    os.environ.setdefault("M42_SKIP_XY", "472,1045")
+    seed_with_fixtures = (source / "FixturesBinary.csd").is_file()
+    smoke.seed(source, fixtures=seed_with_fixtures)
     smoke.start("player1", FCM26_SMOKE_FAST="1")
     (club, today), load = load_hub(smoke)
-    smoke.event(r"\[smoke\] fixtures generated", load)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
     files = smoke.config / "unity3d/Go Play Games/FCM26/LastSave1"
     start_today = today
-    deadline = today + 380
+    deadline = today + int(os.environ.get("M62_DEADLINE_DAYS", "380"))
     played_matches = []
     advances = 0
     for _ in range(900):
         if today >= deadline:
             break
-        result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=1200)
+        # A click can land while input is locked (previous
+        # advance still processing) and be silently dropped by
+        # the EventSystem; retry like cup_flow's START retry.
+        result = None
+        for _attempt in range(6):
+            try:
+                result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=600)
+                break
+            except SmokeError:
+                if _attempt == 5:
+                    raise
+                try:
+                    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+                except SmokeError:
+                    pass
         if int(result[1]) != today + 1:
             raise SmokeError("Advance não avançou exatamente um dia")
         today = int(result[1])

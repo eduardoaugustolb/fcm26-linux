@@ -8,6 +8,13 @@
 		// (forceLoss=false, forceDebugSkip=true,
 		// simmingMissedFixture=true) by argument shape at 0xf7cb44,
 		// yielding null every 20 simmed matches.
+		// DEVIATION (predicate): the FindAll predicate also
+		// requires both teams resolved (_homeTeam/_awayTeam
+		// non-null, as in ProcessMatches); placeholder cup
+		// fixtures (-1/-1) would otherwise be quick-simmed
+		// daily and stall the advance (observed in the m62
+		// full-season smoke at the Apr29 CheckAllLastMonths
+		// pass, 2026-04-29).
 		// DEVIATIONS: (1) the FindAll predicate body is not
 		// isolated; it is reproduced as unplayed fixtures older
 		// than one month before today (the real code filters on
@@ -27,7 +34,7 @@
 		{
 			unplayedFixtures = FixtureManager.GetAllFixturesBetweenDates(System.DateTime.MinValue, today.AddDays(-1));
 			if (unplayedFixtures != null)
-				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f.GetMatchDate() < cutoff; });
+				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f._homeTeam != null && f._awayTeam != null && f.GetMatchDate() < cutoff; });
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{
 				done = true;

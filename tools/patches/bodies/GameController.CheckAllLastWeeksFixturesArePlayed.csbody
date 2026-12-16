@@ -7,6 +7,13 @@
 		// unplayed via FindAll, quick-sims each with
 		// simmingMissedFixture=true, yielding null every 20 simmed
 		// matches (state 1), and re-collects until none remain.
+		// DEVIATION (predicate): the FindAll predicate also
+		// requires both teams resolved (_homeTeam/_awayTeam
+		// non-null, as in ProcessMatches); placeholder cup
+		// fixtures (-1/-1) would otherwise be quick-simmed
+		// daily and stall the advance (observed in the m62
+		// full-season smoke at the Apr29 CheckAllLastMonths
+		// pass, 2026-04-29).
 		// DEVIATIONS: (1) the sim call at 0xed9f8c is identified
 		// as MatchEngine.QuickSimFixture by argument shape
 		// (fixture, false, false, true) — its TSV label reads
@@ -26,7 +33,7 @@
 		{
 			List<Fixture> unplayedFixtures = FixtureManager.GetAllFixturesBetweenDates(lastWeek, yesterday);
 			if (unplayedFixtures != null)
-				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played; });
+				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f._homeTeam != null && f._awayTeam != null; });
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{
 				done = true;
