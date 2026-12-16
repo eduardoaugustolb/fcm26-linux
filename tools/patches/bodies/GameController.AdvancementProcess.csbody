@@ -2,94 +2,197 @@
 	{
 		// Transcribed from <AdvancementProcess>d__29::MoveNext at
 		// 0xf75f18 (14-state machine; full state map in
-		// analysis/il2cpp/advancementprocess-notes.md). States
-		// 0-7 transcribed here; states 8-13 are not yet wired,
-		// and Advance() still drives AdvanceDate() directly, so
-		// this body is not reachable in the current build.
-		// DEVIATIONS: (1) the shared block at 0xf770a8 (call
-		// 0x126cccc(DateTime) plus the 30-June season-ticket
-		// calls) is skipped — callee identities unresolved;
-		// (2) the Month==6 && Day>=8 loop of state 7 is skipped;
-		// (3) processing-stage Debug.Log texts carry counts only
-		// (localized literals unresolved); (4) the delegate
-		// creation/add in state 5 (0x265a814 / 0x240af1c) is
-		// skipped; (5) exit cleanup (_haltAdvancement=false +
-		// StopAdvance()) runs via finally, matching the real
-		// exit block at 0xf79f6c. The CheckAll* coroutines are
-		// still empty stubs (return null), so wiring this into
-		// Advance() waits for their bodies.
+		// analysis/il2cpp/advancementprocess-notes.md). Flow:
+		// state1 June gate -> shared June block -> state7 flags
+		// -> state8 processing -> state4/5 -> state6 -> state7/
+		// 8 second pass -> yield12 -> states 12/13 polls -> exit
+		// when _haltAdvancement, else re-enter state1.
+		// DEVIATIONS: (1) shape placement of the AdvanceDate()
+		// yield (real yield at 0xf799e0 via the June-7 winners-
+		// count gate at 0xf78b74, plus a this-only iterator at
+		// the yield-12 merge 0xf7bc74) and of ProcessMatches()
+		// + match-day scene load (ProcessMatches body decoded
+		// at 0xfacba0; its real slot in states 8-13 is the
+		// fire-and-forget iterator at 0xf7a5e0) — both kept
+		// from the M4.1 wiring to preserve the one-day-per-
+		// Advance invariant validated by smoke m41/m61;
+		// (2) callee 0x126cccc(DateTime) at 0xf770a8 (fixture-
+		// week televised check, result discarded) skipped;
+		// (3) June-30 calls 0xfe7b1c/0xf6915c/0xf69834
+		// (season-ticket processing, identities unresolved in
+		// the shifted cluster) skipped; (4) Day-7 squad call
+		// 0xfa66f0 and Day-9 restore call 0xfc7538 skipped
+		// (identities unresolved); Day-7 staff call transcribed
+		// as GetSecondAssistantManager (result discarded);
+		// (5) news-template calls (0x13d8c54/0x13d8a80/
+		// 0x1595d94, templates 439/500/346/240/178/120) and
+		// diary/mail/final-season hooks skipped (M7.7);
+		// (6) state-5 delegate creation/add (0x265a814/
+		// 0x240af1c) skipped, processing logs carry counts
+		// only; (7) exit cleanup runs via finally, matching
+		// the real exit block at 0xf79f6c. States 8-13 bodies
+		// (monthly/weekly processing, retrain loop, Prepare-
+		// NewSeason yield, staff-editor polls) land in the
+		// following commits of this change.
 		try
 		{
 			// State 0 (0xf761a8): StartAdvance side effects via
 			// the helper decoded at 0xf6faa8, then WaitForSeconds.
 			StartAdvance();
 			yield return new WaitForSeconds(0.3f);
-			// State 1 tail (0xf76f98): date from DateManager,
-			// end-of-season skip check, then the June gate.
-			System.DateTime date = DateManager.GetDate();
-			DebugManager.CheckAndHaltEndOfSeasonSkips(date);
-			if (date.Month == 6 && date.Day >= 24)
+			while (true)
 			{
-				// State 1 -> 2 (0xf7716c): last month's fixtures.
-				yield return StartCoroutine(CheckAllLastMonthsFixturesArePlayed(date));
-				// State 2 (0xf762d4): all season fixtures.
-				yield return StartCoroutine(CheckAllSeasonsFixturesArePlayed());
-				// State 3 (0xf76300): match day exits processing.
+				// State 1 tail (0xf76f98): date from DateManager,
+				// end-of-season skip check, June gate: Month!=6
+				// OR (Month==6 && Day>=24) -> CheckAllLastMonths
+				// (0xf7716c) -> state2 CheckAllSeasons -> state3
+				// match-day exit; otherwise shared block.
+				System.DateTime date = DateManager.GetDate();
+				DebugManager.CheckAndHaltEndOfSeasonSkips(date);
+				if (date.Month != 6 || date.Day >= 24)
+				{
+					yield return StartCoroutine(CheckAllLastMonthsFixturesArePlayed(date));
+					yield return StartCoroutine(CheckAllSeasonsFixturesArePlayed());
+					if (_matchDay)
+						yield break;
+				}
+				// Shared block 0xf770a8 (entered from state1
+				// June<24 and from state3): televised check call
+				// skipped (deviation 2); Month!=6 yields to
+				// state7 directly; June gates chain through the
+				// Day7/Day8/Day9/Day23/June7/Day15/Day30 checks
+				// and converge at the yield-to-state7 (0xf78c00).
+				if (date.Month == 6)
+				{
+					if (date.Day == 7 && _myClub != null)
+					{
+						// Day-7 calls at 0xf77eb0: squad call
+						// 0xfa66f0 skipped (deviation 4); staff
+						// call 0xfc5860 transcribed as discarded
+						// GetSecondAssistantManager result.
+						if (_myClub._staffController != null)
+							_myClub._staffController.GetSecondAssistantManager();
+					}
+					if (date.Day == 8 && _myClub != null && _myClub._staffController != null)
+					{
+						// Day-8 promote at 0xf77f60: bool arg is
+						// (year == 2025) via sub/clz at 0xf77fb4,
+						// passed as StaffType to 0xfc7294.
+						_myClub._staffController.PromoteAssistantManagerToManager(
+							date.Year == 2025 ? StaffType.AssistantManager1 : StaffType.Manager);
+					}
+					// Day-23 news template 178 (0xf780b0, call
+					// 0x1595d94) skipped (deviation 5).
+					// Day-9 restore loop (0xf7816c, call
+					// 0xfc7538 per club) skipped (deviation 4).
+					if (date.Day == 7 && date.Year >= 2026)
+					{
+						// Winners gate at 0xf78b74: fixture list
+						// for the current date (call 0xf50e68);
+						// count >= 1 sets _haltAdvancement and
+						// yields to state7, count < 1 enters the
+						// AdvanceDate block (0xf799e0: dismiss,
+						// _newSeasonProcessing = true, yield
+						// AdvanceDate -> state4). The date
+						// advance itself is the shape yield below
+						// (deviation 1); the flag/message effects
+						// are transcribed.
+						List<Fixture> todaysFixtures = FixtureManager.GetFixturesForDate(DateManager.GetDate());
+						if (todaysFixtures != null && todaysFixtures.Count >= 1)
+							_haltAdvancement = true;
+						else
+						{
+							_newSeasonProcessing = true;
+							if (PanelManager.Instance != null)
+								PanelManager.Instance.DismissProcessingMessage();
+						}
+					}
+					// Day-15 youth reset gate (0xf78428: int
+					// result of call 0x109827c >= 16 ->
+					// 0x13af278 + singleton byte set) skipped:
+					// callee identity unresolved.
+					if (date.Day == 30)
+					{
+						// Season-ticket calls (0xf77134 chain)
+						// skipped (deviation 3). Finalise loop
+						// at 0xf784e0: per club with a league,
+						// finance finalise (call 0xf3f024).
+						if (_myClub != null && DataManager.Instance != null && DataManager.Instance.Clubs != null)
+						{
+							foreach (Club club in DataManager.Instance.Clubs)
+							{
+								if (club != null && club.GetCurrentLeague() != null && club._financeController != null)
+									club._financeController.FinaliseSeasonTicketSales();
+							}
+						}
+					}
+				}
+				yield return null;
+				// State 7 (0xf76328): monthly/weekly flags.
+				bool monthlyProcessingDay = date.Day == System.DateTime.DaysInMonth(date.Year, date.Month);
+				bool weeklyProcessingDay = DateManager.IsWeeklyProcessDay();
+				if (date.Month == 6 && date.Day >= 8)
+				{
+					// June>=8 staff loops (0xf7721c + twin at
+					// 0xf773ec): per non-user club, staff
+					// ProcessStaffActions(club == _myClub);
+					// the rotated static calls 0xfd44e4/
+					// 0xfd6a20 around them are skipped
+					// (identities unresolved).
+					if (DataManager.Instance != null && DataManager.Instance.Clubs != null)
+					{
+						foreach (Club club in DataManager.Instance.Clubs)
+						{
+							if (club != _myClub && club._staffController != null)
+								club._staffController.ProcessStaffActions(club == _myClub);
+						}
+						foreach (Club club in DataManager.Instance.Clubs)
+						{
+							if (club != _myClub && club._staffController != null)
+								club._staffController.ProcessStaffActions(club == _myClub);
+						}
+					}
+				}
+				// Rotated static call (state7 tail at 0xf7644c:
+				// staticInt % 3 == 0 -> 0xfd6a20 else 0xfd44e4)
+				// skipped (identities unresolved).
+				yield return null;
+				// State 8 entry windows and monthly/weekly
+				// processing land in the following commit.
+				// Shape AdvanceDate yield (deviation 1): the
+				// real yield sits in the state-8 tail block at
+				// 0xf799e0 feeding state 4.
+				yield return StartCoroutine(AdvanceDate());
+				yield return StartCoroutine(ProcessMatches(DateManager.GetDate()));
+				if (!_matchDay && _myClub != null)
+					_myClub.CheckForU23Game();
 				if (_matchDay)
+				{
+					string matchDayScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager
+						? "FTM - Match Day" : "FCM - Match Day";
+					UnityEngine.SceneManagement.SceneManager.LoadScene(matchDayScene);
+					yield break;
+				}
+				// State 4 (0xf76200): last week's fixtures,
+				// called with the pre-advance date local.
+				yield return StartCoroutine(CheckAllLastWeeksFixturesArePlayed(date));
+				// State 5 (0xf7649c): season processing done,
+				// dismiss message, log count, raise halt.
+				_newSeasonProcessing = false;
+				if (PanelManager.Instance != null)
+					PanelManager.Instance.DismissProcessingMessage();
+				if (DataManager.Instance != null && DataManager.Instance.Players != null)
+					UnityEngine.Debug.Log(DataManager.Instance.Players.Count.ToString());
+				_haltAdvancement = true;
+				yield return null;
+				// State 6 (0xf76714) yields to state 7.
+				yield return null;
+				// Monthly/weekly/state9-13 processing lands in
+				// the following commits; the halt check at the
+				// states 12/13 merge (0xf76f80) exits here.
+				if (_haltAdvancement)
 					yield break;
 			}
-			// States 7 flags (0xf76328) are computed below before
-			// the date advance; the shared block 0xf770a8 feeds
-			// state 7 in the real flow and remains untranscribed.
-			bool monthlyProcessingDay = date.Day == System.DateTime.DaysInMonth(date.Year, date.Month);
-			bool weeklyProcessingDay = DateManager.IsWeeklyProcessDay();
-			// DEVIATION (position): the real AdvanceDate yield
-			// sits in the state-8 tail block at 0xf799e0 (after
-			// the monthly loop) feeding state 4; states 8-13 are
-			// not yet transcribed, so the date advance is placed
-			// here to preserve the one-day-per-Advance invariant.
-			yield return StartCoroutine(AdvanceDate());
-			// Issue #8 wiring: process the new day's fixtures
-			// (ProcessMatches body decoded at 0xfacba0; its
-			// exact slot in the real state 8-13 flow is not
-			// transcribed, so it is placed here shape-based to
-			// preserve the one-day-per-Advance invariant).
-			// When it flags my-club match day (_matchDay), the
-			// real flow leaves processing (state 3) and the hub
-			// presents the match; no LoadScene site exists in
-			// the d__29 body, so the scene load is wired here
-			// shape-based (documented deviation).
-			yield return StartCoroutine(ProcessMatches(DateManager.GetDate()));
-			// M4.5 wiring (shape-based, same status as the
-			// ProcessMatches placement above): U23 check for
-			// the user club (binary caller @0x11b3370 gates
-			// QuickSimU23Match on GameController._myClub). Runs
-			// only off match day so the live fixture presentation
-			// below is never pre-empted; the weekly cadence is
-			// enforced inside CanPlayU23GameThisWeek.
-			if (!_matchDay && _myClub != null)
-				_myClub.CheckForU23Game();
-			if (_matchDay)
-			{
-				string matchDayScene = DataManager.GetGameType() == DataManager.GameType.FirstTeamManager
-					? "FTM - Match Day" : "FCM - Match Day";
-				UnityEngine.SceneManagement.SceneManager.LoadScene(matchDayScene);
-				yield break;
-			}
-			// State 4 (0xf76200): last week's fixtures.
-			yield return StartCoroutine(CheckAllLastWeeksFixturesArePlayed(date));
-			// State 5 (0xf7649c): season processing done,
-			// dismiss message, log count, raise halt, yield null.
-			_newSeasonProcessing = false;
-			if (PanelManager.Instance != null)
-				PanelManager.Instance.DismissProcessingMessage();
-			if (DataManager.Instance != null && DataManager.Instance.Players != null)
-				UnityEngine.Debug.Log(DataManager.Instance.Players.Count.ToString());
-			_haltAdvancement = true;
-			yield return null;
-			// State 6 (0xf76714): yield null (merged above).
-			// States 8-13 not yet transcribed.
-			yield break;
 		}
 		finally
 		{
