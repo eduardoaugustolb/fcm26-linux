@@ -1,0 +1,20 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Decoded at 0x11bb9b4: base.BringIn first; when called by
+		// the manager, orientationBtn is activated and resignBtn
+		// visibility follows GameController._myClub != null and
+		// DataManager.CurrentUser.userRole (backing field +0xf0)
+		// != Chairman; UpdateAudioSelection runs last.
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		if (orientationBtn != null)
+			orientationBtn.SetActive(true);
+		bool showResign = false;
+		if (GameController.Instance != null && GameController.Instance.GetMyClub() != null
+			&& DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+			showResign = DataManager.Instance.CurrentUser.userRole != CSDUser.UserRole.Chairman;
+		if (resignBtn != null)
+			resignBtn.SetActive(showResign);
+		UpdateAudioSelection();
+	}

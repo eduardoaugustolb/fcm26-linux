@@ -1,0 +1,12 @@
+	public void OnSaveAndQuit()
+	{
+		// Decoded at 0x11bc74c: DataManager.SaveGame (via the
+		// 0xf0dfa0 singleton getter + 0xf1738c call), a write of
+		// constant 2 to a static int state field (identity not
+		// recovered; skipped), then SceneManager.LoadScene with a
+		// static string scene name (literal not recoverable from
+		// the file; StartUp is the quit-to-menu target).
+		if (DataManager.Instance != null)
+			DataManager.Instance.SaveGame();
+		UnityEngine.SceneManagement.SceneManager.LoadScene("FCM - StartUp");
+	}

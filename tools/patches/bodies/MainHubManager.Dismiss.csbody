@@ -1,0 +1,5 @@
+	public override void Dismiss(bool calledByManager)
+	{
+		// Decoded at 0x11bbe34: mov r2,#0; tail-call BasePanel.Dismiss.
+		base.Dismiss(calledByManager);
+	}
