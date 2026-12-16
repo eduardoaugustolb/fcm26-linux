@@ -1,0 +1,34 @@
+	public void CheckForU23Game()
+	{
+		// Weekly flow anchored by the two decoded callers: the
+		// GameController._myClub gate into QuickSimU23Match
+		// (@0x11b3370, [Instance+0x18] field) and the creator
+		// caller that stores the fixture into
+		// GameController._todaysFixture (+0x20, @0x11b69dc, cf.
+		// SetTodaysU23Fixture).
+		// DEVIATION (M4.5 wiring): the rebuilt AdvancementProcess
+		// has no transcribed weekly U23 slot (its states 8-13 are
+		// untranscribed), so the check is driven from there on
+		// the weekly-processing day; the fixture is quick-simmed
+		// (and registered, see QuickSimU23Match) instead of being
+		// parked in the transient watch slot. When no opponent
+		// is selected yet, one is picked first (creator gate
+		// CurrentUser+0xe4 != -1 @0x10445b8).
+		if (!CanPlayU23GameThisWeek())
+			return;
+		if (DataManager.Instance == null || DataManager.Instance.Clubs == null || DataManager.Instance.CurrentUser == null)
+			return;
+		int opponentID = DataManager.Instance.CurrentUser.U23OpponentClubID;
+		Club opponent = null;
+		foreach (Club club in DataManager.Instance.Clubs)
+		{
+			if (club != null && club._clubID == opponentID)
+			{
+				opponent = club;
+				break;
+			}
+		}
+		if (opponent == null || opponent == this)
+			SelectU23OpponentAndSendMail();
+		QuickSimU23Match();
+	}

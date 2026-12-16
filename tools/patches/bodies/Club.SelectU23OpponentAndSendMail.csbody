@@ -1,0 +1,28 @@
+	public Club SelectU23OpponentAndSendMail()
+	{
+		// Shape reconstruction anchored by the creator gate
+		// (@0x10444b8: CurrentUser+0xe4 must be != -1 and the
+		// opponent is then resolved from DataManager.Clubs) and
+		// by the user record (CSDUser.U23OpponentClubID, the only
+		// U23 int on CSDUser; codemap stub @0x107e368 reads two
+		// linked fields and returns a bool, labels permuted).
+		// DEVIATION: the binary selection scans a cached static
+		// pool copy with an unresolved predicate, and the mail
+		// enqueue in the weekly caller tail (@0x11b69f8: static
+		// int = 4, tail-call 0x1e8d1b8) could not be isolated;
+		// the opponent is drawn uniformly from the other clubs
+		// and stored on the user record, with no mail sent.
+		if (DataManager.Instance == null || DataManager.Instance.Clubs == null || DataManager.Instance.CurrentUser == null)
+			return null;
+		System.Collections.Generic.List<Club> candidates = new System.Collections.Generic.List<Club>();
+		foreach (Club club in DataManager.Instance.Clubs)
+		{
+			if (club != null && club != this)
+				candidates.Add(club);
+		}
+		if (candidates.Count == 0)
+			return null;
+		Club opponent = candidates[UnityEngine.Random.Range(0, candidates.Count)];
+		DataManager.Instance.CurrentUser.U23OpponentClubID = opponent._clubID;
+		return opponent;
+	}

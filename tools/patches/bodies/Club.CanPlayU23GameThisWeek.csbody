@@ -1,0 +1,13 @@
+	public bool CanPlayU23GameThisWeek()
+	{
+		// Shape reconstruction anchored by the decoded creator
+		// gate (@0x10444b8/@0x1045164): the U23-manager staff
+		// slot (role 9) must be filled. The codemap body at
+		// 0x107e2bc negates a helper at 0x106f0d0 whose identity
+		// could not be isolated in the shifted cluster.
+		// DEVIATION: exact weekly predicate not isolated; this
+		// mirrors the creator's manager gate so CheckForU23Game
+		// and the creator share one eligibility source.
+		return _staffController != null
+			&& _staffController.GetStaffMember(StaffType.U23Manager) != null;
+	}
