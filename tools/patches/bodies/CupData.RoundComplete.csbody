@@ -40,10 +40,10 @@
 					if (f._round == fixture._round && f.GetMatchDate() == fixture.GetMatchDate())
 						blockIndex++;
 				}
-				DateTime? nextDate = null;
+				System.DateTime? nextDate = null;
 				foreach (Fixture f in all)
 				{
-					DateTime d = f.GetMatchDate();
+					System.DateTime d = f.GetMatchDate();
 					if (f._round == fixture._round && d > fixture.GetMatchDate() && (nextDate == null || d < nextDate.Value))
 						nextDate = d;
 				}
