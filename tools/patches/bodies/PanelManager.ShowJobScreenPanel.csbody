@@ -1,0 +1,6 @@
+	public void ShowJobScreenPanel()
+	{
+		JobsScreen_Panel panel = GetJobScreenPanel();
+		if (panel != null)
+			panel.BringIn();
+	}

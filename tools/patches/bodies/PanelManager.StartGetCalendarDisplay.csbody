@@ -1,0 +1,7 @@
+	public void StartGetCalendarDisplay()
+	{
+		if (calendarDisplay == null)
+			calendarDisplay = GetComponentInChildren<CalendarDisplay>(true);
+		if (calendarDisplay != null)
+			calendarDisplay.BringIn();
+	}

@@ -1,0 +1,7 @@
+	public void HideAdvancingPopUp()
+	{
+		if (advancingPopUp == null)
+			advancingPopUp = GetComponentInChildren<AdvancingPopUp>(true);
+		if (advancingPopUp != null)
+			advancingPopUp.Dismiss();
+	}

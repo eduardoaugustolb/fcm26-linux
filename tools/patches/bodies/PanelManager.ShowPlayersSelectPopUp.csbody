@@ -1,0 +1,7 @@
+	public void ShowPlayersSelectPopUp()
+	{
+		if (playersSelectPopUp == null)
+			playersSelectPopUp = GetComponentInChildren<PlayersSelectPopUp>(true);
+		if (playersSelectPopUp != null)
+			playersSelectPopUp.BringIn();
+	}
