@@ -41,7 +41,12 @@
 		if (tier > CompetitionManager.GetLeagueCountForCountry(country))
 			tier = 1;
 
-		System.Collections.Generic.List<Club> table = CompetitionManager.GetLeague(country, tier).GetLeagueTable();
+		League league = CompetitionManager.GetLeague(country, tier);
+		if (league == null)
+			return;
+		System.Collections.Generic.List<Club> table = league.GetLeagueTable();
+		if (table == null || table.Count < 1)
+			return;
 		int startRow = 0;
 		if (numberOfTeamsToShow <= 0)
 			numberOfTeamsToShow = teamNames.Length;
@@ -61,6 +66,10 @@
 				numberOfTeamsToShow = count;
 		}
 
+		if (startRow < 0)
+			startRow = 0;
+		if (startRow + numberOfTeamsToShow > table.Count)
+			numberOfTeamsToShow = table.Count - startRow;
 		if (numberOfTeamsToShow >= 1)
 		{
 			for (int i = 0; i < numberOfTeamsToShow; i++)
