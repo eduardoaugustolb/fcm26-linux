@@ -214,6 +214,7 @@ def hub_nav_flow(smoke, variant):
         smoke.shot(f"hub-{expected}.png")
         back = smoke.click(270, 1085)
         smoke.event(r"\[smoke\] panel open HomeScreen_Panel", back, timeout=30, unlocked=True)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
     mark = smoke.click(57, 1085)
     match = smoke.event(r"\[smoke\] panel open (\w+)", mark, timeout=30, unlocked=True)
     esc_mark = smoke.key("Escape")
