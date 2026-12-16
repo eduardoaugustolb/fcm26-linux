@@ -34,9 +34,12 @@
 		// processing runs after the shape AdvanceDate yield
 		// (binary order is state-8 first pass before the
 		// AdvanceDate block, second pass after state 5);
-		// (9) ManagersAdvice polls also require the panel to
-		// be active (binary polls on non-null) so the stub
-		// ShowStaffEditorPanel cannot hang the loop.
+		// (9) ManagersAdvice polls (states 11/13) also require
+		// the panel to be active and stop after ~30s of frames
+		// (binary polls on non-null until the user dismisses;
+		// with ShowStaffEditorPanel still a stub the authored
+		// active panel would hang the loop forever, verified
+		// in the m62 smoke at the Jun30->Jul1 turn.
 		try
 		{
 			// State 0 (0xf761a8): StartAdvance side effects via
@@ -343,8 +346,10 @@
 							if (PanelManager.Instance != null)
 							{
 								PanelManager.Instance.ShowStaffEditorPanel(_myClub);
+								int advicePollFrames = 0;
 								while (PanelManager.Instance.GetManagersAdvicePanel() != null
-									&& PanelManager.Instance.GetManagersAdvicePanel().gameObject.activeInHierarchy)
+									&& PanelManager.Instance.GetManagersAdvicePanel().gameObject.activeInHierarchy
+									&& advicePollFrames++ < 1800)
 									yield return null;
 							}
 						}
@@ -407,8 +412,10 @@
 					if (tomorrow.Day == 1 && tomorrow.Month == 7 && PanelManager.Instance != null)
 					{
 						PanelManager.Instance.ShowStaffEditorPanel(_myClub);
+						int advicePollFrames = 0;
 						while (PanelManager.Instance.GetManagersAdvicePanel() != null
-							&& PanelManager.Instance.GetManagersAdvicePanel().gameObject.activeInHierarchy)
+							&& PanelManager.Instance.GetManagersAdvicePanel().gameObject.activeInHierarchy
+							&& advicePollFrames++ < 1800)
 							yield return null;
 					}
 				}
