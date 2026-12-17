@@ -260,6 +260,10 @@ def season_flow(smoke, variant):
     # 540x1170 window) finishes those matches through the
     # transcribed skip path instead of realtime playback.
     os.environ.setdefault("M42_SKIP_XY", "472,1045")
+    # A full season takes ~1h of wall time; the default phase
+    # budget (2700s) would expire mid-season (observed as
+    # advance timeouts at ~2700s in successive m62 runs).
+    os.environ.setdefault("SMOKE_PHASE_DEADLINE", "21600")
     seed_with_fixtures = (source / "FixturesBinary.csd").is_file()
     smoke.seed(source, fixtures=seed_with_fixtures)
     smoke.start("player1", FCM26_SMOKE_FAST="1")
