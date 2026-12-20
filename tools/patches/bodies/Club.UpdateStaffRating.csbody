@@ -1,0 +1,7 @@
+	public void UpdateStaffRating()
+	{
+		// Decoded from Club::UpdateStaffRating @ 0x01037364.
+		if (_staffController == null)
+			return;
+		_staffRating = _staffController.GetStaffRating();
+	}

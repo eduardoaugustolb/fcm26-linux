@@ -1,0 +1,16 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Mirrors TrainingSchedulePanel::BringIn @ 0x012d19d8.
+		base.BringIn(calledByManager);
+		UpdateCurrentIntensityText();
+		UpdateCurrentFocusText();
+		UpdateToggles();
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (myClub != null && myClub._squadController != null)
+		{
+			if (sharpnessSlider != null)
+				sharpnessSlider.value = myClub._squadController.GetAverageSquadSharpness();
+			if (fitnessSlider != null)
+				fitnessSlider.value = myClub._squadController.GetAverageSquadCondition();
+		}
+	}

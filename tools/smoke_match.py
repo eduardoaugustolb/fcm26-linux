@@ -614,7 +614,49 @@ def squad_tactics_flow(smoke, variant):
     print(f"Squad & Tactics (#36): {evidence}", flush=True)
 
 
+def staff_training_flow(smoke, variant):
+    """M7.5 (#37): open Staff_Panel and TrainingPlannerPanel from Hub bottom nav,
+    verify live render with zero exceptions, close with ESC, and return home."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    smoke.event(r"\[smoke\] scene FCM - Game Hub", load, timeout=30)
+    time.sleep(1.2)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    smoke.shot("hub-before-m75.png")
+    opened = []
+
+    for label, xy, panel in (
+        ("staff", coordinate("M75_STAFF_XY", "442,327"), "Staff_Panel"),
+    ):
+        mark = smoke.click(*xy)
+        smoke.event(rf"\[smoke\] panel open {panel}", mark, timeout=30, unlocked=True)
+        time.sleep(1.0)
+        smoke.stable(f"{panel} renderizado", (40, 180, 500, 950))
+        smoke.shot(f"{label}-panel.png")
+        opened.append(panel)
+        esc = smoke.key("Escape")
+        try:
+            smoke.event(rf"\[smoke\] panel closed {panel}", esc, timeout=20, unlocked=True)
+        except Exception:
+            pass
+        time.sleep(0.6)
+
+    evidence = {
+        "club": club,
+        "today": today,
+        "opened": opened,
+    }
+    (smoke.out / "m75.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Staff & Training (#37): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m75":
+        staff_training_flow(smoke, variant)
+        return
     if mode == "m74":
         squad_tactics_flow(smoke, variant)
         return

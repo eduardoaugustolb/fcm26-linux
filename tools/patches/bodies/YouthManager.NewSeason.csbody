@@ -1,0 +1,22 @@
+	public static void NewSeason()
+	{
+		// Mirrors YouthManager::NewSeason @ 0x013b027c: promote Year 1 scholars to Year 2 (-20 -> -10),
+		// release graduating Year 2 scholars not promoted, and generate a new Year 1 intake.
+		RefreshPlayerList();
+		List<Player> year2 = GetSecondYearScholars();
+		for (int i = 0; i < year2.Count; i++)
+		{
+			Player p = year2[i];
+			if (p != null)
+				p.SetClub(null);
+		}
+		List<Player> year1 = GetFirstYearScholars();
+		for (int i = 0; i < year1.Count; i++)
+		{
+			Player p = year1[i];
+			if (p != null)
+				p.SetAsUserYouth(2);
+		}
+		RefreshPlayerList();
+		GenerateNewYouth(1);
+	}

@@ -1,0 +1,5 @@
+	private short GetTrainingDuration()
+	{
+		// Decoded from PlayerRetraining_Popup::GetTrainingDuration @ 0x01215d80 (mov r0, #0x5a).
+		return 90;
+	}

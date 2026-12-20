@@ -1,0 +1,23 @@
+	public static bool CanGenerateYouthPlayer(out int scholarYear)
+	{
+		// Mirrors YouthManager::CanGenerateYouthPlayer @ 0x013aeb94.
+		scholarYear = -1;
+		List<Player> all = GetAllScholars();
+		if (all == null)
+			return false;
+		int maxSize = GetMaxYouthSquadSize();
+		if (all.Count >= maxSize)
+			return false;
+		int maxPerYear = System.Math.Max(1, maxSize / 2);
+		if (GetFirstYearScholars().Count < maxPerYear)
+		{
+			scholarYear = 1;
+			return true;
+		}
+		if (GetSecondYearScholars().Count < maxPerYear)
+		{
+			scholarYear = 2;
+			return true;
+		}
+		return false;
+	}

@@ -1,0 +1,9 @@
+	public void OnToggleFocus(int newFocus)
+	{
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		if (user == null)
+			return;
+		user.TrainingFocus = UnityEngine.Mathf.Clamp(newFocus, 0, 8);
+		UpdateCurrentFocusText();
+		UpdateToggles();
+	}

@@ -1,0 +1,5 @@
+		set
+		{
+			// Decoded from Staff::set__morale @ 0x01084d9c (str r1, [r0, #0x90]).
+			morale = value;
+		}

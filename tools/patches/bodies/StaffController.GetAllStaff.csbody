@@ -1,0 +1,5 @@
+	public Staff[] GetAllStaff()
+	{
+		// Decoded from StaffController::GetAllStaff @ 0x00fb8e44 (ldr r0, [r0, #0x10]).
+		return _allStaff;
+	}

@@ -1,0 +1,5 @@
+	public static int ScoutingLevelRequiredForOverseasScout()
+	{
+		// Decoded from Club::ScoutingLevelRequiredForOverseasScout @ 0x01041e74 (mov r0, #4).
+		return 4;
+	}

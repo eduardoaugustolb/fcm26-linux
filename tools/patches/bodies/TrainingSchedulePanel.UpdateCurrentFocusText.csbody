@@ -1,0 +1,11 @@
+	private void UpdateCurrentFocusText()
+	{
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		int val = user != null ? user.TrainingFocus : 0;
+		if (currentFocusText != null)
+		{
+			string[] labels = new string[] { "Balanced", "Condition", "Tactical", "Attacking", "Finishing", "Possession", "Defending", "Set Plays", "Morale" };
+			int idx = UnityEngine.Mathf.Clamp(val, 0, labels.Length - 1);
+			currentFocusText.text = labels[idx];
+		}
+	}

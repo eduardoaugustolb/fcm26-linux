@@ -1,0 +1,9 @@
+	public void RefineSearch()
+	{
+		if (_filter == null)
+			_filter = new StaffFilter { _staffRole = startFilter };
+		_filter._name = searchString;
+		_validTargets = StaffTransferMarket.GetAvailableStaff(_filter);
+		if (_targetDisplayList != null)
+			_targetDisplayList.SetListData(_validTargets);
+	}

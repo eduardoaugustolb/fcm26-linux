@@ -1,0 +1,11 @@
+	public static void AddToGlobalTransferHistory(Staff transferStaff, DateTime transferDate, Club transferFrom, Club transferTo, int term)
+	{
+		// Mirrors StaffTransferMarket::AddToGlobalTransferHistory @ 0x00fdd8f8.
+		if (transferStaff == null)
+			return;
+		if (globalStaffTransferHistory == null)
+			globalStaffTransferHistory = new List<StaffTransferHistory>();
+		StaffTransferHistory entry = new StaffTransferHistory();
+		entry.AddTransfer(transferStaff, transferDate, transferFrom, transferTo, term);
+		globalStaffTransferHistory.Add(entry);
+	}

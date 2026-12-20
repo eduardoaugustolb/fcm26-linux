@@ -1,0 +1,9 @@
+	public int GetAcademyRating()
+	{
+		// Decoded from Club::GetAcademyRating @ 0x01037d0c (RID-indexed).
+		Staff academyMgr = _staffController != null ? _staffController.GetStaffMember(StaffType.AcademyManager) : null;
+		int youthBase = _youthLevel * 8;
+		float sum = academyMgr != null ? (youthBase + 52 + academyMgr.GetRating() * 2f) : (youthBase + 152);
+		float result = sum / 3f;
+		return float.IsPositiveInfinity(result) ? int.MinValue : (int)result;
+	}

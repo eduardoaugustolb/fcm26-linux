@@ -1,0 +1,25 @@
+	public void UpdateRetraining()
+	{
+		// Mirrors CSDUser::UpdateRetraining @ 0x01093fd4.
+		if (_retrainingTimers == null || _retrainingTimers.Count == 0)
+			return;
+		bool anyCompleted = false;
+		for (int i = _retrainingTimers.Count - 1; i >= 0; i--)
+		{
+			PlayerRetrainingTimer timer = _retrainingTimers[i];
+			if (timer == null)
+			{
+				_retrainingTimers.RemoveAt(i);
+				continue;
+			}
+			timer.countdown--;
+			if (timer.countdown <= 0)
+			{
+				CompleteTraining(timer);
+				_retrainingTimers.RemoveAt(i);
+				anyCompleted = true;
+			}
+		}
+		if (anyCompleted)
+			retrainCompleted?.Invoke();
+	}

@@ -1,0 +1,31 @@
+	public void UpdateDisplayData(bool showDebugSearchForFreeAgents = false)
+	{
+		// Mirrors StaffDataCard::UpdateDisplayData @ 0x010e5e2c.
+		Staff staff = GetStaffMember();
+		if (staff == null)
+		{
+			SetBlankCard(showDebugSearchForFreeAgents);
+			return;
+		}
+		if (_staffRoleText != null)
+			_staffRoleText.text = _staffType.ToString();
+		if (_nameText != null)
+			_nameText.text = staff._name ?? string.Empty;
+		if (_ratingText != null)
+			_ratingText.text = staff.GetRating().ToString();
+		if (_ratingTextCol != null)
+			_ratingTextCol.SetRating(staff.GetRating());
+		if (_wageText != null)
+			_wageText.text = Utils.GetFormattedCurrency(staff._wage);
+		if (_contractExpiryText != null)
+		{
+			int yr = staff.GetContractExpiryYear();
+			_contractExpiryText.text = yr > 0 ? yr.ToString() : "-";
+		}
+		if (_moraleText != null)
+			_moraleText.text = ((int)staff._morale).ToString();
+		if (traingBtn != null)
+			traingBtn.interactable = true;
+		if (silhouetteAvatar != null)
+			silhouetteAvatar.SetActive(false);
+	}

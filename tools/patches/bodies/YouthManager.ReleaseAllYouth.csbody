@@ -1,0 +1,16 @@
+	public static void ReleaseAllYouth(int scholarYear, bool informAcademyMgr)
+	{
+		// Mirrors YouthManager::ReleaseAllYouth @ 0x013ae110.
+		List<Player> target = scholarYear == 1
+			? GetFirstYearScholars()
+			: (scholarYear == 2 ? GetSecondYearScholars() : new List<Player>(GetAllScholars() ?? new List<Player>()));
+		for (int i = 0; i < target.Count; i++)
+		{
+			Player p = target[i];
+			if (p == null)
+				continue;
+			p.SetClub(null);
+			RemoveYouth(p);
+		}
+		RefreshPlayerList();
+	}

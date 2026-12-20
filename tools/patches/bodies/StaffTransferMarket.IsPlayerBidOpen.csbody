@@ -1,0 +1,11 @@
+	public static bool IsPlayerBidOpen(Staff staff, out StaffTransferState bidState)
+	{
+		bidState = default;
+		if (staff == null || openPlayerBids == null)
+			return false;
+		StaffBidDetails details;
+		if (!openPlayerBids.TryGetValue(staff._staffID, out details) || details == null)
+			return false;
+		bidState = details.state;
+		return true;
+	}

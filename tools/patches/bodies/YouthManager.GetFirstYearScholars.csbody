@@ -1,0 +1,14 @@
+	public static List<Player> GetFirstYearScholars()
+	{
+		// Mirrors YouthManager::GetFirstYearScholars @ 0x013ae598 (Year 1 _clubID == -20).
+		List<Player> list = new List<Player>();
+		List<Player> all = GetAllScholars();
+		if (all == null)
+			return list;
+		for (int i = 0; i < all.Count; i++)
+		{
+			if (all[i] != null && all[i]._clubID == -20)
+				list.Add(all[i]);
+		}
+		return list;
+	}

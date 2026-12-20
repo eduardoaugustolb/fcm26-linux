@@ -1,0 +1,6 @@
+	public void OnTrainingSchedule()
+	{
+		TrainingPlannerPanel planner = PanelManager.Instance != null ? PanelManager.Instance.GetTrainingPlannerPanel() : null;
+		if (planner != null)
+			planner.BringIn(false);
+	}

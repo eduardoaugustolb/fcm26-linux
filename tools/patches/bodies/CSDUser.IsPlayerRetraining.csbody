@@ -1,0 +1,5 @@
+	public bool IsPlayerRetraining(short pID)
+	{
+		// Mirrors CSDUser::IsPlayerRetraining @ 0x010935e4.
+		return GetPlayerRetrainingTimer(pID) != null;
+	}

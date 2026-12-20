@@ -1,0 +1,10 @@
+	private float GetTrainingFocusMultiplier()
+	{
+		// Decoded from Player::GetTrainingFocusMultiplier @ 0x01073d10 (RID-indexed).
+		if (_currentClub == null)
+			return 1.03f;
+		Staff headCoach = _currentClub.GetStaffMember(StaffType.HeadCoach);
+		if (headCoach == null)
+			return 1.03f;
+		return 1.03f + (headCoach.GetRating() - _currentClub.GetClubRating()) * 0.00025f;
+	}

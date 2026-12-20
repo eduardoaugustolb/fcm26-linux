@@ -1,0 +1,7 @@
+	public static List<Player> GetAllScholars()
+	{
+		// Decoded from YouthManager::GetAllScholars @ 0x013ae860.
+		if (youthPlayers == null)
+			RefreshPlayerList();
+		return youthPlayers;
+	}

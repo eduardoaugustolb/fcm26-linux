@@ -1,0 +1,11 @@
+	public void MaxStaffMorale()
+	{
+		// Decoded from StaffController::MaxStaffMorale @ 0x00fbccfc (RID-indexed).
+		if (_allStaff == null)
+			return;
+		for (int i = 0; i < _allStaff.Length; i++)
+		{
+			if (_allStaff[i] != null)
+				_allStaff[i]._morale = 100f;
+		}
+	}

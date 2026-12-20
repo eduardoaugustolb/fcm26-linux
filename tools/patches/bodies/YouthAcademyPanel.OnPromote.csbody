@@ -1,0 +1,15 @@
+	public void OnPromote()
+	{
+		// Promotes the selected academy scholar to the user's first team / club squad
+		// (mirrors YouthAcademyPanel::OnPromote @ 0x0110f300).
+		if (selectedPlayer == null)
+			return;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (myClub == null)
+			return;
+		selectedPlayer.SetClub(myClub);
+		YouthManager.RemoveYouth(selectedPlayer);
+		YouthManager.RefreshPlayerList();
+		selectedPlayer = null;
+		ShowPlayers();
+	}

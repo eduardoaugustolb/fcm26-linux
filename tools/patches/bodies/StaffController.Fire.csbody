@@ -1,0 +1,28 @@
+	public void Fire(Staff firee, bool severance, bool retiring, bool firedByBoard = false)
+	{
+		// Releases a staff member from _allStaff, pays optional severance, and resets club
+		// link to free agent 5000 (mirrors StaffController::Fire @ 0x00fc2780).
+		if (firee == null)
+			return;
+		if (severance && _parentClub != null && _parentClub._financeController != null)
+		{
+			int cost = GetDefaultSeverence(firee);
+			if (cost > 0)
+				_parentClub._financeController.UpdateBalance(-cost);
+		}
+		if (_allStaff != null)
+		{
+			for (int i = 0; i < _allStaff.Length; i++)
+			{
+				if (_allStaff[i] == firee)
+					_allStaff[i] = null;
+			}
+		}
+		if (retiring)
+			firee.SetRetiring(true);
+		firee.SetClub(null);
+		if (!retiring && StaffTransferMarket.s_transferList != null && !StaffTransferMarket.s_transferList.Contains(firee))
+			StaffTransferMarket.s_transferList.Add(firee);
+		if (_parentClub != null)
+			_parentClub.UpdateStaffRating();
+	}

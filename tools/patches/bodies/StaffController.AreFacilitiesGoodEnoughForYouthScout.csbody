@@ -1,0 +1,5 @@
+	public bool AreFacilitiesGoodEnoughForYouthScout()
+	{
+		// Decoded from StaffController::AreFacilitiesGoodEnoughForYouthScout @ 0x00fbdd20 (RID-indexed).
+		return _parentClub != null && _parentClub._scoutingLevel >= Club.ScoutingLevelRequiredForYouthScout();
+	}

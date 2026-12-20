@@ -1,0 +1,7 @@
+	private float GetRetrainingModifier(Player player)
+	{
+		// Decoded from PlayerRetraining_Popup::GetRetrainingModifier @ 0x01215d34 (RID-indexed).
+		if (player == null)
+			return 1f;
+		return 1.1f + (26f - player.GetAge()) * -0.1f;
+	}

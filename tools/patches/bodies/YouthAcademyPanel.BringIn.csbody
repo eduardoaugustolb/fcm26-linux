@@ -1,0 +1,22 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Mirrors YouthAcademyPanel::BringIn @ 0x0110d130.
+		base.BringIn(calledByManager);
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (myClub != null)
+		{
+			if (clubBadge != null)
+				clubBadge.SetBadge(myClub);
+			if (academyRating != null)
+				academyRating.SetRating(myClub.GetAcademyRating());
+			Staff academyMgr = myClub.GetStaffMember(StaffType.AcademyManager);
+			if (academyMgrName != null)
+				academyMgrName.text = academyMgr != null ? (academyMgr._name ?? string.Empty) : "-";
+			if (academyMgrRating != null && academyMgr != null)
+				academyMgrRating.SetRating(academyMgr.GetRating());
+		}
+		List<Player> youth = GetYouthPlayers();
+		if (maxSquadSizeStr != null)
+			maxSquadSizeStr.text = $"{(youth != null ? youth.Count : 0)}/{YouthManager.GetMaxYouthSquadSize()}";
+		ShowPlayers();
+	}

@@ -1,0 +1,16 @@
+	public static int GenerateNewYouth(int scholarYear)
+	{
+		// Mirrors YouthManager::GenerateNewYouth @ 0x013ae468.
+		int count = GetNumberOfYouthGeneratedPerSeason();
+		int created = 0;
+		int maxSize = GetMaxYouthSquadSize();
+		for (int i = 0; i < count; i++)
+		{
+			if (GetAllScholars() != null && GetAllScholars().Count >= maxSize)
+				break;
+			if (GenerateNewYouthPlayer(scholarYear) != null)
+				created++;
+		}
+		AssignTemporarySquadNumbersToAcademyPlayers();
+		return created;
+	}

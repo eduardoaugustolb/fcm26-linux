@@ -1,7 +1,8 @@
 	public override void BringIn(bool calledByManager)
 	{
-		// Binary (0x128fae4 cluster) calls BasePanel.BringIn
-		// (0x13d5978) at instruction ~36; forward (staff setup
-		// in M7.5).
+		// Mirrors Staff_Panel::BringIn @ 0x0128fae4.
 		base.BringIn(calledByManager);
+		if (setupForClub == null && GameController.Instance != null)
+			setupForClub = GameController.Instance.GetMyClub();
+		RefreshStaff();
 	}

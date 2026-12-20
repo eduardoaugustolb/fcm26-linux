@@ -1,0 +1,5 @@
+		set
+		{
+			// Decoded from Staff::set__preferredPlaystyle @ 0x01084d1c (strb r1, [r0, #0x8c]).
+			preferredPlayStyle = value;
+		}

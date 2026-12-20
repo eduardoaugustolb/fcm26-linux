@@ -1,0 +1,5 @@
+	public void SetRetiring(bool retiring = true)
+	{
+		// Decoded from Staff::SetRetiring @ 0x01088ce0 (strb r1, [r0, #0x49]).
+		_retiring = retiring;
+	}
