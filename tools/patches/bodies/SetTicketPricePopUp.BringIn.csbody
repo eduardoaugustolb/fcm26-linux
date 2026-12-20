@@ -1,0 +1,18 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Decoded from SetTicketPricePopUp::BringIn @ 0x01239458 (RID-indexed).
+		base.BringIn(calledByManager);
+		Club club = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (club != null)
+		{
+			if (clubBadge != null) clubBadge.SetBadge(club);
+			if (clubName != null) clubName.text = club._clubName;
+		}
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		startingPrice = user != null ? (CSDUser.GatePriceEnum)user.GatePrice : CSDUser.GatePriceEnum.Default;
+		currentTicketPrice = (int)startingPrice;
+		minTicketPrice = (int)CSDUser.GatePriceEnum.DecreaseMin;
+		maxTicketPrice = (int)CSDUser.GatePriceEnum.IncreaseMax;
+		priceIntervals = 10;
+		UpdateTicketPriceText();
+	}

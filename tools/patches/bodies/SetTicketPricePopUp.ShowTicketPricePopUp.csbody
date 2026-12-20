@@ -1,0 +1,7 @@
+	public void ShowTicketPricePopUp(TicketType forTicketType, Mail ticketMail = null)
+	{
+		// Decoded from SetTicketPricePopUp::ShowTicketPricePopUp @ 0x01239448 (RID-indexed).
+		ticketType = forTicketType;
+		seasonTicketMail = ticketMail;
+		BringIn(false);
+	}

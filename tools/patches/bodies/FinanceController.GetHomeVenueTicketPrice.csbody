@@ -3,6 +3,6 @@
 		// Decoded from FinanceController::GetHomeVenueTicketPrice @ 0x00f3d9bc (RID-indexed).
 		if (ground != null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null
 			&& ground._clubID == DataManager.Instance.CurrentUser._club)
-			return (int)GetActualTicketPrice(DataManager.Instance.CurrentUser.GatePrice);
+			return (int)GetActualTicketPrice((CSDUser.GatePriceEnum)DataManager.Instance.CurrentUser.GatePrice);
 		return GetBaseVenueTicketPrice(ground);
 	}

@@ -1,0 +1,18 @@
+	private void UpdateTicketPriceText()
+	{
+		// Decoded from SetTicketPricePopUp::UpdateTicketPriceText @ 0x01239660 (RID-indexed).
+		if (ticketPriceText == null)
+			return;
+		CSDUser.GatePriceEnum gp = (CSDUser.GatePriceEnum)currentTicketPrice;
+		if (ticketType == TicketType.SeasonTicket)
+		{
+			Club club = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+			int price = (club != null && club._financeController != null)
+				? club._financeController.GetSeasonTicketPrice(gp) : 0;
+			ticketPriceText.text = Utils.GetFormattedCurrency(price);
+		}
+		else
+		{
+			ticketPriceText.text = Utils.GetFormattedPriceCurrency(FinanceController.GetActualTicketPrice(gp));
+		}
+	}
