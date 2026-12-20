@@ -1,0 +1,12 @@
+	public Color GetFinancialHealthStringColour()
+	{
+		// Decoded from FinanceController::GetFinancialHealthStringColour @ 0x00f44890 (RID-indexed).
+		switch (_financialHealth)
+		{
+			case 1: return Utils.HexToColor("1E8449");
+			case 2: return Utils.HexToColor("2ECC71");
+			case 3: return Utils.HexToColor("F1C40F");
+			case 4: return Utils.HexToColor("E67E22");
+			default: return Utils.HexToColor("E74C3C");
+		}
+	}

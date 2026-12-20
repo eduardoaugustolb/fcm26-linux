@@ -1,0 +1,5 @@
+	public void AccrueOperatingCosts(int amount)
+	{
+		// Decoded from FinanceController::AccrueOperatingCosts @ 0x00f3c9fc (RID-indexed).
+		_twOperatingCosts += amount;
+	}

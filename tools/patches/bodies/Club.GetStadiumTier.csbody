@@ -1,0 +1,7 @@
+	public int GetStadiumTier()
+	{
+		// Decoded from Club::GetStadiumTier @ 0x01039898 (RID-indexed).
+		if (_stadiumLevel >= 36)
+			_stadiumLevel = 35;
+		return (_stadiumLevel - 1) / 5 + 1;
+	}

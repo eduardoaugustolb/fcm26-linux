@@ -1,0 +1,67 @@
+	private void SetSponsorInfo(SponsorshipType type, int sponsor, string expiry, int annualRevenue)
+	{
+		// Decoded from CommercialSponsorshipPanel::SetSponsorInfo @ 0x01132698 (RID-indexed).
+		string revText = annualRevenue > 0 ? Utils.GetFormattedCurrency(annualRevenue) : "-";
+		string titleText = sponsor >= 0 ? SponsorshipManager.GetSponsorName(sponsor) : "-";
+		bool hasPending = SponsorshipManager.Instance != null && SponsorshipManager.Instance.GetNumberPendingSponsorshipOffers(type) > 0;
+		int reqLevel = SponsorshipManager.GetFacilitiesLevelRequired(type);
+		string reqText = reqLevel > 0 ? ("Lv " + reqLevel) : string.Empty;
+		switch (type)
+		{
+			case SponsorshipType.Shirt:
+				if (shirtSponsorRevenue != null) shirtSponsorRevenue.text = revText;
+				if (shirtSponsorExpiry != null) shirtSponsorExpiry.text = expiry;
+				if (shirtSponsorlevelRequired != null) shirtSponsorlevelRequired.text = reqText;
+				if (shirtSponsorOfferBtn != null) shirtSponsorOfferBtn.SetActive(hasPending);
+				if (shirttotal != null) shirttotal.text = revText;
+				break;
+			case SponsorshipType.Regional:
+				if (regionalSponsorTitle != null) regionalSponsorTitle.text = titleText;
+				if (regionalSponsorRevenue != null) regionalSponsorRevenue.text = revText;
+				if (regionalSponsorExpiry != null) regionalSponsorExpiry.text = expiry;
+				if (regionalSponsorlevelRequired != null) regionalSponsorlevelRequired.text = reqText;
+				if (regionalSponsorOfferBtn != null) regionalSponsorOfferBtn.SetActive(hasPending);
+				if (regionaltotal != null) regionaltotal.text = revText;
+				break;
+			case SponsorshipType.Matchday:
+				if (matchdaySponsorTitle != null) matchdaySponsorTitle.text = titleText;
+				if (matchdaySponsorRevenue != null) matchdaySponsorRevenue.text = revText;
+				if (matchdaySponsorExpiry != null) matchdaySponsorExpiry.text = expiry;
+				if (matchdaySponsorlevelRequired != null) matchdaySponsorlevelRequired.text = reqText;
+				if (matchdaySponsorOfferBtn != null) matchdaySponsorOfferBtn.SetActive(hasPending);
+				if (matchdaytotal != null) matchdaytotal.text = revText;
+				break;
+			case SponsorshipType.PrimaryPartner:
+				if (primaryPartnerTitle != null) primaryPartnerTitle.text = titleText;
+				if (primaryPartnerRevenue != null) primaryPartnerRevenue.text = revText;
+				if (primaryPartnerExpiry != null) primaryPartnerExpiry.text = expiry;
+				if (primaryPartnerlevelRequired != null) primaryPartnerlevelRequired.text = reqText;
+				if (primaryPartnerOfferBtn != null) primaryPartnerOfferBtn.SetActive(hasPending);
+				if (primarytotal != null) primarytotal.text = revText;
+				break;
+			case SponsorshipType.MainClubSponsor:
+				if (mainClubSponsorTitle != null) mainClubSponsorTitle.text = titleText;
+				if (mainClubSponsorRevenue != null) mainClubSponsorRevenue.text = revText;
+				if (mainClubSponsorExpiry != null) mainClubSponsorExpiry.text = expiry;
+				if (mainClubSponsorlevelRequired != null) mainClubSponsorlevelRequired.text = reqText;
+				if (mainClubSponsorOfferBtn != null) mainClubSponsorOfferBtn.SetActive(hasPending);
+				if (mainclubtotal != null) mainclubtotal.text = revText;
+				break;
+			case SponsorshipType.GlobalSponsor:
+				if (globalSponsorTitle != null) globalSponsorTitle.text = titleText;
+				if (globalSponsorRevenue != null) globalSponsorRevenue.text = revText;
+				if (globalSponsorExpiry != null) globalSponsorExpiry.text = expiry;
+				if (globalSponsorlevelRequired != null) globalSponsorlevelRequired.text = reqText;
+				if (globalSponsorOfferBtn != null) globalSponsorOfferBtn.SetActive(hasPending);
+				if (globalparttotal != null) globalparttotal.text = revText;
+				break;
+			case SponsorshipType.MajorGlobalSponsor:
+				if (majorGlobalSponsorTitle != null) majorGlobalSponsorTitle.text = titleText;
+				if (majorGlobalSponsorRevenue != null) majorGlobalSponsorRevenue.text = revText;
+				if (majorGlobalSponsorExpiry != null) majorGlobalSponsorExpiry.text = expiry;
+				if (majorGlobalSponsorlevelRequired != null) majorGlobalSponsorlevelRequired.text = reqText;
+				if (majorSponsorOfferBtn != null) majorSponsorOfferBtn.SetActive(hasPending);
+				if (majorGlobaltotal != null) majorGlobaltotal.text = revText;
+				break;
+		}
+	}

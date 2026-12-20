@@ -1,0 +1,7 @@
+	public int GetLastWeekIncome()
+	{
+		// Decoded from FinanceController::GetLastWeekIncome @ 0x00f4080c (RID-indexed).
+		return _lwCommercialIncome + _lwCompetitionIncome + _lwMerchIncome
+			+ _lwSponsorshipIncome + _lwTVIncome + _lwGateIncome
+			+ _lwTransferFeesIncome + _lwOtherIncome + _lwLoansRecieved;
+	}

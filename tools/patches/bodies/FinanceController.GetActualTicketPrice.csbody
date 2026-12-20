@@ -1,0 +1,10 @@
+	public static float GetActualTicketPrice(CSDUser.GatePriceEnum forGatePrice)
+	{
+		// Decoded from FinanceController::GetActualTicketPrice @ 0x00f3ede0 (RID-indexed).
+		Club club = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (club == null)
+			return 0f;
+		float raw = (club._fanbase / 50000f) + 18f;
+		int basePrice = float.IsPositiveInfinity(raw) ? int.MinValue : (int)raw;
+		return ((int)forGatePrice / 100f) * basePrice;
+	}

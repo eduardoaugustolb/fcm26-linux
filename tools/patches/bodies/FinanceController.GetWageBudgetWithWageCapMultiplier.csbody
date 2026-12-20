@@ -1,0 +1,7 @@
+	public int GetWageBudgetWithWageCapMultiplier()
+	{
+		// Decoded from FinanceController::GetWageBudgetWithWageCapMultiplier @ 0x00f3b3b8 (RID-indexed).
+		float mult = GetWageCapMultiplier();
+		float rounded = Utils.RoundToShortFigure(mult * _wageBudget);
+		return float.IsPositiveInfinity(rounded) ? int.MinValue : (int)rounded;
+	}

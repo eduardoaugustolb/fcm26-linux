@@ -1,0 +1,5 @@
+	public void OnGoToShirtSponsorOffer()
+	{
+		// Decoded from CommercialSponsorshipPanel::OnGoToShirtSponsorOffer @ 0x01133f90 (RID-indexed).
+		OnGoToOffer(SponsorshipType.Shirt);
+	}

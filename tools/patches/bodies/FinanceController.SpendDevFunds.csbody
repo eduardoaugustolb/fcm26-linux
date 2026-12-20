@@ -1,0 +1,5 @@
+	public void SpendDevFunds(int amount)
+	{
+		// Decoded from FinanceController::SpendDevFunds @ 0x00f3de6c (RID-indexed).
+		_twDevCosts += amount;
+	}

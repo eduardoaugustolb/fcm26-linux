@@ -1,0 +1,6 @@
+	public int GetAnnualBudget()
+	{
+		// Decoded from FinanceController::GetAnnualBudget @ 0x00f3ba48 (RID-indexed).
+		int total = _wageBudget + _netWageChanges + _transferBudget;
+		return total < 800000000 ? total : 800000000;
+	}

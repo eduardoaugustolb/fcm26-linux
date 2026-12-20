@@ -1,0 +1,13 @@
+	public void Awake()
+	{
+		// Decoded from SponsorshipManager::Awake @ 0x015b8eb8 (RID-indexed).
+		if (Instance == null)
+		{
+			Instance = this;
+			Initialise();
+		}
+		else if (Instance != this)
+		{
+			Destroy(gameObject);
+		}
+	}

@@ -1,0 +1,5 @@
+	public int GetInitialWeeklyWageBudget()
+	{
+		// Decoded from FinanceController::GetInitialWeeklyWageBudget @ 0x00f3b0f0 (RID-indexed).
+		return _wageBudget / 52;
+	}

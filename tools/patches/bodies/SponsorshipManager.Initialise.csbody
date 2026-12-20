@@ -1,0 +1,5 @@
+	public void Initialise()
+	{
+		// Decoded from SponsorshipManager::Initialise @ 0x015b8fdc (RID-indexed).
+		daysToTriggerOfferExpiring = 7;
+	}

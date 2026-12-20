@@ -1,0 +1,10 @@
+	public int GetDefaultSeasonTicketPrice()
+	{
+		// Decoded from FinanceController::GetDefaultSeasonTicketPrice @ 0x00f3ef18 (RID-indexed).
+		if (_parentClub == null)
+			return 0;
+		League league = _parentClub.GetCurrentLeague();
+		int teamCount = league != null ? league.GetTeamCount() : 0;
+		float val = GetHomeVenueTicketPrice(_parentClub) * 0.8f * (teamCount - 1);
+		return float.IsPositiveInfinity(val) ? int.MinValue : (int)val;
+	}

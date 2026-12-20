@@ -1,0 +1,6 @@
+	public void NewOfferAccepted()
+	{
+		// Decoded from CommercialSponsorshipPanel::NewOfferAccepted @ 0x01133f78 (RID-indexed).
+		RefreshSponsors();
+		RefreshOffers();
+	}

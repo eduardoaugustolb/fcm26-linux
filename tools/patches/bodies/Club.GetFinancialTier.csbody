@@ -1,0 +1,5 @@
+	public int GetFinancialTier()
+	{
+		// Decoded from Club::GetFinancialTier @ 0x010365a4 (RID-indexed).
+		return _tier >= 5 ? 5 : _tier;
+	}

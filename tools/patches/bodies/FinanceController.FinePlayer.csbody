@@ -1,0 +1,5 @@
+	public void FinePlayer(int fineAmount)
+	{
+		// Decoded from FinanceController::FinePlayer @ 0x00f3ca4c (RID-indexed).
+		_lwWageFines += fineAmount;
+	}

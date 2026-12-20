@@ -1,0 +1,7 @@
+	public int GetStadiumAdvertiserRevenue(int slot)
+	{
+		// Decoded from FinanceController::GetStadiumAdvertiserRevenue @ 0x00f469d8 (RID-indexed).
+		if (_stadiumAdvertisingRevenue == null || slot < 0 || slot >= _stadiumAdvertisingRevenue.Length)
+			return 0;
+		return _stadiumAdvertisingRevenue[slot];
+	}

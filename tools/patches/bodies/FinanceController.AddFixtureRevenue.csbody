@@ -1,0 +1,50 @@
+	public void AddFixtureRevenue(Fixture f)
+	{
+		// Decoded from FinanceController::AddFixtureRevenue @ 0x00f3f490 (RID-indexed).
+		if (f == null)
+			return;
+		if (f.IsCup())
+		{
+			// Cup prize hook handled when CompetitionManager prize table is reconstructed.
+		}
+		int attendance = f.GetAttendance();
+		int ticketPrice = 0;
+		// Split type: 0 = home league/cup (home club collects gate & merch), 1 = away, 2 = neutral.
+		bool isHome = f._homeTeam == _parentClub;
+		bool isAway = f._awayTeam == _parentClub;
+		if (isHome)
+		{
+			_thisYearsHomeAttendance += attendance;
+			ticketPrice = GetHomeVenueTicketPrice(_parentClub);
+			int gate;
+			if (f._fixtureType == FixtureType.League && _seasonTicketSales >= 1)
+			{
+				int nonSeason = attendance - _seasonTicketSales;
+				if (nonSeason < 0)
+					nonSeason = 0;
+				gate = (int)(ticketPrice * 0.45f * nonSeason);
+			}
+			else
+			{
+				gate = (int)(ticketPrice * 0.45f * attendance);
+			}
+			_twGateIncome += gate;
+			_twMerchIncome += (int)(attendance * 1.1f * GetMatchDayMerchRevenuePerFan());
+			_homeGateReceiptsCollected++;
+		}
+		else if (isAway)
+		{
+			ticketPrice = GetHomeVenueTicketPrice(f._homeTeam);
+			_twGateIncome += ((int)(attendance * ticketPrice * 0.45f)) / 2;
+			_twMerchIncome += (int)(attendance * 0.55f * GetMatchDayMerchRevenuePerFan());
+			_awayGateReceiptsCollected++;
+		}
+		else
+		{
+			ticketPrice = GetNeutralVenueTicketPrice(f._homeTeam, f._awayTeam);
+			_twGateIncome += ((int)(attendance * ticketPrice * 0.45f)) / 2;
+			_twMerchIncome += (int)(attendance * 0.55f * GetMatchDayMerchRevenuePerFan());
+			_neutralGateReceiptsCollected++;
+		}
+		_seasonTotalTicketPrice += ticketPrice;
+	}

@@ -1,0 +1,13 @@
+	public int GetAttendance(bool onMatchCompletion = false)
+	{
+		// Shape reconstruction for M7.3 matchday finance integration (full
+		// GetAttendance @ 0x01081fa0 uses crowd/weather/importance modifiers).
+		if (_homeTeam == null)
+			return 0;
+		int capacity = _homeTeam.GetCapacity(false);
+		if (capacity <= 0)
+			capacity = 1000;
+		int fanbase = _homeTeam._fanbase > 0 ? _homeTeam._fanbase : capacity;
+		int attendance = fanbase < capacity ? fanbase : capacity;
+		return attendance;
+	}

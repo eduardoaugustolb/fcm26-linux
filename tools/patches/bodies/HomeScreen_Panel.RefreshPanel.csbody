@@ -29,4 +29,5 @@
 		if (_nmAwayBadge != null && next._awayTeam != null) _nmAwayBadge.SetBadge(next._awayTeam);
 		if (_nmCompetition != null) _nmCompetition.text = CompetitionManager.GetCompetitionName(next._compID);
 		if (_nmNextMatchDate != null) _nmNextMatchDate.text = Utils.ToLongDateString(next.GetMatchDate());
+		if (financePanel != null) financePanel.RefreshPanel();
 	}

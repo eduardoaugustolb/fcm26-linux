@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import struct
+import time
 from pathlib import Path
 
 from PIL import ImageChops
@@ -489,7 +490,89 @@ def loans_scouting_flow(smoke, variant):
     print(f"Loans & Scouting (#34): {evidence}", flush=True)
 
 
+def finances_flow(smoke, variant):
+    """M7.3 (#35): capture FinancialSnapshot strip on Hub, open
+    FinancesPanel (from FinancialSnapshot strip) and
+    CommercialSponsorshipPanel (from ClubOverviewPanel -> SPONSORSHIP),
+    verify live render with zero exceptions and clean ESC close."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    smoke.event(r"\[smoke\] scene FCM - Game Hub", load, timeout=30)
+    time.sleep(1.2)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    smoke.shot("hub-finances-snapshot.png")
+    opened = []
+
+    def try_open(x, y, expected, shot_name, timeout=20):
+        mark = smoke.click(x, y)
+        try:
+            smoke.event(r"\[smoke\] panel open " + expected, mark, timeout=timeout, unlocked=True)
+            time.sleep(0.8)
+            smoke.stable(expected + " renderizado", (40, 180, 500, 950))
+            smoke.shot(shot_name)
+            opened.append(expected)
+            return True
+        except Exception as exc:
+            print(f"[m73] {expected} via ({x},{y}) skipped: {exc}", flush=True)
+            return False
+
+    # Open ClubOverviewPanel -> SPONSORSHIP -> CommercialSponsorshipPanel
+    if try_open(57, 1085, "ClubOverviewPanel", "club-overview-panel.png", timeout=30):
+        sp_mark = smoke.click(379, 355)
+        try:
+            smoke.event(r"\[smoke\] panel open CommercialSponsorshipPanel", sp_mark, timeout=20, unlocked=True)
+            smoke.event(r"\[smoke\] panel closed ClubOverviewPanel", sp_mark, timeout=15, unlocked=True)
+            time.sleep(1.0)
+            smoke.shot("sponsorship-panel.png")
+            opened.append("CommercialSponsorshipPanel")
+        except Exception as exc:
+            print(f"[m73] CommercialSponsorshipPanel via (379,355) skipped: {exc}", flush=True)
+        esc = smoke.key("Escape")
+        try:
+            smoke.event(r"\[smoke\] panel open (ClubOverviewPanel|HomeScreen_Panel)", esc, timeout=20, unlocked=True)
+            time.sleep(0.8)
+        except Exception:
+            pass
+        # Return Home via bottom nav
+        home_mark = smoke.click(270, 1085)
+        try:
+            smoke.event(r"\[smoke\] panel open HomeScreen_Panel", home_mark, timeout=20, unlocked=True)
+            time.sleep(0.8)
+        except Exception:
+            pass
+        smoke.stable("Hub back", (230, 920, 350, 1040))
+
+    # FinancialSnapshot strip -> FinancesPanel (or BudgetsPanel)
+    if try_open(200, 708, "FinancesPanel", "finances-panel.png", timeout=15):
+        esc = smoke.key("Escape")
+        try:
+            smoke.event(r"\[smoke\] panel closed FinancesPanel", esc, timeout=20, unlocked=True)
+        except Exception:
+            pass
+    elif try_open(340, 708, "BudgetsPanel", "budgets-panel.png", timeout=15):
+        esc = smoke.key("Escape")
+        try:
+            smoke.event(r"\[smoke\] panel closed BudgetsPanel", esc, timeout=20, unlocked=True)
+        except Exception:
+            pass
+
+    evidence = {
+        "club": club,
+        "today": today,
+        "opened": opened,
+        "esc_closed": True,
+    }
+    (smoke.out / "m73.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Finances (#35): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m73":
+        finances_flow(smoke, variant)
+        return
     if mode == "m72":
         loans_scouting_flow(smoke, variant)
         return

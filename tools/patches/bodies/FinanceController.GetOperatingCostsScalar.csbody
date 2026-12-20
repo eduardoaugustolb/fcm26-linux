@@ -1,0 +1,5 @@
+	public int GetOperatingCostsScalar()
+	{
+		// Decoded from FinanceController::GetOperatingCostsScalar @ 0x00f407fc (RID-indexed).
+		return 2 + _financialHealth * 2;
+	}

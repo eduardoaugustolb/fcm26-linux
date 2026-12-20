@@ -1,0 +1,7 @@
+	public void AdjustWageBudget(float percent)
+	{
+		// Decoded from FinanceController::AdjustWageBudget @ 0x00f43a30 (RID-indexed).
+		float delta = (percent - 1f) * _wageBudget;
+		int deltaInt = float.IsPositiveInfinity(delta) ? int.MinValue : (int)delta;
+		_netWageChanges += deltaInt;
+	}

@@ -1,0 +1,6 @@
+	public string GetWageCapMultiplierText()
+	{
+		// Decoded from FinanceController::GetWageCapMultiplierText @ 0x00f4a6a0 (RID-indexed).
+		int pct = (int)System.Math.Round((GetWageCapMultiplier() - 1f) * 100f, System.MidpointRounding.ToEven);
+		return pct.ToString() + "%";
+	}

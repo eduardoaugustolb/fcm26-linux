@@ -1,0 +1,110 @@
+	public void UpdateWeeklyFinances()
+	{
+		// Decoded from FinanceController::UpdateWeeklyFinances @ 0x00f3f7f0 (RID-indexed).
+		int sponsorWeekly = GetSponsorshipRevenue(SponsorshipType.max, false);
+		_twSponsorshipIncome += sponsorWeekly;
+		_lwGateIncome = _twGateIncome;
+		_lwMerchIncome = _twMerchIncome + GetWeeklyMerchIncome();
+		_twMerchIncome = _lwMerchIncome;
+		_lwTransferFeesIncome = _twTransferFeesIncome;
+		int suppWeekly = (int)(_supplementaryMoney / 52f);
+		_lwOtherIncome = _twOtherIncome + suppWeekly;
+		if (_parentClub != null && _parentClub._staffController != null
+			&& _parentClub._staffController.GetStaffMember(StaffType.U23Manager) != null)
+		{
+			_lwOtherIncome += (_wageBudget + _netWageChanges) / 416;
+		}
+		_lwCompetitionIncome = _twCompetitionIncome;
+		_netCompetitionIncome += _twCompetitionIncome;
+		_lwCommercialIncome = GetWeeklyCommercialIncome();
+		_netCommercialIncome += _lwCommercialIncome;
+		_netGateIncome += _lwGateIncome;
+		_netMerchIncome += _lwMerchIncome;
+		_netTransferFeesIncome += _lwTransferFeesIncome;
+		_netOtherIncome += _lwOtherIncome;
+		_netTVIncome += _twTVIncome;
+		_lwTVIncome = _twTVIncome;
+		_netSponsorshipIncome += _twSponsorshipIncome;
+		_lwSponsorshipIncome = _twSponsorshipIncome;
+		_netHomeGateReceiptsCollected += _homeGateReceiptsCollected;
+		_netAwayGateReceiptsCollected += _awayGateReceiptsCollected;
+		_netNeutralGateReceiptsCollected += _neutralGateReceiptsCollected;
+		_netSeasonTotalTicketPrice += _seasonTotalTicketPrice;
+		_homeGateReceiptsCollected = 0;
+		_awayGateReceiptsCollected = 0;
+		_neutralGateReceiptsCollected = 0;
+		_seasonTotalTicketPrice = 0;
+		_twGateIncome = 0;
+		_twMerchIncome = 0;
+		_twCompetitionIncome = 0;
+		_twTransferFeesIncome = 0;
+		_twOtherIncome = 0;
+		_twTVIncome = 0;
+		_twSponsorshipIncome = 0;
+
+		int wageBill = GetTotalWageBill(true);
+		_lwWageCosts = wageBill - _lwWageFines;
+		int incomeBase = _lwCommercialIncome + _lwCompetitionIncome + _lwMerchIncome
+			+ _lwSponsorshipIncome + _lwTVIncome + _lwGateIncome
+			+ _lwTransferFeesIncome + _lwOtherIncome;
+		int opScalar = 2 + _financialHealth * 2;
+		_twOperatingCosts += opScalar != 0 ? incomeBase / opScalar : 0;
+
+		int wageDiff = ((_wageBudget + _netWageChanges) / 52) - wageBill;
+		int cap = _wageBudget / 624;
+		int clamped = wageDiff < -cap ? -cap : (wageDiff > cap ? cap : wageDiff);
+		_lwOtherWageCosts = clamped + (_wageBudget / 364);
+
+		if (_parentClub != null)
+		{
+			_lwTrainingCosts = (_parentClub._trainingLevel + 2) * (_parentClub._fanbase / 500);
+			_lwAcademyCosts = (_parentClub._youthLevel + 2) * (_parentClub._fanbase / 250);
+			int stadiumCap = _parentClub.GetCapacity(false);
+			int stadiumTier = _parentClub.GetStadiumTier();
+			float desireRatio = stadiumCap > 0 ? (_parentClub.FanDesire * _parentClub._fanbase) / stadiumCap : 0f;
+			if (desireRatio > 1f) desireRatio = 1f;
+			int stadTierCost = (int)((stadiumCap * stadiumTier * 20) / 52f * desireRatio);
+			int stadDenom = 40 - _parentClub._facilitiesLevel;
+			int stadFanCost = (stadDenom != 0 && _parentClub.GetTier(true) != 0)
+				? (_parentClub._fanbase / stadDenom) / _parentClub.GetTier(true) : 0;
+			_lwStadCosts = stadFanCost + stadTierCost;
+		}
+		_lwCommercialCosts = 0;
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+			&& DataManager.Instance.CurrentUser.campaignController != null && _parentClub != null)
+		{
+			_lwCommercialCosts = DataManager.Instance.CurrentUser.campaignController.GetWeeklyCosts(_parentClub);
+		}
+
+		_lwDevCosts = _twDevCosts;
+		_lwTransferCosts = _twTransferCosts;
+		_lwAgentCosts = _twAgentCosts;
+		_lwOperatingCosts = _twOperatingCosts;
+		_lwInterestCharged = _twInterestCharged;
+		_lwLoansRecieved = _twLoansRecieved;
+		_lwLoanRepayements = _twLoanRepayements;
+		_netDevCosts += _twDevCosts;
+		_netTransferCosts += _twTransferCosts;
+		_netAgentCosts += _twAgentCosts;
+		_netWageCosts += _lwWageCosts;
+		_netOtherWageCosts += _lwOtherWageCosts;
+		_netOperatingCosts += _lwOperatingCosts;
+		_netStadCosts += _lwStadCosts;
+		_netCommercialCosts += _lwCommercialCosts;
+		_netTrainingCosts += _lwTrainingCosts;
+		_netAcademyCosts += _lwAcademyCosts;
+		_netInterestCharged += _twInterestCharged;
+		_netLoansRecieved += _twLoansRecieved;
+		_netLoanRepayements += _twLoanRepayements;
+		_twDevCosts = 0;
+		_twTransferCosts = 0;
+		_twAgentCosts = 0;
+		_twOperatingCosts = 0;
+		_twInterestCharged = 0;
+		_twLoansRecieved = 0;
+		_twLoanRepayements = 0;
+		_lwWageFines = 0;
+
+		UpdateBalance(GetLastWeekNet());
+		FinancesUpdated?.Invoke();
+	}

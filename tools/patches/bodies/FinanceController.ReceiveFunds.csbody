@@ -1,0 +1,5 @@
+	public void ReceiveFunds(int amount)
+	{
+		// Decoded from FinanceController::ReceiveFunds @ 0x00f3ca0c (RID-indexed).
+		_twOtherIncome += amount;
+	}
