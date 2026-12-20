@@ -1,0 +1,13 @@
+	public List<Player> GetInjuredPlayers()
+	{
+		// Decoded from SquadController::GetInjuredPlayers @ 0x00f86a20.
+		List<Player> injured = new List<Player>();
+		if (_allPlayers == null)
+			return injured;
+		for (int i = 0; i < _allPlayers.Count; i++)
+		{
+			if (_allPlayers[i] != null && _allPlayers[i].IsInjured())
+				injured.Add(_allPlayers[i]);
+		}
+		return injured;
+	}

@@ -1,0 +1,12 @@
+	public int GetNewShirtNumber(Player player, List<int> excludeList)
+	{
+		// Decoded from SquadController::GetNewShirtNumber(Player, List<int>) @ 0x00fa8f14.
+		List<int> used = GetUsedShirtNumbers();
+		int num = 1;
+		PlayingPosition pos = player != null ? player._position : PlayingPosition.CB;
+		while ((excludeList != null && excludeList.Contains(num)) || used.Contains(num) || !IsShirtNumberAppropriateForPosition(num, pos))
+		{
+			num++;
+		}
+		return num;
+	}

@@ -1,0 +1,7 @@
+	public bool IsShirtNumberAppropriateForPosition(int shirtNumber, PlayingPosition position)
+	{
+		// Decoded from SquadController::IsShirtNumberAppropriateForPosition @ 0x00fa8edc.
+		if (shirtNumber < 1)
+			return false;
+		return shirtNumber == 1 || position != PlayingPosition.GK || shirtNumber > 11;
+	}

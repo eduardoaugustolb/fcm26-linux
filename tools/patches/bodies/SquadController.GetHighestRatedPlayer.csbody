@@ -1,0 +1,22 @@
+	public Player GetHighestRatedPlayer()
+	{
+		// Decoded from SquadController::GetHighestRatedPlayer @ 0x00f88c50.
+		if (_allPlayers == null)
+			return null;
+		Player best = null;
+		int bestRating = -1;
+		for (int i = 0; i < _allPlayers.Count; i++)
+		{
+			Player p = _allPlayers[i];
+			if (p != null)
+			{
+				int rating = p.GetRoundedOverallRating();
+				if (rating > bestRating)
+				{
+					bestRating = rating;
+					best = p;
+				}
+			}
+		}
+		return best;
+	}
