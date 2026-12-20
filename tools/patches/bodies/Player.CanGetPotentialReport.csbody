@@ -1,0 +1,11 @@
+	public bool CanGetPotentialReport()
+	{
+		// Decoded from Player::CanGetPotentialReport @ 0x0106e204 (RID-indexed).
+		float pot = GetPotential();
+		int age = GetAge();
+		if (age < 23)
+			return true;
+		if (pot <= 0f)
+			return false;
+		return (_overall / pot) < 0.94f && age < 26;
+	}

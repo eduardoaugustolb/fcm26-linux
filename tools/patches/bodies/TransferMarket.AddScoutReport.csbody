@@ -1,0 +1,14 @@
+	public static void AddScoutReport(int playerID, PlayerScoutReport.PlayerScoutReportType scoutReportType, StaffType scoutsRole, int duration = 0)
+	{
+		if (scoutReports == null)
+			scoutReports = new List<PlayerScoutReport>();
+		for (int i = 0; i < scoutReports.Count; i++)
+		{
+			PlayerScoutReport r = scoutReports[i];
+			if (r != null && r.playerID == playerID && r.reportType == scoutReportType)
+				return;
+		}
+		scoutReports.Add(new PlayerScoutReport(playerID, duration, scoutReportType, scoutsRole));
+		if (OnScoutReportCreated != null)
+			OnScoutReportCreated();
+	}
