@@ -1,0 +1,30 @@
+	public void Hire(Player hiree, int wage, int fee, int term = -1, int withAlternateSigningOnFee = -1)
+	{
+		// Reconstructed transfer completion grounded in SquadController::Hire @ 0x00f848e8.
+		// DEVIATION: omits press/achievement/agent-fee side-effects (deferred to M7.3/M7.7).
+		if (hiree == null || _parentClub == null)
+			return;
+		Club oldClub = hiree.GetClub();
+		if (oldClub == _parentClub)
+			return;
+		if (oldClub != null && oldClub._squadController != null)
+		{
+			List<Player> oldSquad = oldClub._squadController.GetPlayers();
+			if (oldSquad != null)
+				oldSquad.Remove(hiree);
+		}
+		hiree.Unlist();
+		hiree.ClearTransferState();
+		hiree.SetClub(_parentClub);
+		hiree._wage = wage > 0 ? wage : hiree._wage;
+		if (_allPlayers == null)
+			_allPlayers = new List<Player>();
+		if (!_allPlayers.Contains(hiree))
+			_allPlayers.Add(hiree);
+		if (fee > 0 && _parentClub._financeController != null)
+			_parentClub._financeController.PayTransferFee(oldClub, fee, 0, false);
+		DateTime now = DateManager.GetDate();
+		TransferMarket.AddToTransferHistory(hiree, now, oldClub, _parentClub, fee);
+		TransferMarket.AddToGlobalTransferHistory(hiree, now, oldClub, _parentClub, fee);
+		TransferMarket.ClearPlayerBid(hiree);
+	}
