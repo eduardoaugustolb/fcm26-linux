@@ -1,0 +1,10 @@
+	public static bool IsIntegralStaffRole(StaffType role)
+	{
+		// Mirrors StaffTransferMarket::IsIntegralStaffRole @ 0x00fcf65c.
+		return role == StaffType.Manager
+			|| role == StaffType.HeadCoach
+			|| role == StaffType.AssistantManager1
+			|| role == StaffType.AssistantManager2
+			|| role == StaffType.AcademyManager
+			|| role == StaffType.U23Manager;
+	}
