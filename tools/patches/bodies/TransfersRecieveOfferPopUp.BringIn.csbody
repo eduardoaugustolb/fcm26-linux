@@ -1,0 +1,11 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (clubName != null && bidder != null)
+			clubName.text = bidder._clubName ?? "";
+		if (clubBadge != null && bidder != null)
+			clubBadge.SetBadge(bidder);
+		if (offerText != null)
+			offerText.text = "$" + GetActualOffer().ToString("N0");
+		currentState = TransferOfferState.makeInitialOffer;
+	}

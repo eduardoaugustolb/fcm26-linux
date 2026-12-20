@@ -1,0 +1,8 @@
+	public static void DailyUpdate()
+	{
+		// Decoded from TransferMarket::DailyUpdate @ 0x010071f4 (RID-indexed).
+		UpdatePlayerBids();
+		ResetDailyOffers();
+		UpdateShortListedPlayers();
+		UpdateGlobalTransferHistory();
+	}

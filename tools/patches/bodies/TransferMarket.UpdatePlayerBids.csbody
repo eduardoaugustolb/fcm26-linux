@@ -1,0 +1,15 @@
+	public static void UpdatePlayerBids()
+	{
+		// Reconstructed grounded in TransferMarket::UpdatePlayerBids @ 0x00fefc34 (RID-indexed).
+		if (openPlayerBids == null || openPlayerBids.Count == 0)
+			return;
+		DateTime now = DateManager.GetDate();
+		List<int> expired = new List<int>();
+		foreach (KeyValuePair<int, PlayerBidDetails> kv in openPlayerBids)
+		{
+			if (kv.Value == null || (now - kv.Value.timeStamp).Days >= 7)
+				expired.Add(kv.Key);
+		}
+		for (int i = 0; i < expired.Count; i++)
+			openPlayerBids.Remove(expired[i]);
+	}

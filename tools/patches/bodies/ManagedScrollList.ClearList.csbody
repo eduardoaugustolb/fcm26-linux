@@ -1,0 +1,21 @@
+	public void ClearList(bool destroyItems)
+	{
+		if (_listItems != null)
+		{
+			for (int i = 0; i < _listItems.Count; i++)
+			{
+				ManagedScrollItem item = _listItems[i];
+				if (item != null)
+				{
+					if (destroyItems)
+						Object.Destroy(item.gameObject);
+					else
+						item.gameObject.SetActive(false);
+				}
+			}
+			if (destroyItems)
+				_listItems.Clear();
+		}
+		if (_listData != null)
+			_listData.Clear();
+	}

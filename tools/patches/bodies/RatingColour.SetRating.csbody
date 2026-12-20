@@ -1,0 +1,7 @@
+	public void SetRating(int newRating)
+	{
+		if (rating == null)
+			rating = GetComponentInChildren<Text>(true);
+		if (rating != null)
+			rating.text = newRating.ToString();
+	}

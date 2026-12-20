@@ -1,0 +1,5 @@
+	public static int RoundTransferFee(int transferFee)
+	{
+		// Decoded from TransfersMakeOfferPopUp::RoundTransferFee @ 0x012ea5a4 (RID-indexed).
+		return (int)Utils.RoundToSignificantFigure((float)transferFee);
+	}

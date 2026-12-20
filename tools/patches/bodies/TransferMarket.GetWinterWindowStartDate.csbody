@@ -1,0 +1,5 @@
+	public static DateTime GetWinterWindowStartDate()
+	{
+		// Decoded from TransferMarket::GetWinterWindowStartDate @ 0x00feb094 (RID-indexed).
+		return new DateTime(DateManager.GetEndOfSeasonDate().Year, 1, 1);
+	}

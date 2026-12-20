@@ -1,0 +1,26 @@
+	public void RefineSearch()
+	{
+		// Reconstructed grounded in TransferMarket_Panel::RefineSearch @ 0x012e79e8.
+		if (_filter == null)
+		{
+			_filter = new PlayerFilter();
+			_filter._playingPosition = PlayingPosition.Count;
+			_filter._playStyle = PlayStyle.max;
+			_filter.region = Country.Count;
+			_filter.shortlistedBy = (int)StaffType.Max;
+		}
+		if (!string.IsNullOrEmpty(searchString))
+			_filter._name = searchString;
+		_validTargets = TransferMarket.GetAvailablePlayers(_filter);
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Log("transfer list " + (_validTargets != null ? _validTargets.Count : 0));
+		if (_targetDisplayList != null)
+		{
+			_targetDisplayList.ClearList(false);
+			if (_validTargets != null && _validTargets.Count > 100)
+				_validTargets = _validTargets.GetRange(0, 100);
+			if (_validTargets != null && _validTargets.Count > 0)
+				_targetDisplayList.SetListData(_validTargets);
+		}
+		forceRefresh = false;
+	}

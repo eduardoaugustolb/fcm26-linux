@@ -1,0 +1,11 @@
+	public void Pressed()
+	{
+		if (_player == null || PanelManager.Instance == null)
+			return;
+		TransfersMakeOfferPopUp popUp = PanelManager.Instance.GetComponentInChildren<TransfersMakeOfferPopUp>(true);
+		if (popUp != null)
+		{
+			popUp.SetPlayer(_player);
+			popUp.BringIn(false);
+		}
+	}

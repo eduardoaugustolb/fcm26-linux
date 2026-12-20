@@ -1,0 +1,28 @@
+	private PlayerFilter SetFilter()
+	{
+		// Reconstructed grounded in TransferFilter_Panel::SetFilter @ 0x012e24b8.
+		PlayerFilter filter = TransferMarket_Panel._filter ?? new PlayerFilter();
+		filter._playingPosition = _playerPosition != null && _playerPosition.value > 0
+			? (PlayingPosition)(_playerPosition.value - 1)
+			: PlayingPosition.Count;
+		filter._status = _contractStatus != null
+			? (PlayerFilterStatus)_contractStatus.value
+			: PlayerFilterStatus.All;
+		filter._playStyle = _playStyle != null && _playStyle.value > 0
+			? (PlayStyle)_playStyle.value
+			: PlayStyle.max;
+		filter._minAge = _playerMinAge != null && _playerMinAge.value > 0 ? 15 + _playerMinAge.value : 0;
+		filter._maxAge = _playerMaxAge != null && _playerMaxAge.value > 0 ? 15 + _playerMaxAge.value : 0;
+		filter._minRating = _playerMinRating != null && _playerMinRating.value > 0 ? 40 + _playerMinRating.value * 5 : 0;
+		filter._maxRating = _playerMaxRating != null && _playerMaxRating.value > 0 ? 40 + _playerMaxRating.value * 5 : 0;
+		filter.sortOrder = _sortOrder != null ? _sortOrder.value : 0;
+		filter.shortlistedBy = _shortlistedBy != null && _shortlistedBy.value > 0
+			? _shortlistedBy.value - 1
+			: (int)StaffType.Max;
+		filter.includeSecondaryPosition = _includeSecondaryPosition != null && _includeSecondaryPosition.value > 0;
+		if (_region != null && availableRegions != null && _region.value >= 0 && _region.value < availableRegions.Count)
+			filter.region = availableRegions[_region.value];
+		else
+			filter.region = Country.Count;
+		return filter;
+	}

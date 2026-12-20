@@ -1,0 +1,7 @@
+	public static void PlayerOrStaffOfferMade()
+	{
+		// Decoded from TransferMarket::PlayerOrStaffOfferMade @ 0x00fee070 (RID-indexed).
+		if (DataManager.Instance == null || DataManager.Instance.UserMsgData() == null)
+			return;
+		DataManager.Instance.UserMsgData().TransferOffersMadeToday++;
+	}

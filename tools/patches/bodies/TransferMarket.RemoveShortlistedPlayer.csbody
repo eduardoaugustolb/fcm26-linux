@@ -1,0 +1,7 @@
+	public static void RemoveShortlistedPlayer(Player player)
+	{
+		// Decoded from TransferMarket::RemoveShortlistedPlayer @ 0x01006c50 (RID-indexed).
+		if (player == null || playerShortlist == null)
+			return;
+		playerShortlist.Remove(player._pID);
+	}

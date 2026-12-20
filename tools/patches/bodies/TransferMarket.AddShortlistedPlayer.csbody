@@ -1,0 +1,12 @@
+	public static void AddShortlistedPlayer(Player player, StaffType staff)
+	{
+		// Decoded from TransferMarket::AddShortlistedPlayer @ 0x00fe9088 (RID-indexed).
+		if (player == null)
+			return;
+		if (playerShortlist == null)
+			playerShortlist = new Dictionary<int, ShortlistInfo>();
+		ShortlistInfo info = new ShortlistInfo();
+		info.listedBy = staff;
+		info.timeStamp = DateManager.GetDate();
+		playerShortlist[player._pID] = info;
+	}

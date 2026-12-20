@@ -1,0 +1,19 @@
+	public int GetMinFeeThatTheClubWillAccept(bool academyApproach = false)
+	{
+		// Decoded from Player::GetMinFeeThatTheClubWillAccept @ 0x010762e4 (RID-indexed).
+		int months = GetRemainingContractMonths();
+		bool star = IsStarPlayer();
+		int minFee = GetMinTransferFee(_transferState == 1);
+		float mult = 0.5f + (months / 12f) * 0.25f;
+		float floor = star ? 0.9f : 0.5f;
+		if (mult > 1.25f)
+			mult = 1.25f;
+		if (mult < floor)
+			mult = floor;
+		float result = minFee * mult;
+		if (_transferState == 1 && _listedValue > 0 && result > _listedValue)
+			result = _listedValue;
+		if (academyApproach && result < 20000f)
+			result = 20000f;
+		return (int)(Math.Round(result / 50f, MidpointRounding.ToEven) * 50f);
+	}

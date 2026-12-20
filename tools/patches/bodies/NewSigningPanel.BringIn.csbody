@@ -1,0 +1,14 @@
+	public override void BringIn(bool calledByManager)
+	{
+		showingPopUp = true;
+		base.BringIn(calledByManager);
+		if (club != null)
+		{
+			if (clubName != null)
+				clubName.text = club._clubName ?? "";
+			if (badge != null)
+				badge.SetBadge(club);
+		}
+		if (signingTxt != null && player != null)
+			signingTxt.text = "New Signing: " + (player._playerName ?? "");
+	}

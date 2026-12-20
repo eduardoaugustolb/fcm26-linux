@@ -20,7 +20,8 @@ import sys
 
 
 _TRIVIAL_BODY = re.compile(
-    r"^\s*(return\s+(?:\([\w]+\)\s*)?(null|default|-?\d+(?:\.\d+)?f?|false|[\w]+(?:\.[\w]+)+|default\([^)]*\))\s*;)?\s*"
+    r"^\s*(?:[A-Za-z_][\w]*\s*=\s*(?:default(?:\([^)]*\))?|null)\s*;\s*)*"
+    r"(return\s+(?:\([\w]+\)\s*)?(null|default|-?\d+(?:\.\d+)?f?|false|[\w]+(?:\.[\w]+)+|default\([^)]*\))\s*;)?\s*"
     r"(?:[A-Za-z_][\w]*\s*=\s*(?:default(?:\([^)]*\))?|null)\s*;\s*)*$"
 )
 
@@ -125,7 +126,7 @@ def find_stub(
         if accessor in ("get", "set"):
             return find_accessor_stub(text, prop, accessor)
         method = method.rpartition(".")[2]
-    matches = list(re.finditer(r"(?m)^[ \t]*(?:[^\n;{}]*\b" + re.escape(method) + r"\s*\(([^)]*)\)\s*\{)", text))
+    matches = list(re.finditer(r"(?m)^[ \t]*(?:[^\n;{}]*\b" + re.escape(method) + r"(?:<[^>()]+>)?\s*\(([^)]*)\)\s*\{)", text))
     candidates = []
     for match in matches:
         if indent is not None:

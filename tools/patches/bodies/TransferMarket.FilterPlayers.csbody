@@ -1,0 +1,64 @@
+	public static List<Player> FilterPlayers(List<Player> availablePlayers, PlayerFilter filter)
+	{
+		// Reconstructed grounded in TransferMarket::FilterPlayers @ 0x00fefb30 / lambda @ 0x0100eb18.
+		List<Player> result = new List<Player>();
+		if (availablePlayers == null)
+			return result;
+		if (filter == null)
+		{
+			result.AddRange(availablePlayers);
+			return result;
+		}
+		string nameNeedle = string.IsNullOrEmpty(filter._name) ? null : filter._name.Trim().ToLowerInvariant();
+		for (int i = 0; i < availablePlayers.Count; i++)
+		{
+			Player p = availablePlayers[i];
+			if (p == null)
+				continue;
+			if (nameNeedle != null)
+			{
+				if (string.IsNullOrEmpty(p._playerName) || !p._playerName.ToLowerInvariant().Contains(nameNeedle))
+					continue;
+			}
+			if (filter._playingPosition != PlayingPosition.Count)
+			{
+				bool matchPos = p._position == filter._playingPosition
+					|| (filter.includeSecondaryPosition && p._secondaryPosition == filter._playingPosition);
+				if (!matchPos)
+					continue;
+			}
+			int age = p.GetAge();
+			if (filter._minAge > 0 && age < filter._minAge)
+				continue;
+			if (filter._maxAge > 0 && age > filter._maxAge)
+				continue;
+			int rating = p.GetRoundedOverallRating();
+			if (filter._minRating > 0 && rating < filter._minRating)
+				continue;
+			if (filter._maxRating > 0 && rating > filter._maxRating)
+				continue;
+			if (filter._playStyle != 0 && filter._playStyle != PlayStyle.max && (PlayStyle)p._preferredPlaystyle != filter._playStyle)
+				continue;
+			if (filter.region != Country.Count && filter.region != 0 && p._countryID != filter.region)
+			{
+				Club c = p.GetClub();
+				if (c == null || c._countryID != filter.region)
+					continue;
+			}
+			if (filter.shortlistedBy > 0 && filter.shortlistedBy < (int)StaffType.Max)
+			{
+				if (!IsShortlisted(p) || (int)GetShortlistedBy(p) != filter.shortlistedBy)
+					continue;
+			}
+			result.Add(p);
+		}
+		if (filter.sortOrder == 1)
+			result.Sort((a, b) => a.GetRoundedOverallRating().CompareTo(b.GetRoundedOverallRating()));
+		else if (filter.sortOrder == 2)
+			result.Sort((a, b) => a.GetAge().CompareTo(b.GetAge()));
+		else if (filter.sortOrder == 3)
+			result.Sort((a, b) => b.GetGenericMarketValuation().CompareTo(a.GetGenericMarketValuation()));
+		else
+			result.Sort((a, b) => b.GetRoundedOverallRating().CompareTo(a.GetRoundedOverallRating()));
+		return result;
+	}

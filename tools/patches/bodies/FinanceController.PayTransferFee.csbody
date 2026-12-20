@@ -1,0 +1,12 @@
+	public void PayTransferFee(Club payee, int amount, int agent, bool usingWitheldFunds)
+	{
+		// Decoded from FinanceController::PayTransferFee @ 0x00f3be3c (RID-indexed).
+		if (usingWitheldFunds)
+			ReleaseWitheldTransferFunds(amount);
+		_twTransferCosts += amount;
+		if (payee != null && payee._financeController != null)
+		{
+			payee._financeController.ReceiveTransferFee(amount);
+			payee._financeController.PayAgentFee(amount, agent);
+		}
+	}

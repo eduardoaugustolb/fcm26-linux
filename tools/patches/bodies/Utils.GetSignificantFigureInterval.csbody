@@ -1,0 +1,27 @@
+	public static float GetSignificantFigureInterval(float amount, bool goingUp)
+	{
+		// Decoded from Utils::GetSignificantFigureInterval @ 0x013ce6ec (RID-indexed).
+		if (goingUp)
+		{
+			if (amount >= 10000000f) return 1000000f;
+			if (amount >= 5000000f) return 500000f;
+			if (amount >= 1000000f) return 100000f;
+			if (amount >= 500000f) return 50000f;
+			if (amount >= 100000f) return 10000f;
+			if (amount >= 50000f) return 5000f;
+			if (amount >= 10000f) return 1000f;
+			if (amount >= 5000f) return 500f;
+			if (amount >= 1000f) return 100f;
+			return 50f;
+		}
+		if (amount > 10000000f) return 1000000f;
+		if (amount > 5000000f) return 500000f;
+		if (amount > 1000000f) return 100000f;
+		if (amount > 500000f) return 50000f;
+		if (amount > 100000f) return 10000f;
+		if (amount > 50000f) return 5000f;
+		if (amount > 10000f) return 1000f;
+		if (amount > 5000f) return 500f;
+		if (amount > 1000f) return 100f;
+		return 50f;
+	}

@@ -1,0 +1,5 @@
+	public bool IsTransferListed()
+	{
+		// Decoded from Player::IsTransferListed @ 0x0106f5b4 (RID-indexed).
+		return _transferState == 1;
+	}

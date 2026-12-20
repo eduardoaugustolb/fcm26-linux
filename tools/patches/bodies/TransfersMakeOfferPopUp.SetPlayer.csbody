@@ -1,0 +1,11 @@
+	public void SetPlayer(Player newplayer, int startValue = -1)
+	{
+		player = newplayer;
+		if (player == null)
+			return;
+		int minFee = player.GetMinFeeThatTheClubWillAccept(false);
+		minOffer = RoundTransferFee(System.Math.Max(5000, (int)(minFee * 0.5f)));
+		maxOffer = RoundTransferFee(System.Math.Max(minOffer, (int)(minFee * 2.0f)));
+		offer = startValue > 0 ? RoundTransferFee(startValue) : RoundTransferFee(minFee);
+		offerIntervals = System.Math.Max(1, Utils.GetIncrement(offer));
+	}

@@ -1,0 +1,4 @@
+	public void SetDateOfBirth(DateTime dob)
+	{
+		_dob = dob;
+	}

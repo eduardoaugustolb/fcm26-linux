@@ -76,7 +76,7 @@ def main(mode, player, out, variant):
     try:
         screen = size if variant == "--landscape" else (600, 1300)
         with xvfb(Path(out), screen), SmokeSession(Path(player), Path(out), size) as smoke:
-            if mode in ("m41", "m42", "m42-fast", "m42-prepare", "m44", "m45", "m61", "m62", "m63"):
+            if mode in ("m41", "m42", "m42-fast", "m42-prepare", "m44", "m45", "m61", "m62", "m63", "m71"):
                 match_flow(smoke, variant, mode)
             else:
                 desktop(smoke, mode, variant)

@@ -1,0 +1,6 @@
+	public void OnPullOutAuction()
+	{
+		timerPaused = true;
+		currentState = TransferAuctionState.auctionFinished;
+		Dismiss();
+	}

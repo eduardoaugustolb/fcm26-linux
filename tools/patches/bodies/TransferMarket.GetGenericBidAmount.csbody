@@ -1,0 +1,18 @@
+	private static int GetGenericBidAmount(Player player, PlayerTransferOffer offer, int numBids)
+	{
+		// Decoded from TransferMarket::GetGenericBidAmount @ 0x010040f0 (RID-indexed).
+		if (player == null || offer == null)
+			return 0;
+		float minFee = (float)player.GetMinTransferFee(false);
+		if (minFee <= 0f)
+			minFee = 5000f;
+		float baseVal = player.GetBaseValueToClub(offer._club);
+		if (baseVal <= 0f)
+			baseVal = minFee;
+		int bid = (int)(((baseVal / minFee) / 10f + 1f) * minFee);
+		if (offer._linkedRequest != null && offer._linkedRequest._maxPrice > 0 && offer._linkedRequest._maxPrice < bid)
+			bid = offer._linkedRequest._maxPrice;
+		if (numBids >= 2)
+			bid = (int)(bid * 1.15f);
+		return (int)Utils.RoundToSignificantFigure(bid);
+	}

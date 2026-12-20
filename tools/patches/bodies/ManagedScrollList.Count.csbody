@@ -1,0 +1,4 @@
+	public int Count()
+	{
+		return _listData != null ? _listData.Count : (_listItems != null ? _listItems.Count : 0);
+	}

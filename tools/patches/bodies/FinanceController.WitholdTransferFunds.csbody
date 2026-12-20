@@ -1,0 +1,5 @@
+	public void WitholdTransferFunds(int amount)
+	{
+		// Decoded from FinanceController::WitholdTransferFunds @ 0x00f3ca3c (RID-indexed).
+		_witheldTransfer += amount;
+	}

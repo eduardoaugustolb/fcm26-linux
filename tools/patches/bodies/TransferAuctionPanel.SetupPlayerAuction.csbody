@@ -1,0 +1,15 @@
+	public void SetupPlayerAuction(Player newplayer, bool preContractAuction)
+	{
+		player = newplayer;
+		preContract = preContractAuction;
+		if (player != null)
+		{
+			offer = TransfersMakeOfferPopUp.RoundTransferFee(player.GetMinFeeThatTheClubWillAccept(false));
+			userNextBidAmount = offer;
+			buyNowAuctionCost = TransfersMakeOfferPopUp.RoundTransferFee((int)(offer * 1.25f));
+		}
+		auctionTimeRemaining = maxAuctionTime;
+		timeToNextBid = timeBetweenBids;
+		lastGaspBidsPrepared = false;
+		timerPaused = false;
+	}

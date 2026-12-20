@@ -1,0 +1,5 @@
+	public int GetTransferProfitLoss()
+	{
+		// Decoded from FinanceController::GetTransferProfitLoss @ 0x00f3b66c (RID-indexed).
+		return GetTransferIncome() - GetTransferOutgoings();
+	}

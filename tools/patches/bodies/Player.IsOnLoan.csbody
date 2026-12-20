@@ -1,0 +1,5 @@
+	public bool IsOnLoan()
+	{
+		// Decoded from Player::IsOnLoan @ 0x0106f4d4 (RID-indexed).
+		return _transferState == 3 || _transferState == 4;
+	}

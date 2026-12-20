@@ -1,0 +1,7 @@
+	public static DateTime GetWinterWindowEndDate()
+	{
+		// Decoded from TransferMarket::GetWinterWindowEndDate @ 0x00feb170 (RID-indexed).
+		int endYear = DateManager.GetEndOfSeasonDate().Year;
+		int days = DateTime.DaysInMonth(DateManager.GetDate().Year, 1);
+		return new DateTime(endYear, 1, days);
+	}

@@ -1,0 +1,6 @@
+	public static List<TransferHistory> GetTransferHistory()
+	{
+		if (transferHistory == null)
+			transferHistory = new List<TransferHistory>();
+		return transferHistory;
+	}

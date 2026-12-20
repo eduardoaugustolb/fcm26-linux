@@ -1,0 +1,6 @@
+	public void FilterBringIn()
+	{
+		SetupOptionsStrings();
+		SetupOptions();
+		gameObject.SetActive(true);
+	}

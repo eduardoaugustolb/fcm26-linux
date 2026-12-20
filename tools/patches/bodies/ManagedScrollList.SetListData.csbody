@@ -1,0 +1,80 @@
+	public void SetListData<T>(List<T> data)
+	{
+		// Minimal pooled scroll-list reconstruction for M7.1 (#33).
+		if (_listItems == null)
+			_listItems = new List<ManagedScrollItem>();
+		if (_listData == null)
+			_listData = new List<IListData>();
+		else
+			_listData.Clear();
+		if (data == null || data.Count == 0 || _entryPrefab == null)
+		{
+			for (int i = 0; i < _listItems.Count; i++)
+				if (_listItems[i] != null)
+					_listItems[i].gameObject.SetActive(false);
+			return;
+		}
+		Transform parent = content != null ? (Transform)content : transform;
+		int maxRows = data.Count > 50 ? 50 : data.Count;
+		float rowHeight = 0f;
+		RectTransform prefabRect = _entryPrefab.GetRect();
+		if (prefabRect == null)
+			prefabRect = _entryPrefab.GetComponent<RectTransform>();
+		if (prefabRect != null)
+			rowHeight = prefabRect.rect.height;
+		if (rowHeight <= 1f)
+			rowHeight = 90f;
+		float stride = rowHeight + _additionalItemSpacing;
+		if (content != null && _direction != ScrollDirection.Horizontal)
+		{
+			content.anchorMin = new Vector2(0f, 1f);
+			content.anchorMax = new Vector2(1f, 1f);
+			content.pivot = new Vector2(0.5f, 1f);
+		}
+		while (_listItems.Count < maxRows)
+		{
+			ManagedScrollItem spawned = Object.Instantiate(_entryPrefab, parent, false);
+			_listItems.Add(spawned);
+		}
+		for (int i = 0; i < _listItems.Count; i++)
+		{
+			ManagedScrollItem item = _listItems[i];
+			if (item == null)
+				continue;
+			if (i >= maxRows)
+			{
+				item.gameObject.SetActive(false);
+				continue;
+			}
+			item.gameObject.SetActive(true);
+			item.UpdateData(data[i]);
+			IListData ld = data[i] as IListData;
+			if (ld != null)
+				_listData.Add(ld);
+			RectTransform rt = item.GetRect();
+			if (rt != null)
+			{
+				rt.localScale = Vector3.one;
+				if (_direction == ScrollDirection.Horizontal)
+				{
+					rt.anchoredPosition = new Vector2(_padding + i * stride, 0f);
+				}
+				else
+				{
+					rt.anchorMin = new Vector2(0f, 1f);
+					rt.anchorMax = new Vector2(1f, 1f);
+					rt.pivot = new Vector2(0.5f, 1f);
+					rt.sizeDelta = new Vector2(0f, rowHeight);
+					rt.anchoredPosition = new Vector2(0f, -(_padding + i * stride));
+				}
+			}
+		}
+		if (content != null)
+		{
+			if (_direction == ScrollDirection.Horizontal)
+				content.sizeDelta = new Vector2(_padding * 2f + maxRows * stride, content.sizeDelta.y);
+			else
+				content.sizeDelta = new Vector2(0f, _padding * 2f + maxRows * stride);
+			content.anchoredPosition = Vector2.zero;
+		}
+	}

@@ -397,6 +397,12 @@
 				if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null
 					&& DataManager.Instance.CurrentUser.campaignController != null && _myClub != null)
 					DataManager.Instance.CurrentUser.campaignController.DailyUpdate(_myClub);
+				// TransferMarket daily cycle (M7.1 #33): UpdatePlayerBids, ResetDailyOffers,
+				// UpdateShortListedPlayers, UpdateGlobalTransferHistory (@0x010071f4) +
+				// TransferWindowUpdate (@0x00ff5178) while a window is open.
+				TransferMarket.DailyUpdate();
+				if (TransferMarket.IsOpen())
+					TransferMarket.TransferWindowUpdate();
 				// Yield-12 iterator (0xf69bac at 0xf7bc74)
 				// skipped (identity unresolved; the shape
 				// AdvanceDate yield above already advanced the

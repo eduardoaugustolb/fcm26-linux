@@ -1,0 +1,12 @@
+	public int GetRemainingContractMonths()
+	{
+		// Decoded from Player::GetRemainingContractMonths @ 0x01071008 (RID-indexed).
+		if (_clubID == 5000)
+			return 0;
+		DateTime end = _contractEndDate;
+		if (end == DateTime.MinValue)
+			end = new DateTime(_contractEnd > 0 ? _contractEnd : DateManager.GetDate().Year + 1, 6, 30);
+		int days = end.Subtract(DateManager.GetDate()).Days;
+		int months = days / 30;
+		return months < 0 ? 0 : months;
+	}

@@ -1,0 +1,14 @@
+	public static bool IsPlayerBidOpen(Player player, out PlayerBidState bidState)
+	{
+		// Decoded from TransferMarket::IsPlayerBidOpen @ 0x00feefc8 (RID-indexed).
+		bidState = PlayerBidState.none;
+		if (player == null || openPlayerBids == null)
+			return false;
+		PlayerBidDetails details;
+		if (openPlayerBids.TryGetValue(player._pID, out details) && details != null)
+		{
+			bidState = details.state;
+			return true;
+		}
+		return false;
+	}

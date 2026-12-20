@@ -1,0 +1,6 @@
+	public override void UpdateData<T>(T data)
+	{
+		Player p = data as Player;
+		if (p != null)
+			SetPlayer(p);
+	}

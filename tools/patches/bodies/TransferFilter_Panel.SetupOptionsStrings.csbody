@@ -1,0 +1,22 @@
+	private void SetupOptionsStrings()
+	{
+		posOptions = new List<string> { "All Positions" };
+		for (int i = 0; i < (int)PlayingPosition.Count; i++)
+			posOptions.Add(((PlayingPosition)i).ToString());
+		secondaryPositionOptions = new List<string> { "No", "Yes" };
+		contractOptions = new List<string> { "All", "Listed", "Free", "Loanable", "Expiring" };
+		ageOptions = new List<string> { "Any" };
+		for (int age = 16; age <= 40; age++)
+			ageOptions.Add(age.ToString());
+		ratingsOptions = new List<string> { "Any" };
+		for (int r = 45; r <= 95; r += 5)
+			ratingsOptions.Add(r.ToString());
+		interestedOptions = new List<string> { "All", "Interested Only", "Persuadable" };
+		playStyleOptions = new List<string> { "All", "Possession", "Direct", "LongBall", "Counter" };
+		sortOptions = new List<string> { "Rating High-Low", "Rating Low-High", "Age Low-High", "Value High-Low" };
+		shortlistedByOptions = new List<string> { "Any" };
+		for (int s = 0; s < (int)StaffType.Max; s++)
+			shortlistedByOptions.Add(((StaffType)s).ToString());
+		regionOptions = new List<string> { "All Regions" };
+		availableRegions = new List<Country> { Country.Count };
+	}

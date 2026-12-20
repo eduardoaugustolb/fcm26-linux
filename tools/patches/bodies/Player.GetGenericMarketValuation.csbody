@@ -31,13 +31,14 @@
 			else
 				baseValue = (int)((b - 45f) * 50000f);
 		}
-		Club club = _currentClub;
-		if (club == null && _clubID <= -10)
+		Club club = GetClub();
+		if (club == null && _clubID <= -10 && GameController.Instance != null)
 			club = GameController.Instance.GetMyClub();
+		float clubRating = club != null ? club.GetClubRating() : overall;
 		float potential = GetPotential();
 		float quality = (overall + 2f * potential) / 3f;
 		float ageTerm = Math.Min(30 - GetAge(), 0);
-		float multiplier = 1f + (quality - club.GetClubRating()) * 0.05f + ageTerm * 0.15f;
+		float multiplier = 1f + (quality - clubRating) * 0.05f + ageTerm * 0.15f;
 		if (multiplier > 1.3f)
 			multiplier = 1.3f;
 		float value = Utils.RoundToShortFigure((int)(baseValue * multiplier));

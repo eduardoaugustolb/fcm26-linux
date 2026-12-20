@@ -1,0 +1,7 @@
+	public static void ClearGlobalTransferHistory()
+	{
+		if (globalTransferHistory == null)
+			globalTransferHistory = new List<TransferHistory>();
+		else
+			globalTransferHistory.Clear();
+	}
