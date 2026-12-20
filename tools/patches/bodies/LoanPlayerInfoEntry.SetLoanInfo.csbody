@@ -24,8 +24,8 @@
 			if (recallPlayerBtn != null) recallPlayerBtn.SetActive(loanPlayer._canRecallFromLoan);
 		}
 		int mins = 0;
-		int goals = 0;
-		int assists = 0;
+		int goalsCount = 0;
+		int assistsCount = 0;
 		int stars = 0;
 		float ratingSum = 0f;
 		int games = 0;
@@ -37,16 +37,16 @@
 				CSDUser.LoanedPlayerMatchStats s = loanPlayerData.matchStats[i];
 				if (s == null) continue;
 				mins += s.minutesPlayed;
-				goals += s.goals;
-				assists += s.assists;
+				goalsCount += s.goals;
+				assistsCount += s.assists;
 				if (s.startPlayer) stars++;
 				ratingSum += s.rating;
 			}
 		}
 		if (lastGamesText != null) lastGamesText.text = games.ToString();
 		if (minutesPlayed != null) minutesPlayed.text = mins.ToString();
-		if (goalsScored != null) goalsScored.text = goals.ToString();
-		if (assists != null) assists.text = assists.ToString();
+		if (goalsScored != null) goalsScored.text = goalsCount.ToString();
+		if (assists != null) assists.text = assistsCount.ToString();
 		if (starPlayerAwards != null) starPlayerAwards.text = stars.ToString();
 		if (averageForm != null) averageForm.text = games > 0 ? (ratingSum / games).ToString("0.0") : "-";
 	}

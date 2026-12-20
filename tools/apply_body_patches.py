@@ -222,9 +222,8 @@ def apply_body_patches(project: Path, bodies_dir: Path, dry_run: bool = False) -
             frag_params = len(name_types)
         span = find_stub(text, method, indent=frag_indent, param_count=frag_params, param_types=frag_types)
         if span is None and method == ".ctor":
-            # Implicit constructor: insert the fragment right after
-            # the class opening brace (unless already present).
-            if re.search(r"\b" + re.escape(cls) + r"\s*\(\s*\)\s*\{", text):
+            # Implicit constructor: only short-circuit for a 0-arg ctor.
+            if (frag_params in (None, 0)) and re.search(r"\b" + re.escape(cls) + r"\s*\(\s*\)\s*\{", text):
                 report["applied"].append(f"{cls}.{method}")
                 continue
             span = find_stub(text, cls, indent=frag_indent, param_count=frag_params, param_types=frag_types)

@@ -1,0 +1,26 @@
+	public static void QuickLoanPlayer(Player player)
+	{
+		Club fromClub = player != null ? player.GetClub() : null;
+		if (player == null || fromClub == null || DataManager.Instance == null || DataManager.Instance.Clubs == null)
+			return;
+		if (fromClub._squadController == null || fromClub._squadController.CanLoanOutPlayer(player) != SquadController.LoanRequestResult.CanLoan)
+			return;
+		Club target = null;
+		for (int i = 0; i < DataManager.Instance.Clubs.Count; i++)
+		{
+			Club c = DataManager.Instance.Clubs[i];
+			if (c != null && c != fromClub && c._squadController != null && c._squadController.CanLoan())
+			{
+				target = c;
+				break;
+			}
+		}
+		if (target == null)
+			return;
+		LoanType loanType = GetDefaultLoanType(player, target);
+		int expireMonth = GetRandomLoanExpireMonth(player, loanType, LoanLengthRestriction.NoRestriction);
+		LoanAgreement opt = loanType != LoanType.standard
+			? new LoanAgreement(player, fromClub, target, player.GetMinTransferFee(false), player._wage, 2, 0, loanType)
+			: null;
+		target._squadController.Loan(player, player._wage, true, loanType, expireMonth, opt);
+	}

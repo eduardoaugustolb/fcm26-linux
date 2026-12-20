@@ -7,7 +7,7 @@
 		Staff scout = myClub.GetStaffMember(scoutRole);
 		if (scout == null)
 			return 0;
-		int tier = myClub._tier;
+		int tier = myClub.GetTier(false);
 		int baseCost = 600 / (tier > 0 ? tier : 1) + 100;
 		bool overseas = player._countryID != myClub._countryID;
 		int cost = baseCost + (overseas && scoutRole != StaffType.OverseasScout ? 200 : 0);

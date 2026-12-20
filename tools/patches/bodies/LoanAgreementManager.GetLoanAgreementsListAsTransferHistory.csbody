@@ -52,7 +52,7 @@
 				if (p != null)
 				{
 					entry.player = p;
-					entry.playerName = p.GetName();
+					entry.playerName = p._playerName;
 					entry.playerAvatar = p._avatarID;
 				}
 				entry.from = fromClub;

@@ -29,7 +29,7 @@
 			}
 			if (toClub == null || toClub._financeController == null)
 				continue;
-			if (toClub._financeController.GetRemainingTransferBudget() >= a.fee)
+			if (toClub._financeController.GetRemainingTransferBudget(false) >= a.fee)
 				a.AcceptedAgreement();
 		}
 	}
