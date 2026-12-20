@@ -1,0 +1,5 @@
+	public Staff GetStaffMember(StaffType type)
+	{
+		// Decoded from Club::GetStaffMember @ 0x01035b68.
+		return _staffController != null ? _staffController.GetStaffMember(type) : null;
+	}

@@ -1,0 +1,8 @@
+	public int GetStaffRating()
+	{
+		// Decoded from Club::GetStaffRating @ 0x01037340.
+		if (_staffRating > -1)
+			return _staffRating;
+		UpdateStaffRating();
+		return _staffRating;
+	}

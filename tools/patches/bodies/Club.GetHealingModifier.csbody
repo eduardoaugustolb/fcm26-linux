@@ -1,0 +1,16 @@
+	public float GetHealingModifier()
+	{
+		// Decoded from Club::GetHealingModifier @ 0x01035bb8 (RID-indexed).
+		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Staff physio = _staffController != null ? _staffController.GetStaffMember(StaffType.Physiotherapist) : null;
+		int rating;
+		if (myClub == this && physio != null)
+			rating = physio.GetRating();
+		else if (myClub == this)
+			rating = 50;
+		else
+			rating = GetClubRating();
+		float staffMod = 1f + (rating - 60) / 200f;
+		float medicalMod = 0.9f + _medicalLevel * 0.04f;
+		return staffMod * medicalMod;
+	}
