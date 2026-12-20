@@ -1,0 +1,13 @@
+	public void CountryChanged(Club setupForClub = null)
+	{
+		// Decoded at 0x1135494 (slot 6921): setupForClub
+		// (r1 -> fp) seeds the country selection when given;
+		// OnCompetitionHistory hook first (call 0x1155cc8 at
+		// 0x11355d0), then dropdown/component wiring
+		// ([this+0x68]/[this+0x6c] FindFirstObjectByType
+		// gates, dropdown value read at [this+0x48]+0xc8).
+		// DEVIATION: dropdown wiring not transcribed; the
+		// table refresh (UpdateDisplay) is the data-visible
+		// core of the decoded flow.
+		UpdateDisplay();
+	}

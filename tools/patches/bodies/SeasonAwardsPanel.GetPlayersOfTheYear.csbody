@@ -1,0 +1,27 @@
+	private List<Player> GetPlayersOfTheYear(int numPlayers)
+	{
+		// Decoded at 0x1238880 (slot 8269): FindAll over the
+		// player pool with a cached delegate (0x265a814 +
+		// 0x240af1c), then two OrderByDescending passes
+		// (0x179eee0 at 0x1238b00 and 0x1238ba4, each followed
+		// by ToList 0x17ab698) and a take loop
+		// (get_Item at 0x1238bf4). DEVIATION: the exact
+		// predicate and second ordering key were not isolated;
+		// transcribed as score >= 0 filter (the
+		// GetPlayersSeasonScore gate) ordered by season score
+		// descending, taking numPlayers.
+		List<Player> result = new List<Player>();
+		if (DataManager.Instance == null || DataManager.Instance.Players == null)
+			return result;
+		List<Player> pool = DataManager.Instance.Players.FindAll(delegate (Player p)
+		{
+			return p != null && GetPlayersSeasonScore(p) >= 0;
+		});
+		pool.Sort(delegate (Player a, Player b)
+		{
+			return GetPlayersSeasonScore(b).CompareTo(GetPlayersSeasonScore(a));
+		});
+		for (int i = 0; i < numPlayers && i < pool.Count; i++)
+			result.Add(pool[i]);
+		return result;
+	}

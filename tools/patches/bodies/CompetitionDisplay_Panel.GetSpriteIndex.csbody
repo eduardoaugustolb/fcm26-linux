@@ -1,0 +1,9 @@
+	public int GetSpriteIndex(Country country)
+	{
+		// Partially decoded at 0x1137500 (slot 6931): range
+		// switch on the country enum value (== 0x384 -> 14,
+		// == 0x156 -> 17, <= 0x70 / <= 0xdb ranges, == 0x12e
+		// -> 15, ...). DEVIATION: the full range-to-sprite
+		// mapping was not isolated; returns 0 (first icon).
+		return 0;
+	}

@@ -1,0 +1,19 @@
+	public int RelegationPlayoffCount()
+	{
+		// Decoded at 0x14b3930: table indexed by
+		// (_playoffs - 3) for types 3..8 (unsigned <= 5 else
+		// 0): OneDownOneUp=1, OneUpAndOneDown=1, SixTeam=0,
+		// ThreeFromBelowOneFromThis=1,
+		// ThreeFromThisOneFromAbove=0, Both=1 (table words at
+		// 0x6cee0c).
+		switch (_playoffs)
+		{
+			case PlayoffType.OneDownOneUp: return 1;
+			case PlayoffType.OneUpAndOneDown: return 1;
+			case PlayoffType.SixTeam: return 0;
+			case PlayoffType.ThreeFromBelowOneFromThis: return 1;
+			case PlayoffType.ThreeFromThisOneFromAbove: return 0;
+			case PlayoffType.ThreeFromBelowOneFromThisAndThreeFromThisOneFromAbove: return 1;
+			default: return 0;
+		}
+	}

@@ -1,0 +1,12 @@
+	private void LateUpdate()
+	{
+		// Decoded at 0x10ca70c (slot 6188): when _updateDue is set,
+		// calls UpdateTableDisplay, clears _updateDue, and invokes
+		// leagueTableUpdated (tail-call at 0x10ca784).
+		if (!_updateDue)
+			return;
+		UpdateTableDisplay();
+		_updateDue = false;
+		if (leagueTableUpdated != null)
+			leagueTableUpdated();
+	}

@@ -1,0 +1,34 @@
+	private void CupFinalDecided()
+	{
+		// Anchored on the decoded body at 0x1393b18 (slot
+		// 1339): fixtures = GetAllFixturesForCompetition
+		// (_compID) (call 0xf5213c at 0x1393bec), final
+		// fixture found by delegate Find (0x179b2a0),
+		// winner via Fixture.GetWinner (0x1081ed8 at
+		// 0x1393c58), then a staff call (0x1035b68) before
+		// the AddCupWinner recording (caller at 0x1393d58
+		// in the binary).
+		// DEVIATION: exact final-fixture selection (round
+		// lookup) not isolated; transcribed as the played
+		// fixture with the highest round/date, recorded once
+		// per season via the CupWonThisSeason guard.
+		CompetitionHistoryManager history = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+			? DataManager.Instance.CurrentUser.competitionHistoryManager : null;
+		if (history == null || history.CupWonThisSeason(_compID))
+			return;
+		List<Fixture> fixtures = FixtureManager.GetAllFixturesForCompetition(_compID);
+		if (fixtures == null)
+			return;
+		Fixture final = null;
+		foreach (Fixture f in fixtures)
+		{
+			if (f == null || !f._played)
+				continue;
+			if (final == null || f._round > final._round
+				|| (f._round == final._round && f.GetMatchDate() >= final.GetMatchDate()))
+				final = f;
+		}
+		Club winner = final != null ? final.GetWinner() : null;
+		if (winner != null)
+			history.AddCupWinner(_compID, winner._clubID, true);
+	}

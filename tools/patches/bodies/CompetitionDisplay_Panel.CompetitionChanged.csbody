@@ -1,0 +1,7 @@
+	public void CompetitionChanged()
+	{
+		// Triggers table refresh when user picks a different tier/competition.
+		if (!initialised)
+			return;
+		UpdateDisplay();
+	}

@@ -1,0 +1,7 @@
+	private void OnDisable()
+	{
+		// Decoded at 0x10ca4a8 (slot 6183): unsubscribes the handler
+		// registered in OnEnable (slot 0x3bcd830).
+		// DEVIATION: matching OnEnable, subscription is omitted until
+		// the external Action identity is resolved.
+	}

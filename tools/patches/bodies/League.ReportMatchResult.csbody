@@ -1,16 +1,35 @@
 	public override void ReportMatchResult(Fixture fixture, bool skipChecks = false)
 	{
-		// Shape reconstruction (labelled body permuted):
-		// folds a league fixture result into both clubs'
-		// league records, then re-sorts and re-ranks.
-		// DEVIATION: playoff/headline-message side effects
-		// in the real body are not reproduced.
-		if (fixture._fixtureType != FixtureType.League)
+		// Decoded at 0x14acae4: gate on fixture._compID
+		// ([fixture+8]) == this._compID ([this+0xc]) at
+		// 0x14acfc8; folds the result into both clubs via
+		// Club.AddLeagueResult @0x1036d70 (home 0x14acd34,
+		// away 0x14acd60 with swapped scores from
+		// [fixture+0x19/+0x1a]); re-sorts/re-ranks via
+		// SetClubRanks @0x14b1b24 (0x14acd68); decrements
+		// matchesRemaining ([this+0x38]) at 0x14acd6c. When it
+		// reaches zero the season-end block runs (singleton
+		// checks, user-data chain, fixture scans from
+		// 0x14ace58): DEVIATION — only the champion recording
+		// below is wired (history AddLeagueWinner, itself
+		// decoded @0x15bdda0); the rest of that block
+		// (promotion/relegation/headline side effects) is
+		// not yet transcribed, see sub-step M6.3a filed with
+		// this change; skipChecks only gates parts of it.
+		if (fixture == null || fixture._compID != _compID)
 			return;
 		if (fixture._homeTeam != null)
 			fixture._homeTeam.AddLeagueResult(fixture._homeScore, fixture._awayScore);
 		if (fixture._awayTeam != null)
 			fixture._awayTeam.AddLeagueResult(fixture._awayScore, fixture._homeScore);
-		Sort();
 		SetClubRanks();
+		matchesRemaining--;
+		if (matchesRemaining == 0 && _teams != null && _teams.Count > 0)
+		{
+			Club champion = _teams[0];
+			CompetitionHistoryManager history = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+				? DataManager.Instance.CurrentUser.competitionHistoryManager : null;
+			if (champion != null && history != null)
+				history.AddLeagueWinner(_compID, champion._clubID, true);
+		}
 	}

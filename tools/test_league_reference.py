@@ -49,14 +49,17 @@ class LeagueMethodTests(unittest.TestCase):
 
     def test_sort_and_ranks(self) -> None:
         self.assertIn("GetLeagueInfo().points", body("League.Sort.csbody"))
-        self.assertIn("_leagueRank = (sbyte)i;", body("League.SetClubRanks.csbody"))
+        self.assertIn("_leagueRank = (sbyte)(i + 1);", body("League.SetClubRanks.csbody"))
         table = body("League.GetLeagueTable.csbody")
         self.assertLess(table.index("Sort();"), table.index("SetClubRanks();"))
         self.assertIn("return _teamCount;" if False else "return _teams.Count;",
                       body("League.GetTeamCount.csbody"))
 
     def test_get_tier_returns_tier(self) -> None:
-        self.assertIn("return _tier;", body("Club.GetTier.csbody"))
+        text = body("Club.GetTier.csbody")
+        self.assertIn("sbyte t = _tier;", text)
+        self.assertIn("countSplitLeaguesAsOne && t > 6", text)
+        self.assertIn("return t;", text)
 
 
 class InitialiseLeaguesTests(unittest.TestCase):

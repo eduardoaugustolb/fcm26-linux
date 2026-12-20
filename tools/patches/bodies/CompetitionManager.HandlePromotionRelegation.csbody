@@ -1,0 +1,26 @@
+	public static void HandlePromotionRelegation()
+	{
+		// Decoded at 0x1258544 (slot 1072). Core loop at
+		// 0x1258d54: for each League in the static Leagues
+		// list (statics field 0), call
+		// league.HandlePromotionRelegation() (0x14b250c at
+		// 0x1258de0); tail at 0x1258df8 calls StoreCupWinners
+		// (0x1259234). Callers in the binary: the
+		// AdvancementProcess final-season block (@0xf79f38)
+		// and the FixtureManager.Reset tail (@0xf547c4).
+		// DEVIATIONS: the champion/badge prologue (0x1258624:
+		// _myClub._leagueRank == 1 and CSDUser call 0x109827c
+		// >= 31 gates, GetCurrentBadgeFromXPLevel at
+		// 0x1258a9c, tier call 0x10313e4) and the per-club loop
+		// at 0x1258ae4 (byte increments on [result+0xe]) are
+		// not transcribed (identities unresolved); the stub
+		// StoreCupWinners body is called as-is.
+		if (Leagues == null)
+			return;
+		foreach (League league in Leagues)
+		{
+			if (league != null)
+				league.HandlePromotionRelegation();
+		}
+		StoreCupWinners();
+	}
