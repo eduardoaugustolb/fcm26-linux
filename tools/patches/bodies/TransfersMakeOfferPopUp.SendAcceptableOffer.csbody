@@ -1,0 +1,10 @@
+	public static void SendAcceptableOffer(Player player, int actualOffer, bool firstBid, NotificationPopUp notification = null)
+	{
+		// Reconstructed grounded in TransfersMakeOfferPopUp::SendAcceptableOffer @ 0x012ec054.
+		if (player == null)
+			return;
+		TransferMarket.PlayerTransferBidMade(player, actualOffer, true, firstBid);
+		TransferMarket.PlayerOrStaffOfferMade();
+		if (notification != null)
+			notification.BringIn(true);
+	}
