@@ -1,0 +1,11 @@
+	public List<int> GetLeagueWinners(CompetitionID leagueID)
+	{
+		// Decoded at 0x15be31c (slot 2045): idx =
+		// GetLeagueIdx(leagueID); -1 or null array/slot ->
+		// null; else leagueWinners[idx] ([this+8] array read
+		// at 0x15be358, null check at 0x15be360).
+		int idx = GetLeagueIdx(leagueID);
+		if (idx < 0 || leagueWinners == null || idx >= leagueWinners.Length)
+			return null;
+		return leagueWinners[idx];
+	}

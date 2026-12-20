@@ -1,0 +1,20 @@
+	public void AddLeagueWinner(CompetitionID leagueID, int clubID, bool currentSeason = false)
+	{
+		// Decoded at 0x15bdda0 (slot 2044): idx =
+		// GetLeagueIdx(leagueID); -1 -> return; winners =
+		// leagueWinners[idx] ([this+8] array, bounds-checked);
+		// null -> return; winners.Add(clubID) (inlined
+		// List.Add at 0x15bde58: version++/size++/items[] =
+		// clubID); if currentSeason:
+		// leagueWonThisSeason[idx] ([this+0xc] bool array) = 1
+		// (store at 0x15bdee4).
+		int idx = GetLeagueIdx(leagueID);
+		if (idx < 0 || leagueWinners == null || idx >= leagueWinners.Length)
+			return;
+		List<int> winners = leagueWinners[idx];
+		if (winners == null)
+			return;
+		winners.Add(clubID);
+		if (currentSeason && leagueWonThisSeason != null && idx < leagueWonThisSeason.Length)
+			leagueWonThisSeason[idx] = true;
+	}

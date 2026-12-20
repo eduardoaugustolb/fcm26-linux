@@ -1,0 +1,14 @@
+	private int GetLeagueIdx(CompetitionID leagueID)
+	{
+		// Decoded at 0x15bdf04 (slot 2054): league =
+		// CompetitionManager.GetLeagueByID(leagueID); null ->
+		// -1 (0x15be260 exit), else the index into the static
+		// Leagues list (IndexOf path at 0x15bdff4+).
+		// DEVIATION: the reverse-enum IndexOf tail (Array.Reverse
+		// at 0x15bde750 in the GetCupIdx twin) is approximated
+		// by the plain Leagues index.
+		League league = CompetitionManager.GetLeagueByID(leagueID);
+		if (league == null || CompetitionManager.Leagues == null)
+			return -1;
+		return CompetitionManager.Leagues.IndexOf(league);
+	}

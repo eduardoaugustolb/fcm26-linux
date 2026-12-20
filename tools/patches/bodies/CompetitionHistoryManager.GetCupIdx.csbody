@@ -1,0 +1,30 @@
+	private int GetCupIdx(CompetitionID cupID)
+	{
+		// Decoded at 0x15be618 (slot 2057): competition =
+		// CompetitionManager.GetCompetition(cupID)
+		// (0x125b4dc at 0x15be6ac); null -> -1 (0x15be958);
+		// continental IDs 104..109 map through the jump table
+		// at 0x15be6cc (values [0,1,2,3,5,4] from table words
+		// at 0x6cf100); domestic IDs fall through to the
+		// enum-order IndexOf path (0x15be6dc+, Array.Reverse +
+		// IndexOf delegate).
+		// DEVIATION: domestic index approximated by the Cups
+		// list index (exact enum-order mapping not isolated).
+		Competition comp = CompetitionManager.GetCompetition(cupID);
+		if (comp == null)
+			return -1;
+		int idx = (int)cupID - 104;
+		if (idx >= 0 && idx <= 5)
+		{
+			switch (idx)
+			{
+				case 0: return 0;
+				case 1: return 1;
+				case 2: return 2;
+				case 3: return 3;
+				case 4: return 5;
+				default: return 4;
+			}
+		}
+		return CompetitionManager.Cups != null ? CompetitionManager.Cups.IndexOf(comp as CupData) : -1;
+	}
