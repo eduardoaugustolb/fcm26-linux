@@ -1,0 +1,5 @@
+	public Country GetCountry()
+	{
+		// Decoded at 0x10c7e08 (slot 6180): returns _country ([r0, #0x24]).
+		return _country;
+	}

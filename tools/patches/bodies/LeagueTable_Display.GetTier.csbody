@@ -1,0 +1,5 @@
+	public int GetTier()
+	{
+		// Decoded at 0x10c7e10 (slot 6181): returns _tier ([r0, #0x2c]).
+		return _tier;
+	}

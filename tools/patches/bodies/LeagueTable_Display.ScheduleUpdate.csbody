@@ -1,0 +1,6 @@
+	private void ScheduleUpdate()
+	{
+		// Decoded at 0x10ca5c8 (slot 6184): sets _updateDue = true
+		// ([r0, #0x30] = 1).
+		_updateDue = true;
+	}

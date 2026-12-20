@@ -1,24 +1,16 @@
 	private void UpdateTableDisplay()
 	{
-		// Decoded at 0x10c7f40 (slot 6189): _country (Count =
-		// 911 sentinel, cmp 0x38f at 0x10c80dc) gates the
-		// continental switch on _comp ([this+0x28] minus 0x68,
-		// <= 3 at 0x10c8124): ChampionsLeague table via
-		// GetLeagueData (0x11462b4 at 0x10c8184) for 104..107;
-		// domestic path resolves League via
-		// CompetitionManager.GetLeague(_country, _tier) and
-		// GetLeagueTable(). Row filling below writes the
-		// decoded LeagueEntry text fields per row.
-		// DEVIATIONS: exact row-object pooling, badge sprite
-		// assignment (0x1f1bxxx text icalls) and toggle-type
-		// row filtering (GetToggleState) are approximated by
-		// the direct field writes here; promotion/relegation
-		// row tinting uses the decoded colour fields.
-		if (_country == Country.Count)
-			return;
-		List<Club> clubs = null;
-		List<LeagueInfo> infos = null;
-		League league = null;
+		// Decoded at 0x10c7f40 (slot 6189): continental switch on _comp
+		// ([this+0x28] minus 0x68, <= 3 at 0x10c8124) runs when _comp
+		// is ChampionsLeague..Copa (SetCompetition sets _country to
+		// Country.Count = 0x38f sentinel); domestic path resolves League
+		// via CompetitionManager.GetLeague(_country, _tier) and
+		// GetLeagueTable(). Row filling instantiates _entryPrefab rows
+		// into _leagueDisplay when needed and writes the decoded
+		// LeagueEntry text fields per row.
+		// DEVIATIONS: badge sprite assignment (0x1f1bxxx text icalls)
+		// and toggle-type row filtering (GetToggleState) are omitted;
+		// promotion/relegation row tinting uses decoded colour fields.
 		switch (_comp)
 		{
 			case CompetitionID.ChampionsLeague:
@@ -34,30 +26,67 @@
 				FillFromCupEntries(CompetitionManager.Copa != null ? CompetitionManager.Copa.GetLeagueData() : null);
 				return;
 		}
-		league = CompetitionManager.GetLeague(_country, _tier);
+		if (_country == Country.Count)
+			return;
+		League league = CompetitionManager.GetLeague(_country, _tier);
 		if (league == null)
 			return;
-		clubs = league.GetLeagueTable();
-		if (clubs == null || _leagueDisplay == null)
+		List<Club> clubs = league.GetLeagueTable();
+		if (clubs == null)
+			return;
+		EnsureRows(clubs.Count);
+		if (_leagueDisplay == null)
 			return;
 		int promoCount = league.GetPromotionCount(true);
 		int relegCount = league.GetRelegationCount(true);
-		for (int i = 0; i < clubs.Count && i < _leagueDisplay.Count; i++)
+		for (int i = 0; i < _leagueDisplay.Count; i++)
 		{
-			Club club = clubs[i];
-			LeagueInfo info = club != null ? club.GetLeagueInfo() : null;
-			FillRow(_leagueDisplay[i], i + 1, club, info, league, promoCount, relegCount);
+			if (i < clubs.Count)
+			{
+				Club club = clubs[i];
+				LeagueInfo info = club != null ? club.GetLeagueInfo() : null;
+				FillRow(_leagueDisplay[i], i + 1, club, info, league, promoCount, relegCount);
+			}
+			else if (_leagueDisplay[i] != null)
+			{
+				_leagueDisplay[i].gameObject.SetActive(false);
+			}
+		}
+	}
+
+	private void EnsureRows(int needed)
+	{
+		if (_leagueDisplay == null)
+			_leagueDisplay = new List<LeagueEntry>();
+		if (_entryPrefab == null)
+			return;
+		while (_leagueDisplay.Count < needed)
+		{
+			LeagueEntry row = Instantiate(_entryPrefab, transform);
+			if (row == null)
+				break;
+			_leagueDisplay.Add(row);
 		}
 	}
 
 	private void FillFromCupEntries(List<CupEntry> entries)
 	{
-		if (entries == null || _leagueDisplay == null)
+		if (entries == null)
 			return;
-		for (int i = 0; i < entries.Count && i < _leagueDisplay.Count; i++)
+		EnsureRows(entries.Count);
+		if (_leagueDisplay == null)
+			return;
+		for (int i = 0; i < _leagueDisplay.Count; i++)
 		{
-			CupEntry entry = entries[i];
-			FillRow(_leagueDisplay[i], i + 1, entry != null ? entry._club : null, entry != null ? entry._info : null, null, 0, 0);
+			if (i < entries.Count)
+			{
+				CupEntry entry = entries[i];
+				FillRow(_leagueDisplay[i], i + 1, entry != null ? entry._club : null, entry != null ? entry._info : null, null, 0, 0);
+			}
+			else if (_leagueDisplay[i] != null)
+			{
+				_leagueDisplay[i].gameObject.SetActive(false);
+			}
 		}
 	}
 

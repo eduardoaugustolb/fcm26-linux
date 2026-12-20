@@ -1,0 +1,8 @@
+	public void SetCompetition(CompetitionID comp)
+	{
+		// Decoded at 0x10ca6f4 (slot 6187): marks _updateDue, sets
+		// _country sentinel to Country.Count (0x38f), and stores _comp.
+		_updateDue = true;
+		_country = Country.Count;
+		_comp = comp;
+	}

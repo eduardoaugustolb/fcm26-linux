@@ -1,0 +1,11 @@
+	public void SetCountry(Country country)
+	{
+		// Decoded at 0x10ca5d4 (slot 6185): clears _comp, stores _country,
+		// clamps _tier to 1 when exceeding the country's tier count
+		// (0x1257014 -> GetLeagueCountForCountry), and marks _updateDue.
+		_comp = CompetitionID.None;
+		_country = country;
+		if (_tier > CompetitionManager.GetLeagueCountForCountry(_country))
+			_tier = 1;
+		_updateDue = true;
+	}
