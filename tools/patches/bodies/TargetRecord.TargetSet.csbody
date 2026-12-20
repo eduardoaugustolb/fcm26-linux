@@ -1,0 +1,6 @@
+	public void TargetSet(float withTargetVal)
+	{
+		// Verified against libil2cpp.so @ 0x010157dc.
+		lastTargetValue = withTargetVal;
+		timesTargetSet++;
+	}

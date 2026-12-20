@@ -1,0 +1,5 @@
+	public void TargetFailed()
+	{
+		// Verified against libil2cpp.so @ 0x01015810.
+		completedInARow = 0;
+	}

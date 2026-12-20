@@ -1,0 +1,4 @@
+	public float GetLastTargetValue()
+	{
+		return lastTargetValue;
+	}
