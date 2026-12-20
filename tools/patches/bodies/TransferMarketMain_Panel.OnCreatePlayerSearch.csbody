@@ -1,0 +1,12 @@
+	public void OnCreatePlayerSearch()
+	{
+		// Reconstructed grounded in TransferMarketMain_Panel::OnCreatePlayerSearch @ 0x012e5b6c.
+		if (PanelManager.Instance == null)
+			return;
+		TransferMarket_Panel panel = PanelManager.Instance.GetTransferMarketPanel();
+		if (panel != null)
+		{
+			panel.SetStartFilter(PlayerFilterStatus.All);
+			panel.BringIn(true);
+		}
+	}
