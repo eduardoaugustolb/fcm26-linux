@@ -18,7 +18,7 @@
 			for (int t = 1; t <= tiers; t++)
 			{
 				League league = CompetitionManager.GetLeague(country, t);
-				tierOptions.Add(league != null && !string.IsNullOrEmpty(league._displayName) ? league._displayName : ("Tier " + t));
+				tierOptions.Add(league != null && !string.IsNullOrEmpty(league.Name()) ? league.Name() : ("Tier " + t));
 			}
 			_competitionDropdown.ClearOptions();
 			if (tierOptions.Count > 0)

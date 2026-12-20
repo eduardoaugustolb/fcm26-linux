@@ -257,5 +257,5 @@ class CompetitionPanelWiringTest(unittest.TestCase):
         self.assertIn("myClub._countryID", setup)
         self.assertIn("CompetitionManager.Leagues", setup)
         opts = (BODIES / "CompetitionDisplay_Panel.SetupOptionsStrings.csbody").read_text(encoding="utf-8")
-        self.assertIn("league._displayName", opts)
+        self.assertIn("league.Name()", opts)
         self.assertIn("SetValueWithoutNotify", opts)

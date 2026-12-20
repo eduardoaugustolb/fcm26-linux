@@ -47,5 +47,6 @@
 				_competitionDropdown.SetValueWithoutNotify(tier > 0 ? tier - 1 : 0);
 			CountryChanged(club);
 		}
+		UpdateTableToggleObjects();
 		initialised = true;
 	}

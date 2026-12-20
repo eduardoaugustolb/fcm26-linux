@@ -97,6 +97,24 @@
 		row.gameObject.SetActive(club != null);
 		if (club == null)
 			return;
+		if (row.defaultInfo != null) row.defaultInfo.SetActive(true);
+		if (row.teamInfo != null) row.teamInfo.SetActive(false);
+		if (row.clubInfo != null) row.clubInfo.SetActive(false);
+		if (row.leagueStats != null) row.leagueStats.SetActive(false);
+		if (row.leagueForm != null) row.leagueForm.SetActive(false);
+		if (row.goalStats != null) row.goalStats.SetActive(false);
+		if (row.clubNameInput != null) row.clubNameInput.gameObject.SetActive(false);
+		if (row.clubBadge != null) row.clubBadge.gameObject.SetActive(false);
+		if (row._changeIcon != null) row._changeIcon.gameObject.SetActive(false);
+		if (row._playstyledebug != null) row._playstyledebug.gameObject.SetActive(false);
+		if (row.internationalCompIcons != null)
+		{
+			for (int j = 0; j < row.internationalCompIcons.Length; j++)
+			{
+				if (row.internationalCompIcons[j] != null)
+					row.internationalCompIcons[j].SetActive(false);
+			}
+		}
 		row.clubID = club._clubID;
 		if (row._rank != null)
 			row._rank.text = rank.ToString();
