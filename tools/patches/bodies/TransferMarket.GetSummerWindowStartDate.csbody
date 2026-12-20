@@ -1,0 +1,5 @@
+	public static DateTime GetSummerWindowStartDate()
+	{
+		// Decoded from TransferMarket::GetSummerWindowStartDate @ 0x00fe971c (RID-indexed).
+		return new DateTime(DateManager.GetDate().Year, 7, 1);
+	}

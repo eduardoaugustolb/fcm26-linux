@@ -1,0 +1,12 @@
+	public static int DaysIntoWindow()
+	{
+		// Decoded from TransferMarket::DaysIntoWindow @ 0x00feb85c (RID-indexed).
+		// DEVIATION: original checks GetSummerWindowStartDate() twice at 0x00feb9b8
+		// instead of GetSummerWindowEndDate(); use EndDate so July 2..August 31 work.
+		DateTime now = DateManager.GetDate();
+		if (now >= GetSummerWindowStartDate() && now <= GetSummerWindowEndDate())
+			return now.Subtract(GetSummerWindowStartDate()).Days;
+		if (now >= GetWinterWindowStartDate() && now <= GetWinterWindowEndDate())
+			return now.Subtract(GetWinterWindowStartDate()).Days;
+		return 0;
+	}
