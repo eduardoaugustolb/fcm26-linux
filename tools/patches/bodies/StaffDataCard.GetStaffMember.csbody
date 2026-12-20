@@ -1,0 +1,5 @@
+	private Staff GetStaffMember()
+	{
+		Club club = GetClub();
+		return club != null ? club.GetStaffMember(_staffType) : null;
+	}

@@ -1,0 +1,7 @@
+	public void SetUpForClub(Club club)
+	{
+		// Mirrors Staff_Panel::SetUpForClub @ 0x01290ca4.
+		setupForClub = club;
+		editorMode = false;
+		RefreshStaff();
+	}
