@@ -1,0 +1,13 @@
+	public void OnBack()
+	{
+		if (PanelManager.Instance != null)
+		{
+			PanelGroup group = PanelManager.Instance.GetGroupContainingPanel(this);
+			if (group != null)
+			{
+				group.PreviousPanel();
+				return;
+			}
+		}
+		Dismiss(false);
+	}

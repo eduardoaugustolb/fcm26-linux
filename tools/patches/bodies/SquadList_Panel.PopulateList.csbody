@@ -16,6 +16,7 @@
 			if (p == null)
 				continue;
 			PlayerInfoEntry entry = UnityEngine.Object.Instantiate(_entryPrefab);
+			entry.gameObject.SetActive(true);
 			entry.SetPlayer(p, false, OnSelectPlayer);
 			_playerList.AddItem(entry.gameObject);
 			playerEntries.Add(entry);

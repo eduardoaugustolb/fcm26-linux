@@ -1,0 +1,30 @@
+	private void UpdatePlayers()
+	{
+		if (playerMarkers == null)
+			return;
+		System.Collections.Generic.List<Player> pool = new System.Collections.Generic.List<Player>();
+		if (DataManager.Instance != null && DataManager.Instance.Players != null)
+		{
+			for (int i = 0; i < DataManager.Instance.Players.Count; i++)
+			{
+				Player p = DataManager.Instance.Players[i];
+				if (p != null && p._countryID == selectedCountry)
+					pool.Add(p);
+			}
+		}
+		pool.Sort((a, b) => b.GetRoundedOverallRating().CompareTo(a.GetRoundedOverallRating()));
+		for (int i = 0; i < playerMarkers.Length; i++)
+		{
+			if (playerMarkers[i] == null)
+				continue;
+			if (i < pool.Count)
+			{
+				playerMarkers[i].gameObject.SetActive(true);
+				playerMarkers[i].SetPlayer(selectedCountry, pool[i], this);
+			}
+			else
+			{
+				playerMarkers[i].gameObject.SetActive(false);
+			}
+		}
+	}
