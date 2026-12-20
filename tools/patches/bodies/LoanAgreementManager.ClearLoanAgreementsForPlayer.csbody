@@ -1,0 +1,11 @@
+	public void ClearLoanAgreementsForPlayer(Player forPlayer)
+	{
+		// Decoded from LoanAgreementManager::ClearLoanAgreementsForPlayer @ 0x01012e10 (RID-indexed).
+		if (loanAgreements == null || loanAgreements.Count == 0 || forPlayer == null)
+			return;
+		for (int i = loanAgreements.Count - 1; i >= 0; i--)
+		{
+			if (loanAgreements[i] != null && loanAgreements[i].playerID == forPlayer._pID)
+				loanAgreements.RemoveAt(i);
+		}
+	}

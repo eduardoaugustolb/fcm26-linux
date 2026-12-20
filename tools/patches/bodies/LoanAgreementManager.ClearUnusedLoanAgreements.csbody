@@ -1,0 +1,29 @@
+	public void ClearUnusedLoanAgreements()
+	{
+		// Reconstructed from LoanAgreementManager::ClearUnusedLoanAgreements @ 0x01012b14.
+		if (loanAgreements == null || loanAgreements.Count == 0)
+			return;
+		if (DataManager.Instance == null || DataManager.Instance.Players == null)
+			return;
+		for (int i = loanAgreements.Count - 1; i >= 0; i--)
+		{
+			LoanAgreement a = loanAgreements[i];
+			if (a == null)
+			{
+				loanAgreements.RemoveAt(i);
+				continue;
+			}
+			Player p = null;
+			List<Player> players = DataManager.Instance.Players;
+			for (int j = 0; j < players.Count; j++)
+			{
+				if (players[j] != null && players[j]._pID == a.playerID)
+				{
+					p = players[j];
+					break;
+				}
+			}
+			if (p == null || !p.IsOnLoan() || p._clubID != a.toClubID)
+				loanAgreements.RemoveAt(i);
+		}
+	}

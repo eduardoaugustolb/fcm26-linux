@@ -1,0 +1,8 @@
+	public void AddLoanAgreement(LoanAgreement newAgreement)
+	{
+		// Decoded from LoanAgreementManager::AddLoanAgreement @ 0x010127c4 (RID-indexed).
+		if (loanAgreements == null)
+			loanAgreements = new List<LoanAgreement>();
+		if (newAgreement != null)
+			loanAgreements.Add(newAgreement);
+	}
