@@ -1,0 +1,15 @@
+	public List<Player> GetFirstTeamSquad()
+	{
+		// Decoded from SquadController::GetFirstTeamSquad @ 0x00f9809c.
+		// Returns players registered in _allPlayers (excluding loaned out).
+		List<Player> list = new List<Player>();
+		if (_allPlayers == null)
+			return list;
+		for (int i = 0; i < _allPlayers.Count; i++)
+		{
+			Player p = _allPlayers[i];
+			if (p != null && !IsLoanedOutFromThisClub(p))
+				list.Add(p);
+		}
+		return list;
+	}
