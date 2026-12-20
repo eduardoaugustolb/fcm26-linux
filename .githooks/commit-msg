@@ -1,3 +1,15 @@
 #!/bin/sh
 set -eu
+
+BUN_BIN="$(command -v bun 2>/dev/null || true)"
+if [ -z "$BUN_BIN" ] && [ -x "$HOME/.bun/bin/bun" ]; then
+  BUN_BIN="$HOME/.bun/bin/bun"
+fi
+if [ -z "$BUN_BIN" ] && [ -x "$HOME/.local/bin/bun" ]; then
+  BUN_BIN="$HOME/.local/bin/bun"
+fi
+if [ -n "$BUN_BIN" ] && [ -f "$HOME/.config/git/ivvo-coauthor.ts" ]; then
+  "$BUN_BIN" "$HOME/.config/git/ivvo-coauthor.ts" commit "$1"
+fi
+
 python3 tools/check_changes.py --message "$1"
