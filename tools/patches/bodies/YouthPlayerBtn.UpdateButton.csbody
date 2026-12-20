@@ -1,0 +1,9 @@
+	private void UpdateButton()
+	{
+		if (youthPlayer == null)
+			return;
+		if (playerName != null)
+			playerName.text = youthPlayer._playerName ?? string.Empty;
+		if (injury != null)
+			injury.text = youthPlayer.IsInjured() ? "Injured" : string.Empty;
+	}

@@ -1,0 +1,26 @@
+	public void OnSelectPlayer(Player player)
+	{
+		selectedPlayer = player;
+		if (player == null)
+			return;
+		if (playerName != null)
+			playerName.text = player._playerName ?? string.Empty;
+		if (playerAge != null)
+			playerAge.text = player.GetAge().ToString();
+		if (playerPos != null)
+			playerPos.text = player.GetBestPosition().ToString();
+		if (playerRating != null)
+			playerRating.SetRating(player.GetRoundedOverallRating());
+		if (GKRating != null)
+			GKRating.SetRating((int)player.GetGoalkeeping());
+		if (DefRating != null)
+			DefRating.SetRating((int)player.GetDefending());
+		if (PasRating != null)
+			PasRating.SetRating((int)player.GetMidfielding());
+		if (AttRating != null)
+			AttRating.SetRating((int)player.GetAttacking());
+		if (FinRating != null)
+			FinRating.SetRating((int)player.GetFinishing());
+		if (viewProfileBtn != null)
+			viewProfileBtn.SetActive(true);
+	}
