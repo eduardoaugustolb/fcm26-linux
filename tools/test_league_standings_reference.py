@@ -194,9 +194,11 @@ def aggregate_winner(leg1_home, leg1_away, leg2_home, leg2_away, leg2_pens_home=
         return "away"
     if leg2_home == leg2_away and leg2_pens_home == leg2_pens_away:
         return None
+    # Second-leg winner mapped back to leg-1 perspective:
+    # leg2 home is the leg1 away team and vice versa.
     if leg2_home > leg2_away or leg2_pens_home > leg2_pens_away:
-        return "home"
-    return "away"
+        return "away"
+    return "home"
 
 
 class AggregateTest(unittest.TestCase):
@@ -209,8 +211,9 @@ class AggregateTest(unittest.TestCase):
 
     def test_tied_aggregate_falls_to_second_leg(self) -> None:
         self.assertEqual(aggregate_winner(1, 0, 0, 1), "home")
-        # Agg 3-3 (2-1 / 1-2): second-leg winner (away) advances.
-        self.assertEqual(aggregate_winner(2, 1, 1, 2), "away")
+        # Agg 3-3 (leg1 H2-A1, leg2 A2-H1): second-leg winner
+        # (away team from leg1 perspective) advances.
+        self.assertEqual(aggregate_winner(2, 1, 2, 1), "away")
 
     def test_tied_everything_is_none(self) -> None:
         self.assertIsNone(aggregate_winner(1, 1, 1, 1))
