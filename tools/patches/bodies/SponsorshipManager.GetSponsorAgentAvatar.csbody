@@ -1,0 +1,8 @@
+	public static int GetSponsorAgentAvatar(int sponsor)
+	{
+		// Decoded from SponsorshipManager::GetSponsorAgentAvatar @ 0x015b9798 (RID-indexed).
+		if (Instance == null || Instance.sponsors == null || sponsor < 0 || sponsor >= Instance.sponsors.Length)
+			return 0;
+		Sponsor s = Instance.sponsors[sponsor];
+		return s != null ? s.agentAvatar : 0;
+	}
