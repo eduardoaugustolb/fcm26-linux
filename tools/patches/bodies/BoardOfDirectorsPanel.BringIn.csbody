@@ -1,0 +1,71 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (GameController.Instance == null || DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		Club club = GameController.Instance.GetMyClub();
+		CSDUser user = DataManager.Instance.CurrentUser;
+		UserMoraleData morale = user.userMoraleData;
+		if (club != null)
+		{
+			if (clubBadge != null) clubBadge.SetBadge(club);
+			if (clubName != null) clubName.text = club._clubName;
+			if (style != null) style.text = club.GetBoardStyleString();
+			if (ownershipType != null) ownershipType.text = club.GetBoardTypeString();
+			if (playingStyle != null) playingStyle.text = club._playingStyle.ToString();
+			if (financialHealth != null && club._financeController != null)
+				financialHealth.text = club._financeController.GetFinancialHealthString();
+			if (staffMoraleStates != null && club._staffController != null)
+			{
+				for (int i = 0; i < staffMoraleStates.Length; i++)
+				{
+					if (staffMoraleStates[i] != null)
+						staffMoraleStates[i].SetActive(i == 1);
+				}
+			}
+		}
+		if (morale != null)
+		{
+			int confYou = Mathf.RoundToInt(morale.BoardConfidenceInYou);
+			int confMgr = Mathf.RoundToInt(morale.BoardConfidenceInManager);
+			int confFin = Mathf.RoundToInt(morale.BoardConfidenceInFinances);
+			int fansConf = Mathf.RoundToInt(morale.FansConfidenceInYou);
+			int bMorale = Mathf.RoundToInt(morale.BoardMorale);
+			if (_confyouSlider != null) _confyouSlider.value = confYou;
+			if (_conffinSlider != null) _conffinSlider.value = confFin;
+			if (confidenceYouCol != null) confidenceYouCol.SetRating(confYou);
+			if (confidenceManagerCol != null) confidenceManagerCol.SetRating(confMgr);
+			if (confidenceFinanceCol != null) confidenceFinanceCol.SetRating(confFin);
+			if (chairmanConfidenceFinanceCol != null) chairmanConfidenceFinanceCol.SetRating(confFin);
+			if (chairmanFansConfidence != null) chairmanFansConfidence.SetRating(fansConf);
+			if (moodText != null)
+				moodText.text = bMorale >= 70 ? "Happy" : (bMorale >= 45 ? "Content" : "Unhappy");
+			if (moodUpImg != null) moodUpImg.SetActive(morale.BoardMoraleChange > 0f);
+			if (moodDownImg != null) moodDownImg.SetActive(morale.BoardMoraleChange < 0f);
+			if (moodLevelImg != null) moodLevelImg.SetActive(morale.BoardMoraleChange == 0f);
+		}
+		if (reputationCol != null)
+			reputationCol.SetRating(Mathf.RoundToInt(user.GetReputation(true)));
+		if (user.targets != null)
+		{
+			if (!user.targets.AreTargetsSet())
+				user.targets.SetupSeasonTargets();
+			if (seasonTargetText1 != null)
+				seasonTargetText1.text = user.targets.GetBoardTargetString(0);
+			if (seasonTargetText2 != null)
+				seasonTargetText2.text = user.targets.GetBoardTargetString(1);
+		}
+		if (targetsExpectations != null)
+			targetsExpectations.UpdatePanel();
+		bool isChairman = user.userRole == CSDUser.UserRole.Chairman;
+		if (hideInChairmanMode != null)
+		{
+			for (int i = 0; i < hideInChairmanMode.Length; i++)
+				if (hideInChairmanMode[i] != null) hideInChairmanMode[i].SetActive(!isChairman);
+		}
+		if (showInChairmanMode != null)
+		{
+			for (int i = 0; i < showInChairmanMode.Length; i++)
+				if (showInChairmanMode[i] != null) showInChairmanMode[i].SetActive(isChairman);
+		}
+	}
