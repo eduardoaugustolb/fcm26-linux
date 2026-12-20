@@ -1,0 +1,22 @@
+	public int GetTotalWageBill(bool includeLoanees = false)
+	{
+		// Decoded from FinanceController::GetTotalWageBill @ 0x00f3b4ac (RID-indexed).
+		if (_parentClub == null)
+			return includeLoanees ? _loanedOutWages : 0;
+		int total = _parentClub._staffController != null ? _parentClub._staffController.GetTotalStaffWage() : 0;
+		if (_parentClub._squadController != null)
+		{
+			System.Collections.Generic.List<Player> players = _parentClub._squadController.GetPlayers();
+			if (players != null)
+			{
+				for (int i = 0; i < players.Count; i++)
+				{
+					if (players[i] != null)
+						total += players[i]._wage;
+				}
+			}
+		}
+		if (includeLoanees)
+			total += _loanedOutWages;
+		return total;
+	}

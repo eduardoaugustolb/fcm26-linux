@@ -1,0 +1,27 @@
+	public float GetWageCapMultiplier()
+	{
+		// Decoded from FinanceController::GetWageCapMultiplier @ 0x00f3b1d0 (RID-indexed).
+		float mult = 1.0f;
+		switch (_financialHealth)
+		{
+			case 1: mult = 1.5f; break;
+			case 2: mult = 1.35f; break;
+			case 3: mult = 1.25f; break;
+			case 4: mult = 1.1f; break;
+			case 5: mult = 1.0f; break;
+		}
+		if (_parentClub != null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+		{
+			if (_parentClub._clubID == DataManager.Instance.CurrentUser._club)
+				mult += 0.1f;
+			UserMessageData umd = DataManager.Instance.CurrentUser.userMessageData;
+			if (umd != null)
+			{
+				mult += umd.BillionaireInvestmentsThisSeason * 0.15f;
+				mult += umd.GlobalInvestmentsThisSeason * 0.05f;
+				mult += umd.MillionaireInvestmentsThisSeason * 0.1f;
+				mult += umd.BoardWageCapIncreasesThisSeason * 0.05f;
+			}
+		}
+		return mult;
+	}
