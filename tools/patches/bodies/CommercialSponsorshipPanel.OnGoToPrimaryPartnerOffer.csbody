@@ -1,0 +1,5 @@
+	public void OnGoToPrimaryPartnerOffer()
+	{
+		// Decoded from CommercialSponsorshipPanel::OnGoToPrimaryPartnerOffer @ 0x011340d4 (RID-indexed).
+		OnGoToOffer(SponsorshipType.PrimaryPartner);
+	}
