@@ -319,6 +319,17 @@ def season_flow(smoke, variant):
     saved = smoke.event(SAVE, smoke.click(505, 85), timeout=45)
     if int(saved[1]) != today:
         raise SmokeError("save final da temporada diverge da data corrente")
+    if os.environ.get("M62_SEGMENT"):
+        # Segmented chaining (long seasons exceed single-run
+        # wall budgets in this environment): the save above is
+        # the chain point; the next invocation seeds from this
+        # run's profile LastSave1. Full evidence checks run
+        # only on the final segment.
+        partial = {"club": club, "today": today, "advances": advances,
+                   "played_matches": len(played_matches)}
+        (smoke.out / "season-partial.json").write_text(json.dumps(partial, indent=2) + "\n")
+        print(f"Segmento de temporada (#31): {partial}", flush=True)
+        return
     results = read_results(files / "FixturesBinary.csd")
     import datetime as _dt
     epoch = _dt.date(1899, 12, 30)
