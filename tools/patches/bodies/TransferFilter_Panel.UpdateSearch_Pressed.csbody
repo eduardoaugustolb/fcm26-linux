@@ -1,6 +1,9 @@
 	public void UpdateSearch_Pressed()
 	{
 		// Reconstructed grounded in TransferFilter_Panel::UpdateSearch_Pressed @ 0x012e29d8.
+		// Scene SUBMIT button chains Dismiss() right after UpdateSearch_Pressed();
+		// do NOT call SetActive(false) here or Dismiss()'s transition coroutine stalls
+		// with LockInput still incremented.
 		TransferMarket_Panel._filter = SetFilter();
 		if (PanelManager.Instance != null)
 		{

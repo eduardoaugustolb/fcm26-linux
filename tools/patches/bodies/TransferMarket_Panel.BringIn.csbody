@@ -2,6 +2,8 @@
 	{
 		// Reconstructed grounded in TransferMarket_Panel::BringIn @ 0x012e733c.
 		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
 		if (_filter == null)
 		{
 			_filter = new PlayerFilter();
@@ -21,5 +23,7 @@
 		}
 		if (titleText != null)
 			titleText.text = TransferMarket.IsOpen() ? "Transfer Market" : "Player Search";
+		if (filterPanel != null)
+			filterPanel.FilterBringIn();
 		RefineSearch();
 	}

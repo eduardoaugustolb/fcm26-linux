@@ -15,7 +15,7 @@
 			if (signing != null)
 			{
 				signing.SetUpNewSigning(player._pID);
-				signing.BringIn(true);
+				signing.BringIn(false);
 			}
 		}
 	}

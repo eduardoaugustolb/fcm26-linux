@@ -7,6 +7,6 @@
 		if (panel != null)
 		{
 			panel.SetStartFilter(PlayerFilterStatus.All);
-			panel.BringIn(true);
+			panel.BringIn(false);
 		}
 	}

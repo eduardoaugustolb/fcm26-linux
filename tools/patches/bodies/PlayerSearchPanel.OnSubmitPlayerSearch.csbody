@@ -8,5 +8,5 @@
 		string query = inputField != null ? inputField.text : "";
 		transferMarketPanel.SetPlayerSearchString(query);
 		transferMarketPanel.FindPlayersWithSearchString();
-		transferMarketPanel.BringIn(true);
+		transferMarketPanel.BringIn(false);
 	}

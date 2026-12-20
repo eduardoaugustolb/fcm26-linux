@@ -6,5 +6,5 @@
 		TransferMarket.PlayerTransferBidMade(player, actualOffer, true, firstBid);
 		TransferMarket.PlayerOrStaffOfferMade();
 		if (notification != null)
-			notification.BringIn(true);
+			notification.BringIn(false);
 	}
