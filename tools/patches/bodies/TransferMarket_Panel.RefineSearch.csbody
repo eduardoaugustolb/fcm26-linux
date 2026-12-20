@@ -12,6 +12,8 @@
 		if (!string.IsNullOrEmpty(searchString))
 			_filter._name = searchString;
 		_validTargets = TransferMarket.GetAvailablePlayers(_filter);
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Log("transfer list " + (_validTargets != null ? _validTargets.Count : 0));
 		if (_targetDisplayList != null)
 		{
 			_targetDisplayList.ClearList(false);

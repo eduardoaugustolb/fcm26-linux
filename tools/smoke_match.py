@@ -402,7 +402,45 @@ def hub_nav_flow(smoke, variant):
     print(f"Hub nav (#30): {evidence}", flush=True)
 
 
+def transfer_flow(smoke, variant):
+    """M7.1 (#33): open TransferMarketMain_Panel from the Hub bottom-nav
+    Transfers button (159, 1085), confirm render with zero fatal errors,
+    and close cleanly via ESC."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    mark = smoke.click(159, 1085)
+    smoke.event(r"\[smoke\] panel open TransferMarketMain_Panel", mark, timeout=30, unlocked=True)
+    smoke.stable("TransferMarketMain_Panel renderizado", (40, 180, 500, 950))
+    smoke.shot("transfer-main-panel.png")
+    # Click "TRANSFER MARKET" button (band y=965..1023, rightmost button x~442)
+    tm_mark = smoke.click(442, 994)
+    smoke.event(r"\[smoke\] panel open TransferMarket_Panel", tm_mark, timeout=30, unlocked=True)
+    smoke.stable("TransferMarket_Panel renderizado", (40, 180, 500, 950))
+    smoke.shot("transfer-market-panel.png")
+    # Click "SUBMIT" button on TransferFilter_Panel (~(270, 995)) to reveal populated list
+    smoke.click(270, 995)
+    smoke.stable("TransferMarket list renderizado", (40, 180, 500, 950))
+    smoke.shot("transfer-market-list.png")
+    esc_mark = smoke.key("Escape")
+    smoke.event(r"\[smoke\] panel closed TransferMarket_Panel", esc_mark, timeout=30, unlocked=True)
+    evidence = {
+        "club": club,
+        "today": today,
+        "opened": ["TransferMarketMain_Panel", "TransferMarket_Panel"],
+        "esc_closed": True,
+    }
+    (smoke.out / "transfer.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"TransferMarket panel (#33): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m71":
+        transfer_flow(smoke, variant)
+        return
     if mode == "m61":
         hub_nav_flow(smoke, variant)
         return
