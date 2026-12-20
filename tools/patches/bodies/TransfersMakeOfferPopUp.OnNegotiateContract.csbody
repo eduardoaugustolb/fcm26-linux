@@ -1,0 +1,21 @@
+	public void OnNegotiateContract()
+	{
+		// Completes the agreed transfer immediately into the user's club and shows NewSigningPanel.
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (player == null || myClub == null || myClub._squadController == null)
+			return;
+		int fee = GetActualOffer();
+		if (myClub._financeController != null && myClub._financeController.GetRemainingTransferBudget(false) < fee)
+			return;
+		myClub._squadController.Hire(player, player._wage, fee);
+		Dismiss();
+		if (PanelManager.Instance != null)
+		{
+			NewSigningPanel signing = PanelManager.Instance.GetNewSigningPanel();
+			if (signing != null)
+			{
+				signing.SetUpNewSigning(player._pID);
+				signing.BringIn(true);
+			}
+		}
+	}

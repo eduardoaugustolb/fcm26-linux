@@ -1,0 +1,11 @@
+	private void DoAccept()
+	{
+		// Reconstructed grounded in TransfersRecieveOfferPopUp::DoAccept @ 0x012edf88.
+		if (player == null || bidder == null || bidder._squadController == null)
+			return;
+		int fee = GetActualOffer();
+		int acceptedWage = wage > 0 ? wage : (int)GetPlayerAcceptedWage(player);
+		bidder._squadController.Hire(player, acceptedWage, fee);
+		currentState = TransferOfferState.feeAgreed;
+		Dismiss();
+	}

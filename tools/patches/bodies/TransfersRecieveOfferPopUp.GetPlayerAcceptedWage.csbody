@@ -1,0 +1,9 @@
+	public static float GetPlayerAcceptedWage(Player player)
+	{
+		// Decoded from TransfersRecieveOfferPopUp::GetPlayerAcceptedWage @ 0x012edf0c (RID-indexed).
+		if (player == null)
+			return 0f;
+		float a = (player._wage * 0.4f) * ((player._morale + 15f) / 100f);
+		float b = player.GetMinimumWage() * 0.8f;
+		return a > b ? a : b;
+	}

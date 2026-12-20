@@ -1,0 +1,5 @@
+	public void OnBack()
+	{
+		currentState = TransferOfferState.withdraw;
+		Dismiss();
+	}
