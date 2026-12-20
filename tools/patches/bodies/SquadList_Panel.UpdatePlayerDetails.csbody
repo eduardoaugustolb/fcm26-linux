@@ -1,0 +1,12 @@
+	public void UpdatePlayerDetails()
+	{
+		if (playerEntries != null)
+		{
+			for (int i = 0; i < playerEntries.Count; i++)
+			{
+				if (playerEntries[i] != null)
+					playerEntries[i].RefreshPlayer();
+			}
+		}
+		UpdateSummaryDetails();
+	}

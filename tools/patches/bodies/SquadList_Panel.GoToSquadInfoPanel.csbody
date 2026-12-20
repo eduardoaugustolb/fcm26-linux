@@ -1,0 +1,5 @@
+	public void GoToSquadInfoPanel()
+	{
+		if (squadInfoPanel != null)
+			squadInfoPanel.BringIn(false);
+	}
