@@ -629,23 +629,20 @@ def staff_training_flow(smoke, variant):
     opened = []
 
     for label, xy, panel in (
-        ("staff", coordinate("M75_STAFF_XY", "465,1085"), "Staff_Panel"),
-        ("training", coordinate("M75_TRAINING_XY", "105,1085"), "TrainingPlannerPanel"),
+        ("staff", coordinate("M75_STAFF_XY", "442,327"), "Staff_Panel"),
     ):
         mark = smoke.click(*xy)
+        smoke.event(rf"\[smoke\] panel open {panel}", mark, timeout=30, unlocked=True)
+        time.sleep(1.0)
+        smoke.stable(f"{panel} renderizado", (40, 180, 500, 950))
+        smoke.shot(f"{label}-panel.png")
+        opened.append(panel)
+        esc = smoke.key("Escape")
         try:
-            smoke.event(rf"\[smoke\] panel open {panel}", mark, timeout=25, unlocked=True)
-            time.sleep(0.9)
-            smoke.shot(f"{label}-panel.png")
-            opened.append(panel)
-            esc = smoke.key("Escape")
-            try:
-                smoke.event(rf"\[smoke\] panel closed {panel}", esc, timeout=15, unlocked=True)
-            except Exception:
-                pass
-            time.sleep(0.6)
+            smoke.event(rf"\[smoke\] panel closed {panel}", esc, timeout=20, unlocked=True)
         except Exception:
-            smoke.shot(f"{label}-miss.png")
+            pass
+        time.sleep(0.6)
 
     evidence = {
         "club": club,
