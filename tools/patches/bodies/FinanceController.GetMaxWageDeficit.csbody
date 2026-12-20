@@ -1,0 +1,5 @@
+	public int GetMaxWageDeficit()
+	{
+		// Decoded from FinanceController::GetMaxWageDeficit @ 0x00f3b5b8 (RID-indexed).
+		return GetInitialWeeklyWageBudgetWithWageCapMultiplier() - GetTotalWageBill(true);
+	}

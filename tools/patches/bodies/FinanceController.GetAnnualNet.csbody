@@ -1,0 +1,12 @@
+	public int GetAnnualNet()
+	{
+		// Decoded from FinanceController::GetAnnualNet @ 0x00f3ecf4 (RID-indexed).
+		int revenue = _netCommercialIncome + _netMerchIncome + _netCompetitionIncome
+			+ _netSponsorshipIncome + _netTVIncome + _netGateIncome
+			+ _netTransferFeesIncome + _netOtherIncome;
+		int costs = _netDevCosts + _netTransferCosts + _netAgentCosts
+			+ _netWageCosts + _netOtherWageCosts + _netOperatingCosts
+			+ _netStadCosts + _netCommercialCosts + _netTrainingCosts
+			+ _netAcademyCosts + _netInterestCharged;
+		return revenue - costs;
+	}

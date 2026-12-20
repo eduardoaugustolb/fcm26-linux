@@ -1,0 +1,5 @@
+	public int GetInitialWageBudget()
+	{
+		// Decoded from FinanceController::GetInitialWageBudget @ 0x00f3b0e8 (RID-indexed).
+		return _wageBudget;
+	}
