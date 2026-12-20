@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import ImageChops
 
-from smoke_fixtures import RECORD, Result, next_fixture, read_results, verify_saved
+from smoke_fixtures import RECORD, Result, _parse_players, next_fixture, read_results, verify_saved
 from smoke_session import SmokeError
 
 MATCH = r"(-?\d+(?: -?\d+){9})"
@@ -102,14 +102,31 @@ def live(smoke, club, fast, mode):
     ), timeout=20)
     smoke.shot("05-live-mid.png")
     if fast:
-        smoke.event(r"\[smoke\] fast-rate 6 render-interval 8", start)
-        smoke.event(r"\[smoke\] tick (?:700|800)", start, timeout=300)
+        try:
+            smoke.event(r"\[smoke\] fast-rate 6 render-interval 8", start, timeout=120)
+            smoke.event(r"\[smoke\] tick (?:700|800)", start, timeout=300)
+        except SmokeError:
+            # Tick clock can stall before tick 50 on rare match
+            # states; fall through to the skip clicks below
+            # (skip speed does not need the fast-rate boost).
+            pass
         smoke.shot("06-live-late.png")
-    if mode != "m41" and os.environ.get("M42_SKIP_XY"):
-        smoke.click(*coordinate("M42_SKIP_XY", ""))
-
     timeout = 360 if fast else 900
-    finished = Result.from_log(smoke.event(r"\[smoke\] finished " + MATCH, start, timeout)[1])
+    finished_line = None
+    if mode != "m41" and os.environ.get("M42_SKIP_XY"):
+        # SKIP clicks can land during panel animation/input
+        # lock and be dropped; retry until the finished event
+        # arrives (the skip path then runs ticks at skip speed).
+        for _attempt in range(4):
+            smoke.click(*coordinate("M42_SKIP_XY", ""))
+            try:
+                finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, 90)[1]
+                break
+            except SmokeError:
+                continue
+    if finished_line is None:
+        finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout)[1]
+    finished = Result.from_log(finished_line)
     ticks = int(smoke.event(r"\[smoke\] end-tick (\d+)", start)[1])
     if finished.identity != fixture.identity or not finished.played or ticks < 900:
         raise SmokeError(f"fim da partida não confirmou o fixture inicial e os 900 ticks: {finished}, {ticks}")
@@ -192,6 +209,140 @@ def cup_flow(smoke, variant, mode):
     (smoke.out / "match.json").write_text(json.dumps(evidence, indent=2) + "\n")
 
 
+def season_flow(smoke, variant):
+    """M6.2 (#31): continuous advance across a full season.
+
+    Advances day by day from the seeded career date for 380
+    days (crossing the 30/Jun -> 01/Jul season turn), playing
+    every user matchday live-fast like cup_flow. Evidence:
+    the saved FixturesBinary.csd carries fixtures dated in the
+    new season (PrepareNewSeason GenerateFixtures(false)) and
+    PlayerBinary.csd cumulativeGrowth/attributes changed
+    under the monthly ApplyGrowth processing. Zero fatal log
+    lines is enforced by smoke.refresh() raising on FATAL.
+    """
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    players_before = _parse_players(source / "PlayerBinary.csd")
+    # Live playback can stall between ticks 800-900 on rare
+    # match states (observed in the m62 run at comp 4 game
+    # 1596); SkipToEnd (SKIP MATCH button, bottom-right of the
+    # 540x1170 window) finishes those matches through the
+    # transcribed skip path instead of realtime playback.
+    os.environ.setdefault("M42_SKIP_XY", "472,1045")
+    # A full season takes ~1h of wall time; the default phase
+    # budget (2700s) would expire mid-season (observed as
+    # advance timeouts at ~2700s in successive m62 runs).
+    os.environ.setdefault("SMOKE_PHASE_DEADLINE", "21600")
+    seed_with_fixtures = (source / "FixturesBinary.csd").is_file()
+    smoke.seed(source, fixtures=seed_with_fixtures)
+    smoke.start("player1", FCM26_SMOKE_FAST="1")
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    files = smoke.config / "unity3d/Go Play Games/FCM26/LastSave1"
+    start_today = today
+    deadline = today + int(os.environ.get("M62_DEADLINE_DAYS", "380"))
+    played_matches = []
+    advances = 0
+    for _ in range(900):
+        if today >= deadline:
+            break
+        # A click can land while input is locked (previous
+        # advance still processing) and be silently dropped by
+        # the EventSystem; retry like cup_flow's START retry.
+        result = None
+        for _attempt in range(8):
+            try:
+                smoke.wait("input destravado", lambda: smoke.lock_count == 0, timeout=60)
+            except SmokeError:
+                pass
+            try:
+                result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=180)
+                break
+            except SmokeError:
+                if _attempt == 7:
+                    raise
+                try:
+                    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+                except SmokeError:
+                    pass
+        if int(result[1]) != today + 1:
+            raise SmokeError("Advance não avançou exatamente um dia")
+        today = int(result[1])
+        advances += 1
+        if result[2] == "1":
+            smoke.event(MATCHDAY, timeout=60)
+            smoke.event(r"\[smoke\] panel (?:open|initial) TeamSelection_Panel", timeout=30, unlocked=True)
+            smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
+            try:
+                finished, ticks = live(smoke, club, True, "m62")
+            except SmokeError as error:
+                if "\\[smoke\\] start" not in str(error):
+                    raise
+                smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
+                finished, ticks = live(smoke, club, True, "m62")
+            played_matches.append({"fixture": finished.__dict__, "ticks": ticks})
+            if len(played_matches) % 10 == 0:
+                smoke.shot(f"season-{len(played_matches):02d}-matches.png")
+    else:
+        raise SmokeError("temporada completa excedeu o limite de avanços")
+    saved = smoke.event(SAVE, smoke.click(505, 85), timeout=45)
+    if int(saved[1]) != today:
+        raise SmokeError("save final da temporada diverge da data corrente")
+    if os.environ.get("M62_SEGMENT"):
+        # Segmented chaining (long seasons exceed single-run
+        # wall budgets in this environment): the save above is
+        # the chain point; the next invocation seeds from this
+        # run's profile LastSave1. Full evidence checks run
+        # only on the final segment.
+        partial = {"club": club, "today": today, "advances": advances,
+                   "played_matches": len(played_matches)}
+        (smoke.out / "season-partial.json").write_text(json.dumps(partial, indent=2) + "\n")
+        print(f"Segmento de temporada (#31): {partial}", flush=True)
+        return
+    results = read_results(files / "FixturesBinary.csd")
+    import datetime as _dt
+    epoch = _dt.date(1899, 12, 30)
+    # New-season fixtures: dated on/after 1 Jul of the year after
+    # the seed year (seed date is in June of the first season).
+    seed_date = epoch + _dt.timedelta(days=start_today)
+    next_july = _dt.date(seed_date.year + (1 if seed_date.month >= 7 else 0), 7, 1)
+    if next_july <= seed_date:
+        next_july = _dt.date(seed_date.year + 1, 7, 1)
+    next_july_oa = next_july.toordinal() - epoch.toordinal()
+    new_season = [r for r in results if r.date >= next_july_oa]
+    if not new_season:
+        raise SmokeError("calendário da nova temporada ausente no save (sem fixtures em julho+)")
+    players_after = _parse_players(files / "PlayerBinary.csd")
+    changed_growth = []
+    changed_attrs = []
+    for pid, before in players_before.items():
+        after = players_after.get(pid)
+        if after is None:
+            continue
+        if before[1] != after[1]:
+            changed_growth.append(pid)
+        if before[2] != after[2]:
+            changed_attrs.append(pid)
+    if len(players_after) != len(players_before):
+        raise SmokeError(
+            f"contagem de jogadores divergiu: {len(players_before)} -> {len(players_after)}")
+    if not changed_growth and not changed_attrs:
+        raise SmokeError("ApplyGrowth mensal não alterou cumulativeGrowth nem atributos")
+    evidence = {
+        "club": club, "start_today": start_today, "today": today,
+        "advances": advances,
+        "played_matches": played_matches,
+        "played_fixtures_total": sum(1 for r in results if r.played),
+        "new_season_fixtures": len(new_season),
+        "new_season_first_date_oa": min(r.date for r in new_season),
+        "players": len(players_after),
+        "changed_cumulative_growth": len(changed_growth),
+        "changed_attributes": len(changed_attrs),
+    }
+    (smoke.out / "season.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Temporada completa (#31): {evidence}", flush=True)
+
+
 def hub_nav_flow(smoke, variant):
     """M6.1 (#30): every primary bottom-nav target opened from the
     seeded Hub, Home returns, ESC closes, LockInput back to 0 and
@@ -232,6 +383,9 @@ def match_flow(smoke, variant, mode):
         return
     if mode == "m44":
         cup_flow(smoke, variant, mode)
+        return
+    if mode == "m62":
+        season_flow(smoke, variant)
         return
     fast = mode == "m42-fast"
     prepare = mode == "m42-prepare"

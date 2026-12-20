@@ -118,7 +118,11 @@ class SmokeSession:
         self.offset = 0
         self.partial = ""
         self.log = self.out / f"{phase}.log"
-        self.deadline = time.monotonic() + 2700
+        # Per-phase wall-clock budget; long flows (m62 full
+        # season) extend it via SMOKE_PHASE_DEADLINE instead
+        # of dying at the default 2700s mid-season.
+        budget = int(os.environ.get("SMOKE_PHASE_DEADLINE", "2700"))
+        self.deadline = time.monotonic() + budget
         env = {
             **os.environ,
             "HOME": str(self.profile),
