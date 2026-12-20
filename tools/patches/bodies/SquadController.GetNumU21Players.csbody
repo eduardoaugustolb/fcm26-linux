@@ -1,0 +1,13 @@
+	public int GetNumU21Players()
+	{
+		// Decoded from SquadController::GetNumU21Players @ 0x00fac7bc (age < 21).
+		if (_allPlayers == null)
+			return 0;
+		int count = 0;
+		for (int i = 0; i < _allPlayers.Count; i++)
+		{
+			if (_allPlayers[i] != null && _allPlayers[i].GetAge() < 21)
+				count++;
+		}
+		return count;
+	}

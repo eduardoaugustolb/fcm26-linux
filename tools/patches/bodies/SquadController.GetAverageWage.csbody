@@ -1,0 +1,13 @@
+	public int GetAverageWage()
+	{
+		// Decoded from SquadController::GetAverageWage @ 0x00f88f9c.
+		if (_allPlayers == null || _allPlayers.Count == 0)
+			return 0;
+		int sum = 0;
+		for (int i = 0; i < _allPlayers.Count; i++)
+		{
+			if (_allPlayers[i] != null)
+				sum += _allPlayers[i]._wage;
+		}
+		return sum / _allPlayers.Count;
+	}

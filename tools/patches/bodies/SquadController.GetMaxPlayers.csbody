@@ -1,0 +1,5 @@
+	public int GetMaxPlayers()
+	{
+		// Decoded from SquadController::GetMaxPlayers @ 0x00f98e24.
+		return GetPlayerCount() + (_loanedOut != null ? _loanedOut.Count : 0);
+	}
