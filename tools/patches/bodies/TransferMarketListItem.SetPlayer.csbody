@@ -21,8 +21,30 @@
 			_targetValue.text = "$" + p.GetMinTransferFee(p.IsTransferListed()).ToString("N0");
 		if (_targetCountry != null)
 			_targetCountry.text = p._countryID.ToString();
+		if (_contractExp != null)
+			_contractExp.text = team != null ? (p._contractEnd > 0 ? p._contractEnd.ToString() : (p.GetRemainingContractMonths() + "m")) : "-";
+		if (_preferStyle != null)
+			_preferStyle.text = ((PlayStyle)p._preferredPlaystyle).ToString();
+		if (_status != null)
+			_status.text = team == null ? "Free Agent" : (p.IsTransferListed() ? "Transfer Listed" : "Contracted");
 		if (_targetRating != null)
 			_targetRating.SetRating(p.GetRoundedOverallRating());
 		if (_badge != null && team != null)
 			_badge.SetBadge(team);
+		if (injured != null)
+			injured.SetActive(p._injuryIndex > 0);
+		if (suspended != null)
+			suspended.SetActive(false);
+		if (attractedToYourClubImg != null)
+			attractedToYourClubImg.gameObject.SetActive(false);
+		if (persuadableImg != null)
+			persuadableImg.gameObject.SetActive(false);
+		if (loanableImg != null)
+			loanableImg.gameObject.SetActive(p.IsOnLoan());
+		if (sellClubImg != null)
+			sellClubImg.gameObject.SetActive(p.IsTransferListed());
+		if (_shortlistedText != null)
+			_shortlistedText.gameObject.SetActive(TransferMarket.IsShortlisted(p));
+		if (_shortlistedAvatar != null)
+			_shortlistedAvatar.gameObject.SetActive(TransferMarket.IsShortlisted(p));
 	}
