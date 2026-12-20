@@ -1,0 +1,6 @@
+	private float GetDailyFitnessIncrease()
+	{
+		// Decoded from Player::GetDailyFitnessIncrease @ 0x010734c8 (RID-indexed).
+		float mod = _currentClub != null ? _currentClub.GetHealingModifier() : 1f;
+		return mod * InjuryData.GetInjuryHealRate(_injuryIndex);
+	}

@@ -1,0 +1,10 @@
+	public void ForceCompleteTraining(PlayerRetrainingTimer retrainingTimer)
+	{
+		// Decoded from CSDUser::ForceCompleteTraining @ 0x01093a00.
+		if (retrainingTimer == null)
+			return;
+		CompleteTraining(retrainingTimer);
+		if (_retrainingTimers != null)
+			_retrainingTimers.Remove(retrainingTimer);
+		retrainCompleted?.Invoke();
+	}

@@ -1,0 +1,7 @@
+	public void SetAsUserYouth(int scholarYear)
+	{
+		// Decoded from Player::SetAsUserYouth @ 0x01071328 (Year 1 -> -20, else -> -10).
+		_clubID = (short)(scholarYear == 1 ? -20 : -10);
+		_currentClub = null;
+		YouthManager.RefreshPlayerList();
+	}

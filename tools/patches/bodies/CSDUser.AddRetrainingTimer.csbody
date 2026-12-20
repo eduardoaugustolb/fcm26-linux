@@ -1,0 +1,17 @@
+	public void AddRetrainingTimer(short playerID, short duration, PlayerRetrainingTimer.TrainingType trainingType, PlayingPosition newPos)
+	{
+		// Mirrors CSDUser::AddRetrainingTimer @ 0x010937dc.
+		if (_retrainingTimers == null)
+			_retrainingTimers = new List<PlayerRetrainingTimer>();
+		PlayerRetrainingTimer existing = GetPlayerRetrainingTimer(playerID);
+		if (existing != null)
+			_retrainingTimers.Remove(existing);
+		PlayerRetrainingTimer timer = new PlayerRetrainingTimer
+		{
+			pID = playerID,
+			countdown = duration,
+			trainingType = trainingType,
+			newPos = newPos
+		};
+		_retrainingTimers.Add(timer);
+	}
