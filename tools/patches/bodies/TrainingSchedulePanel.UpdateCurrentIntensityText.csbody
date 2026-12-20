@@ -1,0 +1,11 @@
+	private void UpdateCurrentIntensityText()
+	{
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		int val = user != null ? user.trainingIntensity : 2;
+		if (currentIntensityText != null)
+		{
+			string[] labels = new string[] { "Very Light", "Light", "Normal", "Heavy", "Intense" };
+			int idx = UnityEngine.Mathf.Clamp(val, 0, labels.Length - 1);
+			currentIntensityText.text = labels[idx];
+		}
+	}

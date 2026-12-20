@@ -1,0 +1,5 @@
+	public void OnTakeTraining()
+	{
+		if (takeTrainingPanel != null)
+			takeTrainingPanel.BringIn(false);
+	}

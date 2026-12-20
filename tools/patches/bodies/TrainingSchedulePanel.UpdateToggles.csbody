@@ -1,0 +1,22 @@
+	private void UpdateToggles()
+	{
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		if (user == null)
+			return;
+		if (intensityToggles != null)
+		{
+			for (int i = 0; i < intensityToggles.Length; i++)
+			{
+				if (intensityToggles[i] != null)
+					intensityToggles[i].SetIsOnWithoutNotify(i == user.trainingIntensity);
+			}
+		}
+		if (focusToggles != null)
+		{
+			for (int i = 0; i < focusToggles.Length; i++)
+			{
+				if (focusToggles[i] != null)
+					focusToggles[i].SetIsOnWithoutNotify(i == user.TrainingFocus);
+			}
+		}
+	}
