@@ -1,0 +1,6 @@
+	public FormationID GetFormation(bool withGamePlan = true)
+	{
+		// Decoded from MatchSquad::GetFormation @ 0x00fb2ca0.
+		// DEVIATION: debug force-formation gate omitted.
+		return _formation;
+	}

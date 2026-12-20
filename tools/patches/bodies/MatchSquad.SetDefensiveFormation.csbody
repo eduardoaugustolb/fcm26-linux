@@ -1,0 +1,6 @@
+	public void SetDefensiveFormation(FormationID formation)
+	{
+		// Decoded from MatchSquad::SetDefensiveFormation @ 0x00fb31d8.
+		_defensiveFormation = formation;
+		TacticsChanged?.Invoke();
+	}

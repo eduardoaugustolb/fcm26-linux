@@ -1,0 +1,6 @@
+	public void SetAggressionTactic(AgressionTactic agressionTactic)
+	{
+		// Decoded from MatchSquad::SetAggressionTactic @ 0x00fb3a90.
+		_agressionTactic = agressionTactic;
+		TacticsChanged?.Invoke();
+	}
