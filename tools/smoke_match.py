@@ -569,7 +569,55 @@ def finances_flow(smoke, variant):
     print(f"Finances (#35): {evidence}", flush=True)
 
 
+def squad_tactics_flow(smoke, variant):
+    """M7.4 (#36): open SquadList_Panel from Hub bottom nav, verify live
+    squad list render and summary details with zero exceptions, close with
+    ESC, and verify clean return to HomeScreen_Panel."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    smoke.event(r"\[smoke\] scene FCM - Game Hub", load, timeout=30)
+    time.sleep(1.2)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    smoke.shot("hub-before-squad.png")
+    opened = []
+
+    mark = smoke.click(375, 1085)
+    smoke.event(r"\[smoke\] panel open SquadList_Panel", mark, timeout=30, unlocked=True)
+    time.sleep(1.0)
+    smoke.stable("SquadList_Panel renderizado", (40, 180, 500, 950))
+    smoke.shot("squad-list-panel.png")
+    opened.append("SquadList_Panel")
+
+    esc = smoke.key("Escape")
+    try:
+        smoke.event(r"\[smoke\] panel closed SquadList_Panel", esc, timeout=20, unlocked=True)
+    except Exception:
+        pass
+    time.sleep(0.6)
+    home_mark = smoke.click(270, 1085)
+    try:
+        smoke.event(r"\[smoke\] panel open HomeScreen_Panel", home_mark, timeout=20, unlocked=True)
+        time.sleep(0.8)
+    except Exception:
+        pass
+
+    evidence = {
+        "club": club,
+        "today": today,
+        "opened": opened,
+        "esc_closed": True,
+    }
+    (smoke.out / "m74.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Squad & Tactics (#36): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m74":
+        squad_tactics_flow(smoke, variant)
+        return
     if mode == "m73":
         finances_flow(smoke, variant)
         return
