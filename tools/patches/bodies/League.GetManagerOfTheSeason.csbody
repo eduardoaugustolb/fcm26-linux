@@ -1,0 +1,51 @@
+	public Staff GetManagerOfTheSeason()
+	{
+		// Decoded at 0x14b47f0 (slot 1593): per club in _teams:
+		// manager = staff at role 0 (call 0x1035b68 at
+		// 0x14b48e4, skipped when null or id -1); fixtures =
+		// GetAllFixturesForClub (call 0xf4ea90 at 0x14b4940);
+		// per played fixture max += 3 (sl at 0x14b49f8), club
+		// win +3 (addeq sb at 0x14b4a3c when GetWinner ==
+		// club), draw +1 on the null-winner branch; best
+		// points ratio (sb gain against sl max) kept with its
+		// manager, mirroring GetManagerOfTheMonth @0x14b4418
+		// over the whole season instead of one month.
+		// DEVIATION: exact tie handling on equal ratios not
+		// isolated (first best kept, as decoded).
+		float best = -1f;
+		Staff bestManager = null;
+		foreach (Club club in _teams)
+		{
+			if (club == null || club._staffController == null)
+				continue;
+			Staff manager = club._staffController.GetStaffMember(StaffType.Manager);
+			if (manager == null)
+				continue;
+			List<Fixture> fixtures = FixtureManager.GetAllFixturesForClub(club);
+			if (fixtures == null)
+				continue;
+			float points = 0f;
+			float maxPoints = 0f;
+			foreach (Fixture fixture in fixtures)
+			{
+				if (!fixture._played)
+					continue;
+				maxPoints += 3f;
+				Club winner = fixture.GetWinner();
+				if (winner == null)
+					points += 1f;
+				else if (winner == club)
+					points += 3f;
+			}
+			if (maxPoints > 0f)
+			{
+				float ratio = points / maxPoints;
+				if (ratio > best)
+				{
+					best = ratio;
+					bestManager = manager;
+				}
+			}
+		}
+		return bestManager;
+	}

@@ -20,7 +20,9 @@
 		// 0x1391270/0x13914cc), draw/messages/awards side
 		// effects and the GoToExtraTime round-type branch
 		// (@0x139536c, _roundType == 1) are not reproduced
-		// (sub-step M6.3a); filling stays idempotent.
+		// (sub-step M6.3a); filling stays idempotent. The
+		// final-fixture recording runs via CupFinalDecided
+		// (guarded by CupWonThisSeason) at the end.
 		List<Fixture> all = FixtureManager.GetAllFixturesForCompetition(_compID);
 		if (all == null)
 			return;
@@ -121,4 +123,5 @@
 				}
 			}
 		}
+		CupFinalDecided();
 	}

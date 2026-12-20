@@ -10,10 +10,12 @@
 		// matchesRemaining ([this+0x38]) at 0x14acd6c. When it
 		// reaches zero the season-end block runs (singleton
 		// checks, user-data chain, fixture scans from
-		// 0x14ace58): DEVIATION — that block (promotion/
-		// relegation/headline side effects) is not yet
-		// transcribed, see sub-step M6.3a filed with this
-		// change; skipChecks only gates parts of it.
+		// 0x14ace58): DEVIATION — only the champion recording
+		// below is wired (history AddLeagueWinner, itself
+		// decoded @0x15bdda0); the rest of that block
+		// (promotion/relegation/headline side effects) is
+		// not yet transcribed, see sub-step M6.3a filed with
+		// this change; skipChecks only gates parts of it.
 		if (fixture == null || fixture._compID != _compID)
 			return;
 		if (fixture._homeTeam != null)
@@ -22,4 +24,12 @@
 			fixture._awayTeam.AddLeagueResult(fixture._awayScore, fixture._homeScore);
 		SetClubRanks();
 		matchesRemaining--;
+		if (matchesRemaining == 0 && _teams != null && _teams.Count > 0)
+		{
+			Club champion = _teams[0];
+			CompetitionHistoryManager history = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+				? DataManager.Instance.CurrentUser.competitionHistoryManager : null;
+			if (champion != null && history != null)
+				history.AddLeagueWinner(_compID, champion._clubID, true);
+		}
 	}
