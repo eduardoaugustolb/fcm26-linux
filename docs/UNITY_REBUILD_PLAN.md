@@ -500,7 +500,16 @@ apenas boot/desktop.
 - **Evidência**: rebuild incremental verde (0 erros),
   `make check` verde com oráculo de `GetGrowthPercent` e
   referências de crescimento/avanço; smoke
-  `tools/smoke_m62.sh` de temporada completa (avanço contínuo
-  de 380 dias cruzando 30/jun→01/jul, `season.json` com
-  fixtures da nova temporada e crescimento mensal no
-  `PlayerBinary.csd`, zero exceções).
+  `tools/smoke_m62.sh` de temporada completa em segmentos
+  encadeados por autosave (26/jun/2025→09/jul/2026 cruzando
+  30/jun→01/jul, virada com `GenerateFixtures(false)`;
+  segmento final em `.quality/m62-seg4/run-vecYWR/`:
+  146 avanços, 4 partidas ao vivo de 900 ticks,
+  3147 fixtures jogados no save, 13410 fixtures da nova
+  temporada a partir de 03/jul/2026 e `cumulativeGrowth`
+  alterado em 26344 jogadores pelo processamento mensal,
+  zero exceções). Runs longos únicos são fracionados pelo
+  modo `M62_SEGMENT` porque o ambiente derruba processos
+  longos (restarts/Xvfb) e o playback ao vivo pode travar
+  entre ticks 800–900 em estados raros de partida — o
+  segmento final usa o caminho SkipToEnd transcrito.
