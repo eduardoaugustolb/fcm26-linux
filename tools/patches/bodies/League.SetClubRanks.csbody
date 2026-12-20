@@ -1,9 +1,10 @@
 	public void SetClubRanks()
 	{
-		// Shape reconstruction (labelled body permuted):
-		// stamps each club's _leagueRank (sbyte at
-		// Club+0x6c per the LeagueSnapshotPanel decode)
-		// with its 0-based position after Sort().
+		// Decoded at 0x14b1b24: Sort() first (call at
+		// 0x14b1b64), then stamps _leagueRank (sbyte at
+		// Club+0x6c) 1-based in table order (r7 starts at 1,
+		// strb at 0x14b1bc4).
+		Sort();
 		for (int i = 0; i < _teams.Count; i++)
-			_teams[i]._leagueRank = (sbyte)i;
+			_teams[i]._leagueRank = (sbyte)(i + 1);
 	}

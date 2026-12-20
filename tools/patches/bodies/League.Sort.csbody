@@ -1,13 +1,29 @@
 	public void Sort()
 	{
-		// Shape reconstruction (labelled body permuted):
-		// orders _teams by league points descending.
-		// DEVIATION: tiebreakers beyond points (goal
-		// difference / goals for) could not be isolated.
+		// Decoded at 0x14b204c: stable LINQ passes with cached
+		// delegates (statics +0x48/+0x4c/+0x50/+0x54):
+		// OrderByDescending(points) then ThenByDescending
+		// (goalDiff), (goalsFor), (club name). Key selectors:
+		// <>c b__18_0 @0x158bd48 (LeagueInfo+0x24 points),
+		// b__18_1 @0x158bd74 (LeagueInfo+0x20 goalDiff),
+		// b__18_2 @0x158bda0 (LeagueInfo+0x18 goalsFor),
+		// b__18_3 @0x158bdcc (Club+0xc _clubName). LeagueInfo
+		// is the Club+0x60 field. Equivalent comparison form
+		// below (full tiebreak chain makes order total).
 		_teams.Sort(delegate (Club a, Club b)
 		{
-			int pa = a.GetLeagueInfo().points;
-			int pb = b.GetLeagueInfo().points;
-			return pb.CompareTo(pa);
+			int cmp = (b.GetLeagueInfo() != null ? b.GetLeagueInfo().points : 0)
+				.CompareTo(a.GetLeagueInfo() != null ? a.GetLeagueInfo().points : 0);
+			if (cmp != 0)
+				return cmp;
+			cmp = (b.GetLeagueInfo() != null ? b.GetLeagueInfo().goalDiff : 0)
+				.CompareTo(a.GetLeagueInfo() != null ? a.GetLeagueInfo().goalDiff : 0);
+			if (cmp != 0)
+				return cmp;
+			cmp = (b.GetLeagueInfo() != null ? b.GetLeagueInfo().goalsFor : 0)
+				.CompareTo(a.GetLeagueInfo() != null ? a.GetLeagueInfo().goalsFor : 0);
+			if (cmp != 0)
+				return cmp;
+			return string.Compare(b._clubName, a._clubName);
 		});
 	}
