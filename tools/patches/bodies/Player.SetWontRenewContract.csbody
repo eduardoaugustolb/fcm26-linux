@@ -1,0 +1,4 @@
+	public void SetWontRenewContract()
+	{
+		_wontRenew = true;
+	}

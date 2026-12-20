@@ -1,0 +1,17 @@
+	public float GetNewContractScoreMultiplier(int endSeasonReviewScore, EndSeasonRating endSeasonRating, int tierChange)
+	{
+		// Decoded from Club::GetNewContractScoreMultiplier @ 0x010688b8 (RID-indexed).
+		float mult = 1.0f;
+		switch ((int)endSeasonRating)
+		{
+			case 0: mult = 1.2f; break;
+			case 1: mult = 1.1f; break;
+			case 2: mult = 1.05f; break;
+			case 3: mult = 1.0f; break;
+		}
+		if (tierChange >= 1)
+			mult += 0.2f;
+		else if (tierChange < 0)
+			mult -= 0.15f;
+		return mult;
+	}

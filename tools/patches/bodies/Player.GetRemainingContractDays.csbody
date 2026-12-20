@@ -1,0 +1,11 @@
+	public int GetRemainingContractDays()
+	{
+		// Reconstructed from Player::GetRemainingContractDays @ 0x0106e828 (RID-indexed).
+		if (_clubID == 5000)
+			return 0;
+		DateTime end = _contractEndDate;
+		if (end == DateTime.MinValue)
+			end = new DateTime(_contractEnd > 0 ? _contractEnd : DateManager.GetDate().Year + 1, 6, 30);
+		int days = end.Subtract(DateManager.GetDate()).Days;
+		return days < 0 ? 0 : days;
+	}
