@@ -1,0 +1,8 @@
+	public int GetSponsor(SponsorshipType type)
+	{
+		// Decoded from FinanceController::GetSponsor @ 0x00f45c10 (RID-indexed).
+		int[] ids = sponsorshipIds ?? _sponsorshipIds;
+		if (ids == null || (int)type < 0 || (int)type >= ids.Length)
+			return -1;
+		return ids[(int)type];
+	}

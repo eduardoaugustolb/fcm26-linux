@@ -1,0 +1,19 @@
+	public void UpdateStadiumAdvertiser(int sponsor, int revenue)
+	{
+		// Decoded from FinanceController::UpdateStadiumAdvertiser @ 0x00f4663c (RID-indexed).
+		if (_stadiumAdvertisingIds == null || _stadiumAdvertisingRevenue == null)
+			return;
+		for (int i = 0; i < _stadiumAdvertisingIds.Length; i++)
+		{
+			if (_stadiumAdvertisingIds[i] == -1)
+			{
+				_stadiumAdvertisingIds[i] = sponsor;
+				int weeks = DateManager.GetWeeksUntilEndOfSeason();
+				if (weeks < 1)
+					weeks = 1;
+				if (i < _stadiumAdvertisingRevenue.Length)
+					_stadiumAdvertisingRevenue[i] = revenue * weeks;
+				return;
+			}
+		}
+	}

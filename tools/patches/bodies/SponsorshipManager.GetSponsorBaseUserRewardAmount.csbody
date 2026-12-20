@@ -1,0 +1,9 @@
+	public int GetSponsorBaseUserRewardAmount(SponsorshipType sponsorshipType)
+	{
+		// Decoded from SponsorshipManager::GetSponsorBaseUserRewardAmount @ 0x015b9e88 (RID-indexed).
+		int idx = (int)sponsorshipType;
+		int[] amounts = new int[] { 4000, 2000, 1000, 3000, 2, 6000, 4, 0 };
+		if (idx >= 0 && idx < amounts.Length)
+			return amounts[idx];
+		return 0;
+	}

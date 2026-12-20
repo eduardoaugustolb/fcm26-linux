@@ -1,0 +1,12 @@
+	public bool IsSponsorAvailable(SponsorshipType sponsorshipType)
+	{
+		// Decoded from SponsorshipManager::IsSponsorAvailable @ 0x015b9d14 (RID-indexed).
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (myClub == null)
+			return false;
+		if (sponsorshipType == SponsorshipType.NamingRights)
+			return myClub._financeController != null && myClub._financeController._remainingStadiumNamingRightsOffers > 0;
+		if ((int)sponsorshipType >= 0 && (int)sponsorshipType <= 6)
+			return myClub._facilitiesLevel >= GetFacilitiesLevelRequired(sponsorshipType);
+		return false;
+	}

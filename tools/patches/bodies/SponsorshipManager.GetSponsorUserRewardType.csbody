@@ -1,0 +1,9 @@
+	public static Reward.RewardItemType GetSponsorUserRewardType(SponsorshipType sponsorshipType)
+	{
+		// Decoded from SponsorshipManager::GetSponsorUserRewardType @ 0x015b9e68 (RID-indexed).
+		int idx = (int)sponsorshipType;
+		int[] types = new int[] { 0, 0, 0, 0, 1, 0, 1, 4 };
+		if (idx >= 0 && idx < types.Length)
+			return (Reward.RewardItemType)types[idx];
+		return (Reward.RewardItemType)4;
+	}
