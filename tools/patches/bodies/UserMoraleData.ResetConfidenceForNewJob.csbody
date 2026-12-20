@@ -1,0 +1,17 @@
+	public void ResetConfidenceForNewJob()
+	{
+		// Verified against libil2cpp.so @ 0x015af5d8: floats +0x2c..+0x40 = 75f,
+		// ints +0x08/+0x10/+0x1c = 75, +0x14/+0x18/+0x20 = 0.
+		BoardConfidenceInStaff = 75;
+		ManagerConfidenceInYou = 75;
+		ManagerConfidenceInSquad = 0;
+		ManagerConfidenceInStaff = 0;
+		ManagerConfidenceInTransfers = 75;
+		ManagerConfidenceInTrainingFacilities = 0;
+		fansConfidenceInYou = 75f;
+		fansConfidenceInManager = 75f;
+		boardConfidenceInYou = 75f;
+		boardConfidenceInFinances = 75f;
+		boardConfidenceInManager = 75f;
+		boardMorale = 75f;
+	}
