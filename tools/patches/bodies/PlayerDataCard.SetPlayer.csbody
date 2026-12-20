@@ -1,0 +1,42 @@
+	public void SetPlayer(Player player)
+	{
+		_player = player;
+		if (player == null)
+			return;
+		Club club = player.GetClub();
+		if (_name != null) _name.text = player._playerName ?? string.Empty;
+		if (_position != null) _position.text = player._position.ToString();
+		if (_role != null) _role.text = player.GetRoleString() ?? string.Empty;
+		if (_Club != null) _Club.text = club != null ? (club._clubName ?? string.Empty) : "Free Agent";
+		if (_age != null) _age.text = player.GetAge().ToString();
+		if (_nationality != null) _nationality.text = player._countryID.ToString();
+		if (_estimatedValue != null) _estimatedValue.text = Utils.GetFormattedCurrency(player.GetGenericMarketValuation());
+		int ovr = player.GetRoundedOverallRating();
+		if (_rating != null) _rating.text = ovr.ToString();
+		if (_ratingCol != null) _ratingCol.SetRating(ovr);
+		if (_wage != null) _wage.text = Utils.GetFormattedCurrency(player._wage);
+		if (_contractStatus != null) _contractStatus.text = player.GetContractStatusString() ?? string.Empty;
+		if (_statusColour != null) _statusColour.SetContractStatus(player);
+		if (_contractExpiry != null) _contractExpiry.text = player.GetContractExpiryYearString() ?? string.Empty;
+		if (_fitness != null) _fitness.value = player._fitness;
+		if (_sharpness != null) _sharpness.value = player._matchSharpness;
+		if (_shirtNumber != null) _shirtNumber.text = player._shirtNumber > 0 ? player._shirtNumber.ToString() : "-";
+		if (_dominantFoot != null) _dominantFoot.text = player._dominantFoot.ToString();
+		if (_badge != null && club != null) _badge.SetBadge(club);
+		if (shirtBack != null && club != null)
+		{
+			Color c1 = Color.white;
+			Color c2 = Color.black;
+			if (!string.IsNullOrEmpty(club._color1)) ColorUtility.TryParseHtmlString(club._color1, out c1);
+			if (!string.IsNullOrEmpty(club._color2)) ColorUtility.TryParseHtmlString(club._color2, out c2);
+			shirtBack.SetColors(c1, c2);
+		}
+		if (behaviour != null) behaviour.text = player.GetBehaviourString() ?? string.Empty;
+		if (personality != null) personality.text = Utils.GetPersonalityString(player._personality) ?? string.Empty;
+		if (mentality != null) mentality.text = Utils.GetMentalityString((Mentality)player._preferredPlaystyle) ?? string.Empty;
+		if (_injuryIcon != null) _injuryIcon.gameObject.SetActive(player.IsInjured());
+		if (injuredText != null) injuredText.text = player.GetConditionStr() ?? string.Empty;
+		if (suspension != null) suspension.SetActive(player.IsSuspendedFromLeague());
+		if (captain != null)
+			captain.SetActive(club != null && club._squadController != null && club._squadController.GetCaptain() == player);
+	}
