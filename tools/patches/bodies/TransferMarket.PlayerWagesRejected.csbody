@@ -1,0 +1,9 @@
+	public static void PlayerWagesRejected(Player player)
+	{
+		// Decoded from TransferMarket::PlayerWagesRejected @ 0x00fee6a4 (RID-indexed).
+		if (player == null || openPlayerBids == null)
+			return;
+		PlayerBidDetails details;
+		if (openPlayerBids.TryGetValue(player._pID, out details) && details != null && details.state == PlayerBidState.wagesProposed)
+			openPlayerBids.Remove(player._pID);
+	}

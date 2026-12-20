@@ -1,0 +1,10 @@
+	public static void RegisterInterest(Player target)
+	{
+		// Decoded from TransferMarket::RegisterInterest @ 0x00fe73b0 (RID-indexed).
+		if (target == null)
+			return;
+		if (preOffers == null)
+			preOffers = new List<Player>();
+		if (!preOffers.Contains(target))
+			preOffers.Add(target);
+	}

@@ -1,0 +1,6 @@
+	public static void OutOfTransferWindowUpdate()
+	{
+		// Decoded from TransferMarket::OutOfTransferWindowUpdate @ 0x00ff511c (RID-indexed).
+		UpdateScoutSearches();
+		ProcessOffers(false);
+	}
