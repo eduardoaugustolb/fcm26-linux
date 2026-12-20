@@ -1,0 +1,9 @@
+	private void UpateToggleState()
+	{
+		if (stats != null) stats.SetActive(currentToggleState == ToggleState.stats);
+		if (contract != null) contract.SetActive(currentToggleState == ToggleState.contract);
+		if (actions != null) actions.SetActive(currentToggleState == ToggleState.actions);
+		if (attributes != null) attributes.SetActive(currentToggleState == ToggleState.attributes);
+		if (personality != null) personality.SetActive(currentToggleState == ToggleState.personality);
+		if (condition != null) condition.SetActive(currentToggleState == ToggleState.condition);
+	}

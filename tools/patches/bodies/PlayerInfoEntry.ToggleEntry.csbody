@@ -1,0 +1,6 @@
+	public void ToggleEntry()
+	{
+		int next = ((int)currentToggleState + 1) % 6;
+		currentToggleState = (ToggleState)next;
+		UpateToggleState();
+	}
