@@ -1,0 +1,12 @@
+	private void Initialise()
+	{
+		if (_initialised)
+			return;
+		_initialised = true;
+		if (m_listItems == null)
+			m_listItems = new List<RectTransform>();
+		if (m_scrollRect == null)
+			m_scrollRect = GetComponent<ScrollRect>();
+		if (m_listContents == null && m_scrollRect != null)
+			m_listContents = m_scrollRect.content;
+	}

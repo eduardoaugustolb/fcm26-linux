@@ -1,0 +1,4 @@
+	public int Count()
+	{
+		return m_listItems != null ? m_listItems.Count : 0;
+	}

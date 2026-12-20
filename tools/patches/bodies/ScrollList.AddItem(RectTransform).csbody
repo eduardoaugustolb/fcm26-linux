@@ -1,0 +1,22 @@
+	private void AddItem(RectTransform newTransform)
+	{
+		Initialise();
+		if (newTransform == null)
+			return;
+		if (m_listContents != null)
+			newTransform.SetParent(m_listContents, false);
+		m_listItems.Add(newTransform);
+		float itemSize = m_direction == ScrollDirection.Vertical ? newTransform.rect.height : newTransform.rect.width;
+		if (m_listItems.Count > 1)
+			m_currentListLength += m_additionalItemSpacing;
+		m_currentListLength += itemSize;
+		if (m_listContents != null)
+		{
+			Vector2 sd = m_listContents.sizeDelta;
+			if (m_direction == ScrollDirection.Vertical)
+				sd.y = Mathf.Max(sd.y, m_currentListLength + m_padding * 2f);
+			else
+				sd.x = Mathf.Max(sd.x, m_currentListLength + m_padding * 2f);
+			m_listContents.sizeDelta = sd;
+		}
+	}
