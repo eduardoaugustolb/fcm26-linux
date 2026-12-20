@@ -1,0 +1,5 @@
+	public int GetNumLoanedPlayers()
+	{
+		// Decoded from SquadController::GetNumLoanedPlayers @ 0x00f98c14 (RID-indexed).
+		return _loanedOut != null ? _loanedOut.Count : 0;
+	}

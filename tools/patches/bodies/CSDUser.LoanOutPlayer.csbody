@@ -1,0 +1,16 @@
+	public void LoanOutPlayer(Player player)
+	{
+		if (player == null)
+			return;
+		if (loanedPlayerData == null)
+			loanedPlayerData = new List<LoanedPlayerData>();
+		for (int i = 0; i < loanedPlayerData.Count; i++)
+		{
+			if (loanedPlayerData[i] != null && loanedPlayerData[i].playerID == player._pID)
+				return;
+		}
+		LoanedPlayerData data = new LoanedPlayerData();
+		data.playerID = player._pID;
+		data.matchStats = new List<LoanedPlayerMatchStats>();
+		loanedPlayerData.Add(data);
+	}

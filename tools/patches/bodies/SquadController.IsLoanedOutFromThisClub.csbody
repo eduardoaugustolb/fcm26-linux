@@ -1,0 +1,5 @@
+	public bool IsLoanedOutFromThisClub(Player player)
+	{
+		// Decoded from SquadController::IsLoanedOutFromThisClub @ 0x00f80e84 (RID-indexed).
+		return _loanedOut != null && player != null && _loanedOut.Contains(player);
+	}

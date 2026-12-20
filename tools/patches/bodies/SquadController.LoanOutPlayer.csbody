@@ -1,0 +1,15 @@
+	private void LoanOutPlayer(Player loanee, int reducedWage)
+	{
+		// Reconstructed from SquadController::LoanOutPlayer @ 0x00fa9d3c.
+		if (loanee == null)
+			return;
+		if (_allPlayers != null)
+			_allPlayers.Remove(loanee);
+		if (_loanedOut == null)
+			_loanedOut = new List<Player>();
+		if (!_loanedOut.Contains(loanee))
+			_loanedOut.Add(loanee);
+		loanee.LoanOut();
+		if (reducedWage > 0)
+			loanee._wage = reducedWage;
+	}

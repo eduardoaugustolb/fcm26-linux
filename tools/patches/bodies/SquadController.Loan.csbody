@@ -1,0 +1,36 @@
+	public void Loan(Player loanee, int wagePortion, bool canRecall = true, LoanType loanType = LoanType.standard, int monthExpires = 0, LoanAgreement optionToBuyAgreement = null)
+	{
+		// Reconstructed from SquadController::Loan @ 0x00fa9008 (RID-indexed).
+		if (loanee == null || _parentClub == null)
+			return;
+		Club oldClub = loanee.GetClub();
+		if (oldClub == _parentClub)
+			return;
+		if (oldClub != null && oldClub._squadController != null)
+		{
+			List<Player> oldSquad = oldClub._squadController.GetPlayers();
+			if (oldSquad != null)
+				oldSquad.Remove(loanee);
+			List<Player> oldLoanedOut = oldClub._squadController.GetLoanedPlayers();
+			if (oldLoanedOut != null && !oldLoanedOut.Contains(loanee))
+				oldLoanedOut.Add(loanee);
+		}
+		loanee.LoanOut();
+		loanee._loanExpiryMonth = (sbyte)monthExpires;
+		loanee._canRecallFromLoan = canRecall;
+		loanee.SetClub(_parentClub);
+		if (wagePortion > 0)
+			loanee._wage = wagePortion;
+		if (_allPlayers == null)
+			_allPlayers = new List<Player>();
+		if (!_allPlayers.Contains(loanee))
+			_allPlayers.Add(loanee);
+		if (optionToBuyAgreement != null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser.loanAgreementManager != null)
+			DataManager.Instance.CurrentUser.loanAgreementManager.AddLoanAgreement(optionToBuyAgreement);
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null && oldClub != null
+			&& GameController.Instance != null && GameController.Instance.GetMyClub() == oldClub)
+		{
+			DataManager.Instance.CurrentUser.LoanOutPlayer(loanee);
+		}
+		TransferMarket.AddToGlobalTransferHistory(loanee, DateManager.GetDate(), oldClub, _parentClub, (int)TransferHistory.PreTransferHistoryType.Loan);
+	}
