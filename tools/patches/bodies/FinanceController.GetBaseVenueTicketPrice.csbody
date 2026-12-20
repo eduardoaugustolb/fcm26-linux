@@ -1,0 +1,6 @@
+	public static int GetBaseVenueTicketPrice(Club ground)
+	{
+		// Decoded from FinanceController::GetBaseVenueTicketPrice @ 0x00f3ed90 (RID-indexed).
+		float val = (ground._fanbase / 50000f) + 18f;
+		return float.IsPositiveInfinity(val) ? int.MinValue : (int)val;
+	}

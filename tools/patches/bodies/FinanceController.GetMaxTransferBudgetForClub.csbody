@@ -1,0 +1,16 @@
+	public int GetMaxTransferBudgetForClub()
+	{
+		// Decoded from FinanceController::GetMaxTransferBudgetForClub @ 0x00f4a26c (RID-indexed).
+		int tier = _parentClub.GetTier(true);
+		int threshold = GetThreshold();
+		if (tier == 1)
+		{
+			int raw = threshold * 5;
+			return raw < 400000000 ? raw : 400000000;
+		}
+		else
+		{
+			int raw = threshold * 12;
+			return raw < 100000000 ? raw : 100000000;
+		}
+	}

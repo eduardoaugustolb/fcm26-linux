@@ -1,0 +1,7 @@
+	public float GetFanbaseMerchRevenuePerFan()
+	{
+		// Decoded from FinanceController::GetFanbaseMerchRevenuePerFan @ 0x00f3f434 (RID-indexed).
+		if (_parentClub == null)
+			return 0f;
+		return _parentClub._facilitiesLevel * 2f;
+	}
