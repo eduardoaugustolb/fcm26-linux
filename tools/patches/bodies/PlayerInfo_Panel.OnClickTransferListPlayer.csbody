@@ -1,0 +1,15 @@
+	public void OnClickTransferListPlayer()
+	{
+		if (_player == null)
+			return;
+		if (transferListPlayerPopUp != null)
+		{
+			transferListPlayerPopUp.gameObject.SetActive(true);
+			return;
+		}
+		if (_player.IsTransferListed())
+			_player.ClearTransferState();
+		else
+			_player.TransferListPlayer(_player.GetGenericMarketValuation());
+		RefreshPanelInfo();
+	}
