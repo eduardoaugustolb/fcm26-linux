@@ -1,0 +1,9 @@
+	public void SetFormationName(int slotIdx, string formationName)
+	{
+		// Decoded from CustomFormationManager::SetFormationName @ 0x00f10488.
+		if (customFormations == null || slotIdx < 0 || slotIdx >= customFormations.Length)
+			return;
+		if (customFormations[slotIdx] == null)
+			customFormations[slotIdx] = new CustomFormation();
+		customFormations[slotIdx].customFormationName = formationName;
+	}

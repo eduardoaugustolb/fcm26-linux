@@ -1,0 +1,19 @@
+	private void ShowTactics()
+	{
+		if (Formation != null)
+		{
+			CustomFormationManager cfm = (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+				? DataManager.Instance.CurrentUser.customFormationManager
+				: null;
+			if (userFormation >= FormationID.Custom1 && cfm != null)
+				Formation.text = cfm.GetDisplayFormationName(userFormation - FormationID.Custom1);
+			else
+				Formation.text = userFormation.ToString().Replace("Preset_", "");
+		}
+		if (buildTacticCurrent != null) buildTacticCurrent.text = userBuildTactic.ToString();
+		if (createTacticCurrent != null) createTacticCurrent.text = userCreateTactic.ToString();
+		if (exploitTacticCurrent != null) exploitTacticCurrent.text = userExploitTactic.ToString();
+		if (final3rdTacticCurrent != null) final3rdTacticCurrent.text = userFinal3rdTactic.ToString();
+		if (shootingTacticCurrent != null) shootingTacticCurrent.text = userShootingTactic.ToString();
+		SetupExploitTacticImages();
+	}

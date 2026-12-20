@@ -1,0 +1,6 @@
+	public void SetMentality(Mentality mentality)
+	{
+		// Decoded from MatchSquad::SetMentality @ 0x00fb3d40.
+		_mentality = mentality;
+		TacticsChanged?.Invoke();
+	}

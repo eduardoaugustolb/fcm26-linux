@@ -1,0 +1,27 @@
+	private void Initialise()
+	{
+		if (_initialised)
+			return;
+		_initialised = true;
+		if (m_listItems == null)
+			m_listItems = new List<RectTransform>();
+		if (m_scrollRect == null)
+			m_scrollRect = GetComponent<ScrollRect>();
+		if (m_listContents == null && m_scrollRect != null)
+			m_listContents = m_scrollRect.content;
+		if (m_listContents == null && transform.childCount > 0)
+			m_listContents = transform.GetChild(0) as RectTransform;
+		if (m_listContents == null)
+		{
+			GameObject go = new GameObject("Content", typeof(RectTransform));
+			m_listContents = go.GetComponent<RectTransform>();
+			m_listContents.SetParent(transform, false);
+			m_listContents.anchorMin = new Vector2(0f, 1f);
+			m_listContents.anchorMax = new Vector2(1f, 1f);
+			m_listContents.pivot = new Vector2(0.5f, 1f);
+			m_listContents.anchoredPosition = Vector2.zero;
+			m_listContents.sizeDelta = Vector2.zero;
+		}
+		if (m_scrollRect != null && m_scrollRect.content == null)
+			m_scrollRect.content = m_listContents;
+	}

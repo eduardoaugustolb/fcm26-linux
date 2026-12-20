@@ -1,0 +1,6 @@
+	public void OnShirtNumberChanged()
+	{
+		if (assignShirtNumbersPanel != null)
+			assignShirtNumbersPanel.SetActive(false);
+		RefreshPanelInfo();
+	}

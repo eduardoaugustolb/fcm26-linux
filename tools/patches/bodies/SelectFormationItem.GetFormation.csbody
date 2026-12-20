@@ -1,0 +1,4 @@
+	public FormationID GetFormation()
+	{
+		return formation;
+	}

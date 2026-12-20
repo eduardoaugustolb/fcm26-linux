@@ -1,0 +1,24 @@
+	public void PopulateList()
+	{
+		if (_playerList == null)
+			return;
+		_playerList.ClearList(true);
+		if (playerEntries == null)
+			playerEntries = new List<PlayerInfoEntry>();
+		else
+			playerEntries.Clear();
+		if (_entryPrefab == null)
+			return;
+		List<Player> players = GetPlayerList();
+		for (int i = 0; i < players.Count; i++)
+		{
+			Player p = players[i];
+			if (p == null)
+				continue;
+			PlayerInfoEntry entry = UnityEngine.Object.Instantiate(_entryPrefab);
+			entry.gameObject.SetActive(true);
+			entry.SetPlayer(p, false, OnSelectPlayer);
+			_playerList.AddItem(entry.gameObject);
+			playerEntries.Add(entry);
+		}
+	}

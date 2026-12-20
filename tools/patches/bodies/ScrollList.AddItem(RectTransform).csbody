@@ -1,0 +1,44 @@
+	private void AddItem(RectTransform newTransform)
+	{
+		Initialise();
+		if (newTransform == null)
+			return;
+		newTransform.gameObject.SetActive(true);
+		if (m_listContents != null)
+			newTransform.SetParent(m_listContents, false);
+		float itemSize = m_direction == ScrollDirection.Vertical ? newTransform.rect.height : newTransform.rect.width;
+		if (itemSize <= 0f)
+			itemSize = m_direction == ScrollDirection.Vertical ? 60f : 120f;
+		if (m_listItems.Count > 0)
+			m_currentListLength += m_additionalItemSpacing;
+		else
+			m_currentListLength = m_padding;
+		if (m_listContents != null && m_listContents.GetComponent<LayoutGroup>() == null)
+		{
+			if (m_direction == ScrollDirection.Vertical)
+			{
+				newTransform.anchorMin = new Vector2(0f, 1f);
+				newTransform.anchorMax = new Vector2(1f, 1f);
+				newTransform.pivot = new Vector2(0.5f, 1f);
+				newTransform.anchoredPosition = new Vector2(0f, -m_currentListLength);
+			}
+			else
+			{
+				newTransform.anchorMin = new Vector2(0f, 0f);
+				newTransform.anchorMax = new Vector2(0f, 1f);
+				newTransform.pivot = new Vector2(0f, 0.5f);
+				newTransform.anchoredPosition = new Vector2(m_currentListLength, 0f);
+			}
+		}
+		m_listItems.Add(newTransform);
+		m_currentListLength += itemSize;
+		if (m_listContents != null)
+		{
+			Vector2 sd = m_listContents.sizeDelta;
+			if (m_direction == ScrollDirection.Vertical)
+				sd.y = Mathf.Max(sd.y, m_currentListLength + m_padding);
+			else
+				sd.x = Mathf.Max(sd.x, m_currentListLength + m_padding);
+			m_listContents.sizeDelta = sd;
+		}
+	}

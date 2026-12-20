@@ -1,0 +1,9 @@
+	public void SetPositionOrigin(int slotIdx, int posNum, PitchCoord position)
+	{
+		// Decoded from CustomFormationManager::SetPositionOrigin @ 0x00f108e8.
+		if (customFormations == null || slotIdx < 0 || slotIdx >= customFormations.Length)
+			return;
+		if (customFormations[slotIdx] == null)
+			customFormations[slotIdx] = new CustomFormation();
+		customFormations[slotIdx].SetPositionOrigin(posNum, position);
+	}

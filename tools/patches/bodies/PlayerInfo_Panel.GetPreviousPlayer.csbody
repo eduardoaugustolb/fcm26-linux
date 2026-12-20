@@ -1,0 +1,9 @@
+	private Player GetPreviousPlayer(Player currentPlayer)
+	{
+		if (callingPlayerList == null || callingPlayerList.Count <= 1 || currentPlayer == null)
+			return currentPlayer;
+		int idx = callingPlayerList.IndexOf(currentPlayer);
+		if (idx < 0)
+			return currentPlayer;
+		return callingPlayerList[(idx - 1 + callingPlayerList.Count) % callingPlayerList.Count];
+	}

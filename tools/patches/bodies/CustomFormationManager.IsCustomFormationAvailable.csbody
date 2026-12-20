@@ -1,0 +1,7 @@
+	public bool IsCustomFormationAvailable(int slotIdx)
+	{
+		// Decoded from CustomFormationManager::IsCustomFormationAvailable @ 0x00f103e0.
+		if (slotIdx < 0 || customFormations == null || slotIdx >= customFormations.Length || customFormations[slotIdx] == null)
+			return false;
+		return customFormations[slotIdx].IsFormationAvailable();
+	}

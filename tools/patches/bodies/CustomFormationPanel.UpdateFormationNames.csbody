@@ -1,0 +1,13 @@
+	private void UpdateFormationNames()
+	{
+		CustomFormationManager cfm = (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+			? DataManager.Instance.CurrentUser.customFormationManager
+			: null;
+		if (cfm == null || formationSelectNames == null)
+			return;
+		for (int i = 0; i < formationSelectNames.Length && i < 3; i++)
+		{
+			if (formationSelectNames[i] != null)
+				formationSelectNames[i].text = cfm.GetDisplayFormationName(i);
+		}
+	}

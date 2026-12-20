@@ -1,0 +1,51 @@
+	private void UpdateSummaryDetails()
+	{
+		if (showClub == null && GameController.Instance != null)
+			showClub = GameController.Instance.GetMyClub();
+		if (showClub == null || showClub._squadController == null)
+			return;
+		SquadController sc = showClub._squadController;
+		List<Player> players = GetPlayerList();
+		int gk = 0, def = 0, mid = 0, att = 0;
+		int injured = 0, suspended = 0, expiring = 0;
+		long totalValue = 0, totalWage = 0;
+		int ratingSum = 0;
+		for (int i = 0; i < players.Count; i++)
+		{
+			Player p = players[i];
+			if (p == null) continue;
+			int pos = (int)p._position;
+			if (pos == 0) gk++;
+			else if (pos <= 6) def++;
+			else if (pos <= 11) mid++;
+			else att++;
+			if (p.IsInjured()) injured++;
+			if (p.IsSuspendedFromLeague()) suspended++;
+			if (p.GetRemainingContractMonths() <= 6) expiring++;
+			totalValue += p.GetGenericMarketValuation();
+			totalWage += p._wage;
+			ratingSum += p.GetRoundedOverallRating();
+		}
+		if (teamName != null) teamName.text = showClub._clubName ?? string.Empty;
+		if (goalKeepersText != null) goalKeepersText.text = gk.ToString();
+		if (defendersText != null) defendersText.text = def.ToString();
+		if (midfieldersText != null) midfieldersText.text = mid.ToString();
+		if (attackersText != null) attackersText.text = att.ToString();
+		if (totalPlayersText != null) totalPlayersText.text = players.Count.ToString();
+		if (squadValueText != null) squadValueText.text = Utils.GetFormattedCurrency(totalValue);
+		if (squadWageText != null) squadWageText.text = Utils.GetFormattedCurrency(totalWage);
+		if (avarageWageText != null) avarageWageText.text = Utils.GetFormattedCurrency(players.Count > 0 ? totalWage / players.Count : 0L);
+		int avgRating = players.Count > 0 ? ratingSum / players.Count : 0;
+		if (averageText != null) averageText.text = avgRating.ToString();
+		if (TopBaroverallSquadRating != null) TopBaroverallSquadRating.text = avgRating.ToString();
+		if (TopBaroverallSquadColourRating != null) TopBaroverallSquadColourRating.SetRating(avgRating);
+		if (TopBaroverallSquadFitnessText != null) TopBaroverallSquadFitnessText.text = sc.GetAverageSquadCondition().ToString() + "%";
+		if (squadFitness != null) squadFitness.text = sc.GetAverageSquadCondition().ToString() + "%";
+		if (squadSharpness != null) squadSharpness.text = sc.GetAverageSquadSharpness().ToString() + "%";
+		if (playersInjured != null) playersInjured.text = injured.ToString();
+		if (playersSuspended != null) playersSuspended.text = suspended.ToString();
+		if (playersContractsExpiring != null) playersContractsExpiring.text = expiring.ToString();
+		if (playersLoanedOut != null) playersLoanedOut.text = sc.GetNumLoanedPlayers().ToString();
+		int avail = players.Count - injured - suspended;
+		if (playersAvailable != null) playersAvailable.text = Mathf.Max(0, avail).ToString();
+	}

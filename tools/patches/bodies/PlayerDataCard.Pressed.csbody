@@ -1,0 +1,14 @@
+	public void Pressed()
+	{
+		if (_player == null || PanelManager.Instance == null)
+			return;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		PlayerInfo_Panel info = (myClub != null && _player.GetClub() == myClub)
+			? PanelManager.Instance.GetMyPlayerDataCard()
+			: PanelManager.Instance.GetGeneralPlayerDataCard();
+		if (info != null)
+		{
+			info.SetPlayer(_player);
+			info.BringIn(false);
+		}
+	}

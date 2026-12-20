@@ -1,0 +1,16 @@
+	public void OnFormationChanges(FormationID formation)
+	{
+		userFormation = formation;
+		lastSelectedFormation = formation;
+		if (formations != null)
+		{
+			for (int i = 0; i < formations.Length; i++)
+			{
+				if (formations[i] != null)
+					formations[i].SetIsOn(formations[i].GetFormation() == formation);
+			}
+		}
+		ShowTactics();
+		UpdatePlayerCounterPositions();
+		UpdateDefensivePlayerCounterPositions();
+	}

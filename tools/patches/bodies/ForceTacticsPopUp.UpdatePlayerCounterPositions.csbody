@@ -1,0 +1,12 @@
+	private void UpdatePlayerCounterPositions()
+	{
+		if (playerCounters == null || _pitchDisplay == null)
+			return;
+		for (int i = 0; i < playerCounters.Length; i++)
+		{
+			if (playerCounters[i] == null)
+				continue;
+			PitchCoord origin = FormationManager.GetPositionOrigin(selectedFormation, i + 1);
+			playerCounters[i].transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(origin, _pitchDisplay, showLandscapePitch);
+		}
+	}

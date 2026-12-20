@@ -1,0 +1,5 @@
+	public void OnSelectCustomSlot(int slotNumber)
+	{
+		currentSlotNumber = slotNumber < 0 ? 0 : (slotNumber > 2 ? 2 : slotNumber);
+		LoadFormation();
+	}

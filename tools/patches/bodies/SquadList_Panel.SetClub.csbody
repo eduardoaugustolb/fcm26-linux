@@ -1,0 +1,7 @@
+	public void SetClub(Club showDetailsForClub, int rechedViaEuropeanLeague = 0)
+	{
+		showClub = showDetailsForClub;
+		europeanLeagueTeam = rechedViaEuropeanLeague;
+		if (showDetailsForClub != null)
+			lastShownClubID = showDetailsForClub._clubID;
+	}

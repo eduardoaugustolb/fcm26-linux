@@ -1,0 +1,15 @@
+	public static string GetPlayersStringFromPlayerList(List<Player> playerList)
+	{
+		if (playerList == null || playerList.Count == 0)
+			return string.Empty;
+		System.Text.StringBuilder sb = new System.Text.StringBuilder();
+		for (int i = 0; i < playerList.Count; i++)
+		{
+			if (playerList[i] == null)
+				continue;
+			if (sb.Length > 0)
+				sb.Append(", ");
+			sb.Append(playerList[i]._playerName);
+		}
+		return sb.ToString();
+	}

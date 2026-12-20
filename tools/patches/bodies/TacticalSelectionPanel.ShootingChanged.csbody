@@ -1,0 +1,8 @@
+	public void ShootingChanged(int idx)
+	{
+		if (idx >= 0 && idx < (int)ShootingTactic.Count)
+		{
+			userShootingTactic = (ShootingTactic)idx;
+			UpdateShootingTactic();
+		}
+	}

@@ -1,0 +1,6 @@
+	public int GetTargetSquadSize()
+	{
+		// Decoded from SquadController::GetTargetSquadSize @ 0x00f98c70.
+		// DEVIATION: custom user-club cap override branch omitted.
+		return GetDefaultTargetSquadSize();
+	}

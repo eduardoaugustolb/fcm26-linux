@@ -1,0 +1,6 @@
+	public void OnChangeTacticsPreMatch(TeamSelection_Panel teamSelection)
+	{
+		tsPanel = teamSelection;
+		preMatch = true;
+		BringIn(false);
+	}

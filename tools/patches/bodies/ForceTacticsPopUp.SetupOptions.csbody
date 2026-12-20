@@ -1,0 +1,17 @@
+	private void SetupOptions()
+	{
+		if (formation != null)
+		{
+			formation.ClearOptions();
+			List<string> opts = new List<string>();
+			for (int i = 0; i < (int)FormationID.Count; i++)
+				opts.Add(((FormationID)i).ToString().Replace("Preset_", ""));
+			formation.AddOptions(opts);
+			formation.SetValueWithoutNotify((int)selectedFormation);
+		}
+		if (buildTacticCurrent != null) buildTacticCurrent.text = selectedBuildTactic.ToString();
+		if (createTacticCurrent != null) createTacticCurrent.text = selectedCreateTactic.ToString();
+		if (exploitTacticCurrent != null) exploitTacticCurrent.text = selectedExploitTactic.ToString();
+		if (final3rdTacticCurrent != null) final3rdTacticCurrent.text = selectedFinal3rdTactic.ToString();
+		if (shootingTacticCurrent != null) shootingTacticCurrent.text = selectedShootingTactic.ToString();
+	}

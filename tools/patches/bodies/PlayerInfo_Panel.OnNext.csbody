@@ -1,0 +1,9 @@
+	public void OnNext()
+	{
+		Player next = GetNextPlayer(_player);
+		if (next != null && next != _player)
+		{
+			_player = next;
+			RefreshPanelInfo();
+		}
+	}

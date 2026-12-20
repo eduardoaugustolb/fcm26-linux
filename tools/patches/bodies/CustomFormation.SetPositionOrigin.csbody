@@ -1,0 +1,5 @@
+	public void SetPositionOrigin(int posNum, PitchCoord position)
+	{
+		// Decoded from CustomFormation::SetPositionOrigin @ 0x00f0ff9c.
+		positions[posNum - 1] = position;
+	}

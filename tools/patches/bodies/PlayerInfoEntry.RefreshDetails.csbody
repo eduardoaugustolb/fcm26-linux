@@ -1,0 +1,59 @@
+	private void RefreshDetails()
+	{
+		if (_player == null)
+			return;
+		Club club = _player.GetClub();
+		if (_nameText != null) _nameText.text = _player._playerName ?? string.Empty;
+		if (nameInput != null) nameInput.text = _player._playerName ?? string.Empty;
+		int ovr = _player.GetRoundedOverallRating();
+		if (_ratingText != null) _ratingText.SetRating(ovr);
+		if (_effectiveratingText != null) _effectiveratingText.SetRating(Mathf.RoundToInt(_player._activeRating > 0f ? _player._activeRating : ovr));
+		if (_shirtNumber != null) _shirtNumber.text = _player._shirtNumber > 0 ? _player._shirtNumber.ToString() : "-";
+		if (_sharpness != null) _sharpness.text = Mathf.RoundToInt(_player._matchSharpness).ToString();
+		if (sharpnessStr != null) sharpnessStr.text = Mathf.RoundToInt(_player._matchSharpness).ToString() + "%";
+		if (_nationText != null) _nationText.text = _player._countryID.ToString();
+		if (_ageText != null) _ageText.text = _player.GetAge().ToString();
+		if (_wageText != null) _wageText.text = Utils.GetFormattedCurrency(_player._wage);
+		if (_valueText != null) _valueText.text = Utils.GetFormattedCurrency(_player.GetGenericMarketValuation());
+		if (_positionText != null) _positionText.text = _player._position.ToString();
+		if (_roleText != null) _roleText.text = _player.GetRoleString() ?? string.Empty;
+		if (_playingstyleText != null) _playingstyleText.text = Utils.GetPlayingStyleString(_player._preferredPlaystyle) ?? string.Empty;
+		if (_contractExp != null) _contractExp.text = _player.GetContractExpiryYearString() ?? string.Empty;
+		if (morale != null) morale.text = Mathf.RoundToInt(_player._morale).ToString();
+		if (_status != null) _status.text = _player.GetContractStatusString() ?? string.Empty;
+		if (_statusColour != null) _statusColour.SetContractStatus(_player);
+		if (_moraleUp != null) _moraleUp.SetActive(_player._moraleChange > 0.1f);
+		if (_moraleDown != null) _moraleDown.SetActive(_player._moraleChange < -0.1f);
+		if (_moraleLevel != null) _moraleLevel.SetActive(Mathf.Abs(_player._moraleChange) <= 0.1f);
+		if (_fitnessSlider != null) _fitnessSlider.value = _player._fitness;
+		if (conditionStr != null) conditionStr.text = _player.GetConditionStr() ?? string.Empty;
+		if (_injuryIcon != null) _injuryIcon.gameObject.SetActive(_player.IsInjured());
+		if (injured != null) injured.SetActive(_player.IsInjured());
+		if (suspended != null) suspended.SetActive(_player.IsSuspendedFromLeague());
+		if (captain != null) captain.SetActive(club != null && club._squadController != null && club._squadController.GetCaptain() == _player);
+		if (squadStatus != null) squadStatus.text = _player.GetSquadStatusString() ?? string.Empty;
+		if (_averageForm != null) _averageForm.text = _player.GetAverageMatchRatingString() ?? string.Empty;
+		if (_averageFormBG != null) _averageFormBG.color = _player.GetAverageMatchRatingColor();
+		if (handling != null) handling.SetRating(Mathf.RoundToInt(_player.GetGoalkeeping()));
+		if (defending != null) defending.SetRating(Mathf.RoundToInt(_player.GetDefending()));
+		if (passing != null) passing.SetRating(Mathf.RoundToInt(_player.GetMidfielding()));
+		if (attacking != null) attacking.SetRating(Mathf.RoundToInt(_player.GetAttacking()));
+		if (finishing != null) finishing.SetRating(Mathf.RoundToInt(_player.GetFinishing()));
+		if (crossing != null) crossing.SetRating(_player._crossing);
+		if (pace != null) pace.SetRating(Mathf.RoundToInt(_player.GetPace()));
+		if (behaviourStr != null) behaviourStr.text = _player.GetBehaviourString() ?? string.Empty;
+		if (personalityStr != null) personalityStr.text = Utils.GetPersonalityString(_player._personality) ?? string.Empty;
+		if (mentalityStr != null) mentalityStr.text = Utils.GetMentalityString((Mentality)_player._preferredPlaystyle) ?? string.Empty;
+		if (workRateStr != null) workRateStr.text = _player.GetWorkRateString() ?? string.Empty;
+		if (ShirtMain != null && club != null && !string.IsNullOrEmpty(club._color1))
+		{
+			Color c1;
+			if (ColorUtility.TryParseHtmlString(club._color1, out c1)) ShirtMain.color = c1;
+		}
+		if (ShirtTrim != null && club != null && !string.IsNullOrEmpty(club._color2))
+		{
+			Color c2;
+			if (ColorUtility.TryParseHtmlString(club._color2, out c2)) ShirtTrim.color = c2;
+		}
+		UpateToggleState();
+	}

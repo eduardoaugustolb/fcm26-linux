@@ -1,0 +1,64 @@
+	public void RefreshPanelInfo()
+	{
+		if (_player == null)
+			return;
+		Club club = _player.GetClub();
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		bool isMine = myClub != null && club == myClub;
+		if (_name != null) _name.text = _player._playerName ?? string.Empty;
+		if (_shirtName != null) _shirtName.text = _player._playerName ?? string.Empty;
+		if (_shirtNumber != null) _shirtNumber.text = _player._shirtNumber > 0 ? _player._shirtNumber.ToString() : "-";
+		int ovr = _player.GetRoundedOverallRating();
+		if (_overallRating != null) _overallRating.SetRating(ovr);
+		if (_effectiveratingText != null) _effectiveratingText.SetRating(Mathf.RoundToInt(_player._activeRating > 0f ? _player._activeRating : ovr));
+		if (_position != null) _position.text = _player._position.ToString();
+		if (_role != null) _role.text = _player.GetRoleString() ?? string.Empty;
+		if (_dominantFoot != null) _dominantFoot.text = _player._dominantFoot.ToString();
+		if (_age != null) _age.text = _player.GetAge().ToString();
+		if (_weight != null) _weight.text = _player._weight > 0 ? _player._weight.ToString() + " kg" : "-";
+		if (_height != null) _height.text = _player._height > 0 ? _player._height.ToString() + " cm" : "-";
+		if (_club != null) _club.text = club != null ? (club._clubName ?? string.Empty) : "Free Agent";
+		if (_nationality != null) _nationality.text = _player._countryID.ToString();
+		if (_wage != null) _wage.text = Utils.GetFormattedCurrency(_player._wage);
+		if (_contractExpiry != null) _contractExpiry.text = _player.GetContractExpiryYearString() ?? string.Empty;
+		if (_value != null) _value.text = Utils.GetFormattedCurrency(_player.GetGenericMarketValuation());
+		if (_preferredStyle != null) _preferredStyle.text = Utils.GetPlayingStyleString(_player._preferredPlaystyle) ?? string.Empty;
+		if (_status != null) _status.SetContractStatus(_player);
+		if (_fitness != null) _fitness.text = Mathf.RoundToInt(_player._fitness).ToString() + "%";
+		if (_sharpness != null) _sharpness.text = Mathf.RoundToInt(_player._matchSharpness).ToString() + "%";
+		if (_fitnessSlider != null) _fitnessSlider.value = _player._fitness;
+		if (_matchFitSlider != null) _matchFitSlider.value = _player._matchSharpness;
+		if (_badge != null && club != null) _badge.SetBadge(club);
+		if (shirtBack != null && club != null)
+		{
+			Color c1 = Color.white;
+			Color c2 = Color.black;
+			if (!string.IsNullOrEmpty(club._color1)) ColorUtility.TryParseHtmlString(club._color1, out c1);
+			if (!string.IsNullOrEmpty(club._color2)) ColorUtility.TryParseHtmlString(club._color2, out c2);
+			shirtBack.SetColors(c1, c2);
+		}
+		if (_averageForm != null) _averageForm.text = _player.GetAverageMatchRatingString() ?? string.Empty;
+		if (_averageFormBG != null) _averageFormBG.color = _player.GetAverageMatchRatingColor();
+		if (behaviour != null) behaviour.text = _player.GetBehaviourString() ?? string.Empty;
+		if (personality != null) personality.text = Utils.GetPersonalityString(_player._personality) ?? string.Empty;
+		if (mentality != null) mentality.text = Utils.GetMentalityString((Mentality)_player._preferredPlaystyle) ?? string.Empty;
+		if (workRate != null) workRate.text = _player.GetWorkRateString() ?? string.Empty;
+		if (_injuryIcon != null) _injuryIcon.gameObject.SetActive(_player.IsInjured());
+		if (injuredText != null) injuredText.text = _player.GetConditionStr() ?? string.Empty;
+		if (suspension != null) suspension.SetActive(_player.IsSuspendedFromLeague());
+		if (onInternationDuty != null) onInternationDuty.SetActive(_player._onInternationalDuty);
+		if (availableforselection != null) availableforselection.SetActive(!_player.IsInjured() && !_player.IsSuspendedFromLeague() && !_player._onInternationalDuty);
+		if (captain != null) captain.SetActive(club != null && club._squadController != null && club._squadController.GetCaptain() == _player);
+		if (myClub != null && myClub._financeController != null)
+		{
+			if (_availableWageText != null) _availableWageText.text = Utils.GetFormattedCurrency(myClub._financeController.GetWeeklyWageBudget());
+			if (_availableFundsText != null) _availableFundsText.text = Utils.GetFormattedCurrency(myClub._financeController.GetRemainingTransferBudget(true));
+		}
+		bool hasList = callingPlayerList != null && callingPlayerList.Count > 1;
+		if (prevPlayerBtn != null) prevPlayerBtn.SetActive(hasList);
+		if (nextPlayerBtn != null) nextPlayerBtn.SetActive(hasList);
+		if (assignSquadNumberBtn != null) assignSquadNumberBtn.SetActive(isMine);
+		UpdateAttributes();
+		UpdateMoraleFields();
+		UpdateButtons();
+	}

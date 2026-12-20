@@ -1,0 +1,7 @@
+	public PitchCoord GetPositionOrigin(int slotIdx, int posNum)
+	{
+		// Decoded from CustomFormationManager::GetPositionOrigin @ 0x00f10878.
+		if (IsCustomFormationAvailable(slotIdx))
+			return customFormations[slotIdx].GetPositionOrigin(posNum);
+		return GetPositionOriginForDefaultCustomFormations(slotIdx, posNum);
+	}

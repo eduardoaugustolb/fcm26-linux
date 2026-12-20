@@ -1,0 +1,8 @@
+	public void OnShowU23Squad()
+	{
+		squadList = SquadList.U23;
+		if (mainSquadInfo != null) mainSquadInfo.SetActive(false);
+		if (u23SquadInfo != null) u23SquadInfo.SetActive(true);
+		PopulateList();
+		UpdateSummaryDetails();
+	}
