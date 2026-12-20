@@ -1,0 +1,14 @@
+	public void OnAcceptOffer()
+	{
+		// Decoded from SponsorshipOfferPopUp::OnAcceptOffer @ 0x01242608 (RID-indexed).
+		if (sponorshipOffer != null && SponsorshipManager.Instance != null)
+		{
+			SponsorshipManager.Instance.FinaliseSponsorshipOffer(
+				sponorshipOffer.sponsorshipType,
+				sponorshipOffer.sponsor,
+				sponorshipOffer.renewalOffer);
+		}
+		if (parentPanel != null)
+			parentPanel.NewOfferAccepted();
+		Dismiss();
+	}

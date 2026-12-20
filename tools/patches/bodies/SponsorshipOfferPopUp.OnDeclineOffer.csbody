@@ -1,0 +1,5 @@
+	public void OnDeclineOffer()
+	{
+		// Decoded from SponsorshipOfferPopUp::OnDeclineOffer @ 0x01242a48 (RID-indexed).
+		Dismiss();
+	}

@@ -1,0 +1,34 @@
+	private void RefreshOffers()
+	{
+		// Decoded from CommercialSponsorshipPanel::RefreshOffers @ 0x01131ec4 (RID-indexed).
+		if (currentSponsorOffers != null)
+		{
+			for (int i = 0; i < currentSponsorOffers.Count; i++)
+			{
+				if (currentSponsorOffers[i] != null)
+					Destroy(currentSponsorOffers[i].gameObject);
+			}
+			currentSponsorOffers.Clear();
+		}
+		if (SponsorOfferPrefab == null || sponsorOffersContainer == null)
+			return;
+		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		UserMessageData umd = DataManager.Instance.CurrentUser.userMessageData;
+		if (umd == null || umd.sponsorshipOffers == null)
+			return;
+		if (currentSponsorOffers == null)
+			currentSponsorOffers = new System.Collections.Generic.List<SponsorOfferItem>();
+		for (int i = 0; i < umd.sponsorshipOffers.Count; i++)
+		{
+			SponorshipOffer offer = umd.sponsorshipOffers[i];
+			if (offer == null)
+				continue;
+			SponsorOfferItem item = Instantiate(SponsorOfferPrefab, sponsorOffersContainer);
+			if (item != null)
+			{
+				item.SetUpOffer(offer, this);
+				currentSponsorOffers.Add(item);
+			}
+		}
+	}

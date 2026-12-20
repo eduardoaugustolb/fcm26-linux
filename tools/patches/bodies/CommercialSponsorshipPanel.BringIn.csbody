@@ -1,0 +1,7 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Decoded from CommercialSponsorshipPanel::BringIn @ 0x01131784 (RID-indexed).
+		base.BringIn(calledByManager);
+		RefreshSponsors();
+		RefreshOffers();
+	}

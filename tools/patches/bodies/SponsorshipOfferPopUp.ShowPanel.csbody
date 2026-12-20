@@ -1,0 +1,8 @@
+	public void ShowPanel(SponorshipOffer offer, CommercialSponsorshipPanel parent)
+	{
+		// Decoded from SponsorshipOfferPopUp::ShowPanel @ 0x01241c5c (RID-indexed).
+		sponorshipOffer = offer;
+		parentPanel = parent;
+		SetUpPanel(offer);
+		BringIn(false);
+	}
