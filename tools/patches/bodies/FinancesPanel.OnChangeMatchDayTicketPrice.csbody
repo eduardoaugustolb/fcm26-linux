@@ -1,0 +1,9 @@
+	public void OnChangeMatchDayTicketPrice()
+	{
+		// Decoded from FinancesPanel::OnChangeMatchDayTicketPrice @ 0x0116ac54 (RID-indexed).
+		if (PanelManager.Instance == null)
+			return;
+		SetTicketPricePopUp popUp = PanelManager.Instance.GetSetTicketPricePopUp();
+		if (popUp != null)
+			popUp.ShowTicketPricePopUp(SetTicketPricePopUp.TicketType.StandardTicket);
+	}

@@ -1,7 +1,6 @@
 	public override void BringIn(bool calledByManager)
 	{
-		// Binary at 0x111a530 calls BasePanel.BringIn (0x13d5978)
-		// at instruction ~34 before its setup; the exported empty
-		// override dropped that call. Finance setup in M7.3.
+		// Decoded from BudgetsPanel::BringIn @ 0x0111a530 (RID-indexed).
 		base.BringIn(calledByManager);
+		UpdateFinanceData(true);
 	}
