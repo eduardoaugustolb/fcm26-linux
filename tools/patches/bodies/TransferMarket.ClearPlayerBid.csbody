@@ -1,0 +1,7 @@
+	public static void ClearPlayerBid(Player player)
+	{
+		// Decoded from TransferMarket::ClearPlayerBid @ 0x00feec78 (RID-indexed).
+		if (player == null || openPlayerBids == null)
+			return;
+		openPlayerBids.Remove(player._pID);
+	}

@@ -1,0 +1,10 @@
+	public static int GetLastPlayerBidAmount(Player player)
+	{
+		// Decoded from TransferMarket::GetLastPlayerBidAmount @ 0x00feeb48 (RID-indexed).
+		if (player == null || openPlayerBids == null)
+			return 0;
+		PlayerBidDetails details;
+		if (openPlayerBids.TryGetValue(player._pID, out details) && details != null)
+			return details.fee;
+		return 0;
+	}

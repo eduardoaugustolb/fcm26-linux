@@ -1,0 +1,7 @@
+	public static void ResetDailyOffers()
+	{
+		// Decoded from TransferMarket::ResetDailyOffers @ 0x00fedfdc (RID-indexed).
+		if (DataManager.Instance == null || DataManager.Instance.UserMsgData() == null)
+			return;
+		DataManager.Instance.UserMsgData().TransferOffersMadeToday = 0;
+	}

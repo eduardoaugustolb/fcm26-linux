@@ -1,0 +1,8 @@
+	public static bool HasReachedMaxDailyOffers()
+	{
+		// Decoded from TransferMarket::HasReachedMaxDailyOffers @ 0x00fee604 (RID-indexed):
+		// returns true when TransferOffersMadeToday > 2 (i.e. >= maxDailyOffers = 3).
+		if (DataManager.Instance == null || DataManager.Instance.UserMsgData() == null)
+			return false;
+		return DataManager.Instance.UserMsgData().TransferOffersMadeToday >= maxDailyOffers;
+	}
