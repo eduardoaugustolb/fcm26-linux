@@ -1,0 +1,5 @@
+	public void CancelSearch()
+	{
+		TransferMarket.CancelScoutSearch(scoutRole);
+		SetSearch(scoutRole, scout, scout != null ? 1 : 2, searchPanel, null);
+	}

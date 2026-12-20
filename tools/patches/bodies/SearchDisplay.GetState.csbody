@@ -1,0 +1,4 @@
+	public int GetState()
+	{
+		return _state;
+	}
