@@ -1,0 +1,8 @@
+	public float GetGateReceiptsPerGame()
+	{
+		// Decoded from FinanceController::GetGateReceiptsPerGame @ 0x00f4397c (RID-indexed).
+		int games = _netHomeGateReceiptsCollected + _netAwayGateReceiptsCollected + _netNeutralGateReceiptsCollected;
+		if (games == 0)
+			return 0f;
+		return (float)_netGateIncome / games;
+	}

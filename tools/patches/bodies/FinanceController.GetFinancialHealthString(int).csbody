@@ -1,0 +1,13 @@
+	public static string GetFinancialHealthString(int financialHealth)
+	{
+		// Decoded from FinanceController::GetFinancialHealthString @ 0x00f44830 (RID-indexed).
+		switch (financialHealth)
+		{
+			case 1: return I2.Loc.ScriptLocalization.HealthVerygood;
+			case 2: return I2.Loc.ScriptLocalization.HealthGood;
+			case 3: return I2.Loc.ScriptLocalization.HealthOkay;
+			case 4: return I2.Loc.ScriptLocalization.HealthWeak;
+			case 5: return I2.Loc.ScriptLocalization.HealthVeryPoor;
+			default: return string.Empty;
+		}
+	}
