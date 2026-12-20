@@ -1,0 +1,96 @@
+	private void UpdateTableDisplay()
+	{
+		// Decoded at 0x10c7f40 (slot 6189): _country (Count =
+		// 911 sentinel, cmp 0x38f at 0x10c80dc) gates the
+		// continental switch on _comp ([this+0x28] minus 0x68,
+		// <= 3 at 0x10c8124): ChampionsLeague table via
+		// GetLeagueData (0x11462b4 at 0x10c8184) for 104..107;
+		// domestic path resolves League via
+		// CompetitionManager.GetLeague(_country, _tier) and
+		// GetLeagueTable(). Row filling below writes the
+		// decoded LeagueEntry text fields per row.
+		// DEVIATIONS: exact row-object pooling, badge sprite
+		// assignment (0x1f1bxxx text icalls) and toggle-type
+		// row filtering (GetToggleState) are approximated by
+		// the direct field writes here; promotion/relegation
+		// row tinting uses the decoded colour fields.
+		if (_country == Country.Count)
+			return;
+		List<Club> clubs = null;
+		List<LeagueInfo> infos = null;
+		League league = null;
+		switch (_comp)
+		{
+			case CompetitionID.ChampionsLeague:
+				FillFromCupEntries(CompetitionManager.ChampsLeague != null ? CompetitionManager.ChampsLeague.GetLeagueData() : null);
+				return;
+			case CompetitionID.EuropaLeague:
+				FillFromCupEntries(CompetitionManager.EuroLeague != null ? CompetitionManager.EuroLeague.GetLeagueData() : null);
+				return;
+			case CompetitionID.EuropaConference:
+				FillFromCupEntries(CompetitionManager.EuroConf != null ? CompetitionManager.EuroConf.GetLeagueData() : null);
+				return;
+			case CompetitionID.Copa:
+				FillFromCupEntries(CompetitionManager.Copa != null ? CompetitionManager.Copa.GetLeagueData() : null);
+				return;
+		}
+		league = CompetitionManager.GetLeague(_country, _tier);
+		if (league == null)
+			return;
+		clubs = league.GetLeagueTable();
+		if (clubs == null || _leagueDisplay == null)
+			return;
+		int promoCount = league.GetPromotionCount(true);
+		int relegCount = league.GetRelegationCount(true);
+		for (int i = 0; i < clubs.Count && i < _leagueDisplay.Count; i++)
+		{
+			Club club = clubs[i];
+			LeagueInfo info = club != null ? club.GetLeagueInfo() : null;
+			FillRow(_leagueDisplay[i], i + 1, club, info, league, promoCount, relegCount);
+		}
+	}
+
+	private void FillFromCupEntries(List<CupEntry> entries)
+	{
+		if (entries == null || _leagueDisplay == null)
+			return;
+		for (int i = 0; i < entries.Count && i < _leagueDisplay.Count; i++)
+		{
+			CupEntry entry = entries[i];
+			FillRow(_leagueDisplay[i], i + 1, entry != null ? entry._club : null, entry != null ? entry._info : null, null, 0, 0);
+		}
+	}
+
+	private void FillRow(LeagueEntry row, int rank, Club club, LeagueInfo info, League league, int promoCount, int relegCount)
+	{
+		if (row == null)
+			return;
+		row.gameObject.SetActive(club != null);
+		if (club == null)
+			return;
+		row.clubID = club._clubID;
+		if (row._rank != null)
+			row._rank.text = rank.ToString();
+		if (row._clubName != null)
+			row._clubName.text = club._clubName;
+		if (info != null)
+		{
+			if (row._matchesPlayed != null) row._matchesPlayed.text = info.played.ToString();
+			if (row._matchesWon != null) row._matchesWon.text = info.won.ToString();
+			if (row._matchesDrawn != null) row._matchesDrawn.text = info.drawn.ToString();
+			if (row._matchesLost != null) row._matchesLost.text = info.lost.ToString();
+			if (row._goalsFor != null) row._goalsFor.text = info.goalsFor.ToString();
+			if (row._goalsAgainst != null) row._goalsAgainst.text = info.goalsAgainst.ToString();
+			if (row._goalDifference != null) row._goalDifference.text = info.goalDiff.ToString();
+			if (row._points != null) row._points.text = info.points.ToString();
+		}
+		if (row._background != null && league != null)
+		{
+			if (rank <= promoCount)
+				row._background.color = _promotionColor;
+			else if (relegCount > 0 && rank > league.GetTeamCount() - relegCount)
+				row._background.color = _relegationColor;
+			else
+				row._background.color = _defaultColor;
+		}
+	}

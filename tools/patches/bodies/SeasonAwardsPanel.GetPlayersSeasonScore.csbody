@@ -11,7 +11,7 @@
 		// assists[+0xa])*2 + fouls([stats+0x1c] u16)*2, with
 		// stats = _seasonStats (Player+0x68; field offsets
 		// per PlayerSeasonStats.Deserialize).
-		if (player == null || player._currentClub == null || player._currentClub.GetCurrentLeague() == null)
+		if (player == null || player.GetClub() == null || player.GetClub().GetCurrentLeague() == null)
 			return -1;
 		PlayerSeasonStats stats = player.GetSeasonStats();
 		if (stats == null || stats._matchesPlayed < 25)

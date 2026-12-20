@@ -1,0 +1,21 @@
+	private void UpdateLeagueDisplay()
+	{
+		// Decoded at 0x1137d60 (slot 6924): guard on the
+		// _leagueDisplay component ([this+0x54],
+		// FindFirstObjectByType gate at 0x1137dbc, null ->
+		// return); country = GetCountryForIndex(
+		// _countryDropdown.value) (call 0x1137458 at
+		// 0x1137de0, [dropdown+0xc8] value read at
+		// 0x11337dd8); _leagueDisplay.SetCountry(country)
+		// (0x10ca5d4); tail-call SetTier(
+		// _competitionDropdown.value + 1) (0x10ca664 at
+		// 0x1137e3c).
+		// DEVIATION: the toggle-objects tail after SetTier
+		// (GetToggleState + localization labels from
+		// 0x1137f30) is not transcribed.
+		if (_leagueDisplay == null)
+			return;
+		Country country = GetCountryForIndex(_countryDropdown.value);
+		_leagueDisplay.SetCountry(country);
+		_leagueDisplay.SetTier(_competitionDropdown.value + 1);
+	}

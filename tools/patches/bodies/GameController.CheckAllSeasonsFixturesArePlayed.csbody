@@ -14,6 +14,10 @@
 		// simmingMissedFixture=true), yielding null every 20
 		// simmed (matchesSimmed at +0x18 cmp 0x14), and re-collect
 		// until none remain (done byte at +0x14).
+		// DEVIATION (access): AllFixtures is private in the
+		// stub, so the collect goes through
+		// GetAllFixturesBetweenDates(MinValue, MaxValue)
+		// (the binary FindAlls the static list directly).
 		// DEVIATIONS: (1) the exit teardown calls 0xec656c/
 		// 0xec657c are skipped (identities unresolved, same as
 		// d__59); (2) a no-progress guard breaks the re-collect
@@ -29,8 +33,9 @@
 		int idx = 0;
 		while (!done)
 		{
-			unplayedFixtures = FixtureManager.AllFixtures != null
-				? FixtureManager.AllFixtures.FindAll(delegate (Fixture f) { return f != null && !f._played && f._homeTeam != null && f._awayTeam != null && f._fixtureType != FixtureType.Friendly; })
+			List<Fixture> allFixtures = FixtureManager.GetAllFixturesBetweenDates(System.DateTime.MinValue, System.DateTime.MaxValue);
+			unplayedFixtures = allFixtures != null
+				? allFixtures.FindAll(delegate (Fixture f) { return f != null && !f._played && f._homeTeam != null && f._awayTeam != null && f._fixtureType != FixtureType.Friendly; })
 				: null;
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{
