@@ -1,0 +1,11 @@
+	public void UpdateSearch_Pressed()
+	{
+		// Reconstructed grounded in TransferFilter_Panel::UpdateSearch_Pressed @ 0x012e29d8.
+		TransferMarket_Panel._filter = SetFilter();
+		if (PanelManager.Instance != null)
+		{
+			TransferMarket_Panel panel = PanelManager.Instance.GetTransferMarketPanel();
+			if (panel != null)
+				panel.RefineSearch();
+		}
+	}

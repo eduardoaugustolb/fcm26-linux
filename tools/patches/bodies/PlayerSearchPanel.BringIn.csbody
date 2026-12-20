@@ -1,0 +1,7 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Reconstructed grounded in PlayerSearchPanel::BringIn @ 0x012171a0.
+		base.BringIn(calledByManager);
+		if (inputField != null)
+			inputField.text = "";
+	}

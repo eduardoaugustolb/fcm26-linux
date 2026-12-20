@@ -1,0 +1,6 @@
+	public void SetStartFilter(PlayerFilterStatus status)
+	{
+		startFilterStatus = status;
+		if (_filter != null)
+			_filter._status = status;
+	}
