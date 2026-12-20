@@ -1,5 +1,8 @@
 	public void GoToSquadInfoPanel()
 	{
 		if (squadInfoPanel != null)
-			squadInfoPanel.BringIn(false);
+		{
+			squadInfoPanel.gameObject.SetActive(true);
+			squadInfoPanel.SetClub(showClub);
+		}
 	}

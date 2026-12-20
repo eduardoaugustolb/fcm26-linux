@@ -1,0 +1,16 @@
+	public void SetFormation(FormationID setFormation, TacticalSelectionPanel parent)
+	{
+		formation = setFormation;
+		parentPanel = parent;
+		if (formationName != null)
+		{
+			CustomFormationManager cfm = (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+				? DataManager.Instance.CurrentUser.customFormationManager
+				: null;
+			if (setFormation >= FormationID.Custom1 && cfm != null)
+				formationName.text = cfm.GetDisplayFormationName(setFormation - FormationID.Custom1);
+			else
+				formationName.text = setFormation.ToString().Replace("Preset_", "");
+		}
+		SetPlayerPositions();
+	}

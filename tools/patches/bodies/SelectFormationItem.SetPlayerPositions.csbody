@@ -1,0 +1,12 @@
+	public void SetPlayerPositions()
+	{
+		if (players == null || pitchRect == null)
+			return;
+		for (int i = 0; i < players.Length; i++)
+		{
+			if (players[i] == null)
+				continue;
+			PitchCoord origin = FormationManager.GetPositionOrigin(formation, i + 1);
+			players[i].transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(origin, pitchRect, false);
+		}
+	}
