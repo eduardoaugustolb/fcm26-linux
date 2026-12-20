@@ -1,0 +1,5 @@
+	public bool GetWontRenewContract()
+	{
+		// Decoded from Player::GetWontRenewContract @ 0x010705b0 (RID-indexed).
+		return _wontRenew || _retiring;
+	}

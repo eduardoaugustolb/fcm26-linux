@@ -1,0 +1,13 @@
+	public void SearchClicked()
+	{
+		if (scout == null)
+			return;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (userPlayerSearchRequest == null)
+			userPlayerSearchRequest = new UserPlayerSearchRequest();
+		if (userPlayerSearchRequest._positions == null)
+			userPlayerSearchRequest._positions = new System.Collections.Generic.List<PlayingPosition>();
+		userPlayerSearchRequest._searchDuration = TransferMarket.GetSearchDuration(scout.GetStaffRole(true), myClub);
+		TransferMarket.AddScoutSearch(scout, userPlayerSearchRequest);
+		Dismiss();
+	}

@@ -1,0 +1,18 @@
+	public void RetrieveLoans(bool endOfSeason)
+	{
+		// Reconstructed from SquadController::RetrieveLoans @ 0x00faa47c.
+		if (_loanedOut == null || _loanedOut.Count == 0)
+			return;
+		DateTime now = DateManager.GetDate();
+		for (int i = _loanedOut.Count - 1; i >= 0; i--)
+		{
+			Player p = _loanedOut[i];
+			if (p == null)
+			{
+				_loanedOut.RemoveAt(i);
+				continue;
+			}
+			if (endOfSeason || now >= p.GetLoanExpiryDate())
+				RetrieveLoan(p, LoanRecallReason.loanExpired);
+		}
+	}

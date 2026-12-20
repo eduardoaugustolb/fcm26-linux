@@ -403,6 +403,32 @@
 				TransferMarket.DailyUpdate();
 				if (TransferMarket.IsOpen())
 					TransferMarket.TransferWindowUpdate();
+				// M7.2 (#34) daily updates: scout searches/reports and expiring loan offers.
+				TransferMarket.UpdateScoutSearches();
+				TransferMarket.UpdateScoutReports();
+				if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+				{
+					DataManager.Instance.CurrentUser.AdvanceLoanOffers(1);
+					if (date.Month == 6 && date.Day == 1)
+					{
+						if (DataManager.Instance.CurrentUser.loanAgreementManager != null)
+						{
+							DataManager.Instance.CurrentUser.loanAgreementManager.CheckOptionsToBuyUsingSeasonStats();
+							DataManager.Instance.CurrentUser.loanAgreementManager.TransferPlayersUsingLoanOptionAgreements();
+						}
+						if (DataManager.Instance.CurrentUser.preContractManager != null)
+							DataManager.Instance.CurrentUser.preContractManager.TransferPlayersUsingPreContractAgreements();
+						if (DataManager.Instance.Clubs != null)
+						{
+							for (int ci = 0; ci < DataManager.Instance.Clubs.Count; ci++)
+							{
+								Club c = DataManager.Instance.Clubs[ci];
+								if (c != null && c._squadController != null)
+									c._squadController.RetrieveLoans(true);
+							}
+						}
+					}
+				}
 				// Yield-12 iterator (0xf69bac at 0xf7bc74)
 				// skipped (identity unresolved; the shape
 				// AdvanceDate yield above already advanced the

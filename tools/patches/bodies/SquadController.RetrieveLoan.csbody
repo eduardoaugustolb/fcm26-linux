@@ -1,0 +1,30 @@
+	public void RetrieveLoan(Player loanedPlayer, LoanRecallReason LoanRecallReason = LoanRecallReason.loanExpired)
+	{
+		// Reconstructed from SquadController::RetrieveLoan @ 0x00f94b4c.
+		if (loanedPlayer == null || _parentClub == null)
+			return;
+		Club currentClub = loanedPlayer.GetClub();
+		if (currentClub != null && currentClub != _parentClub && currentClub._squadController != null)
+		{
+			List<Player> otherSquad = currentClub._squadController.GetPlayers();
+			if (otherSquad != null)
+				otherSquad.Remove(loanedPlayer);
+		}
+		if (_loanedOut != null)
+			_loanedOut.Remove(loanedPlayer);
+		loanedPlayer.RemoveFromLoan();
+		loanedPlayer._loanExpiryMonth = 0;
+		loanedPlayer._canRecallFromLoan = false;
+		loanedPlayer.SetClub(_parentClub);
+		if (_allPlayers == null)
+			_allPlayers = new List<Player>();
+		if (!_allPlayers.Contains(loanedPlayer))
+			_allPlayers.Add(loanedPlayer);
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+		{
+			if (DataManager.Instance.CurrentUser.loanAgreementManager != null)
+				DataManager.Instance.CurrentUser.loanAgreementManager.ClearLoanAgreementsForPlayer(loanedPlayer);
+			if (GameController.Instance != null && GameController.Instance.GetMyClub() == _parentClub)
+				DataManager.Instance.CurrentUser.RecallLoanedPlayer(loanedPlayer);
+		}
+	}

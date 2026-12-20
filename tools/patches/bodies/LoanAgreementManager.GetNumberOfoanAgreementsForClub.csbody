@@ -1,0 +1,13 @@
+	public int GetNumberOfoanAgreementsForClub(int clubID)
+	{
+		// Decoded from LoanAgreementManager::GetNumberOfoanAgreementsForClub @ 0x010128e8 (RID-indexed).
+		if (loanAgreements == null || loanAgreements.Count == 0)
+			return 0;
+		int count = 0;
+		for (int i = 0; i < loanAgreements.Count; i++)
+		{
+			if (loanAgreements[i] != null && loanAgreements[i].toClubID == clubID)
+				count++;
+		}
+		return count;
+	}

@@ -1,0 +1,17 @@
+	public static LoanType GetDefaultLoanType(Player forPlayer, Club interestedClub)
+	{
+		// Decoded from TransferMarket::GetDefaultLoanType @ 0x00ffe694 (RID-indexed).
+		Club club = forPlayer != null ? forPlayer.GetClub() : null;
+		if (forPlayer == null || interestedClub == null || club == null)
+			return LoanType.standard;
+		if (forPlayer.GetRemainingContractMonths() < 13)
+			return LoanType.standard;
+		if (club.GetTier(false) > 3)
+			return LoanType.standard;
+		if (club.GetClubRating() <= 65 && club.GetTier(false) < 3)
+			return LoanType.standard;
+		int roll = UnityEngine.Random.Range(0, 10);
+		if (roll >= 6)
+			return LoanType.optionToBuy;
+		return LoanType.standard;
+	}

@@ -1,0 +1,6 @@
+	public static void ClearScoutSearches()
+	{
+		headScoutSearch = null;
+		overseasScoutSearch = null;
+		youthScoutSearch = null;
+	}

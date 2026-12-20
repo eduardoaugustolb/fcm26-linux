@@ -1,0 +1,24 @@
+	private void UpdateScoutSearches()
+	{
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		if (myClub == null)
+			return;
+		if (headScoutSearchDisplay != null)
+		{
+			Staff s = myClub.GetStaffMember(StaffType.HeadScout);
+			UserPlayerSearchRequest req = TransferMarket.headScoutSearch;
+			headScoutSearchDisplay.SetSearch(StaffType.HeadScout, s, s == null ? 2 : (req != null ? 0 : 1), searchPanel, req);
+		}
+		if (overseasScoutSearchDisplay != null)
+		{
+			Staff s = myClub.GetStaffMember(StaffType.OverseasScout);
+			UserPlayerSearchRequest req = TransferMarket.overseasScoutSearch;
+			overseasScoutSearchDisplay.SetSearch(StaffType.OverseasScout, s, s == null ? 2 : (req != null ? 0 : 1), searchPanel, req);
+		}
+		if (youthScoutSearchDisplay != null)
+		{
+			Staff s = myClub.GetStaffMember(StaffType.YouthScout);
+			UserPlayerSearchRequest req = TransferMarket.youthScoutSearch;
+			youthScoutSearchDisplay.SetSearch(StaffType.YouthScout, s, s == null ? 2 : (req != null ? 0 : 1), searchPanel, req);
+		}
+	}

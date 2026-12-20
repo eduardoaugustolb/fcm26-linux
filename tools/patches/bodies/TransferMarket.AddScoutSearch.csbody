@@ -1,0 +1,18 @@
+	public static void AddScoutSearch(Staff scout, UserPlayerSearchRequest request)
+	{
+		if (scout == null || request == null)
+			return;
+		StaffType role = scout.GetStaffRole(true);
+		if (request.playersFound == null)
+			request.playersFound = new List<int>();
+		if (role == StaffType.HeadScout)
+			headScoutSearch = request;
+		else if (role == StaffType.OverseasScout)
+			overseasScoutSearch = request;
+		else if (role == StaffType.YouthScout)
+			youthScoutSearch = request;
+		else
+			return;
+		if (OnScoutSearchCreated != null)
+			OnScoutSearchCreated();
+	}

@@ -1,0 +1,53 @@
+	public void SetLoanOffer(CSDUser.LoanOffer clubsLoanOffer, LoanOffersPanel parentPanel)
+	{
+		loanOffer = clubsLoanOffer;
+		loanOffersPanel = parentPanel;
+		if (loanOffer == null)
+			return;
+		loanExpiryMonth = loanOffer.expiryMonth;
+		baseWage = loanOffer.baseWage;
+		increments = loanOffer.increments;
+		maxOffer = loanOffer.maxOffer;
+		loanee = null;
+		offerClub = null;
+		if (DataManager.Instance != null)
+		{
+			if (DataManager.Instance.Players != null)
+			{
+				for (int i = 0; i < DataManager.Instance.Players.Count; i++)
+				{
+					Player p = DataManager.Instance.Players[i];
+					if (p != null && p._pID == loanOffer.playerID) { loanee = p; break; }
+				}
+			}
+			if (DataManager.Instance.Clubs != null)
+			{
+				for (int i = 0; i < DataManager.Instance.Clubs.Count; i++)
+				{
+					Club c = DataManager.Instance.Clubs[i];
+					if (c != null && c._clubID == loanOffer.clubID) { offerClub = c; break; }
+				}
+			}
+		}
+		if (loanee != null)
+		{
+			if (nameText != null) nameText.text = loanee._playerName;
+			if (age != null) age.text = loanee.GetAge().ToString();
+			if (rating != null) rating.SetRating((int)loanee._overall);
+			if (positionText != null) positionText.text = loanee._position.ToString();
+			if (wageText != null) wageText.text = "$" + loanee._wage.ToString("N0");
+			if (contractExp != null) contractExp.text = loanee.GetContractExpiryYear().ToString();
+			if (squadStatus != null) squadStatus.text = loanee._squadStatus.ToString();
+		}
+		if (offerClub != null)
+		{
+			if (offerClubName != null) offerClubName.text = offerClub._clubName;
+			if (offerClubBadge != null) offerClubBadge.SetBadge(offerClub);
+		}
+		if (offerWage != null) offerWage.text = "$" + baseWage.ToString("N0");
+		if (offerDuration != null) offerDuration.text = loanExpiryMonth > 0 ? ("M" + loanExpiryMonth) : "EOS";
+		if (loanOfferType != null) loanOfferType.text = loanOffer.loanType.ToString();
+		if (optionToBuyCost != null) optionToBuyCost.text = loanOffer.buyNowFee > 0 ? ("$" + loanOffer.buyNowFee.ToString("N0")) : "-";
+		if (additionalTermsObj != null) additionalTermsObj.SetActive(loanOffer.loanType != LoanType.standard);
+		if (normalLoanTermsObj != null) normalLoanTermsObj.SetActive(loanOffer.loanType == LoanType.standard);
+	}

@@ -1,0 +1,5 @@
+	public DateTime ContractStartDate()
+	{
+		// Decoded from Player::ContractStartDate @ 0x0106f0e4 (RID-indexed).
+		return _contractStartDate;
+	}

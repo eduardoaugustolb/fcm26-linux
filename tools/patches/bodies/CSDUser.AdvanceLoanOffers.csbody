@@ -1,0 +1,17 @@
+	public void AdvanceLoanOffers(int numDays)
+	{
+		if (loanOffers == null || numDays <= 0)
+			return;
+		for (int i = loanOffers.Count - 1; i >= 0; i--)
+		{
+			LoanOffer offer = loanOffers[i];
+			if (offer == null)
+			{
+				loanOffers.RemoveAt(i);
+				continue;
+			}
+			offer.daysRemaining -= numDays;
+			if (offer.daysRemaining <= 0)
+				loanOffers.RemoveAt(i);
+		}
+	}

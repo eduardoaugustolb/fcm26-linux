@@ -437,7 +437,62 @@ def transfer_flow(smoke, variant):
     print(f"TransferMarket panel (#33): {evidence}", flush=True)
 
 
+def loans_scouting_flow(smoke, variant):
+    """M7.2 (#34): open TransferMarketMain_Panel from Hub, drill into
+    ScoutHubPanel and LoanOffersPanel, verify render with zero exceptions
+    and clean ESC close."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    # Open TransferMarketMain_Panel via Hub bottom-nav Transfers icon
+    mark = smoke.click(159, 1085)
+    smoke.event(r"\[smoke\] panel open TransferMarketMain_Panel", mark, timeout=30, unlocked=True)
+    smoke.stable("TransferMarketMain_Panel renderizado", (40, 180, 500, 950))
+    # Open ScoutHubPanel (top-left orange button x~125, y~925)
+    scout_mark = smoke.click(125, 925)
+    smoke.event(r"\[smoke\] panel open ScoutHubPanel", scout_mark, timeout=30, unlocked=True)
+    smoke.stable("ScoutHubPanel renderizado", (40, 180, 500, 950))
+    smoke.shot("scout-hub-panel.png")
+    esc1 = smoke.key("Escape")
+    smoke.event(r"\[smoke\] panel closed ScoutHubPanel", esc1, timeout=30, unlocked=True)
+    # Re-open TransferMarketMain_Panel if ESC returned all the way to Hub
+    after = smoke.event(r"\[smoke\] panel open (TransferMarketMain_Panel|HomeScreen_Panel)", esc1, timeout=15, unlocked=True)
+    if after[1] != "TransferMarketMain_Panel":
+        tm_mark = smoke.click(159, 1085)
+        smoke.event(r"\[smoke\] panel open TransferMarketMain_Panel", tm_mark, timeout=30, unlocked=True)
+    smoke.stable("TransferMarketMain_Panel back", (40, 180, 500, 950))
+    loan_mark = smoke.click(95, 994)
+    smoke.event(r"\[smoke\] panel open LoanOffersPanel", loan_mark, timeout=30, unlocked=True)
+    smoke.stable("LoanOffersPanel renderizado", (40, 180, 500, 950))
+    smoke.shot("loan-offers-panel.png")
+    # Open LoanWatchPanel via bottom-right orange button (387, 976)
+    lw_mark = smoke.click(387, 976)
+    smoke.event(r"\[smoke\] panel open LoanWatchPanel", lw_mark, timeout=30, unlocked=True)
+    smoke.stable("LoanWatchPanel renderizado", (40, 180, 500, 950))
+    smoke.shot("loan-watch-panel.png")
+    esc_lw = smoke.key("Escape")
+    smoke.event(r"\[smoke\] panel closed LoanWatchPanel", esc_lw, timeout=30, unlocked=True)
+    after_lw = smoke.event(r"\[smoke\] panel open (LoanOffersPanel|TransferMarketMain_Panel|HomeScreen_Panel)", esc_lw, timeout=15, unlocked=True)
+    if after_lw[1] == "LoanOffersPanel":
+        esc2 = smoke.key("Escape")
+        smoke.event(r"\[smoke\] panel closed LoanOffersPanel", esc2, timeout=30, unlocked=True)
+    evidence = {
+        "club": club,
+        "today": today,
+        "opened": ["TransferMarketMain_Panel", "ScoutHubPanel", "LoanOffersPanel", "LoanWatchPanel"],
+        "esc_closed": True,
+    }
+    (smoke.out / "m72.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Loans & Scouting (#34): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m72":
+        loans_scouting_flow(smoke, variant)
+        return
     if mode == "m71":
         transfer_flow(smoke, variant)
         return

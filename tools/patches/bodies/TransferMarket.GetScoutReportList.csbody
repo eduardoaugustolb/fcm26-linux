@@ -1,0 +1,6 @@
+	public static List<PlayerScoutReport> GetScoutReportList()
+	{
+		if (scoutReports == null)
+			scoutReports = new List<PlayerScoutReport>();
+		return scoutReports;
+	}

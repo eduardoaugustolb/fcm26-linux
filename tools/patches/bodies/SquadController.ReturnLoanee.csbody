@@ -1,0 +1,28 @@
+	private void ReturnLoanee(Player loanee)
+	{
+		// Reconstructed from SquadController::ReturnLoanee @ 0x00fab16c.
+		if (loanee == null)
+			return;
+		if (_allPlayers != null)
+			_allPlayers.Remove(loanee);
+		Club parentClub = null;
+		if (DataManager.Instance != null && DataManager.Instance.Clubs != null)
+		{
+			for (int i = 0; i < DataManager.Instance.Clubs.Count; i++)
+			{
+				Club c = DataManager.Instance.Clubs[i];
+				if (c != null && c._squadController != null && c._squadController.IsLoanedOutFromThisClub(loanee))
+				{
+					parentClub = c;
+					break;
+				}
+			}
+		}
+		if (parentClub != null && parentClub._squadController != null)
+			parentClub._squadController.RetrieveLoan(loanee, LoanRecallReason.loanExpired);
+		else
+		{
+			loanee.RemoveFromLoan();
+			loanee._loanExpiryMonth = 0;
+		}
+	}

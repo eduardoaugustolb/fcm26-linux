@@ -1,0 +1,5 @@
+	public void PotentialScouted()
+	{
+		// Decoded from Player::PotentialScouted @ 0x0106e1f0 (RID-indexed).
+		_potentialScouted = true;
+	}

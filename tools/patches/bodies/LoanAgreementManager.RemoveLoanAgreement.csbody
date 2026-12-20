@@ -1,0 +1,6 @@
+	public void RemoveLoanAgreement(LoanAgreement loanAgreement)
+	{
+		// Decoded from LoanAgreementManager::RemoveLoanAgreement @ 0x0101287c (RID-indexed).
+		if (loanAgreements != null && loanAgreement != null)
+			loanAgreements.Remove(loanAgreement);
+	}

@@ -1,0 +1,64 @@
+	public List<TransferHistory> GetLoanAgreementsListAsTransferHistory()
+	{
+		// Reconstructed from LoanAgreementManager::GetLoanAgreementsListAsTransferHistory @ 0x01014638.
+		List<TransferHistory> list = new List<TransferHistory>();
+		if (loanAgreements == null || DataManager.Instance == null)
+			return list;
+		System.DateTime now = DateManager.GetDate();
+		for (int i = 0; i < loanAgreements.Count; i++)
+		{
+			LoanAgreement a = loanAgreements[i];
+			if (a == null)
+				continue;
+			Player p = null;
+			if (DataManager.Instance.Players != null)
+			{
+				for (int j = 0; j < DataManager.Instance.Players.Count; j++)
+				{
+					Player cand = DataManager.Instance.Players[j];
+					if (cand != null && cand._pID == a.playerID)
+					{
+						p = cand;
+						break;
+					}
+				}
+			}
+			Club fromClub = null;
+			Club toClub = null;
+			if (DataManager.Instance.Clubs != null)
+			{
+				for (int j = 0; j < DataManager.Instance.Clubs.Count; j++)
+				{
+					Club c = DataManager.Instance.Clubs[j];
+					if (c == null) continue;
+					if (c._clubID == a.fromClubID) fromClub = c;
+					if (c._clubID == a.toClubID) toClub = c;
+				}
+			}
+			TransferHistory entry = new TransferHistory();
+			int tag = a.loanType == LoanType.ObligationToBuy
+				? (int)TransferHistory.PreTransferHistoryType.ObligationToBuy
+				: (a.loanType == LoanType.optionToBuy
+					? (int)TransferHistory.PreTransferHistoryType.OptionToBuy
+					: (int)TransferHistory.PreTransferHistoryType.Loan);
+			entry.AddTransfer(p, now, fromClub, toClub, tag);
+			if (entry.playerID == 0)
+			{
+				entry.playerID = a.playerID;
+				entry.fromClubID = a.fromClubID;
+				entry.toClubID = a.toClubID;
+				entry.fee = tag;
+				entry.timeStamp = now;
+				if (p != null)
+				{
+					entry.player = p;
+					entry.playerName = p._playerName;
+					entry.playerAvatar = p._avatarID;
+				}
+				entry.from = fromClub;
+				entry.to = toClub;
+			}
+			list.Add(entry);
+		}
+		return list;
+	}

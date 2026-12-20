@@ -1,0 +1,5 @@
+	public void AcceptedAgreement()
+	{
+		// Decoded from LoanAgreement::AcceptedAgreement @ 0x01013560 (RID-indexed).
+		agreementAccepted = true;
+	}

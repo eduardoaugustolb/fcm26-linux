@@ -1,0 +1,25 @@
+	public void PopulateLoanList()
+	{
+		if (infoObjs == null)
+			infoObjs = new List<LoanPlayerInfoEntry>();
+		if (_playerList != null)
+			_playerList.ClearList(true);
+		infoObjs.Clear();
+		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null || _entryPrefab == null || _playerList == null)
+			return;
+		List<CSDUser.LoanedPlayerData> data = DataManager.Instance.CurrentUser.GetLoanPlayerData();
+		if (data == null)
+			return;
+		for (int i = 0; i < data.Count; i++)
+		{
+			CSDUser.LoanedPlayerData item = data[i];
+			if (item == null)
+				continue;
+			LoanPlayerInfoEntry entry = UnityEngine.Object.Instantiate(_entryPrefab);
+			if (entry == null)
+				continue;
+			entry.SetLoanInfo(item, this);
+			infoObjs.Add(entry);
+			_playerList.AddItem(entry.gameObject);
+		}
+	}

@@ -1,0 +1,22 @@
+	public static int GetScoutWonderkidSearchMin(UserPlayerSearchRequest searchRequest, StaffType scoutRole, Club club)
+	{
+		// Decoded from TransferMarket::GetScoutWonderkidSearchMin @ 0x00ff1e44 (RID-indexed).
+		if (club == null)
+			return -1;
+		Staff scout = club.GetStaffMember(scoutRole);
+		if (scout == null)
+			return -1;
+		int maxRoll = (int)((club.GetClubRating() - scout._attribute3) * 2f + 30f);
+		if (maxRoll <= 0)
+			maxRoll = 1;
+		int roll = UnityEngine.Random.Range(0, maxRoll);
+		if (roll < 2)
+			return 94;
+		if (roll < 4)
+			return 85;
+		if (roll < 7)
+			return 82;
+		if (roll < 10)
+			return 78;
+		return -1;
+	}
