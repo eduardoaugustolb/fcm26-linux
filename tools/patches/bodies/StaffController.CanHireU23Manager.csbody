@@ -1,0 +1,5 @@
+	public bool CanHireU23Manager()
+	{
+		// Decoded from StaffController::CanHireU23Manager @ 0x00fc453c (RID-indexed).
+		return AreFacilitiesGoodEnoughForU23Squad() && AreFinancesGoodEnoughForU23Squad();
+	}

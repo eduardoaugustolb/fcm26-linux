@@ -1,0 +1,13 @@
+	public float GetScoutMod(Player player)
+	{
+		// Decoded from StaffController::GetScoutMod @ 0x00fca234 (RID-indexed).
+		Staff scout = GetScoutForPlayer(player);
+		if (scout == null || _parentClub == null)
+			return 1f;
+		int scoutRating = scout.GetRating();
+		if (scoutRating <= 0)
+			return 1f;
+		float ratio = (float)_parentClub.GetClubRating() / (float)scoutRating;
+		float mod = 1f + (ratio - 1f) * 4f;
+		return UnityEngine.Mathf.Clamp(mod, 0.5f, 2f);
+	}

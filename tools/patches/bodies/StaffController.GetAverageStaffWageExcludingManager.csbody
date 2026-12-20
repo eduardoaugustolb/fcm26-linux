@@ -1,0 +1,18 @@
+	public int GetAverageStaffWageExcludingManager()
+	{
+		// Decoded from StaffController::GetAverageStaffWageExcludingManager @ 0x00fbcbf0 (RID-indexed).
+		if (_allStaff == null)
+			return 0;
+		int total = 0;
+		int count = 0;
+		for (int i = 0; i < _allStaff.Length; i++)
+		{
+			Staff staff = _allStaff[i];
+			if (staff != null && staff.GetStaffRole(true) != StaffType.Manager)
+			{
+				total += staff._wage;
+				count++;
+			}
+		}
+		return count > 0 ? total / count : 0;
+	}
