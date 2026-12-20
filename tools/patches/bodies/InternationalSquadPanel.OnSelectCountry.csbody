@@ -1,0 +1,4 @@
+	public void OnSelectCountry(int country)
+	{
+		SetCountry((Country)country);
+	}

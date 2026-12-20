@@ -1,0 +1,8 @@
+	public void OnFormationChanged(int value)
+	{
+		if (value >= 0 && value < (int)FormationID.Count)
+		{
+			selectedFormation = (FormationID)value;
+			UpdatePlayerCounterPositions();
+		}
+	}
