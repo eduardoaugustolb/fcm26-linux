@@ -1,43 +1,39 @@
 	public IEnumerator CheckAllLastMonthsFixturesArePlayed(DateTime today)
 	{
 		// Transcribed from <CheckAllLastMonthsFixturesArePlayed>d__60::MoveNext
-		// at 0xf7c7fc (see analysis/il2cpp/advancementprocess-notes.md).
-		// Filters the static fixture list (FixtureManager.AllFixtures,
-		// statics field 0) via a cached delegate (FindAll at
-		// 0x240af1c), then quick-sims each remaining fixture with
-		// (forceLoss=false, forceDebugSkip=true,
-		// simmingMissedFixture=true) by argument shape at 0xf7cb44,
-		// yielding null every 20 simmed matches.
-		// DEVIATION (predicate): the FindAll predicate also
-		// requires both teams resolved (_homeTeam/_awayTeam
-		// non-null, as in ProcessMatches); placeholder cup
-		// fixtures (-1/-1) would otherwise be quick-simmed
-		// daily and stall the advance (observed in the m62
-		// full-season smoke at the Apr29 CheckAllLastMonths
-		// pass, 2026-04-29). Same-club placeholders
-		// (_homeTeamID == _awayTeamID, e.g. comp 105/107
-		// 887x887, 280x280) are also excluded: quick-simming
-		// them stalls the advance inside MatchFrame.
-		// DEVIATIONS: (1) the FindAll predicate body is not
-		// isolated; it is reproduced as unplayed fixtures older
-		// than one month before today (the real code filters on
-		// the cached delegate created at 0xf7c998); (2) the
-		// MatchEngine teardown calls 0xec656c/0xec657c on exit
-		// are skipped (identities unresolved, same as d__59);
-		// (3) a no-progress guard breaks the loop when
-		// QuickSimFixture does not mark fixtures played (its
-		// body is still a stub).
+		// at 0xf7bda8 (slot pairing by metadata index; the body
+		// previously filed here was d__61 CheckAllSeasons at
+		// 0xf7c7fc). State 0: yesterday = today - TimeSpan(1d)
+		// (stored @+0x18, unused by the collect); collect =
+		// FixtureManager.GetAllFixturesForMonth(today.Month,
+		// today.Year) (call 0xf51a58 at 0xf7bf54) filtered by
+		// the cached delegate b__60_0 @0xf74f60 (!played &&
+		// _homeTeam!=null && _awayTeam!=null &&
+		// _fixtureType != Friendly [field+0x28]); ensure a
+		// MatchEngine; sim loop QuickSimFixture(fixture,
+		// forceLoss=false, forceDebugSkip=false,
+		// simmingMissedFixture=true) (args at 0xf7c17c: r2=0,
+		// r3=0, stack (1,0)), yielding null every 20 simmed
+		// (matchesSimmed @+0x28 cmp 0x14); re-collect until
+		// none remain (done byte @+0x24), then teardown calls
+		// 0xec656c/0xec657c skipped (deviation, same as d__59).
+		// DEVIATION: a no-progress guard breaks the re-collect
+		// loop when QuickSimFixture does not mark fixtures
+		// played, matching the real exit once the sim exists.
+		// GetAllFixturesForMonth is transcribed in
+		// FixtureManager.GetAllFixturesForMonth.csbody.
+		System.DateTime yesterday = today.AddDays(-1);
 		List<Fixture> unplayedFixtures = null;
 		bool done = false;
 		int matchesSimmed = 0;
 		MatchEngine matchEngine = null;
 		int idx = 0;
-		System.DateTime cutoff = today.AddMonths(-1);
 		while (!done)
 		{
-			unplayedFixtures = FixtureManager.GetAllFixturesBetweenDates(System.DateTime.MinValue, today.AddDays(-1));
-			if (unplayedFixtures != null)
-				unplayedFixtures = unplayedFixtures.FindAll(delegate (Fixture f) { return !f._played && f._homeTeam != null && f._awayTeam != null && f._homeTeamID != f._awayTeamID && f.GetMatchDate() < cutoff; });
+			List<Fixture> monthFixtures = FixtureManager.GetAllFixturesForMonth(today.Month, today.Year);
+			unplayedFixtures = monthFixtures != null
+				? monthFixtures.FindAll(delegate (Fixture f) { return f != null && !f._played && f._homeTeam != null && f._awayTeam != null && f._fixtureType != FixtureType.Friendly; })
+				: null;
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{
 				done = true;
@@ -60,7 +56,7 @@
 			}
 			while (idx < unplayedFixtures.Count)
 			{
-				matchEngine.QuickSimFixture(unplayedFixtures[idx], false, true, true);
+				matchEngine.QuickSimFixture(unplayedFixtures[idx], false, false, true);
 				matchesSimmed++;
 				if (matchesSimmed >= 20)
 				{

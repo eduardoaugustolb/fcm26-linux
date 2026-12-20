@@ -1,0 +1,19 @@
+	public static List<Fixture> GetAllFixturesForMonth(int month, int year)
+	{
+		// Decoded at 0xf51a58: display class captures month
+		// ([display+8]) and year ([display+0xc]); the list is
+		// AllFixtures (statics field 0) filtered by predicate
+		// b__0 @0xf66c38: fixture date (copied from
+		// [fixture+0x38], normalized via DateTime.GetDate())
+		// with Month == captured month and Year == captured
+		// year.
+		if (AllFixtures == null)
+			return null;
+		return AllFixtures.FindAll(delegate (Fixture f)
+		{
+			if (f == null)
+				return false;
+			System.DateTime d = f.GetMatchDate().Date;
+			return d.Month == month && d.Year == year;
+		});
+	}
