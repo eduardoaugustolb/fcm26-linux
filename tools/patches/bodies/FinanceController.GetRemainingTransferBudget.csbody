@@ -1,0 +1,9 @@
+	public int GetRemainingTransferBudget(bool excludeWitheld)
+	{
+		// Decoded from FinanceController::GetRemainingTransferBudget @ 0x00f3b5dc (RID-indexed).
+		int spent = _twDevCosts + _twTransferCosts + _twAgentCosts
+			+ _netDevCosts + _netTransferCosts + _netAgentCosts;
+		if (excludeWitheld)
+			spent += _witheldTransfer;
+		return _transferBudget - spent;
+	}

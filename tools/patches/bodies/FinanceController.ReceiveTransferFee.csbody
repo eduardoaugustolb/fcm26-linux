@@ -1,0 +1,6 @@
+	public void ReceiveTransferFee(int amount)
+	{
+		// Decoded from FinanceController::ReceiveTransferFee @ 0x00f3bed0 (RID-indexed).
+		// DEVIATION: minimal balance/income update for M7.1; reinvestment/target hooks deferred to M7.3.
+		_twTransferFeesIncome += amount;
+	}

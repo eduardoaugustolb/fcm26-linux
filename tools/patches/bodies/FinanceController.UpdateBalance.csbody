@@ -1,0 +1,10 @@
+	public void UpdateBalance(int amount)
+	{
+		// Decoded from FinanceController::UpdateBalance @ 0x00f3e204 (RID-indexed).
+		int next = _balance + amount;
+		if (next > 999999999)
+			next = 999999999;
+		if (next < -999999999)
+			next = -999999999;
+		_balance = next;
+	}
