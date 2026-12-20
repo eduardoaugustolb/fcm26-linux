@@ -1,0 +1,13 @@
+	public void SetPlayer(Player player, PlayerScoutReport.PlayerScoutReportType reportType)
+	{
+		scoutedPlayer = player;
+		if (player == null)
+			return;
+		if (playerName != null) playerName.text = player._playerName;
+		if (playerRating != null) playerRating.SetRating((int)player._overall);
+		if (position != null) position.text = player._position.ToString();
+		int rem = TransferMarket.GetRemainingScoutingReoprtDuration(player._pID, reportType);
+		if (daysRemaining != null) daysRemaining.text = rem > 0 ? (rem + "d") : "Ready";
+		if (scoutSearchIcon != null) scoutSearchIcon.SetActive(reportType == PlayerScoutReport.PlayerScoutReportType.ScoutReport);
+		if (potentialReportIcon != null) potentialReportIcon.SetActive(reportType == PlayerScoutReport.PlayerScoutReportType.PotentialReport);
+	}

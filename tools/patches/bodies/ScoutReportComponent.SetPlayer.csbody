@@ -1,0 +1,25 @@
+	public void SetPlayer(Player p)
+	{
+		if (p == null)
+			return;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		bool attracted = p.IsPlayerAttractedToNewContract();
+		bool listed = p.IsTransferListed();
+		if (attractedToYourClubImg != null) attractedToYourClubImg.gameObject.SetActive(attracted);
+		if (notAttractedToYourClubImg != null) notAttractedToYourClubImg.gameObject.SetActive(!attracted && !listed);
+		if (caneBePersuadedToJoinClubImg != null) caneBePersuadedToJoinClubImg.gameObject.SetActive(!attracted && listed);
+		if (wontsellClubImg != null) wontsellClubImg.gameObject.SetActive(!listed && p.IsTransferLocked());
+		if (attractedToYourClubText != null)
+			attractedToYourClubText.text = attracted ? "Interested in joining" : (listed ? "May be persuaded" : "Unlikely to join");
+		if (headScoutQualityText != null)
+		{
+			float diff = myClub != null ? p._overall - myClub.GetClubRating() : 0f;
+			headScoutQualityText.text = diff >= 5f ? "Star Signing" : (diff >= -3f ? "First Team Quality" : "Squad Depth");
+		}
+		if (headScoutStyleText != null)
+			headScoutStyleText.text = ((PlayStyle)p._preferredPlaystyle).ToString();
+		if (headScoutStatusText != null)
+			headScoutStatusText.text = p.GetContractStatusString();
+		if (_loanButton != null)
+			_loanButton.gameObject.SetActive(p.IsPlayerLoanable());
+	}
