@@ -1,0 +1,20 @@
+	public void OnSaveFormation()
+	{
+		CustomFormationManager cfm = (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+			? DataManager.Instance.CurrentUser.customFormationManager
+			: null;
+		if (cfm == null)
+			return;
+		string name = formationNameText != null ? formationNameText.text : string.Empty;
+		if (string.IsNullOrEmpty(name))
+			name = "Custom " + (currentSlotNumber + 1);
+		cfm.SetFormationName(currentSlotNumber, name);
+		PitchCoord[] coords = TranslatePositionsIntoSaveData();
+		if (coords != null)
+		{
+			for (int i = 0; i < coords.Length && i < 10; i++)
+				cfm.SetPositionOrigin(currentSlotNumber, i + 1, coords[i]);
+		}
+		UpdateFormationNames();
+		Dismiss(false);
+	}
