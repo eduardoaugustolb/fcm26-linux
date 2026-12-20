@@ -1,0 +1,7 @@
+	public override void DismissCompleteEvent()
+	{
+		// Empty exported completion would leak the input
+		// lock (same defect class as the M6.1 Hub panels);
+		// forward to BasePanel.DismissCompleteEvent.
+		base.DismissCompleteEvent();
+	}

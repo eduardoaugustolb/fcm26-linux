@@ -1,0 +1,9 @@
+	public override void BringIn(bool calledByManager)
+	{
+		// Empty exported override would leave the season
+		// awards panel dead; forward to BasePanel.BringIn
+		// (same pattern as the M6.1 primary Hub panels).
+		// The ticker/state flow (StartAwards/UpdateDisplayedText)
+		// is not transcribed here.
+		base.BringIn(calledByManager);
+	}
