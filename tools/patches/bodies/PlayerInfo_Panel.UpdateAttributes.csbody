@@ -1,0 +1,26 @@
+	private void UpdateAttributes()
+	{
+		if (_player == null)
+			return;
+		int gk = Mathf.RoundToInt(_player.GetGoalkeeping());
+		int def = Mathf.RoundToInt(_player.GetDefending());
+		int mid = Mathf.RoundToInt(_player.GetMidfielding());
+		int att = Mathf.RoundToInt(_player.GetAttacking());
+		int fin = Mathf.RoundToInt(_player.GetFinishing());
+		int crs = _player._crossing;
+		int pac = Mathf.RoundToInt(_player.GetPace());
+		if (_goalkeeping != null) _goalkeeping.SetRating(gk);
+		if (_defending != null) _defending.SetRating(def);
+		if (_midfielding != null) _midfielding.SetRating(mid);
+		if (_attacking != null) _attacking.SetRating(att);
+		if (_finishing != null) _finishing.SetRating(fin);
+		if (_crossing != null) _crossing.SetRating(crs);
+		if (_pace != null) _pace.SetRating(pac);
+		if (_handlingSlider != null) _handlingSlider.value = gk;
+		if (_defendingSlider != null) _defendingSlider.value = def;
+		if (_midfieldingSlider != null) _midfieldingSlider.value = mid;
+		if (_attackingSlider != null) _attackingSlider.value = att;
+		if (_finishingSlider != null) _finishingSlider.value = fin;
+		if (_crossingSlider != null) _crossingSlider.value = crs;
+		if (_paceSlider != null) _paceSlider.value = pac;
+	}
