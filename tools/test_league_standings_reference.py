@@ -226,3 +226,36 @@ class AggregateTest(unittest.TestCase):
         self.assertIn("_leagueData.TryGetValue", champ)
         data = (BODIES / "ChampionsLeague.GetLeagueData.csbody").read_text(encoding="utf-8")
         self.assertIn("new List<CupEntry>(_leagueData.Values)", data)
+
+
+class CompetitionPanelWiringTest(unittest.TestCase):
+    def test_league_table_display_setters_and_loop_safety(self) -> None:
+        set_comp = (BODIES / "LeagueTable_Display.SetCompetition.csbody").read_text(encoding="utf-8")
+        self.assertIn("_country = Country.Count", set_comp)
+        self.assertIn("_updateDue = true", set_comp)
+        on_enable = (BODIES / "LeagueTable_Display.OnEnable.csbody").read_text(encoding="utf-8")
+        self.assertIn("UpdateTableDisplay();", on_enable)
+        self.assertNotIn("leagueTableUpdated += ScheduleUpdate", on_enable)
+        late = (BODIES / "LeagueTable_Display.LateUpdate.csbody").read_text(encoding="utf-8")
+        self.assertIn("UpdateTableDisplay();", late)
+        self.assertIn("_updateDue = false;", late)
+
+    def test_update_table_display_continental_before_sentinel_and_instantiates_rows(self) -> None:
+        text = (BODIES / "LeagueTable_Display.UpdateTableDisplay.csbody").read_text(encoding="utf-8")
+        self.assertLess(text.index("switch (_comp)"), text.index("if (_country == Country.Count)"))
+        self.assertIn("EnsureRows(clubs.Count)", text)
+        self.assertIn("EnsureRows(entries.Count)", text)
+        self.assertIn("Instantiate(_entryPrefab, transform)", text)
+
+    def test_competition_display_panel_bring_in_populates_options(self) -> None:
+        bring_in = (BODIES / "CompetitionDisplay_Panel.BringIn.csbody").read_text(encoding="utf-8")
+        self.assertIn("SetupCountryOptions();", bring_in)
+        self.assertIn("SetupOptionsStrings();", bring_in)
+        self.assertIn("CountryChanged(club);", bring_in)
+        self.assertIn("initialised = true;", bring_in)
+        setup = (BODIES / "CompetitionDisplay_Panel.SetupCountryOptions.csbody").read_text(encoding="utf-8")
+        self.assertIn("myClub._countryID", setup)
+        self.assertIn("CompetitionManager.Leagues", setup)
+        opts = (BODIES / "CompetitionDisplay_Panel.SetupOptionsStrings.csbody").read_text(encoding="utf-8")
+        self.assertIn("league._displayName", opts)
+        self.assertIn("SetValueWithoutNotify", opts)
