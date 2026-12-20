@@ -1,0 +1,7 @@
+	public int GetCurrentWeekPendingIncome()
+	{
+		// Decoded from FinanceController::GetCurrentWeekPendingIncome @ 0x00f3b708 (RID-indexed).
+		return _twTransferFeesIncome + _twCompetitionIncome + _twOtherIncome
+			+ _twMerchIncome + _twGateIncome + _twSponsorshipIncome
+			+ _twTVIncome + _twLoansRecieved;
+	}

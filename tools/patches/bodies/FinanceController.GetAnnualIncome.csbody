@@ -1,0 +1,5 @@
+	public int GetAnnualIncome()
+	{
+		// Decoded from FinanceController::GetAnnualIncome @ 0x00f438dc (RID-indexed).
+		return GetAnnualRevenue() + _netLoansRecieved;
+	}

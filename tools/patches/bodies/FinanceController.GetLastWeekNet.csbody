@@ -1,0 +1,5 @@
+	public int GetLastWeekNet()
+	{
+		// Decoded from FinanceController::GetLastWeekNet @ 0x00f40850 (RID-indexed).
+		return GetLastWeekIncome() - GetLastWeekOutgoings();
+	}

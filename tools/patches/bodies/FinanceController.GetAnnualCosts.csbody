@@ -1,0 +1,8 @@
+	public int GetAnnualCosts()
+	{
+		// Decoded from FinanceController::GetAnnualCosts @ 0x00f43834 (RID-indexed).
+		return _netDevCosts + _netTransferCosts + _netAgentCosts
+			+ _netWageCosts + _netOtherWageCosts + _netOperatingCosts
+			+ _netStadCosts + _netCommercialCosts + _netTrainingCosts
+			+ _netAcademyCosts + _netInterestCharged;
+	}

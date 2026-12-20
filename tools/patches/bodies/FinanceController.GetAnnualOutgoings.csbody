@@ -1,0 +1,5 @@
+	public int GetAnnualOutgoings()
+	{
+		// Decoded from FinanceController::GetAnnualOutgoings @ 0x00f43884 (RID-indexed).
+		return GetAnnualCosts() + _netLoanRepayements;
+	}
