@@ -182,3 +182,44 @@ class PromotionBodyTest(unittest.TestCase):
         text = (BODIES / "GameController.PrepareNewSeason.csbody").read_text(encoding="utf-8")
         self.assertLess(text.index("CompetitionManager.HandlePromotionRelegation();"),
                         text.index("FixtureManager.GenerateFixtures(false);"))
+
+
+def aggregate_winner(leg1_home, leg1_away, leg2_home, leg2_away, leg2_pens_home=0, leg2_pens_away=0):
+    """Mirror of the decoded two-legged aggregate rule."""
+    home_agg = leg1_home + leg2_away
+    away_agg = leg1_away + leg2_home
+    if home_agg > away_agg:
+        return "home"
+    if away_agg > home_agg:
+        return "away"
+    if leg2_home == leg2_away and leg2_pens_home == leg2_pens_away:
+        return None
+    if leg2_home > leg2_away or leg2_pens_home > leg2_pens_away:
+        return "home"
+    return "away"
+
+
+class AggregateTest(unittest.TestCase):
+    def test_aggregate_decides_despite_second_leg_loss(self) -> None:
+        # Home wins 3-0 at home, loses 0-1 away -> through 3-1 agg.
+        self.assertEqual(aggregate_winner(3, 0, 1, 0), "home")
+
+    def test_away_aggregate(self) -> None:
+        self.assertEqual(aggregate_winner(0, 2, 0, 0), "away")
+
+    def test_tied_aggregate_falls_to_second_leg(self) -> None:
+        self.assertEqual(aggregate_winner(1, 0, 0, 1), "home")
+        # Agg 3-3 (2-1 / 1-2): second-leg winner (away) advances.
+        self.assertEqual(aggregate_winner(2, 1, 1, 2), "away")
+
+    def test_tied_everything_is_none(self) -> None:
+        self.assertIsNone(aggregate_winner(1, 1, 1, 1))
+
+    def test_body_tokens(self) -> None:
+        text = (BODIES / "CupData.RoundComplete.csbody").read_text(encoding="utf-8")
+        self.assertIn("homeAgg", text)
+        self.assertIn("secondLeg.GetWinner()", text)
+        champ = (BODIES / "ChampionsLeague.ReportMatchResult.csbody").read_text(encoding="utf-8")
+        self.assertIn("_leagueData.TryGetValue", champ)
+        data = (BODIES / "ChampionsLeague.GetLeagueData.csbody").read_text(encoding="utf-8")
+        self.assertIn("new List<CupEntry>(_leagueData.Values)", data)

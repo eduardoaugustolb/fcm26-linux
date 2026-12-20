@@ -1,0 +1,46 @@
+	public override void ReportMatchResult(Fixture fixture, bool skipChecks = false)
+	{
+		// League-phase points update anchored on the decoded
+		// entry point at 0x1149dac (slot 971): the binary body
+		// (~700 insns) also performs qualifier seeding
+		// (GetQualifyingTeam calls at 0x114a338), fixture
+		// FindAll sweeps (0xf5213c at 0x114a388) and ordering
+		// (0x179e7c8 at 0x114a810) for the knockout brackets.
+		// DEVIATION: only the league-phase table update is
+		// transcribed here (points/GD/GF into each club's
+		// CupEntry._info, mirroring Club.AddLeagueResult
+		// @0x1036d70 semantics on the entry's LeagueInfo);
+		// qualifier seeding and bracket ordering are not
+		// reproduced (sub-step M6.3a). EuropaLeague keeps its
+		// stub for the same reason.
+		if (fixture == null || _leagueData == null)
+			return;
+		Club home = fixture._homeTeam;
+		Club away = fixture._awayTeam;
+		if (home != null && _leagueData.TryGetValue(home._clubID, out CupEntry homeEntry) && homeEntry._info != null)
+			AddToInfo(homeEntry._info, fixture._homeScore, fixture._awayScore);
+		if (away != null && _leagueData.TryGetValue(away._clubID, out CupEntry awayEntry) && awayEntry._info != null)
+			AddToInfo(awayEntry._info, fixture._awayScore, fixture._homeScore);
+	}
+
+	private static void AddToInfo(LeagueInfo info, int goalsFor, int goalsAgainst)
+	{
+		info.played++;
+		info.goalsFor += goalsFor;
+		info.goalsAgainst += goalsAgainst;
+		info.goalDiff = info.goalsFor - info.goalsAgainst;
+		if (goalsFor > goalsAgainst)
+		{
+			info.won++;
+			info.points += 3;
+		}
+		else if (goalsFor == goalsAgainst)
+		{
+			info.drawn++;
+			info.points += 1;
+		}
+		else
+		{
+			info.lost++;
+		}
+	}

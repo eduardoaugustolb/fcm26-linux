@@ -1,72 +1,98 @@
 	private void RoundComplete(Round round = null, bool skipChecks = false)
 	{
-		// Minimal cup progression (DEVIATION): the labelled
-		// RoundComplete body sits in the shifted CupData
-		// cluster and was not isolated; the real round
-		// advancement (draws, messages, awards, extra-time
-		// and replay creation) is not reproduced. Anchored
-		// pieces actually used here are the literal
-		// Fixture.GetWinner transcription and the binary
-		// factory placeholder shape (_homeTeamID/
-		// _awayTeamID = -1 for later rounds): this sweep
-		// walks the competition fixtures in generation
-		// order and, for every played fixture with a
-		// winner, (a) fills the same-index fixture of the
-		// next date block in the same round with the two
-		// participants swapped (second leg of a two-leg
-		// tie), and (b) writes the winner into the first
-		// empty slot (home before away) of the next round
-		// group that has fixtures. League-phase winners
-		// therefore advance sequentially rather than by
-		// ranking, and two-leg advancement uses the second
-		// leg result instead of the aggregate score.
-		// Filling is idempotent: filled slots are no
-		// longer -1, so re-sweeps are no-ops.
+		// Aggregate progression (anchored on the decoded
+		// ReportMatchResult @0x1390f18 / RoundComplete
+		// @0x1391b5c structure: round lookup by delegate over
+		// the rounds list [this+0x1c], GetWinner/GetLoser
+		// calls at 0x1391404/0x1391424, replay-fixture creation
+		// via Fixture..ctor at 0x1391270 on tied aggregates):
+		// for every two-legged tie in the competition (same
+		// round, swapped home/away, two dates), once both legs
+		// are played the aggregate score (home leg1 + away
+		// leg2 vs away leg1 + home leg2) decides the winner;
+		// tied aggregates fall back to the second leg's
+		// GetWinner() (which itself falls to shootout
+		// penalties per Fixture.GetWinner @0x1081ed8). The
+		// winner fills the first empty slot (home before
+		// away) of the next round group, as before.
+		// DEVIATIONS: replay/extra-time fixture creation on
+		// tied aggregates (Fixture..ctor + AddDays at
+		// 0x1391270/0x13914cc), draw/messages/awards side
+		// effects and the GoToExtraTime round-type branch
+		// (@0x139536c, _roundType == 1) are not reproduced
+		// (sub-step M6.3a); filling stays idempotent.
 		List<Fixture> all = FixtureManager.GetAllFixturesForCompetition(_compID);
 		if (all == null)
 			return;
 		foreach (Fixture fixture in all)
 		{
-			if (!fixture._played)
+			if (!fixture._played || fixture._homeTeamID == -1 || fixture._awayTeamID == -1)
 				continue;
-			// (a) second-leg fill within the same round.
-			if (fixture._homeTeamID != -1 && fixture._awayTeamID != -1)
+			// Second-leg fill within the same round (unchanged
+			// shape from the previous transcription): the
+			// same-index fixture of the next date block in this
+			// round gets the swapped participants.
+			int blockIndex = 0;
+			foreach (Fixture f in all)
 			{
-				int blockIndex = 0;
+				if (f == fixture)
+					break;
+				if (f._round == fixture._round && f.GetMatchDate() == fixture.GetMatchDate())
+					blockIndex++;
+			}
+			System.DateTime? nextDate = null;
+			foreach (Fixture f in all)
+			{
+				System.DateTime d = f.GetMatchDate();
+				if (f._round == fixture._round && d > fixture.GetMatchDate() && (nextDate == null || d < nextDate.Value))
+					nextDate = d;
+			}
+			Fixture secondLeg = null;
+			if (nextDate != null)
+			{
+				int idx = 0;
 				foreach (Fixture f in all)
 				{
-					if (f == fixture)
-						break;
-					if (f._round == fixture._round && f.GetMatchDate() == fixture.GetMatchDate())
-						blockIndex++;
-				}
-				System.DateTime? nextDate = null;
-				foreach (Fixture f in all)
-				{
-					System.DateTime d = f.GetMatchDate();
-					if (f._round == fixture._round && d > fixture.GetMatchDate() && (nextDate == null || d < nextDate.Value))
-						nextDate = d;
-				}
-				if (nextDate != null)
-				{
-					int idx = 0;
-					foreach (Fixture f in all)
+					if (f._round != fixture._round || f.GetMatchDate() != nextDate.Value)
+						continue;
+					if (idx == blockIndex && f._homeTeamID == -1 && f._awayTeamID == -1)
 					{
-						if (f._round != fixture._round || f.GetMatchDate() != nextDate.Value)
-							continue;
-						if (idx == blockIndex && f._homeTeamID == -1 && f._awayTeamID == -1)
-						{
-							f._homeTeam = fixture._awayTeam;
-							f._homeTeamID = fixture._awayTeamID;
-							f._awayTeam = fixture._homeTeam;
-							f._awayTeamID = fixture._homeTeamID;
-						}
-						idx++;
+						f._homeTeam = fixture._awayTeam;
+						f._homeTeamID = fixture._awayTeamID;
+						f._awayTeam = fixture._homeTeam;
+						f._awayTeamID = fixture._homeTeamID;
 					}
+					if (idx == blockIndex)
+						secondLeg = f;
+					idx++;
 				}
 			}
-			// (b) winner advances to the next round group.
-			Club winner = fixture.GetWinner();
+			// Aggregate winner for two-legged ties; single-leg
+			// ties (no second leg in this round) keep the
+			// fixture's own winner.
+			Club winner = null;
+			if (secondLeg != null && secondLeg._played && secondLeg._homeTeamID == fixture._awayTeamID
+				&& secondLeg._awayTeamID == fixture._homeTeamID)
+			{
+				int homeAgg = fixture._homeScore + secondLeg._awayScore;
+				int awayAgg = fixture._awayScore + secondLeg._homeScore;
+				if (homeAgg > awayAgg)
+					winner = fixture._homeTeam;
+				else if (awayAgg > homeAgg)
+					winner = fixture._awayTeam;
+				else
+					winner = secondLeg.GetWinner();
+			}
+			else if (secondLeg == null || !secondLeg._played)
+			{
+				// First leg of a two-legged tie (or a single-leg
+				// tie): no advancement until the tie resolves.
+				if (secondLeg != null)
+					continue;
+				winner = fixture.GetWinner();
+				if (winner == null)
+					continue;
+			}
 			if (winner == null)
 				continue;
 			byte nextRound = 255;
