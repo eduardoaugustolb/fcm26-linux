@@ -1,0 +1,6 @@
+	public static float RoundToSignificantFigure(float amount)
+	{
+		// Decoded from Utils::RoundToSignificantFigure @ 0x013ce538 (RID-indexed).
+		float increment = GetIncrement(amount);
+		return (float)Math.Round(amount / increment, MidpointRounding.ToEven) * increment;
+	}

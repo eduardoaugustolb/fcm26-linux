@@ -1,0 +1,6 @@
+	public void Unlist()
+	{
+		// Decoded from Player::Unlist @ 0x0106f464 (RID-indexed).
+		_transferState = 0;
+		TransferMarket.UnlistPlayer(this);
+	}

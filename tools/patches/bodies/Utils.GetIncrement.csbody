@@ -1,0 +1,27 @@
+	public static int GetIncrement(float amount)
+	{
+		// Decoded from Utils::GetIncrement @ 0x013ce414 (RID-indexed).
+		if (amount > 99000000f)
+			return 5000000;
+		if (amount > 50000000f)
+			return 2000000;
+		if (amount > 10000000f)
+			return 1000000;
+		if (amount > 5000000f)
+			return 500000;
+		if (amount > 1000000f)
+			return 100000;
+		if (amount > 500000f)
+			return 50000;
+		if (amount > 100000f)
+			return 10000;
+		if (amount > 50000f)
+			return 5000;
+		if (amount > 10000f)
+			return 1000;
+		if (amount > 5000f)
+			return 500;
+		if (amount > 1000f)
+			return 100;
+		return 50;
+	}

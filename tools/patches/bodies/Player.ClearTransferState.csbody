@@ -1,0 +1,5 @@
+	public void ClearTransferState()
+	{
+		// Decoded from Player::ClearTransferState @ 0x0106f570 (RID-indexed).
+		_transferState = 0;
+	}
