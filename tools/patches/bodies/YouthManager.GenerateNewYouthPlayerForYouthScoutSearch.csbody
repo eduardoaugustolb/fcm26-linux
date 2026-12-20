@@ -1,7 +1,7 @@
 	public static Player GenerateNewYouthPlayerForYouthScoutSearch(Staff youthScout, List<PlayingPosition> positions)
 	{
 		// Mirrors YouthManager::GenerateNewYouthPlayerForYouthScoutSearch @ 0x013afaa0.
-		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
 		Country country = youthScout != null ? youthScout._countryID : (myClub != null ? myClub.GetCountry() : Country.England);
 		PlayingPosition pos = (positions != null && positions.Count > 0)
 			? positions[UnityEngine.Random.Range(0, positions.Count)]

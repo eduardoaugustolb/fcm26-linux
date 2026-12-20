@@ -1,7 +1,7 @@
 	public static Player GenerateNewYouthPlayer(int scholarYear)
 	{
 		// Mirrors YouthManager::GenerateNewYouthPlayer @ 0x013aed40.
-		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
 		Country country = myClub != null ? myClub.GetCountry() : Country.England;
 		int age = scholarYear == 1 ? 16 : 17;
 		int potential = GetYouthPlayerPotential();

@@ -4,7 +4,7 @@
 		int roll = UnityEngine.Random.Range(0, 25);
 		if (roll >= 20)
 			return UnityEngine.Random.Range(55, 85);
-		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
 		if (myClub == null)
 			return UnityEngine.Random.Range(55, 85);
 		int youthLevel = myClub._youthLevel;
