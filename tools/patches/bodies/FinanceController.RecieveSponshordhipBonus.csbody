@@ -1,0 +1,5 @@
+	public void RecieveSponshordhipBonus(int amount)
+	{
+		// Decoded from FinanceController::RecieveSponshordhipBonus @ 0x00f3ca1c (RID-indexed).
+		_twSponsorshipIncome += amount;
+	}
