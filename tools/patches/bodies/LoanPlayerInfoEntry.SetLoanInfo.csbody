@@ -1,0 +1,52 @@
+	public void SetLoanInfo(CSDUser.LoanedPlayerData loanPlayerData, LoanWatchPanel parentPanel)
+	{
+		loanWatchPanel = parentPanel;
+		loanPlayer = null;
+		if (loanPlayerData == null)
+			return;
+		if (DataManager.Instance != null && DataManager.Instance.Players != null)
+		{
+			for (int i = 0; i < DataManager.Instance.Players.Count; i++)
+			{
+				Player p = DataManager.Instance.Players[i];
+				if (p != null && p._pID == loanPlayerData.playerID) { loanPlayer = p; break; }
+			}
+		}
+		if (loanPlayer != null)
+		{
+			if (nameText != null) nameText.text = loanPlayer._playerName;
+			if (rating != null) rating.SetRating((int)loanPlayer._overall);
+			if (positionText != null) positionText.text = loanPlayer._position.ToString();
+			Club curClub = loanPlayer.GetClub();
+			if (clubName != null && curClub != null) clubName.text = curClub._clubName;
+			if (clubBadge != null && curClub != null) clubBadge.SetBadge(curClub);
+			if (contractStatus != null) contractStatus.text = loanPlayer.GetContractStatusString();
+			if (recallPlayerBtn != null) recallPlayerBtn.SetActive(loanPlayer._canRecallFromLoan);
+		}
+		int mins = 0;
+		int goals = 0;
+		int assists = 0;
+		int stars = 0;
+		float ratingSum = 0f;
+		int games = 0;
+		if (loanPlayerData.matchStats != null)
+		{
+			games = loanPlayerData.matchStats.Count;
+			for (int i = 0; i < games; i++)
+			{
+				CSDUser.LoanedPlayerMatchStats s = loanPlayerData.matchStats[i];
+				if (s == null) continue;
+				mins += s.minutesPlayed;
+				goals += s.goals;
+				assists += s.assists;
+				if (s.startPlayer) stars++;
+				ratingSum += s.rating;
+			}
+		}
+		if (lastGamesText != null) lastGamesText.text = games.ToString();
+		if (minutesPlayed != null) minutesPlayed.text = mins.ToString();
+		if (goalsScored != null) goalsScored.text = goals.ToString();
+		if (assists != null) assists.text = assists.ToString();
+		if (starPlayerAwards != null) starPlayerAwards.text = stars.ToString();
+		if (averageForm != null) averageForm.text = games > 0 ? (ratingSum / games).ToString("0.0") : "-";
+	}
