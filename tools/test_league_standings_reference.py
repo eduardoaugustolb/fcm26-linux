@@ -160,3 +160,25 @@ class PlayoffCountTest(unittest.TestCase):
         self.assertIn("case PlayoffType.SixTeam: return 6;", pp)
         rp = (BODIES / "League.RelegationPlayoffCount.csbody").read_text(encoding="utf-8")
         self.assertIn("case PlayoffType.OneDownOneUp: return 1;", rp)
+
+
+class PromotionBodyTest(unittest.TestCase):
+    def test_handle_promotion_tokens(self) -> None:
+        text = (BODIES / "League.HandlePromotionRelegation.csbody").read_text(encoding="utf-8")
+        for token in (
+            "club._lastSeasonRank = club._leagueRank;",
+            "CompetitionManager.GetLeague(_country, _tier + 1)",
+            "club.SetTier((sbyte)(_tier + 1));",
+            "club.SetTier((sbyte)above._tier);",
+        ):
+            self.assertIn(token, text)
+
+    def test_competition_manager_loop(self) -> None:
+        text = (BODIES / "CompetitionManager.HandlePromotionRelegation.csbody").read_text(encoding="utf-8")
+        self.assertIn("league.HandlePromotionRelegation();", text)
+        self.assertIn("StoreCupWinners();", text)
+
+    def test_prepare_new_season_calls_promotion_first(self) -> None:
+        text = (BODIES / "GameController.PrepareNewSeason.csbody").read_text(encoding="utf-8")
+        self.assertLess(text.index("CompetitionManager.HandlePromotionRelegation();"),
+                        text.index("FixtureManager.GenerateFixtures(false);"))

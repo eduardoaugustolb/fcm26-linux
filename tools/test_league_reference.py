@@ -56,7 +56,10 @@ class LeagueMethodTests(unittest.TestCase):
                       body("League.GetTeamCount.csbody"))
 
     def test_get_tier_returns_tier(self) -> None:
-        self.assertIn("return _tier;", body("Club.GetTier.csbody"))
+        text = body("Club.GetTier.csbody")
+        self.assertIn("sbyte t = _tier;", text)
+        self.assertIn("countSplitLeaguesAsOne && t > 6", text)
+        self.assertIn("return t;", text)
 
 
 class InitialiseLeaguesTests(unittest.TestCase):
