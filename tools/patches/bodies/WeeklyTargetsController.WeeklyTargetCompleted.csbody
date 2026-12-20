@@ -1,0 +1,15 @@
+	private void WeeklyTargetCompleted(int weeklyTargetIdx)
+	{
+		if (weeklyTargets == null || weeklyTargetIdx < 0 || weeklyTargetIdx >= weeklyTargets.Length)
+			return;
+		WeeklyTarget wt = weeklyTargets[weeklyTargetIdx];
+		if (wt == null)
+			return;
+		wt.SetCompleted();
+		int rIdx = (int)wt.GetWeeklyTargetType();
+		if (weeklyTargetRecords != null && rIdx >= 0 && rIdx < weeklyTargetRecords.Length && weeklyTargetRecords[rIdx] != null)
+			weeklyTargetRecords[rIdx].TargetCompleted();
+		MoraleManager.UpdateBoardConfidenceInYou(2f);
+		if (TargetCompleted != null)
+			TargetCompleted();
+	}
