@@ -1,0 +1,16 @@
+	public void UpdateText()
+	{
+		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		CSDUser user = DataManager.Instance.CurrentUser;
+		if (monthWage != null) monthWage.text = $"{user.monthlyWage:N0}";
+		if (winBonus != null) winBonus.text = $"{user.winBonus:N0}";
+		if (hitTargetBonus != null) hitTargetBonus.text = $"{user.hitTargetBonus:N0}";
+		if (user._currentClubRecords != null)
+		{
+			long net = user._currentClubRecords.transfersOutValue - user._currentClubRecords.transfersInValue;
+			if (_transferProfits != null) _transferProfits.text = $"{user._currentClubRecords.transfersOutValue:N0}";
+			if (_transferLoss != null) _transferLoss.text = $"{user._currentClubRecords.transfersInValue:N0}";
+			if (_transferNet != null) _transferNet.text = $"{net:N0}";
+		}
+	}

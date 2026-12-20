@@ -1,0 +1,53 @@
+	private void UpdateStatsBox()
+	{
+		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		CSDUser user = DataManager.Instance.CurrentUser;
+		int totalPlayed = user.GetCareerGamesPlayed();
+		int totalWon = user.GetCareerWins();
+		int totalDrawn = user._currentClubRecords != null ? user._currentClubRecords._drawn : 0;
+		int totalLost = user._currentClubRecords != null ? user._currentClubRecords._lost : 0;
+		int totalGF = user._currentClubRecords != null ? user._currentClubRecords._goalsFor : 0;
+		int totalGA = user._currentClubRecords != null ? user._currentClubRecords._goalsAgainst : 0;
+		int totalPts = user._currentClubRecords != null ? user._currentClubRecords._points : 0;
+		int totalTitles = user._currentClubRecords != null ? user._currentClubRecords.leagueTitles : 0;
+		int totalCups = user._currentClubRecords != null ? user._currentClubRecords.cupWins : 0;
+		int totalProm = user._currentClubRecords != null ? user._currentClubRecords.promotions : 0;
+		int totalRel = user._currentClubRecords != null ? user._currentClubRecords.relegations : 0;
+		if (user._playerClubRecords != null)
+		{
+			for (int i = 0; i < user._playerClubRecords.Count; i++)
+			{
+				CSDUser.ClubRecord r = user._playerClubRecords[i];
+				if (r == null) continue;
+				totalDrawn += r._drawn;
+				totalLost += r._lost;
+				totalGF += r._goalsFor;
+				totalGA += r._goalsAgainst;
+				totalPts += r._points;
+				totalTitles += r.leagueTitles;
+				totalCups += r.cupWins;
+				totalProm += r.promotions;
+				totalRel += r.relegations;
+			}
+		}
+		if (played != null) played.text = totalPlayed.ToString();
+		if (won != null) won.text = totalWon.ToString();
+		if (drawn != null) drawn.text = totalDrawn.ToString();
+		if (lost != null) lost.text = totalLost.ToString();
+		if (goalsFor != null) goalsFor.text = totalGF.ToString();
+		if (goalsAgainst != null) goalsAgainst.text = totalGA.ToString();
+		if (goalDiff != null) goalDiff.text = (totalGF - totalGA).ToString();
+		if (points != null) points.text = totalPts.ToString();
+		if (pointsPerGame != null) pointsPerGame.text = user.GetCareerPointsPerGame().ToString("F2");
+		if (leagueTitles != null) leagueTitles.text = totalTitles.ToString();
+		if (cupWins != null) cupWins.text = totalCups.ToString();
+		if (promotions != null) promotions.text = totalProm.ToString();
+		if (relegations != null) relegations.text = totalRel.ToString();
+		if (_leagueTitlesText != null) _leagueTitlesText.text = totalTitles.ToString();
+		if (_cupWinsText != null) _cupWinsText.text = totalCups.ToString();
+		if (_promotions != null) _promotions.text = totalProm.ToString();
+		if (_relegations != null) _relegations.text = totalRel.ToString();
+		if (_matchStatsText != null)
+			_matchStatsText.text = $"P:{totalPlayed} W:{totalWon} D:{totalDrawn} L:{totalLost} PPG:{user.GetCareerPointsPerGame():F2}";
+	}

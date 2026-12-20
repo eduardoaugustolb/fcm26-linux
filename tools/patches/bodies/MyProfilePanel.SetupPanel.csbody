@@ -1,0 +1,9 @@
+	public void SetupPanel(bool showEndCareerProfile)
+	{
+		if (standardCareerObj != null) standardCareerObj.SetActive(!showEndCareerProfile);
+		if (endCarrerObj != null) endCarrerObj.SetActive(showEndCareerProfile);
+		UpdateYourProfile();
+		UpdateStatsBox();
+		UpdateText();
+		UpdateButtonsForUserRole();
+	}
