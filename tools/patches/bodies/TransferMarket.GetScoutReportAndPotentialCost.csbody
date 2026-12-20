@@ -1,0 +1,5 @@
+	public static void GetScoutReportAndPotentialCost(Player player, StaffType scoutRole, out int cost, out int duration)
+	{
+		cost = GetScoutReportCost(player, scoutRole);
+		duration = GetScoutReportDuration(player);
+	}
