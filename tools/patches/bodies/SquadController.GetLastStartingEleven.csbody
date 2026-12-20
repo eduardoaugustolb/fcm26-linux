@@ -1,0 +1,5 @@
+	public List<Player> GetLastStartingEleven()
+	{
+		// Decoded from SquadController::GetLastStartingEleven @ 0x00f7ee50.
+		return _lastStartingEleven;
+	}

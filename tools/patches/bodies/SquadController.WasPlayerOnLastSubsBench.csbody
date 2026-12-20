@@ -1,0 +1,12 @@
+	public bool WasPlayerOnLastSubsBench(Player player)
+	{
+		// Decoded from SquadController::WasPlayerOnLastSubsBench @ 0x00f86d40.
+		if (_lastStartingSubs == null)
+			return false;
+		for (int i = 0; i < _lastStartingSubs.Count; i++)
+		{
+			if (_lastStartingSubs[i] == player)
+				return true;
+		}
+		return false;
+	}

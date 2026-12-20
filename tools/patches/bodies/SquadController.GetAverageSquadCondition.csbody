@@ -1,0 +1,13 @@
+	public int GetAverageSquadCondition()
+	{
+		// Decoded from SquadController::GetAverageSquadCondition @ 0x00f81b94.
+		if (_allPlayers == null || _allPlayers.Count == 0)
+			return 0;
+		float total = 0f;
+		for (int i = 0; i < _allPlayers.Count; i++)
+		{
+			if (_allPlayers[i] != null)
+				total += _allPlayers[i].Condition();
+		}
+		return (int)(total / _allPlayers.Count);
+	}

@@ -1,0 +1,5 @@
+	public List<Player> GetLastStartingSubs()
+	{
+		// Decoded from SquadController::GetLastStartingSubs @ 0x00f7ee58.
+		return _lastStartingSubs;
+	}
