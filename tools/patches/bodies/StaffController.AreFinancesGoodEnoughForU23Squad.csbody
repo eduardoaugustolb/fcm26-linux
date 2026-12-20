@@ -1,0 +1,10 @@
+	public bool AreFinancesGoodEnoughForU23Squad()
+	{
+		// Decoded from StaffController::AreFinancesGoodEnoughForU23Squad @ 0x00fc4560.
+		if (_parentClub == null || _parentClub._financeController == null)
+			return false;
+		if (_parentClub._financeController._financialHealth < 4)
+			return true;
+		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		return _parentClub != myClub;
+	}

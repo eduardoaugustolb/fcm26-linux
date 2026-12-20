@@ -1,0 +1,7 @@
+	public StaffCareerStats GetCareerStats()
+	{
+		// Decoded from Staff::GetCareerStats @ 0x0108c584 (ldr r0, [r0, #0x60]).
+		if (_careerStats == null)
+			_careerStats = new StaffCareerStats();
+		return _careerStats;
+	}
