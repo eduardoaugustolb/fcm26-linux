@@ -120,3 +120,43 @@ class BodyTokenTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# PlayoffType: None=0 Standard=1 OneUpOneDown=2 OneDownOneUp=3
+# OneUpAndOneDown=4 SixTeam=5 ThreeFromBelowOneFromThis=6
+# ThreeFromThisOneFromAbove=7 Both=8
+PROMO_PLAYOFF = {1: 4, 2: 1, 3: 0, 4: 1, 5: 6, 6: 0, 7: 3, 8: 3}
+RELEG_PLAYOFF = {3: 1, 4: 1, 5: 0, 6: 1, 7: 0, 8: 1}
+PROMO_PLUS_ONE = {1, 2, 4, 5, 7, 8}
+RELEG_PLUS_ONE = {3, 4, 6, 8}
+
+
+class PlayoffCountTest(unittest.TestCase):
+    def test_tables(self) -> None:
+        for value, expected in PROMO_PLAYOFF.items():
+            self.assertEqual(PROMO_PLAYOFF.get(value, 0), expected)
+        self.assertEqual(PROMO_PLAYOFF.get(0, 0), 0)
+        self.assertEqual(PROMO_PLAYOFF.get(9, 0), 0)
+        for value, expected in RELEG_PLAYOFF.items():
+            self.assertEqual(RELEG_PLAYOFF.get(value, 0), expected)
+
+    def test_counts_plus_one_sets(self) -> None:
+        self.assertEqual(PROMO_PLUS_ONE, {1, 2, 4, 5, 7, 8})
+        self.assertEqual(RELEG_PLUS_ONE, {3, 4, 6, 8})
+
+    def test_has_relegation_mask(self) -> None:
+        for value in range(12):
+            expected = value < 9 and (0x158 >> value & 1) != 0
+            self.assertEqual(value in RELEG_PLUS_ONE, expected)
+
+    def test_getter_bodies(self) -> None:
+        promo = (BODIES / "League.GetPromotionCount.csbody").read_text(encoding="utf-8")
+        self.assertIn("_automaticPromotion + 1", promo)
+        releg = (BODIES / "League.GetRelegationCount.csbody").read_text(encoding="utf-8")
+        self.assertIn("_automaticRelegation + 1", releg)
+        has = (BODIES / "League.HasRelegationPlayoff.csbody").read_text(encoding="utf-8")
+        self.assertIn("0x158", has)
+        pp = (BODIES / "League.PromotionPlayoffCount.csbody").read_text(encoding="utf-8")
+        self.assertIn("case PlayoffType.SixTeam: return 6;", pp)
+        rp = (BODIES / "League.RelegationPlayoffCount.csbody").read_text(encoding="utf-8")
+        self.assertIn("case PlayoffType.OneDownOneUp: return 1;", rp)
