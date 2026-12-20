@@ -1,0 +1,7 @@
+	public int GetProjectedAnnualSpend()
+	{
+		// Decoded from FinanceController::GetProjectedAnnualSpend @ 0x00f3b778 (RID-indexed).
+		return _twDevCosts + _twTransferCosts + _twAgentCosts
+			+ _netDevCosts + _netTransferCosts + _netAgentCosts + _witheldTransfer
+			+ GetProjectedAnnualWage();
+	}

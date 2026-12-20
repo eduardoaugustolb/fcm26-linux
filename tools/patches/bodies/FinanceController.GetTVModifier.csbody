@@ -1,0 +1,16 @@
+	public static float GetTVModifier(int tier)
+	{
+		// Decoded from FinanceController::GetTVModifier @ 0x00f447cc (RID-indexed).
+		switch (tier)
+		{
+			case 1: return 2.0f;
+			case 2: return 0.25f;
+			case 3: return 0.16f;
+			case 4: return 0.14f;
+			case 5: return 0.13f;
+			case 6:
+			case 7:
+			case 8: return 0.12f;
+			default: return 0f;
+		}
+	}
