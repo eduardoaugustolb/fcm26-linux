@@ -1,0 +1,13 @@
+	public void OnSelectSocialMediaCampaign()
+	{
+		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		CSDUser user = DataManager.Instance.CurrentUser;
+		if (user.campaignController != null && !user.campaignController.IsCampaignRuning(FanbaseCampaignController.CampaignType.SocialMedia))
+		{
+			user.campaignController.StartCampaign(FanbaseCampaignController.CampaignType.SocialMedia);
+			if (user.targets != null)
+				user.targets.OnStartFanbaseCampaign(FanbaseCampaignController.CampaignType.SocialMedia);
+		}
+		UpdatePanel();
+	}
