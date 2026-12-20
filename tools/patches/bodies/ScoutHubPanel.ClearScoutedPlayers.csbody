@@ -1,0 +1,5 @@
+	private void ClearScoutedPlayers()
+	{
+		if (scoutedPlayers != null)
+			scoutedPlayers.ClearList(true);
+	}

@@ -1,0 +1,4 @@
+	public void SetStaff(Staff scoutStaff)
+	{
+		scout = scoutStaff;
+	}
