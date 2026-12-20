@@ -1,0 +1,10 @@
+	public static void RemoveScoutReportForRetiredPlayer(int playerID)
+	{
+		if (scoutReports == null)
+			return;
+		for (int i = scoutReports.Count - 1; i >= 0; i--)
+		{
+			if (scoutReports[i] != null && scoutReports[i].playerID == playerID)
+				scoutReports.RemoveAt(i);
+		}
+	}
