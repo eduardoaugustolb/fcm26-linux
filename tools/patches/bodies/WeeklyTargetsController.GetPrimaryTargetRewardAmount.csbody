@@ -1,0 +1,4 @@
+	public int GetPrimaryTargetRewardAmount()
+	{
+		return primaryTarget != null ? primaryTarget.GetTargetRewardAmount() : 0;
+	}

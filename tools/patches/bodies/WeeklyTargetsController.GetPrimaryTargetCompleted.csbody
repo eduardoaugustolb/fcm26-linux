@@ -1,0 +1,4 @@
+	public bool GetPrimaryTargetCompleted()
+	{
+		return primaryTarget != null && primaryTarget.GetCompleted();
+	}

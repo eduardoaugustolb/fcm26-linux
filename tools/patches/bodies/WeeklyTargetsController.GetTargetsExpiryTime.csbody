@@ -1,0 +1,4 @@
+	public DateTime GetTargetsExpiryTime()
+	{
+		return targetsExpiryDate;
+	}
