@@ -1,0 +1,11 @@
+	public static string GetFormattedShortValCurrency(int value)
+	{
+		// Reconstructed compact currency formatter for M7.3 UI display (M9.2 localization).
+		long abs = value < 0 ? -((long)value) : value;
+		string sign = value < 0 ? "-£" : "£";
+		if (abs >= 1000000L)
+			return sign + (abs / 1000000f).ToString("0.#") + "M";
+		if (abs >= 1000L)
+			return sign + (abs / 1000f).ToString("0.#") + "K";
+		return sign + abs.ToString("N0");
+	}
