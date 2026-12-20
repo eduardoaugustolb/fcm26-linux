@@ -1,0 +1,4 @@
+	public AchievementManager.AchievementRewardType GetTargetRewardType()
+	{
+		return rewardType;
+	}
