@@ -293,6 +293,16 @@
 				System.DateTime seasonFinishWindowEnd = new System.DateTime(date.Year, 6, 7);
 				if (weeklyProcessingDay)
 				{
+					// M7.3 (#35): weekly finance rollup for all clubs (wages, merch, commercial, sponsorship, stadium/training/academy costs).
+					if (DataManager.Instance != null && DataManager.Instance.Clubs != null)
+					{
+						for (int fi = 0; fi < DataManager.Instance.Clubs.Count; fi++)
+						{
+							Club fc = DataManager.Instance.Clubs[fi];
+							if (fc != null && fc._financeController != null)
+								fc._financeController.UpdateWeeklyFinances();
+						}
+					}
 					if (date.Month == 5 && date.Day >= 24 && date.Day <= 30)
 					{
 						// State 9 retrain loop (0xf79c68): per club
@@ -406,6 +416,9 @@
 				// M7.2 (#34) daily updates: scout searches/reports and expiring loan offers.
 				TransferMarket.UpdateScoutSearches();
 				TransferMarket.UpdateScoutReports();
+				// M7.3 (#35) daily update: expiring sponsorship offers.
+				if (SponsorshipManager.Instance != null)
+					SponsorshipManager.Instance.UpdateSponsorshipOffers();
 				if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
 				{
 					DataManager.Instance.CurrentUser.AdvanceLoanOffers(1);
