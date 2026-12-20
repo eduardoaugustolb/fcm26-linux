@@ -1,0 +1,61 @@
+	public static void UpdateMoralePostMatch(Fixture _activeFixture)
+	{
+		if (_activeFixture == null || GameController.Instance == null || DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		Club myClub = GameController.Instance.GetMyClub();
+		UserMoraleData data = DataManager.Instance.CurrentUser.userMoraleData;
+		if (myClub == null || data == null)
+			return;
+		bool isHome = _activeFixture._homeTeamID == myClub._clubID || _activeFixture._homeTeam == myClub;
+		bool isAway = _activeFixture._awayTeamID == myClub._clubID || _activeFixture._awayTeam == myClub;
+		if (!isHome && !isAway)
+			return;
+		int gf = isHome ? _activeFixture._homeScore : _activeFixture._awayScore;
+		int ga = isHome ? _activeFixture._awayScore : _activeFixture._homeScore;
+		float boardDelta;
+		float fansDelta;
+		float playerDelta;
+		if (gf > ga)
+		{
+			boardDelta = 3f;
+			fansDelta = 3.5f;
+			playerDelta = Instance != null && Instance.winMoraleChange != 0f ? Instance.winMoraleChange : 4f;
+		}
+		else if (gf == ga)
+		{
+			boardDelta = 0.5f;
+			fansDelta = 0.5f;
+			playerDelta = Instance != null && Instance.drawMoraleChange != 0f ? Instance.drawMoraleChange : 0.5f;
+		}
+		else
+		{
+			boardDelta = -3f;
+			fansDelta = -3.5f;
+			playerDelta = Instance != null && Instance.loseMoraleChange != 0f ? Instance.loseMoraleChange : -3.5f;
+		}
+		if (ga == 0)
+		{
+			boardDelta += 0.5f;
+			fansDelta += 1f;
+			playerDelta += Instance != null ? Instance.cleanSheetMoraleChange : 1.5f;
+		}
+		data.lastPostMatchBoardConfBoost = boardDelta;
+		data.lastPostMatchFansConfBoost = fansDelta;
+		data.AdjustBoardConfidenceInYou(boardDelta);
+		data.AdjustBoardConfidenceInManager(boardDelta);
+		data.AdjustBoardMorale(boardDelta * 0.5f);
+		data.AdjustFansConfidenceInYou(fansDelta);
+		data.AdjustFansConfidenceInManager(fansDelta);
+		if (myClub._squadController != null)
+		{
+			System.Collections.Generic.List<Player> players = myClub._squadController.GetPlayers();
+			if (players != null)
+			{
+				for (int i = 0; i < players.Count; i++)
+				{
+					if (players[i] != null)
+						players[i].AdjustMorale(playerDelta);
+				}
+			}
+		}
+	}

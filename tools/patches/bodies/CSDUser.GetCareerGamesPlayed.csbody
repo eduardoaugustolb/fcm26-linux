@@ -1,0 +1,13 @@
+	public int GetCareerGamesPlayed()
+	{
+		int total = _currentClubRecords != null ? _currentClubRecords._played : 0;
+		if (_playerClubRecords != null)
+		{
+			for (int i = 0; i < _playerClubRecords.Count; i++)
+			{
+				if (_playerClubRecords[i] != null)
+					total += _playerClubRecords[i]._played;
+			}
+		}
+		return total;
+	}

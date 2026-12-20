@@ -1,0 +1,15 @@
+	public void MonthlyUpdate(Club myClub)
+	{
+		// Verified against libil2cpp.so @ 0x00f38c3c.
+		if (myClub == null)
+			return;
+		lastMonthsFanbase = myClub._fanbase;
+		if (socialMediaCampaignRunning)
+			ApplyFanbaseIncrease(myClub, CampaignType.SocialMedia);
+		else
+			socialMediaCampaignMonthlyFanbase = 0;
+		if (communityCampaignRunning)
+			ApplyFanbaseIncrease(myClub, CampaignType.Community);
+		else
+			communityCampaignMonthlyFanbase = 0;
+	}

@@ -1,0 +1,22 @@
+	public void ClearCurrentClubRecords()
+	{
+		if (_currentClubRecords == null)
+			_currentClubRecords = new ClubRecord();
+		_currentClubRecords._played = 0;
+		_currentClubRecords._won = 0;
+		_currentClubRecords._drawn = 0;
+		_currentClubRecords._lost = 0;
+		_currentClubRecords._goalsFor = 0;
+		_currentClubRecords._goalsAgainst = 0;
+		_currentClubRecords._leaguePlayed = 0;
+		_currentClubRecords._points = 0;
+		_currentClubRecords._clubID = -100;
+		_currentClubRecords._startDate = string.Empty;
+		_currentClubRecords._endDate = string.Empty;
+		_currentClubRecords.leagueTitles = 0;
+		_currentClubRecords.cupWins = 0;
+		_currentClubRecords.promotions = 0;
+		_currentClubRecords.relegations = 0;
+		_currentClubRecords.transfersInValue = 0L;
+		_currentClubRecords.transfersOutValue = 0L;
+	}

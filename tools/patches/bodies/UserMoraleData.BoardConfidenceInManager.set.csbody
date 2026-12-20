@@ -1,0 +1,4 @@
+		set
+		{
+			boardConfidenceInManager = value;
+		}

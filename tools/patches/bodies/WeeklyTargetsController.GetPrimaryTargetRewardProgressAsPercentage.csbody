@@ -1,0 +1,10 @@
+	public float GetPrimaryTargetRewardProgressAsPercentage()
+	{
+		if (primaryTarget == null)
+			return 0f;
+		float targetVal = primaryTarget.GetWeeklyTargetValue();
+		if (targetVal <= 0f)
+			return 0f;
+		float pct = primaryTarget.GetProgress1() / targetVal;
+		return pct > 1f ? 1f : (pct < 0f ? 0f : pct);
+	}

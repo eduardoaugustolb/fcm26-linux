@@ -1,0 +1,14 @@
+	public bool AreChallengesAvailable()
+	{
+		if (primaryTarget != null && primaryTarget.GetPrimaryTargetType() != PrimaryTargetType.Max && primaryTargetMatchesRemaining > 0)
+			return true;
+		if (weeklyTargets != null)
+		{
+			for (int i = 0; i < weeklyTargets.Length; i++)
+			{
+				if (weeklyTargets[i] != null && weeklyTargets[i].GetWeeklyTargetType() != WeeklyTargetType.Max)
+					return true;
+			}
+		}
+		return false;
+	}

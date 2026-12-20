@@ -1,0 +1,20 @@
+	public void GenerateNewPrimaryTargetForNextSixMatches()
+	{
+		primaryTargetMatchesRemaining = primarytargetMatches;
+		if (primaryTarget == null)
+			primaryTarget = new PrimaryTarget();
+		PrimaryTargetType nextType = PrimaryTargetType.EarnPoints;
+		if (primaryTarget.GetPrimaryTargetType() != PrimaryTargetType.Max)
+			nextType = (PrimaryTargetType)(((int)primaryTarget.GetPrimaryTargetType() + 1) % (int)PrimaryTargetType.Max);
+		float val = nextType == PrimaryTargetType.EarnPoints ? 9f
+			: nextType == PrimaryTargetType.ScoreGoals ? 8f
+			: nextType == PrimaryTargetType.GoStreak ? 3f : 2f;
+		primaryTarget = SetupNewPrimaryTarget(nextType);
+		if (primaryTarget == null)
+		{
+			primaryTarget = new PrimaryTarget();
+			primaryTarget.InitialiseTarget(val, 250, AchievementManager.AchievementRewardType.XP);
+		}
+		if (TargetsUpdated != null)
+			TargetsUpdated();
+	}

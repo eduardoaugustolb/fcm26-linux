@@ -1,0 +1,25 @@
+	public static string GetWeeklyTargetString(WeeklyTarget weeklyTarget)
+	{
+		if (weeklyTarget == null)
+			return string.Empty;
+		int v = UnityEngine.Mathf.RoundToInt(weeklyTarget.GetWeeklyTargetValue());
+		switch (weeklyTarget.GetWeeklyTargetType())
+		{
+			case WeeklyTargetType.PlayMatches: return $"Play {v} matches";
+			case WeeklyTargetType.WinMatches: return $"Win {v} matches";
+			case WeeklyTargetType.ScoreGoals: return $"Score {v} goals";
+			case WeeklyTargetType.WinRate: return $"Reach {v}% win rate";
+			case WeeklyTargetType.CleanSheetStreak: return $"Keep {v} clean sheets in a row";
+			case WeeklyTargetType.UnbeatenStreak: return $"Go {v} matches unbeaten";
+			case WeeklyTargetType.PromoteYouthPlayer: return "Promote a youth player";
+			case WeeklyTargetType.PositiveTeamTalk: return "Give a positive team talk";
+			case WeeklyTargetType.StartFanbaseCampaign: return "Start a fanbase campaign";
+			case WeeklyTargetType.SignTransferFee: return $"Sign a player for {v:N0}+";
+			case WeeklyTargetType.RetrainPlayer: return "Retrain a player";
+			case WeeklyTargetType.TrainStaffMember: return "Train a staff member";
+			case WeeklyTargetType.WinAfterBeingBehind: return "Win after going behind";
+			case WeeklyTargetType.ScoreGoalsInAMatch: return $"Score {v} goals in a match";
+			case WeeklyTargetType.Max: return string.Empty;
+			default: return weeklyTarget.GetWeeklyTargetType().ToString();
+		}
+	}

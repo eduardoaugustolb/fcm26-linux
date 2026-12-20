@@ -1,0 +1,7 @@
+	public static bool BackManagerAvailable()
+	{
+		return DataManager.Instance != null
+			&& DataManager.Instance.CurrentUser != null
+			&& DataManager.Instance.CurrentUser.userMoraleData != null
+			&& DataManager.Instance.CurrentUser.userMoraleData.BoardConfidenceInManager < 85f;
+	}

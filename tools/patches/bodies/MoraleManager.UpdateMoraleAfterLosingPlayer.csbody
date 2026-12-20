@@ -1,0 +1,8 @@
+	public static void UpdateMoraleAfterLosingPlayer(Player lostPlayer)
+	{
+		if (lostPlayer == null)
+			return;
+		UpdateFansConfidenceInYou(-1f);
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser.userMoraleData != null)
+			DataManager.Instance.CurrentUser.userMoraleData.playersLostToday++;
+	}

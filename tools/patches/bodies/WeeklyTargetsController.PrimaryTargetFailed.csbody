@@ -1,0 +1,9 @@
+	private void PrimaryTargetFailed()
+	{
+		if (primaryTarget == null)
+			return;
+		int idx = (int)primaryTarget.GetPrimaryTargetType();
+		if (primaryTargetRecords != null && idx >= 0 && idx < primaryTargetRecords.Length && primaryTargetRecords[idx] != null)
+			primaryTargetRecords[idx].TargetFailed();
+		MoraleManager.UpdateBoardConfidenceInYou(-confidenceIncrease);
+	}

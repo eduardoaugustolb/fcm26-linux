@@ -1,0 +1,4 @@
+	public bool GetLastTargetCompleted()
+	{
+		return completedInARow > 0;
+	}

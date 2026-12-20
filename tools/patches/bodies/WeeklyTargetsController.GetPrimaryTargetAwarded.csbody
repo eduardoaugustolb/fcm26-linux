@@ -1,0 +1,4 @@
+	public bool GetPrimaryTargetAwarded()
+	{
+		return primaryTarget != null && primaryTarget.GetAwarded();
+	}

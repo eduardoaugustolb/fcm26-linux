@@ -1,0 +1,17 @@
+	public int GetNumUnclaimedAchievementRewards()
+	{
+		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return 0;
+		CSDUser user = DataManager.Instance.CurrentUser;
+		if (user.achievementProgress == null || user.achievementAwardGiven == null)
+			return 0;
+		int count = 0;
+		int n = user.achievementProgress.Length < user.achievementAwardGiven.Length
+			? user.achievementProgress.Length : user.achievementAwardGiven.Length;
+		for (int i = 0; i < n; i++)
+		{
+			if (user.achievementProgress[i] != null && user.achievementProgress[i].IsCompleted() && !user.achievementAwardGiven[i])
+				count++;
+		}
+		return count;
+	}

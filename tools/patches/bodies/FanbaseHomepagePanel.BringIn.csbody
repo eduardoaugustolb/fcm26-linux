@@ -1,0 +1,32 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (GameController.Instance == null || DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		Club club = GameController.Instance.GetMyClub();
+		CSDUser user = DataManager.Instance.CurrentUser;
+		if (club != null)
+		{
+			if (clubName != null) clubName.text = club._clubName;
+			if (currentFanbase != null) currentFanbase.text = $"{club._fanbase:N0}";
+			if (lastMonthsFanbase != null && user.campaignController != null)
+				lastMonthsFanbase.text = $"{user.campaignController.lastMonthsFanbase:N0}";
+			int cap = club.GetCapacity(false);
+			if (capacityText != null) capacityText.text = $"{cap:N0}";
+			int demand = club.GetTicketDemand();
+			if (ticketDemandText != null) ticketDemandText.text = $"{demand:N0}";
+			if (shortageSurplusText != null)
+			{
+				int diff = cap - demand;
+				shortageSurplusText.text = diff >= 0 ? $"+{diff:N0}" : $"{diff:N0}";
+			}
+			UpdateFanbaseConcerns(club);
+		}
+		if (user.userMoraleData != null)
+		{
+			if (confidenceInYou != null)
+				confidenceInYou.SetRating(Mathf.RoundToInt(user.userMoraleData.FansConfidenceInYou));
+			if (confidenceInManager != null)
+				confidenceInManager.SetRating(Mathf.RoundToInt(user.userMoraleData.FansConfidenceInManager));
+		}
+	}

@@ -1,0 +1,8 @@
+	private void UpdateColour(int newRating)
+	{
+		Color c = GetRatingColour(newRating);
+		if (rating != null)
+			rating.color = c;
+		if (imageToColour != null)
+			imageToColour.color = c;
+	}

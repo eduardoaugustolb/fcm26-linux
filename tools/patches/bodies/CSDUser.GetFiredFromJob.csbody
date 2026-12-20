@@ -1,0 +1,4 @@
+	public bool GetFiredFromJob()
+	{
+		return firedFromJob;
+	}

@@ -1,0 +1,8 @@
+	public void AdjustFanbaseByPercentage(float amount, bool withDampening)
+	{
+		int delta = (int)(_fanbase * amount);
+		if (withDampening)
+			AdjustFanbase(delta);
+		else
+			_fanbase = UnityEngine.Mathf.Clamp(_fanbase + delta, minFanbase, maxFanbase);
+	}

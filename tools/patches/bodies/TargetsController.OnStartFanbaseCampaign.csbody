@@ -1,0 +1,19 @@
+	public void OnStartFanbaseCampaign(FanbaseCampaignController.CampaignType campaign)
+	{
+		if (targets == null || targetValues == null)
+			return;
+		TargetType match = TargetType.None;
+		if (campaign == FanbaseCampaignController.CampaignType.SocialMedia)
+			match = TargetType.RunSocialMediaCampaign;
+		else if (campaign == FanbaseCampaignController.CampaignType.Community)
+			match = TargetType.RunCommunityCampaign;
+		else if (campaign == FanbaseCampaignController.CampaignType.EmergingMarkets)
+			match = TargetType.RunEmergingMarketsCampaign;
+		if (match == TargetType.None)
+			return;
+		for (int i = 0; i < targets.Length && i < targetValues.Length; i++)
+		{
+			if (targets[i] == match)
+				targetValues[i] = 0;
+		}
+	}

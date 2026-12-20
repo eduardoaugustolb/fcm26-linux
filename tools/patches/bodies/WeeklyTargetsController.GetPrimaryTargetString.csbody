@@ -1,0 +1,4 @@
+	public string GetPrimaryTargetString()
+	{
+		return primaryTarget != null ? primaryTarget.GetPrimaryTargetString() : string.Empty;
+	}

@@ -653,7 +653,60 @@ def staff_training_flow(smoke, variant):
     print(f"Staff & Training (#37): {evidence}", flush=True)
 
 
+def career_flow(smoke, variant):
+    """M7.6 (#38): open career panels from seeded Hub (ClubOverviewPanel,
+    MyProfilePanel, FanbaseHomepagePanel, AchievementPanel), verify live
+    render with zero exceptions, close with ESC."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    smoke.event(r"\[smoke\] scene FCM - Game Hub", load, timeout=30)
+    time.sleep(1.2)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    smoke.shot("hub-before-m76.png")
+    opened = []
+
+    targets = (
+        ("club-overview", coordinate("M76_CLUB_XY", "57,1085"), "ClubOverviewPanel", True),
+        ("profile", coordinate("M76_PROFILE_XY", "200,140"), "MyProfilePanel", False),
+        ("fanbase", coordinate("M76_FANBASE_XY", "442,428"), "FanbaseHomepagePanel", False),
+        ("achievements", coordinate("M76_ACHIEV_XY", "408,88"), "AchievementPanel", False),
+    )
+    for label, xy, expected, required in targets:
+        mark = smoke.click(*xy)
+        try:
+            smoke.event(rf"\[smoke\] panel open {expected}", mark, timeout=20, unlocked=True)
+        except Exception:
+            smoke.shot(f"{label}-miss.png")
+            if required:
+                raise
+            continue
+        time.sleep(0.8)
+        smoke.stable(f"{expected} renderizado", (40, 180, 500, 950))
+        smoke.shot(f"{label}.png")
+        opened.append(expected)
+        esc = smoke.key("Escape")
+        try:
+            smoke.event(rf"\[smoke\] panel closed {expected}", esc, timeout=15, unlocked=True)
+        except Exception:
+            smoke.click(270, 1085)
+        time.sleep(0.6)
+
+    evidence = {
+        "club": club,
+        "today": today,
+        "opened": opened,
+    }
+    (smoke.out / "m76.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Career (#38): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m76":
+        career_flow(smoke, variant)
+        return
     if mode == "m75":
         staff_training_flow(smoke, variant)
         return

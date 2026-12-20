@@ -1,0 +1,4 @@
+	public void SetProgress2(float newProgress)
+	{
+		progress2 = newProgress;
+	}

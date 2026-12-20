@@ -1,0 +1,11 @@
+	public void AdjustReputation(float amount, bool useModifiers = true)
+	{
+		float next = reputation + amount;
+		if (next < minReputation)
+			next = minReputation;
+		else if (next > maxReputation)
+			next = maxReputation;
+		reputation = next;
+		if (ReputationChanged != null)
+			ReputationChanged();
+	}

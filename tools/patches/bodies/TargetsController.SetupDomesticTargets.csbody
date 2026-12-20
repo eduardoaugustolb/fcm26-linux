@@ -1,0 +1,14 @@
+	private int SetupDomesticTargets(int slotsFilled)
+	{
+		if (slotsFilled >= targets.Length || GameController.Instance == null)
+			return slotsFilled;
+		Club club = GameController.Instance.GetMyClub();
+		if (club == null)
+			return slotsFilled;
+		int expectedPos = club.GetExpectedFinishLowerBound();
+		if (expectedPos <= 0)
+			expectedPos = 10;
+		if (SetNewTarget(TargetType.LeagueTarget, expectedPos))
+			slotsFilled++;
+		return slotsFilled;
+	}

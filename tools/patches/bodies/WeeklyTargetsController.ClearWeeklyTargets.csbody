@@ -1,0 +1,11 @@
+	public void ClearWeeklyTargets()
+	{
+		if (weeklyTargets == null)
+			return;
+		for (int i = 0; i < weeklyTargets.Length; i++)
+		{
+			if (weeklyTargets[i] == null)
+				weeklyTargets[i] = new WeeklyTarget();
+			weeklyTargets[i].Clear();
+		}
+	}

@@ -1,0 +1,11 @@
+	public void InitialiseTarget(float targetVal = 0f, int targetReward = 0, AchievementManager.AchievementRewardType targetRewardType = AchievementManager.AchievementRewardType.None)
+	{
+		// Verified against libil2cpp.so @ 0x01015d70.
+		targetValue = targetVal;
+		progress1 = 0f;
+		progress2 = 0f;
+		completed = false;
+		awarded = false;
+		reward = targetReward;
+		rewardType = targetRewardType;
+	}

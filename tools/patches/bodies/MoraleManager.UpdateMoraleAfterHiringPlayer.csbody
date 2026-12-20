@@ -1,0 +1,7 @@
+	public static void UpdateMoraleAfterHiringPlayer(Player hiredPlayer)
+	{
+		if (hiredPlayer == null)
+			return;
+		UpdateFansConfidenceInYou(1.5f);
+		UpdateBoardConfidenceInYou(0.5f);
+	}

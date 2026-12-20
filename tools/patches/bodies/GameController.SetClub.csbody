@@ -1,25 +1,75 @@
 	public void SetClub(Club club, int term, bool customClub = false, bool anyClubMode = false, CSDUser.UserRole userRole = CSDUser.UserRole.Director)
 	{
-		// Shape-based reconstruction. The sync block decoded in the
-		// advancement process (0xf70400 region) writes
-		// user._prefCountry = _myClub._countryID (via the country
-		// getter at 0x1035b58) and user._club = _myClub._clubID
-		// (ldrsh [club,#8] -> str [user,#0x2c]), with -100 when there
-		// is no club. The severance/mail sequence in the candidate
-		// body at 0xf84050 (PaySeverance + GetNewMailID calls) is not
-		// reproduced: amounts and mail-kind constants are unresolved.
+		// M7.6 (#38): preserve previous club history in _playerClubRecords,
+		// reset morale/confidence via UserMoraleData.ResetConfidenceForNewJob(),
+		// clear fanbase campaigns, refresh board targets, and sync club fields.
+		int previousClubId = _currentUser != null ? _currentUser._club : (_myClub != null ? _myClub._clubID : -100);
 		_myClub = club;
 		if (_currentUser != null)
 		{
+			bool switchingClub = previousClubId >= 0 && (club == null || club._clubID != previousClubId);
+			if (switchingClub && _currentUser._currentClubRecords != null && _currentUser._currentClubRecords._clubID >= 0)
+			{
+				if (_currentUser._playerClubRecords == null)
+					_currentUser._playerClubRecords = new System.Collections.Generic.List<CSDUser.ClubRecord>();
+				CSDUser.ClubRecord old = _currentUser._currentClubRecords;
+				CSDUser.ClubRecord archived = new CSDUser.ClubRecord();
+				archived._clubID = old._clubID;
+				archived._played = old._played;
+				archived._won = old._won;
+				archived._drawn = old._drawn;
+				archived._lost = old._lost;
+				archived._goalsFor = old._goalsFor;
+				archived._goalsAgainst = old._goalsAgainst;
+				archived._leaguePlayed = old._leaguePlayed;
+				archived._points = old._points;
+				archived._startDate = old._startDate;
+				archived._endDate = DateManager.GetDate().ToString("yyyy-MM-dd");
+				archived.leagueTitles = old.leagueTitles;
+				archived.cupWins = old.cupWins;
+				archived.promotions = old.promotions;
+				archived.relegations = old.relegations;
+				archived.transfersInValue = old.transfersInValue;
+				archived.transfersOutValue = old.transfersOutValue;
+				_currentUser._playerClubRecords.Add(archived);
+				_currentUser.ClearCurrentClubRecords();
+			}
 			_currentUser.userRole = userRole;
 			_currentUser.playingAnyClubMode = anyClubMode;
 			if (club != null)
 			{
 				_currentUser._prefCountry = club._countryID;
 				_currentUser._club = club._clubID;
+				if (_currentUser._currentClubRecords == null)
+					_currentUser._currentClubRecords = new CSDUser.ClubRecord();
+				if (switchingClub || _currentUser._currentClubRecords._clubID < 0)
+				{
+					_currentUser._currentClubRecords._clubID = club._clubID;
+					_currentUser._currentClubRecords._startDate = DateManager.GetDate().ToString("yyyy-MM-dd");
+				}
+				if (switchingClub || _currentUser.contractExpiry <= DateManager.GetDate().Year)
+					_currentUser.SignContract(term > 0 ? term : 2);
+				_currentUser.SetFiredFromJob(false);
+				if (switchingClub && _currentUser.userMoraleData != null)
+					_currentUser.userMoraleData.ResetConfidenceForNewJob();
+				if (switchingClub && _currentUser.campaignController != null)
+					_currentUser.campaignController.ChangeClub(club);
+				if (_currentUser.targets != null)
+				{
+					if (switchingClub)
+						_currentUser.targets.OnLeaveJob();
+					if (!_currentUser.targets.AreTargetsSet())
+						_currentUser.targets.SetupSeasonTargets();
+				}
 			}
 			else
+			{
 				_currentUser._club = -100;
+				if (_currentUser.campaignController != null)
+					_currentUser.campaignController.ChangeClub(null);
+				if (_currentUser.targets != null)
+					_currentUser.targets.OnLeaveJob();
+			}
 		}
 		if (ClubChanged != null)
 			ClubChanged();

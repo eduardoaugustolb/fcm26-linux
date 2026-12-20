@@ -1,0 +1,34 @@
+	public string GetBoardTargetString(int slot)
+	{
+		TargetType t = GetTarget(slot);
+		if (t == TargetType.None || t == TargetType.Max)
+			return string.Empty;
+		int val = (targetValues != null && slot >= 0 && slot < targetValues.Length) ? targetValues[slot] : 0;
+		switch (t)
+		{
+			case TargetType.LeagueTarget:
+				return val > 0 ? $"Finish top {val}" : "League Target";
+			case TargetType.FinancialHealth:
+				return $"Financial health >= {val}";
+			case TargetType.WageBill:
+				return $"Keep wages under {val:N0}";
+			case TargetType.DevelopTrainingGround:
+				return $"Upgrade training to Lv {val}";
+			case TargetType.PromoteYouthPlayers:
+				return val > 0 ? $"Promote {val} youth player(s)" : "Youth promotion complete";
+			case TargetType.RunSocialMediaCampaign:
+				return val > 0 ? "Run Social Media campaign" : "Social Media campaign complete";
+			case TargetType.RunCommunityCampaign:
+				return val > 0 ? "Run Community campaign" : "Community campaign complete";
+			case TargetType.RunEmergingMarketsCampaign:
+				return val > 0 ? "Run Emerging Markets campaign" : "Emerging Markets campaign complete";
+			case TargetType.CupTarget:
+				return "Cup Target";
+			case TargetType.ImproveSquadRating:
+				return $"Squad rating >= {val}";
+			case TargetType.ImproveStaffRating:
+				return $"Staff rating >= {val}";
+			default:
+				return t.ToString();
+		}
+	}

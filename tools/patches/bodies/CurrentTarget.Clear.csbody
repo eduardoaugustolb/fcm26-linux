@@ -1,0 +1,11 @@
+	public virtual void Clear()
+	{
+		// Verified against libil2cpp.so @ 0x01015dcc.
+		targetValue = 0f;
+		progress1 = 0f;
+		progress2 = 0f;
+		completed = false;
+		awarded = false;
+		reward = 0;
+		rewardType = AchievementManager.AchievementRewardType.None;
+	}

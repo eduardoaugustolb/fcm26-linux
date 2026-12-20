@@ -1,0 +1,8 @@
+	public void OnGotoFanbaseCampaigns()
+	{
+		if (fanbaseCampaignsPanel != null)
+		{
+			fanbaseCampaignsPanel.gameObject.SetActive(true);
+			fanbaseCampaignsPanel.UpdatePanel();
+		}
+	}
