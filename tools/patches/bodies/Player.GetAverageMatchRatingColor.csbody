@@ -1,0 +1,5 @@
+	public Color GetAverageMatchRatingColor()
+	{
+		// Decoded from Player::GetAverageMatchRatingColor @ 0x0106e020.
+		return GetAverageMatchRatingColor(GetAverageMatchRating());
+	}
