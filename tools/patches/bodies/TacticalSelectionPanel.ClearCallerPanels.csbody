@@ -1,0 +1,7 @@
+	private void ClearCallerPanels()
+	{
+		tsPanel = null;
+		mcPanel = null;
+		matchPanel = null;
+		preMatch = false;
+	}

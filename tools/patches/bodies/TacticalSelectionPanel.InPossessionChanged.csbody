@@ -1,0 +1,8 @@
+	public void InPossessionChanged(int idx)
+	{
+		if (idx >= 0 && idx < (int)Mentality.Count)
+		{
+			userMentality = (Mentality)idx;
+			ShowTactics();
+		}
+	}

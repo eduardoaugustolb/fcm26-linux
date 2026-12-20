@@ -1,0 +1,8 @@
+	public void AgressionChanges(int idx)
+	{
+		if (idx >= 0 && idx < (int)AgressionTactic.Count)
+		{
+			userAggTactic = (AgressionTactic)idx;
+			ShowTactics();
+		}
+	}
