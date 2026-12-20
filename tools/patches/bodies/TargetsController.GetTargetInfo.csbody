@@ -1,0 +1,4 @@
+	public void GetTargetInfo(int slot, out string title, out string expectation, out string current, out bool complete)
+	{
+		complete = HasHitTarget(slot, out title, out expectation, out current);
+	}

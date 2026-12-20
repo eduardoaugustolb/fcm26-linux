@@ -1,0 +1,15 @@
+	public void SetupSeasonTargets()
+	{
+		ClearTargets();
+		if (GameController.Instance == null)
+			return;
+		Club club = GameController.Instance.GetMyClub();
+		if (club == null)
+			return;
+		int filled = 0;
+		filled = SetupDomesticTargets(filled);
+		filled = SetupFinanceTargets(filled);
+		filled = SetupFacilitiesTargets(filled);
+		filled = SetupYouthTargets(filled);
+		SetupBrandTargets(filled);
+	}

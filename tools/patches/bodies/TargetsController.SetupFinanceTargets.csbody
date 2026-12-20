@@ -1,0 +1,17 @@
+	private int SetupFinanceTargets(int slotsFilled)
+	{
+		if (slotsFilled >= targets.Length || GameController.Instance == null)
+			return slotsFilled;
+		Club club = GameController.Instance.GetMyClub();
+		if (club == null || club._financeController == null)
+			return slotsFilled;
+		if (SetNewTarget(TargetType.FinancialHealth, 60))
+			slotsFilled++;
+		int wageBudget = club._financeController.GetWageBudgetWithWageCapMultiplier();
+		if (slotsFilled < targets.Length && wageBudget > 0)
+		{
+			if (SetNewTarget(TargetType.WageBill, wageBudget))
+				slotsFilled++;
+		}
+		return slotsFilled;
+	}
