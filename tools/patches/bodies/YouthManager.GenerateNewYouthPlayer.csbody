@@ -1,0 +1,23 @@
+	public static Player GenerateNewYouthPlayer(int scholarYear)
+	{
+		// Mirrors YouthManager::GenerateNewYouthPlayer @ 0x013aed40.
+		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Country country = myClub != null ? myClub.GetCountry() : Country.England;
+		int age = scholarYear == 1 ? 16 : 17;
+		int potential = GetYouthPlayerPotential();
+		PlayingPosition pos = GetNextYouthPosition(StaffType.AcademyManager);
+		int clubCode = scholarYear == 1 ? -20 : -10;
+		Player player = new Player();
+		player.GenerateAsNewPlayer(potential, pos, country, age, clubCode, true);
+		player.SetAsUserYouth(scholarYear);
+		if (DataManager.Instance != null && DataManager.Instance.Players != null)
+		{
+			if (!DataManager.Instance.Players.Contains(player))
+				DataManager.Instance.Players.Add(player);
+		}
+		if (youthPlayers == null)
+			youthPlayers = new List<Player>();
+		if (!youthPlayers.Contains(player))
+			youthPlayers.Add(player);
+		return player;
+	}
