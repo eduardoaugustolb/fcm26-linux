@@ -1,0 +1,24 @@
+	public void AddLoanedPlayerMatchData(Player player, int minssPlayed, int goalsScored, int assistsMade, bool wasStartPlayer, float matchRating)
+	{
+		if (player == null)
+			return;
+		if (loanedPlayerData == null)
+			loanedPlayerData = new List<LoanedPlayerData>();
+		LoanedPlayerData entry = null;
+		for (int i = 0; i < loanedPlayerData.Count; i++)
+		{
+			if (loanedPlayerData[i] != null && loanedPlayerData[i].playerID == player._pID)
+			{
+				entry = loanedPlayerData[i];
+				break;
+			}
+		}
+		if (entry == null)
+		{
+			entry = new LoanedPlayerData();
+			entry.playerID = player._pID;
+			entry.matchStats = new List<LoanedPlayerMatchStats>();
+			loanedPlayerData.Add(entry);
+		}
+		entry.AddMatchStats(minssPlayed, goalsScored, assistsMade, wasStartPlayer, matchRating);
+	}

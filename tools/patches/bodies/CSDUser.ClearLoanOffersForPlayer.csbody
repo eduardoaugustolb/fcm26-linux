@@ -1,0 +1,10 @@
+	public void ClearLoanOffersForPlayer(Player player)
+	{
+		if (loanOffers == null || player == null)
+			return;
+		for (int i = loanOffers.Count - 1; i >= 0; i--)
+		{
+			if (loanOffers[i] != null && loanOffers[i].playerID == player._pID)
+				loanOffers.RemoveAt(i);
+		}
+	}

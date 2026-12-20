@@ -1,0 +1,12 @@
+	public int GetNumLoanOffersForPlayer(Player player)
+	{
+		if (loanOffers == null || player == null)
+			return 0;
+		int count = 0;
+		for (int i = 0; i < loanOffers.Count; i++)
+		{
+			if (loanOffers[i] != null && loanOffers[i].playerID == player._pID)
+				count++;
+		}
+		return count;
+	}
