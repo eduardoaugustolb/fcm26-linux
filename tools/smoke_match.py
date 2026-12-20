@@ -343,6 +343,31 @@ def season_flow(smoke, variant):
     print(f"Temporada completa (#31): {evidence}", flush=True)
 
 
+def competition_flow(smoke, variant):
+    """M6.3 (#32): open the Competitions panel from the Hub
+    trophy button and verify the league table display fills
+    without fatal errors (refresh() raises on FATAL lines)."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    # Hub mini league table widget button (540x1170 window):
+    # GO=League Table calls BringIn on CompetitionDisplay_Panel
+    # ("League Tables - Main (1)").
+    mark = smoke.click(434, 670)
+    smoke.event(r"\[smoke\] panel open CompetitionDisplay_Panel", mark, timeout=30, unlocked=True)
+    smoke.stable("CompetitionDisplay_Panel renderizado", (40, 180, 500, 950))
+    smoke.shot("competition-panel.png")
+    esc_mark = smoke.key("Escape")
+    smoke.event(r"\[smoke\] panel closed CompetitionDisplay_Panel", esc_mark, timeout=30, unlocked=True)
+    smoke.event(r"\[smoke\] panel open HomeScreen_Panel", esc_mark, timeout=30, unlocked=True)
+    evidence = {"club": club, "today": today, "opened": "CompetitionDisplay_Panel", "esc_closed": True}
+    (smoke.out / "competition.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Competitions panel (#32): {evidence}", flush=True)
+
+
 def hub_nav_flow(smoke, variant):
     """M6.1 (#30): every primary bottom-nav target opened from the
     seeded Hub, Home returns, ESC closes, LockInput back to 0 and
@@ -386,6 +411,9 @@ def match_flow(smoke, variant, mode):
         return
     if mode == "m62":
         season_flow(smoke, variant)
+        return
+    if mode == "m63":
+        competition_flow(smoke, variant)
         return
     fast = mode == "m42-fast"
     prepare = mode == "m42-prepare"
