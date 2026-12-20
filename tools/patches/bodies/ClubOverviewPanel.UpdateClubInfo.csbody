@@ -1,0 +1,50 @@
+	private void UpdateClubInfo()
+	{
+		if (club == null)
+			return;
+		if (clubName != null) clubName.text = club._clubName;
+		if (stadium != null) stadium.text = club.GetGroundName();
+		if (capacity != null) capacity.text = $"{club.GetCapacity(false):N0}";
+		if (country != null) country.text = club._countryID.ToString();
+		int rank = club._leagueRank > 0 ? club._leagueRank : club.GetCurrentRank();
+		if (currentPosition != null) currentPosition.text = rank > 0 ? $"#{rank}" : "-";
+		if (playingStyle != null) playingStyle.text = club._playingStyle.ToString();
+		if (boardStyle != null) boardStyle.text = club.GetBoardStyleString();
+		if (boardType != null) boardType.text = club.GetBoardTypeString();
+		if (fanbase != null) fanbase.text = $"{club._fanbase:N0}";
+		if (targetText != null) targetText.text = club.GetExpectedRankString();
+		int cr = club.GetClubRating();
+		int sr = club.GetStaffRating();
+		int ar = club.GetAcademyRating();
+		if (squadRating != null) squadRating.text = cr.ToString();
+		if (squadRatingCol != null) squadRatingCol.SetRating(cr);
+		if (squadRatingSlider != null) squadRatingSlider.value = cr;
+		if (staffRating != null) staffRating.text = sr.ToString();
+		if (staffRatingCol != null) staffRatingCol.SetRating(sr);
+		if (staffRatingSlider != null) staffRatingSlider.value = sr;
+		if (academyRatingCol != null) academyRatingCol.SetRating(ar);
+		if (academyRatingSlider != null) academyRatingSlider.value = ar;
+		if (trainingGrndLevel != null) trainingGrndLevel.value = club._trainingLevel;
+		if (youthLevel != null) youthLevel.value = club._youthLevel;
+		if (medicalLevel != null) medicalLevel.value = club._medicalLevel;
+		if (fitnessLevel != null) fitnessLevel.value = club._fitnessLevel;
+		if (scoutLevel != null) scoutLevel.value = club._scoutingLevel;
+		if (_badge != null) _badge.SetBadge(club);
+		if (club._financeController != null)
+		{
+			if (financialHealth != null) financialHealth.text = club._financeController.GetFinancialHealthString();
+			if (bankBalance != null) bankBalance.text = $"{club._financeController._balance:N0}";
+			if (wageBudget != null) wageBudget.text = $"{club._financeController.GetWageBudgetWithWageCapMultiplier():N0}";
+			if (wageBill != null) wageBill.text = $"{club._financeController._netWageCosts:N0}";
+			if (annualBudget != null) annualBudget.text = $"{club._financeController.GetAnnualBudget():N0}";
+			if (availableFunds != null) availableFunds.text = $"{club._financeController._transferBudget:N0}";
+		}
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser.userMoraleData != null)
+		{
+			UserMoraleData m = DataManager.Instance.CurrentUser.userMoraleData;
+			if (boardConfInYou != null) boardConfInYou.SetRating(Mathf.RoundToInt(m.BoardConfidenceInYou));
+			if (boardConfInManager != null) boardConfInManager.SetRating(Mathf.RoundToInt(m.BoardConfidenceInManager));
+			if (boardConfInFinances != null) boardConfInFinances.SetRating(Mathf.RoundToInt(m.BoardConfidenceInFinances));
+			if (fansConfInYou != null) fansConfInYou.SetRating(Mathf.RoundToInt(m.FansConfidenceInYou));
+		}
+	}

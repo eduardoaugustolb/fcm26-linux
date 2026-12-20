@@ -1,0 +1,5 @@
+	public void OnReturnHome()
+	{
+		if (PanelManager.Instance != null)
+			PanelManager.Instance.GoToHomeScreenPanel();
+	}

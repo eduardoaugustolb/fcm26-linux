@@ -1,0 +1,21 @@
+	private void UpdateJobAndClubObjs()
+	{
+		if (club == null)
+			return;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		bool isMyClub = myClub != null && club._clubID == myClub._clubID;
+		bool canApply = !isMyClub && user != null && user.CanApplyForJob(club);
+		if (yourClubObj != null) yourClubObj.SetActive(isMyClub);
+		if (jobDetailsObj != null) jobDetailsObj.SetActive(!isMyClub);
+		if (applyJobBtn != null) applyJobBtn.SetActive(canApply);
+		if (applyJobBtnCriteriaNotMet != null) applyJobBtnCriteriaNotMet.SetActive(!isMyClub && !canApply);
+		if (criteriaMetObj != null) criteriaMetObj.SetActive(canApply);
+		if (criteriaNotMetObj != null) criteriaNotMetObj.SetActive(!isMyClub && !canApply);
+		if (resignBtn != null) resignBtn.SetActive(isMyClub && user != null && user.CanResignFromJob());
+		if (yourClubBtns != null)
+		{
+			for (int i = 0; i < yourClubBtns.Length; i++)
+				if (yourClubBtns[i] != null) yourClubBtns[i].SetActive(isMyClub);
+		}
+	}

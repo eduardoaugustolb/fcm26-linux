@@ -1,0 +1,11 @@
+	public void OnViewStaff()
+	{
+		if (PanelManager.Instance == null)
+			return;
+		Staff_Panel panel = PanelManager.Instance.GetStaffPanel();
+		if (panel != null)
+		{
+			panel.SetUpForClub(club);
+			panel.BringIn(true);
+		}
+	}

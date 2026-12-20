@@ -1,0 +1,11 @@
+	public void ApplyPressed()
+	{
+		if (club == null)
+			return;
+		if (interviewPanel == null && PanelManager.Instance != null)
+			interviewPanel = PanelManager.Instance.GetInterviewPanel();
+		if (interviewPanel != null)
+			interviewPanel.StartInterview(club, interviewType, 2, false);
+		else if (GameController.Instance != null)
+			GameController.Instance.SetClub(club, 2, false, false, DataManager.Instance != null && DataManager.Instance.CurrentUser != null ? DataManager.Instance.CurrentUser.userRole : CSDUser.UserRole.Director);
+	}
