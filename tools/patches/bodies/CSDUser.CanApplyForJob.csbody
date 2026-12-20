@@ -1,0 +1,12 @@
+	public bool CanApplyForJob(Club club)
+	{
+		if (club == null)
+			return false;
+		if (club._clubID == _club)
+			return false;
+		if (playingAnyClubMode)
+			return true;
+		float rep = GetReputation(true);
+		int clubRating = club.GetClubRating();
+		return rep + 15f >= clubRating;
+	}
