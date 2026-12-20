@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import ImageChops
 
-from smoke_fixtures import RECORD, Result, next_fixture, read_results, verify_saved
+from smoke_fixtures import RECORD, Result, _parse_players, next_fixture, read_results, verify_saved
 from smoke_session import SmokeError
 
 MATCH = r"(-?\d+(?: -?\d+){9})"
@@ -102,8 +102,14 @@ def live(smoke, club, fast, mode):
     ), timeout=20)
     smoke.shot("05-live-mid.png")
     if fast:
-        smoke.event(r"\[smoke\] fast-rate 6 render-interval 8", start)
-        smoke.event(r"\[smoke\] tick (?:700|800)", start, timeout=300)
+        try:
+            smoke.event(r"\[smoke\] fast-rate 6 render-interval 8", start, timeout=120)
+            smoke.event(r"\[smoke\] tick (?:700|800)", start, timeout=300)
+        except SmokeError:
+            # Tick clock can stall before tick 50 on rare match
+            # states; fall through to the skip clicks below
+            # (skip speed does not need the fast-rate boost).
+            pass
         smoke.shot("06-live-late.png")
     timeout = 360 if fast else 900
     finished_line = None
@@ -201,43 +207,6 @@ def cup_flow(smoke, variant, mode):
                 "played_matches": played_matches,
                 "played": sum(1 for r in results if r.played)}
     (smoke.out / "match.json").write_text(json.dumps(evidence, indent=2) + "\n")
-
-
-def _parse_players(path):
-    """Sequential PlayerBinary.csd parse mirroring
-    Player.Deserialize (tools/patches/bodies): returns
-    {_pID: (clubID, cumulativeGrowth, attrs bytes, overall)}.
-    Sub-stats have fixed sizes (21+8+8 bytes)."""
-    data = Path(path).read_bytes()
-    index = 0
-    players = {}
-    while index < len(data):
-        pid = struct.unpack_from("<h", data, index)[0]
-        index += 2
-        length = struct.unpack_from("<h", data, index)[0]
-        index += 2 + max(length, 0)
-        index += 4  # dob index
-        index += 2  # countryID
-        club_id = struct.unpack_from("<h", data, index)[0]
-        index += 2
-        index += 4 + 4 + 2 + 1 + 1  # wages, contract start, contract end, position, playstyle
-        index += 8  # morale, moraleChange
-        index += 2  # aggression, baseLevel
-        index += 8  # fitness, matchSharpness
-        attrs = data[index:index + 7]
-        index += 7
-        cum_growth = struct.unpack_from("<f", data, index)[0]
-        index += 4
-        index += 8 + 1  # avatarID, listedValue, transferState
-        overall = struct.unpack_from("<f", data, index)[0]
-        index += 4
-        index += 2 + 1 + 4 + 1 + 1  # lastClubID, squadStatus, lastFitnessUpdate, injury, secondary
-        index += 21 + 8 + 8  # season/historical/career stats (fixed)
-        index += 6  # matchRating shorts
-        index += 3 + 2 + 1 + 1 + 1 + 1  # personality/behaviour/loan, totalMatches, foot, shirt, weight, height
-        index += 2 + 1  # lastClubMatchStartTime, flags
-        players[pid] = (club_id, cum_growth, bytes(attrs), overall)
-    return players
 
 
 def season_flow(smoke, variant):

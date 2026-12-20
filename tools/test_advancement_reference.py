@@ -115,7 +115,7 @@ class PlayerBinaryParseTest(unittest.TestCase):
         import tempfile
         from pathlib import Path as _P
 
-        from tools.smoke_match import _parse_players
+        from tools.smoke_fixtures import _parse_players
 
         def record(pid, club, cum, attrs, overall):
             out = _st.pack("<h", pid)
