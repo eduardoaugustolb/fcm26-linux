@@ -1,0 +1,29 @@
+	private FanConcernLevel GetFanConcernLevel(Club myClub, FanConcerns areaOfConcern)
+	{
+		if (myClub == null)
+			return FanConcernLevel.notConcerned;
+		switch (areaOfConcern)
+		{
+			case FanConcerns.position:
+			{
+				int rank = myClub._leagueRank > 0 ? myClub._leagueRank : myClub.GetCurrentRank();
+				int exp = myClub.GetExpectedFinishLowerBound();
+				if (exp > 0 && rank > exp + 4) return FanConcernLevel.veryConcerned;
+				if (exp > 0 && rank > exp) return FanConcernLevel.concerned;
+				return FanConcernLevel.notConcerned;
+			}
+			case FanConcerns.finances:
+				if (myClub._financeController == null) return FanConcernLevel.notConcerned;
+				if (myClub._financeController._financialHealth < 35) return FanConcernLevel.veryConcerned;
+				if (myClub._financeController._financialHealth < 55) return FanConcernLevel.concerned;
+				return FanConcernLevel.notConcerned;
+			case FanConcerns.ticketavailability:
+				return myClub.GetTicketDemand() > myClub.GetCapacity(false) ? FanConcernLevel.concerned : FanConcernLevel.notConcerned;
+			case FanConcerns.trainingGround:
+				return myClub._trainingLevel <= 1 ? FanConcernLevel.concerned : FanConcernLevel.notConcerned;
+			case FanConcerns.academy:
+				return myClub._youthLevel <= 1 ? FanConcernLevel.concerned : FanConcernLevel.notConcerned;
+			default:
+				return FanConcernLevel.notConcerned;
+		}
+	}
