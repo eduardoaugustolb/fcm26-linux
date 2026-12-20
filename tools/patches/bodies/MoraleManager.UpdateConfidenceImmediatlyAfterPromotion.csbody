@@ -1,0 +1,8 @@
+	public static void UpdateConfidenceImmediatlyAfterPromotion()
+	{
+		UpdateBoardConfidenceInYou(15f);
+		UpdateBoardConfidenceInManager(15f);
+		UpdateFansConfidenceInYou(20f);
+		UpdateFansConfidenceInManager(20f);
+		UpdateBoardMorale(10f);
+	}

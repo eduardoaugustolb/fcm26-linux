@@ -1,0 +1,8 @@
+	public static void UpdateConfidenceImmediatlyAfterWinningCompetition()
+	{
+		UpdateBoardConfidenceInYou(12f);
+		UpdateBoardConfidenceInManager(12f);
+		UpdateFansConfidenceInYou(15f);
+		UpdateFansConfidenceInManager(15f);
+		UpdateBoardMorale(10f);
+	}

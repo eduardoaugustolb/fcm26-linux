@@ -1,0 +1,13 @@
+	public static void UpdateMoraleAfterSeasonFinish()
+	{
+		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
+			return;
+		UserMoraleData data = DataManager.Instance.CurrentUser.userMoraleData;
+		if (data == null)
+			return;
+		float boost = Instance != null && Instance.fansAndBoardMoraleBoostAfterSeasonFinish != 0f
+			? Instance.fansAndBoardMoraleBoostAfterSeasonFinish : 5f;
+		data.AdjustBoardMorale(boost);
+		data.AdjustBoardConfidenceInYou(boost * 0.5f);
+		data.AdjustFansConfidenceInYou(boost * 0.5f);
+	}
