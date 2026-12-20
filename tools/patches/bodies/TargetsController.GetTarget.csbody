@@ -1,0 +1,6 @@
+	public TargetType GetTarget(int slot)
+	{
+		if (targets == null || slot < 0 || slot >= targets.Length)
+			return TargetType.None;
+		return targets[slot];
+	}
