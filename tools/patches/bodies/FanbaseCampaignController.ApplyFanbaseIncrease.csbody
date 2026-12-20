@@ -1,0 +1,52 @@
+	private void ApplyFanbaseIncrease(Club myClub, CampaignType campaign)
+	{
+		// Verified against libil2cpp.so @ 0x00f38904 (with EmergingMarkets 0.25f weekly factor @ 0x00f38a40).
+		if (myClub == null)
+			return;
+		float decay = 1f;
+		float baseRate = 0f;
+		switch (campaign)
+		{
+			case CampaignType.SocialMedia:
+				decay = 1f - socialMediaCampaignDurationMonths * 0.1f;
+				if (decay <= 0.1f)
+					decay = 0.1f;
+				baseRate = 0.005f;
+				break;
+			case CampaignType.Community:
+				decay = 1f - communityCampaignDurationMonths * 0.1f;
+				if (decay <= 0.1f)
+					decay = 0.1f;
+				baseRate = 0.001f;
+				break;
+			case CampaignType.EmergingMarkets:
+				baseRate = 0.04f;
+				break;
+			default:
+				return;
+		}
+		float raw = decay * (baseRate * GetCommercialManagerInfluence(myClub) * myClub._fanbase);
+		if (campaign == CampaignType.SocialMedia)
+		{
+			int delta = (int)raw;
+			socialMediaCampaignMonthlyFanbase = delta;
+			myClub.AdjustFanbase(delta);
+			socialMediaCampaignTotalFanbase += delta;
+			socialMediaCampaignDurationMonths++;
+		}
+		else if (campaign == CampaignType.Community)
+		{
+			int delta = (int)raw;
+			communityCampaignMonthlyFanbase = delta;
+			myClub.AdjustFanbase(delta);
+			communityCampaignTotalFanbase += delta;
+			communityCampaignDurationMonths++;
+		}
+		else if (campaign == CampaignType.EmergingMarkets)
+		{
+			int delta = (int)(raw * 0.25f);
+			emergingMarketsCampaignWeeklyFanbase = delta;
+			myClub.AdjustFanbase(delta);
+			emergingMarketsCampaignTotalFanbase += delta;
+		}
+	}

@@ -1,0 +1,23 @@
+	public void StartCampaign(CampaignType campaign)
+	{
+		// Verified against libil2cpp.so @ 0x00f38cd0.
+		switch (campaign)
+		{
+			case CampaignType.SocialMedia:
+				socialMediaCampaignRunning = true;
+				socialMediaCampaignTotalFanbase = 0;
+				socialMediaCampaignDurationMonths = 0;
+				break;
+			case CampaignType.Community:
+				communityCampaignRunning = true;
+				communityCampaignTotalFanbase = 0;
+				communityCampaignDurationMonths = 0;
+				break;
+			case CampaignType.EmergingMarkets:
+				emergingMarketsCampaignDaysLeft = emergingMarketsCampaignLength;
+				emergingMarketsCampaignTotalFanbase = 0;
+				break;
+		}
+		if (CampaignStarted != null)
+			CampaignStarted();
+	}

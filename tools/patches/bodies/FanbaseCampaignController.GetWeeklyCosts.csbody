@@ -1,0 +1,10 @@
+	public int GetWeeklyCosts(Club myClub)
+	{
+		// Verified against libil2cpp.so @ 0x00f38aa8.
+		int cost = 0;
+		if (socialMediaCampaignRunning && myClub != null)
+			cost += myClub._fanbase / 200;
+		if (communityCampaignRunning && myClub != null)
+			cost += myClub._fanbase / 350;
+		return cost;
+	}
