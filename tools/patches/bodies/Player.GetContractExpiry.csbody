@@ -1,0 +1,5 @@
+	public DateTime GetContractExpiry()
+	{
+		// Decoded from Player::GetContractExpiry @ 0x0106eab4 (RID-indexed).
+		return _contractEndDate;
+	}

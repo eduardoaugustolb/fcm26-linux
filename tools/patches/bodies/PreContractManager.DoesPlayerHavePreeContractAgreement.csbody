@@ -1,0 +1,12 @@
+	public bool DoesPlayerHavePreeContractAgreement(short playerID)
+	{
+		// Decoded from PreContractManager::DoesPlayerHavePreeContractAgreement @ 0x0101110c (RID-indexed).
+		if (preContractAgreements == null || preContractAgreements.Count == 0)
+			return false;
+		for (int i = 0; i < preContractAgreements.Count; i++)
+		{
+			if (preContractAgreements[i] != null && preContractAgreements[i].playerID == playerID)
+				return true;
+		}
+		return false;
+	}

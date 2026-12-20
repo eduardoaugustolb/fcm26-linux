@@ -1,0 +1,11 @@
+	public void AddPreContractAgreement(Player player, Club fromClub, Club toClub, int wage, sbyte term, int signingFee)
+	{
+		// Decoded from PreContractManager::AddPreContractAgreement @ 0x01010d48 (RID-indexed).
+		if (preContractAgreements == null)
+			preContractAgreements = new List<PreContractAgreement>();
+		if (player == null || toClub == null)
+			return;
+		if (DoesPlayerHavePreeContractAgreement(player._pID))
+			return;
+		preContractAgreements.Add(new PreContractAgreement(player, fromClub, toClub, wage, term, signingFee));
+	}

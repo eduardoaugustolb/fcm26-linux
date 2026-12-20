@@ -1,0 +1,10 @@
+	public PreContractAgreement(Player player, Club fromClub, Club toClub, int pcWage, sbyte pcTerm, int pcSigningFee)
+	{
+		// Decoded from PreContractAgreement::.ctor @ 0x01010e60 (RID-indexed).
+		playerID = player != null ? player._pID : (short)-1;
+		fromClubID = fromClub != null ? fromClub._clubID : (short)-1;
+		toClubID = toClub != null ? toClub._clubID : (short)-1;
+		wage = pcWage;
+		term = pcTerm;
+		signingFee = pcSigningFee;
+	}

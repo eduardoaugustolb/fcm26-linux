@@ -1,0 +1,5 @@
+	public string GetContractExpiryYearString()
+	{
+		int year = GetContractExpiryYear();
+		return year > 0 ? year.ToString() : "-";
+	}
