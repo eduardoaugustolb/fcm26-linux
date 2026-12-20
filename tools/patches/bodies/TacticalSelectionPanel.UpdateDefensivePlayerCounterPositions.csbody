@@ -1,0 +1,12 @@
+	private void UpdateDefensivePlayerCounterPositions()
+	{
+		if (defensivePlayerCounters == null || _defpitchDisplay == null)
+			return;
+		for (int i = 0; i < defensivePlayerCounters.Length; i++)
+		{
+			if (defensivePlayerCounters[i] == null)
+				continue;
+			PitchCoord origin = FormationManager.GetPositionOrigin(userDefensiveFormation, i + 1, userDefTactic);
+			defensivePlayerCounters[i].transform.localPosition = FormationManager.GetScrenPosFromPitchCoord(origin, _defpitchDisplay, showLandscapePitch);
+		}
+	}
