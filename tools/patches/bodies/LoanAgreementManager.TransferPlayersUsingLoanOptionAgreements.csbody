@@ -1,0 +1,50 @@
+	public void TransferPlayersUsingLoanOptionAgreements()
+	{
+		// Reconstructed from LoanAgreementManager::TransferPlayersUsingLoanOptionAgreements @ 0x0101356c.
+		if (loanAgreements == null || loanAgreements.Count == 0)
+			return;
+		if (DataManager.Instance == null || DataManager.Instance.Players == null || DataManager.Instance.Clubs == null)
+			return;
+		for (int i = loanAgreements.Count - 1; i >= 0; i--)
+		{
+			LoanAgreement a = loanAgreements[i];
+			if (a == null)
+			{
+				loanAgreements.RemoveAt(i);
+				continue;
+			}
+			if (!a.agreementAccepted && a.loanType != LoanType.ObligationToBuy)
+				continue;
+			Player p = null;
+			for (int j = 0; j < DataManager.Instance.Players.Count; j++)
+			{
+				if (DataManager.Instance.Players[j] != null && DataManager.Instance.Players[j]._pID == a.playerID)
+				{
+					p = DataManager.Instance.Players[j];
+					break;
+				}
+			}
+			Club toClub = null;
+			Club fromClub = null;
+			for (int j = 0; j < DataManager.Instance.Clubs.Count; j++)
+			{
+				Club c = DataManager.Instance.Clubs[j];
+				if (c == null) continue;
+				if (c._clubID == a.toClubID) toClub = c;
+				if (c._clubID == a.fromClubID) fromClub = c;
+			}
+			if (p != null && toClub != null && toClub._squadController != null)
+			{
+				if (fromClub != null && fromClub._squadController != null)
+				{
+					List<Player> loanedOut = fromClub._squadController.GetLoanedPlayers();
+					if (loanedOut != null) loanedOut.Remove(p);
+				}
+				p.RemoveFromLoan();
+				p._loanExpiryMonth = 0;
+				p._canRecallFromLoan = false;
+				toClub._squadController.Hire(p, a.wage, a.fee, a.term, a.signingFee);
+			}
+			loanAgreements.RemoveAt(i);
+		}
+	}

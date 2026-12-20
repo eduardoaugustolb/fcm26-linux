@@ -1,0 +1,15 @@
+	public int GetAvailableLoanCount()
+	{
+		// Decoded from SquadController::GetAvailableLoanCount @ 0x00f94258 (RID-indexed).
+		int onLoan = 0;
+		if (_allPlayers != null)
+		{
+			for (int i = 0; i < _allPlayers.Count; i++)
+			{
+				if (_allPlayers[i] != null && _allPlayers[i].IsOnLoan())
+					onLoan++;
+			}
+		}
+		int avail = 5 - onLoan;
+		return avail < 0 ? 0 : avail;
+	}

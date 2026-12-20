@@ -1,0 +1,35 @@
+	public void CheckOptionsToBuyUsingSeasonStats()
+	{
+		// Reconstructed from LoanAgreementManager::CheckOptionsToBuyUsingSeasonStats @ 0x01012f4c.
+		// DEVIATION: omits mail dispatch until M7.7 MailManager integration.
+		if (loanAgreements == null || loanAgreements.Count == 0)
+			return;
+		if (DataManager.Instance == null || DataManager.Instance.Players == null || DataManager.Instance.Clubs == null)
+			return;
+		for (int i = 0; i < loanAgreements.Count; i++)
+		{
+			LoanAgreement a = loanAgreements[i];
+			if (a == null || a.agreementAccepted)
+				continue;
+			if (a.loanType == LoanType.ObligationToBuy)
+			{
+				a.AcceptedAgreement();
+				continue;
+			}
+			if (a.loanType != LoanType.optionToBuy)
+				continue;
+			Club toClub = null;
+			for (int j = 0; j < DataManager.Instance.Clubs.Count; j++)
+			{
+				if (DataManager.Instance.Clubs[j] != null && DataManager.Instance.Clubs[j]._clubID == a.toClubID)
+				{
+					toClub = DataManager.Instance.Clubs[j];
+					break;
+				}
+			}
+			if (toClub == null || toClub._financeController == null)
+				continue;
+			if (toClub._financeController.GetRemainingTransferBudget() >= a.fee)
+				a.AcceptedAgreement();
+		}
+	}
