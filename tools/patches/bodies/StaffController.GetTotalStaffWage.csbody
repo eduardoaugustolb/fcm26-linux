@@ -1,0 +1,16 @@
+	public int GetTotalStaffWage()
+	{
+		// Decoded from StaffController::GetTotalStaffWage @ 0x00fbca08 (RID-indexed).
+		int total = 0;
+		if (_allStaff != null)
+		{
+			for (int i = 0; i < _allStaff.Length; i++)
+			{
+				if (_allStaff[i] != null)
+					total += _allStaff[i]._wage;
+			}
+		}
+		if (_parentClub != null && _parentClub._financeController != null)
+			total += _parentClub._financeController._directorSalary;
+		return total;
+	}

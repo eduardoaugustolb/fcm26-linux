@@ -1,0 +1,11 @@
+	public float GetCommercialLevel()
+	{
+		// Decoded from StaffController::GetCommercialLevel @ 0x00fbdee8 (RID-indexed).
+		Staff commercial = GetStaffMember(StaffType.CommercialManager);
+		if (commercial != null)
+			return commercial.GetRating() * 0.01f;
+		Staff manager = GetStaffMember(StaffType.Manager);
+		if (manager != null)
+			return manager.GetRating() * 0.0075f;
+		return 0f;
+	}

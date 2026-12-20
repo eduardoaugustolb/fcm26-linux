@@ -1,0 +1,9 @@
+	public int GetWeeklyMerchIncome()
+	{
+		// Decoded from FinanceController::GetWeeklyMerchIncome @ 0x00f3dae8 (RID-indexed).
+		if (_parentClub == null)
+			return 0;
+		float desire = _parentClub.FanDesire;
+		float val = (desire / 3f) * _parentClub._fanbase * (_parentClub._facilitiesLevel * 2f);
+		return float.IsPositiveInfinity(val) ? int.MinValue : (int)val;
+	}
