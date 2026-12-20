@@ -1,0 +1,16 @@
+	public static void RefreshPlayerList()
+	{
+		// Mirrors YouthManager::RefreshPlayerList @ 0x013adc28 (collects IsAcademyPlayer()).
+		if (youthPlayers == null)
+			youthPlayers = new List<Player>();
+		else
+			youthPlayers.Clear();
+		if (DataManager.Instance == null || DataManager.Instance.Players == null)
+			return;
+		for (int i = 0; i < DataManager.Instance.Players.Count; i++)
+		{
+			Player p = DataManager.Instance.Players[i];
+			if (p != null && p.IsAcademyPlayer())
+				youthPlayers.Add(p);
+		}
+	}

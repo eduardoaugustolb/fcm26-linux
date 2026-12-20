@@ -1,0 +1,27 @@
+	public static int GetYouthPlayerPotential()
+	{
+		// Decoded from YouthManager::GetYouthPlayerPotential @ 0x013af554 (RID-indexed).
+		int roll = UnityEngine.Random.Range(0, 25);
+		if (roll >= 20)
+			return UnityEngine.Random.Range(55, 85);
+		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		if (myClub == null)
+			return UnityEngine.Random.Range(55, 85);
+		int youthLevel = myClub._youthLevel;
+		int tier = myClub.GetTier(true);
+		int acadRating = myClub.GetAcademyRating();
+		if (roll <= 5)
+		{
+			int min = (int)(50f + youthLevel * 5f - tier * 2f);
+			if (min < 50)
+				min = 50;
+			int max = (acadRating >= 88 ? 88 : acadRating) + youthLevel;
+			return max > min ? UnityEngine.Random.Range(min, max) : min;
+		}
+		int normMin = (int)(30f + youthLevel * 6f - tier * 1.5f);
+		if (normMin < 50)
+			normMin = 50;
+		normMin -= 2;
+		int normMax = (acadRating >= 85 ? 85 : acadRating) + 2;
+		return normMax > normMin ? UnityEngine.Random.Range(normMin, normMax) : normMin;
+	}
