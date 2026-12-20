@@ -1,0 +1,11 @@
+	public string GetCurrentBadgeFromXPLevelString()
+	{
+		switch (GetCurrentBadgeFromXPLevel())
+		{
+			case 4: return "Pro License";
+			case 3: return "Continental A";
+			case 2: return "Continental B";
+			case 1: return "National C";
+			default: return "Youth / Entry";
+		}
+	}

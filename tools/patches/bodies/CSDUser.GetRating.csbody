@@ -1,0 +1,5 @@
+	public float GetRating(float withRep = -1f)
+	{
+		float rep = withRep >= 0f ? withRep : GetReputation(true);
+		return rep > maxRating ? maxRating : (rep < minLevel ? minLevel : rep);
+	}
