@@ -1,0 +1,7 @@
+	public StaffType GetStaffRole(bool useDefaultTypeWhenNoClub = true)
+	{
+		// Decoded from Staff::GetStaffRole @ 0x01089e88 (RID-indexed).
+		if (_currentClub == null && useDefaultTypeWhenNoClub)
+			return GetStaffType();
+		return _position;
+	}

@@ -1,0 +1,16 @@
+	public void SetClub(Club club)
+	{
+		// Decoded from Staff::SetClub @ 0x01087fa4 (RID-indexed).
+		if (_clubID != 5000 && (club == null || _clubID != club._clubID))
+			_lastClub = _clubID;
+		if (club != null)
+		{
+			_clubID = club._clubID;
+		}
+		else
+		{
+			_clubID = 5000;
+			_wage = 0;
+		}
+		_currentClub = club;
+	}
