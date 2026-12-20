@@ -1,0 +1,18 @@
+	public int GetNumKeyStaffRolesUnfilled()
+	{
+		// Decoded from StaffController::GetNumKeyStaffRolesUnfilled @ 0x00fbd244 (RID-indexed).
+		int unfilled = 0;
+		Staff manager = GetStaffMember(StaffType.Manager);
+		if (manager == null || manager._staffID == -1)
+			unfilled++;
+		Staff assistant = GetAssistantManager();
+		if (assistant == null || assistant._staffID == -1)
+			unfilled++;
+		Staff coach = GetStaffMember(StaffType.HeadCoach);
+		if (coach == null || coach._staffID == -1)
+			unfilled++;
+		Staff academy = GetStaffMember(StaffType.AcademyManager);
+		if (academy == null || academy._staffID == -1)
+			unfilled++;
+		return unfilled;
+	}

@@ -1,6 +1,25 @@
 	public void Initialise(Club parentClub)
 	{
-		// Shape reconstruction (labelled body permuted):
-		// binds the parent club.
+		// Binds parentClub and populates _allStaff[0..16] from DataManager.Instance.Staffs
+		// so GetAllStaff/GetTotalStaffWage/GetAverageStaffMorale/Hire/Fire operate on
+		// the real club roster (mirrors StaffController::Initialise @ 0x00fb67e0).
 		_parentClub = parentClub;
+		if (_currentSearches == null)
+			_currentSearches = new List<StaffSearchRequest>();
+		_allStaff = new Staff[(int)StaffType.Max];
+		if (_parentClub == null || DataManager.Instance == null || DataManager.Instance.Staffs == null)
+			return;
+		for (int i = 0; i < DataManager.Instance.Staffs.Count; i++)
+		{
+			Staff staff = DataManager.Instance.Staffs[i];
+			if (staff == null || staff._clubID != _parentClub._clubID)
+				continue;
+			StaffType role = staff.GetStaffType();
+			int idx = (int)role;
+			if (idx >= 0 && idx < _allStaff.Length && _allStaff[idx] == null)
+			{
+				_allStaff[idx] = staff;
+				staff.SetClub(_parentClub);
+			}
+		}
 	}

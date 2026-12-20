@@ -1,0 +1,8 @@
+	public static bool IsKeyRole(StaffType staffRole)
+	{
+		// Decoded from StaffController::IsKeyRole @ 0x00fba07c (bitmask 0x617, < 11).
+		int r = (int)staffRole;
+		if (r < 0 || r >= 11)
+			return false;
+		return ((0x617 >> r) & 1) != 0;
+	}
