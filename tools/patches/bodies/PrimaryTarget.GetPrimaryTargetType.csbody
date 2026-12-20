@@ -1,0 +1,4 @@
+	public PrimaryTargetType GetPrimaryTargetType()
+	{
+		return targetType;
+	}

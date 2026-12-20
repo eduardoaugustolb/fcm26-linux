@@ -1,0 +1,5 @@
+	public override void Clear()
+	{
+		targetType = WeeklyTargetType.Max;
+		base.Clear();
+	}
