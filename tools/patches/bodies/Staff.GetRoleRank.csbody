@@ -1,0 +1,13 @@
+	private float GetRoleRank(StaffType role)
+	{
+		// Decoded from Staff::GetRoleRank @ 0x0108b80c (RID-indexed table).
+		int idx = (int)role;
+		if (idx < 0 || idx > 17)
+			return 0f;
+		float[] table = new float[]
+		{
+			6.0f, 3.5f, 3.5f, 0.0f, 2.5f, 4.0f, 0.0f, 0.0f, 2.0f,
+			2.5f, 2.5f, 1.0f, 2.5f, 2.5f, 2.5f, 1.5f, 1.0f, 0.0f
+		};
+		return table[idx];
+	}

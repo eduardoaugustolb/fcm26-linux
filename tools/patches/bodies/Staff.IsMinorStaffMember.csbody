@@ -1,0 +1,11 @@
+	public bool IsMinorStaffMember()
+	{
+		// Decoded from Staff::IsMinorStaffMember @ 0x0108bec8 (RID-indexed).
+		StaffType role = _currentClub != null ? _position : GetStaffType();
+		return role == StaffType.OverseasScout
+			|| role == StaffType.GKCoach
+			|| role == StaffType.Physiotherapist
+			|| role == StaffType.SportsScientist
+			|| role == StaffType.YouthScout
+			|| role == StaffType.HeadScout;
+	}

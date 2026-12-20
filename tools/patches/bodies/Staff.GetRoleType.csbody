@@ -1,0 +1,9 @@
+	public static StaffType GetRoleType(StaffType role)
+	{
+		// Decoded from Staff::GetRoleType @ 0x0108b7ec (RID-indexed table).
+		int idx = (int)role;
+		if (idx < 0 || idx > 16)
+			return StaffType.Max;
+		int[] table = new int[] { 0, 0, 0, 3, 0, 5, 6, 7, 5, 0, 0, 2, 2, 2, 2, 2, 5 };
+		return (StaffType)table[idx];
+	}
