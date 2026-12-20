@@ -1,0 +1,8 @@
+	public void InitialiseReputationForNewGame()
+	{
+		dirChairReputation = 45f;
+		managerReputation = 45f;
+		jobStartReputation = 45f;
+		if (ReputationChanged != null)
+			ReputationChanged();
+	}

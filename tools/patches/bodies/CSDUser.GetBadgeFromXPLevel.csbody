@@ -1,0 +1,8 @@
+	public static int GetBadgeFromXPLevel(int xpLevel)
+	{
+		if (xpLevel >= 13) return 4;
+		if (xpLevel >= 9) return 3;
+		if (xpLevel >= 5) return 2;
+		if (xpLevel >= 2) return 1;
+		return 0;
+	}

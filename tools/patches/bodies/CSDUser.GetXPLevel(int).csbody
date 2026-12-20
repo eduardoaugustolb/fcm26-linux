@@ -1,0 +1,7 @@
+	public int GetXPLevel(int xpAmount)
+	{
+		if (xpAmount < 0)
+			xpAmount = 0;
+		int level = 1 + xpAmount / 10000;
+		return level > 16 ? 16 : level;
+	}
