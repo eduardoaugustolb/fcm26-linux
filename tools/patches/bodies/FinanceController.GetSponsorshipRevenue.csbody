@@ -1,0 +1,23 @@
+	public int GetSponsorshipRevenue(SponsorshipType type, bool annual)
+	{
+		// Decoded from FinanceController::GetSponsorshipRevenue @ 0x00f403c8 (RID-indexed).
+		int[] rev = sponsorshipRevenueWeekly ?? _sponsorshipRevenueWeekly;
+		if (rev == null)
+			return 0;
+		int total = 0;
+		if (type == SponsorshipType.max)
+		{
+			for (int i = 0; i < rev.Length; i++)
+			{
+				if (i != (int)SponsorshipType.NamingRights)
+					total += rev[i];
+			}
+		}
+		else if ((int)type >= 0 && (int)type < rev.Length)
+		{
+			total = type == SponsorshipType.NamingRights ? 0 : rev[(int)type];
+		}
+		if (annual && total >= 1)
+			total *= 52;
+		return total;
+	}

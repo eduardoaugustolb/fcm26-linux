@@ -1,0 +1,14 @@
+	public int GetStadiumAdvertisingSlotsAvailable()
+	{
+		// Decoded from FinanceController::GetStadiumAdvertisingSlotsAvailable @ 0x00f45910 (RID-indexed).
+		int numSlots = GetNumStadiumAdvertisingSlots();
+		int available = 0;
+		if (_stadiumAdvertisingIds == null)
+			return 0;
+		for (int i = 0; i < numSlots && i < _stadiumAdvertisingIds.Length; i++)
+		{
+			if (_stadiumAdvertisingIds[i] == -1)
+				available++;
+		}
+		return available;
+	}
