@@ -1,0 +1,17 @@
+	public void OnAccept()
+	{
+		if (interviewingForClub == null)
+		{
+			Dismiss();
+			return;
+		}
+		if (GameController.Instance == null)
+			GameController.Create();
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		CSDUser.UserRole role = user != null ? user.userRole : CSDUser.UserRole.Director;
+		bool anyClub = user != null && user.playingAnyClubMode;
+		GameController.Instance.SetClub(interviewingForClub, term > 0 ? term : 2, false, anyClub, role);
+		Dismiss();
+		if (PanelManager.Instance != null)
+			PanelManager.Instance.GoToHomeScreenPanel();
+	}

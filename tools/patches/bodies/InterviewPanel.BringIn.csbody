@@ -1,0 +1,8 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (messageText != null && !string.IsNullOrEmpty(displayText))
+			messageText.text = displayText;
+		if (mainText != null && !string.IsNullOrEmpty(displayText))
+			mainText.text = displayText;
+	}
