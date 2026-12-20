@@ -1,0 +1,15 @@
+	public bool IsCampaignRuning(CampaignType campaign)
+	{
+		// Verified against libil2cpp.so @ 0x00f38ed0.
+		switch (campaign)
+		{
+			case CampaignType.SocialMedia:
+				return socialMediaCampaignRunning;
+			case CampaignType.Community:
+				return communityCampaignRunning;
+			case CampaignType.EmergingMarkets:
+				return emergingMarketsCampaignDaysLeft > 0;
+			default:
+				return false;
+		}
+	}

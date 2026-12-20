@@ -1,0 +1,12 @@
+	public string GetBoardTypeString()
+	{
+		switch (_boardType)
+		{
+			case 0: return "Family Owned";
+			case 1: return "Supporter Trust";
+			case 2: return "Consortium";
+			case 3: return "Business";
+			case 4: return "Tycoon";
+			default: return "Consortium";
+		}
+	}

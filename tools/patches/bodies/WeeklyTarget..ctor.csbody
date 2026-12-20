@@ -1,0 +1,5 @@
+	public WeeklyTarget(WeeklyTargetType weeklyTargetType = WeeklyTargetType.Max, float targetVal = 0f, int targetReward = 0, AchievementManager.AchievementRewardType targetRewardType = AchievementManager.AchievementRewardType.None)
+	{
+		targetType = weeklyTargetType;
+		InitialiseTarget(targetVal, targetReward, targetRewardType);
+	}

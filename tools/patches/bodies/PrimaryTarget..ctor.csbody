@@ -1,0 +1,5 @@
+	public PrimaryTarget(PrimaryTargetType primaryTargetType = PrimaryTargetType.Max, float targetVal = 0f, int targetReward = 0, AchievementManager.AchievementRewardType targetRewardType = AchievementManager.AchievementRewardType.None)
+	{
+		targetType = primaryTargetType;
+		InitialiseTarget(targetVal, targetReward, targetRewardType);
+	}

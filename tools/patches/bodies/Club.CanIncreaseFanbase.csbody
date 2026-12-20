@@ -1,0 +1,4 @@
+	public bool CanIncreaseFanbase()
+	{
+		return _fanbase < maxFanbase;
+	}

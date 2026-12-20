@@ -1,0 +1,12 @@
+	public string GetBoardStyleString()
+	{
+		switch (_boardStyle)
+		{
+			case 0: return "Patient";
+			case 1: return "Balanced";
+			case 2: return "Supportive";
+			case 3: return "Ambitious";
+			case 4: return "Erratic";
+			default: return "Balanced";
+		}
+	}

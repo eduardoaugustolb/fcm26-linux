@@ -1,0 +1,30 @@
+	public void AdjustFanbase(int amount)
+	{
+		// Verified against libil2cpp.so @ 0x010313e4: dampening tiers
+		// above 3M..4.5M (positive) and 3.4M..4.5M (negative), then
+		// clamped to [50000, 5000000].
+		if (amount > 0)
+		{
+			if (_fanbase > 4500000)
+				amount = (int)(amount * 0.2f);
+			else if (_fanbase > 4000000)
+				amount = (int)(amount * 0.4f);
+			else if (_fanbase > 3500000)
+				amount = (int)(amount * 0.6f);
+			else if (_fanbase > 3000000)
+				amount = (int)(amount * 0.8f);
+		}
+		else if (amount < 0)
+		{
+			if (_fanbase > 4200000)
+				amount = (int)(amount * 0.6f);
+			else if (_fanbase > 3400000)
+				amount = (int)(amount * 0.8f);
+		}
+		int updated = _fanbase + amount;
+		if (updated >= maxFanbase)
+			updated = maxFanbase;
+		if (updated <= minFanbase)
+			updated = minFanbase;
+		_fanbase = updated;
+	}
