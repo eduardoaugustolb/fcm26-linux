@@ -5,6 +5,6 @@
 			return false;
 		if (_parentClub._financeController._financialHealth < 4)
 			return true;
-		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
 		return _parentClub != myClub;
 	}

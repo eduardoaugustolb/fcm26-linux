@@ -1,7 +1,7 @@
 	public float GetHealingModifier()
 	{
 		// Decoded from Club::GetHealingModifier @ 0x01035bb8 (RID-indexed).
-		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
 		Staff physio = _staffController != null ? _staffController.GetStaffMember(StaffType.Physiotherapist) : null;
 		int rating;
 		if (myClub == this && physio != null)

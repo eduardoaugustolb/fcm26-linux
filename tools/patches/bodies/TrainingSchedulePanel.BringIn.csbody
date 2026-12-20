@@ -5,7 +5,7 @@
 		UpdateCurrentIntensityText();
 		UpdateCurrentFocusText();
 		UpdateToggles();
-		Club myClub = GameController.Instance != null ? GameController.Instance._myClub : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
 		if (myClub != null && myClub._squadController != null)
 		{
 			if (sharpnessSlider != null)

@@ -3,6 +3,6 @@
 		// Mirrors Staff_Panel::BringIn @ 0x0128fae4.
 		base.BringIn(calledByManager);
 		if (setupForClub == null && GameController.Instance != null)
-			setupForClub = GameController.Instance._myClub;
+			setupForClub = GameController.Instance.GetMyClub();
 		RefreshStaff();
 	}

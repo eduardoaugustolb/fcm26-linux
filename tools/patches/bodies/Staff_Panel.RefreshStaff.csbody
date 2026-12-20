@@ -1,11 +1,11 @@
 	private void RefreshStaff()
 	{
 		// Mirrors Staff_Panel::RefreshStaff @ 0x012909b8.
-		Club club = setupForClub != null ? setupForClub : (GameController.Instance != null ? GameController.Instance._myClub : null);
+		Club club = setupForClub != null ? setupForClub : (GameController.Instance != null ? GameController.Instance.GetMyClub() : null);
 		if (club == null)
 			return;
 		if (clubName != null)
-			clubName.text = club._name ?? string.Empty;
+			clubName.text = club._clubName ?? string.Empty;
 		if (_badge != null)
 			_badge.SetBadge(club);
 		if (staffRatingTextCol != null)

@@ -5,7 +5,7 @@
 			return GetStaffMember(StaffType.HeadScout);
 		if (player._clubID < -9)
 			return GetStaffMember(StaffType.AcademyManager);
-		Country playerCountry = player._currentClub != null ? player._currentClub.GetCountry() : player._countryID;
+		Country playerCountry = player.GetClub() != null ? player.GetClub().GetCountry() : player._countryID;
 		if (_parentClub != null && playerCountry != _parentClub.GetCountry())
 			return GetStaffMember(StaffType.OverseasScout);
 		return GetStaffMember(StaffType.HeadScout);

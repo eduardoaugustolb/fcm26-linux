@@ -4,7 +4,7 @@
 		if (myStaffDataCards == null)
 			return;
 		StaffType role = (StaffType)staffMember;
-		Club club = setupForClub != null ? setupForClub : (GameController.Instance != null ? GameController.Instance._myClub : null);
+		Club club = setupForClub != null ? setupForClub : (GameController.Instance != null ? GameController.Instance.GetMyClub() : null);
 		Staff staff = club != null ? club.GetStaffMember(role) : null;
 		if (staff != null)
 		{
