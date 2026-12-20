@@ -1,0 +1,16 @@
+	private PrimaryTarget SetupNewPrimaryTarget(PrimaryTargetType targetType)
+	{
+		float val = targetType == PrimaryTargetType.EarnPoints ? 9f
+			: targetType == PrimaryTargetType.ScoreGoals ? 8f
+			: targetType == PrimaryTargetType.GoStreak ? 3f : 2f;
+		PrimaryTarget target = new PrimaryTarget(targetType, val, 250, AchievementManager.AchievementRewardType.XP);
+		target.InitialiseTarget(val, 250, AchievementManager.AchievementRewardType.XP);
+		int idx = (int)targetType;
+		if (primaryTargetRecords != null && idx >= 0 && idx < primaryTargetRecords.Length)
+		{
+			if (primaryTargetRecords[idx] == null)
+				primaryTargetRecords[idx] = new PrimaryTargetRecord(targetType);
+			primaryTargetRecords[idx].TargetSet(val);
+		}
+		return target;
+	}
