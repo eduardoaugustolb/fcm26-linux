@@ -1,0 +1,4 @@
+	public void SetTomorrowsEvent(DiaryEvent diaryEvent, int param = -1)
+	{
+		SetEventOnDate(DateManager.GetDate().AddDays(1), diaryEvent, param);
+	}

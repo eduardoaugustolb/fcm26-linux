@@ -1,0 +1,4 @@
+	public void SetTodaysEvent(DiaryEvent diaryEvent, int param = -1)
+	{
+		SetEventOnDate(DateManager.GetDate(), diaryEvent, param);
+	}
