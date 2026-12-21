@@ -46,3 +46,8 @@ jobs:
           fi
           make check
           bun test tools/rebuild.test.ts
+
+      - name: Recompile synthetic ARM64 routines and compare both ARM ABIs
+        run: |
+          bun tools/static_deps.ts
+          bun test tools/static_oracle.test.ts

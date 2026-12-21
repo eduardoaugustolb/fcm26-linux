@@ -112,3 +112,11 @@ test("detects a wrong native function even when both original results agree", as
   await Bun.write(join(dir, "arm64.bin"), page64);
   await expect(compare(dir, await page7())).rejects.toThrow("GetMatchTime case 3 mismatch");
 });
+
+test("rejects native writes even when the returned value is correct", async () => {
+  const write = arm64.replace("eor w0", "str w9, [x0]\neor w0").replace(".rept 18", ".rept 17");
+  const elf = await assemble("aarch64-linux-gnu", write);
+  await recompile(dir, codePage(elf, "arm64", 0));
+  await Bun.write(join(dir, "arm64.bin"), page64);
+  await expect(compare(dir, await page7())).rejects.toThrow("modified object");
+});
