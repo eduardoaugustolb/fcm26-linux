@@ -1,0 +1,14 @@
+	public static string GetPlayersNamesFromPlayerList(string commaSeperatedPlayerList)
+	{
+		var players = GetPlayersFromPlayerList(commaSeperatedPlayerList);
+		if (players.Count == 0)
+			return string.Empty;
+		var sb = new System.Text.StringBuilder();
+		for (int i = 0; i < players.Count; i++)
+		{
+			if (i > 0)
+				sb.Append(", ");
+			sb.Append(players[i]._playerName);
+		}
+		return sb.ToString();
+	}

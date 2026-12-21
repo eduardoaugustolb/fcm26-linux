@@ -1,0 +1,13 @@
+	public void Pressed()
+	{
+		if (_mail == null)
+			return;
+		_mail.SetRead();
+		MailManager.ReadMail();
+		UpdateMail();
+		MailBox_Panel box = GetComponentInParent<MailBox_Panel>();
+		if (box != null)
+			box.SetMail(_mail, false);
+		else if (PanelManager.Instance != null && PanelManager.Instance.GetMailDisplayPanel() != null)
+			PanelManager.Instance.GetMailDisplayPanel().SetMail(_mail, this);
+	}

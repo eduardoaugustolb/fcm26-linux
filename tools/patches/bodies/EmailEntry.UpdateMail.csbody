@@ -1,0 +1,19 @@
+	public void UpdateMail()
+	{
+		if (_mail == null)
+			return;
+		if (_senderText != null)
+			_senderText.text = _mail._sender ?? string.Empty;
+		if (_headerText != null)
+			_headerText.text = _mail.GetHeader();
+		if (_dateText != null)
+			_dateText.text = _mail._sendDate ?? string.Empty;
+		if (_displayIcon != null)
+			_displayIcon.sprite = _mail.IsUnread() ? _unreadIcon : _readIcon;
+		if (_actionNeededIcon != null)
+			_actionNeededIcon.SetActive(_mail._requiresAction > 0);
+		if (deleteBtn != null)
+			deleteBtn.SetActive(_mail._requiresAction <= 0);
+		if (avatar != null)
+			_mail.SetupAvatar(avatar);
+	}
