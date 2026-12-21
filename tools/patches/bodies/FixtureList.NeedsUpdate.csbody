@@ -1,0 +1,4 @@
+	public void NeedsUpdate()
+	{
+		_awaitingUpdate = true;
+	}

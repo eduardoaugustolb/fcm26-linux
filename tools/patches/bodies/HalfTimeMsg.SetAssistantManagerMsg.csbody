@@ -1,0 +1,8 @@
+	private void SetAssistantManagerMsg(Fixture fixture, MatchEngine matchEngine, Club myClub)
+	{
+		if (tweet == null)
+			return;
+		tweet.text = "Consider fresh legs if energy drops in midfield.";
+		if (fromName != null)
+			fromName.text = "Assistant Manager";
+	}

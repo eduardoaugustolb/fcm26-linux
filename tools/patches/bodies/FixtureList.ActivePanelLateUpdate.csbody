@@ -1,0 +1,27 @@
+	protected override void ActivePanelLateUpdate()
+	{
+		if (!_awaitingUpdate || _fixtureDisplay == null)
+			return;
+		_awaitingUpdate = false;
+		System.Collections.Generic.List<Fixture> source = _todayOnly
+			? FixtureManager.GetFixturesForDate(DateManager.GetDate())
+			: FixtureManager.GetAllFixturesForCompetition(_competitionID);
+		if (source == null)
+			source = new System.Collections.Generic.List<Fixture>();
+		System.Collections.Generic.List<Fixture> filtered = new System.Collections.Generic.List<Fixture>();
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		for (int i = 0; i < source.Count; i++)
+		{
+			Fixture f = source[i];
+			if (f == null)
+				continue;
+			if (_todayOnly && f._compID != _competitionID)
+				continue;
+			if (_myTeamOnly && myClub != null && f._homeTeam != myClub && f._awayTeam != myClub)
+				continue;
+			filtered.Add(f);
+			if (_maxCount > 0 && filtered.Count >= _maxCount)
+				break;
+		}
+		_fixtureDisplay.SetListData(filtered);
+	}
