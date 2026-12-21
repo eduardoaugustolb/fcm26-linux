@@ -1,0 +1,8 @@
+	private static void NewMessageGeneric(TickerTapeEntry.TickerTapePanelType panelType, int delay)
+	{
+		Initialise();
+		var entry = new TickerTapeEntry();
+		entry.panelType = panelType;
+		entry.delay = delay;
+		tickerMessages.Add(entry);
+	}

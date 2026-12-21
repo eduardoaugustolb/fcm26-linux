@@ -1,0 +1,4 @@
+	public static bool IsTickerTapePending(TickerTapeEntry.TickerTapePanelType panelType)
+	{
+		return tickerMessages != null && tickerMessages.Exists(e => e != null && e.panelType == panelType);
+	}

@@ -1,0 +1,15 @@
+	public static void NewMessage(Club club, TickerTapeEntry.TickerTapePanelType panelType, string backBtnText, string advanceBtnText, int delay, int param1, int param2, int param3, string stringParam)
+	{
+		Initialise();
+		var entry = new TickerTapeEntry();
+		entry.SetMsgClub(club);
+		entry.panelType = panelType;
+		entry.backBtnText = backBtnText;
+		entry.advanceBtnText = advanceBtnText;
+		entry.delay = delay;
+		entry.param1 = param1;
+		entry.param2 = param2;
+		entry.param3 = param3;
+		entry.stringParam = stringParam;
+		tickerMessages.Add(entry);
+	}
