@@ -1,0 +1,5 @@
+	public void OnTeamTalks()
+	{
+		if (matchPanel != null)
+			matchPanel.OnGoToTeamTalk();
+	}

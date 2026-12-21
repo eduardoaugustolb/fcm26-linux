@@ -1,0 +1,4 @@
+	public void SetSelectionState(SelectionState newState)
+	{
+		_state = newState;
+	}

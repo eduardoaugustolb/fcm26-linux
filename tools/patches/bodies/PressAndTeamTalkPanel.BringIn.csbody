@@ -1,0 +1,7 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		postMatch = f != null && f._played;
+		SetupMessagesAndButtons(f);
+	}
