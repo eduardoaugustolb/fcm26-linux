@@ -14,6 +14,8 @@ Reconstrução nativa para Linux de **Football Club Manager 26** em **Unity `600
 2. **Isolamento Linux offline:** neutralização de plugins Android e serviços online/monetização (`PlayFab`, `Unity.Services`, `Purchasing`, `GPGS`, `PairIP`, `AndroidJNI`).
 3. **Paridade 1:1 com oráculo ARMv7:** fórmulas de gameplay (`MatchEngine`, `Player`, `TransferMarket`, `FinanceController`, parsers `.csd`) são validadas contra `libil2cpp.so` em emulador Unicorn ARMv7 para eliminar *drift*.
 
+O [experimento de recompilação estática](docs/STATIC_RECOMP.md) gera uma biblioteca x86-64 diretamente de três rotinas ARM64 e compara os retornos com os originais ARMv7 e ARM64. Ele roda separado do player Unity.
+
 ## Requisitos e ferramentas no repositório
 
 - Python 3.10+ (stdlib para auditoria/testes; `unicorn` + `capstone` para o oráculo IL2CPP)

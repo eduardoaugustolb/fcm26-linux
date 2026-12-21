@@ -1,6 +1,6 @@
-"""Differential oracle: MatchEngine.QuickSimFixture body vs libil2cpp.so.
+"""Differential oracle for the MatchEngine.IsPaused getter.
 
-The body at 0xedc990 is six instructions with no calls:
+The body at 0xedc990 is five instructions with no calls:
 
     ldr   r1, [r0, #0xbc]
     mov   r0, #0
@@ -8,13 +8,9 @@ The body at 0xedc990 is six instructions with no calls:
     movwgt r0, #1
     bx    lr
 
-i.e. it returns 1 iff the signed word at this+0xbc is > 0. Callers in
-ActiveMatch_Panel and ManagerMatchAdviceManager pass a MatchEngine
-instance and use the result as the quick-sim gate. The C# body
-(MatchEngine.QuickSimFixture.csbody) returns _matchPaused > 0: with
-the MonoBehaviour base at +0x10 (anchored by SwitchPossession
-@0xee5f88), +0xbc is _matchPaused. This test pins the binary
-behavior bit-exactly (issue #7/#18).
+The historical QuickSimFixture label in the RVA table is shifted.
+This test pins the pause word at this+0xbc (#7, #18, #78). The
+simulation entry at 0xed9f8c is outside this comparison.
 
 Skipped when the extracted native library is absent (CI has no XAPK data).
 """

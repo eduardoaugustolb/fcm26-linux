@@ -37,11 +37,11 @@ Cada item: regra real (origem: método/RVA) vs port atual (arquivo:linha).
    - Port: `src/market.cpp` — IA só compra na virada de temporada; sem
      janelas de verão/inverno modeladas.
 
-6. **`QuickSimFixture` não simula — apenas checa um flag**
-   - Real: `MatchEngine::QuickSimFixture` (0x00edc990) — retorna
-     `[this+0xbc] > 0`.
-   - Port: `src/match.cpp` — a simulação rápida tem lógica própria; o jogo
-     real delega para o estado já preparado pelo motor.
+6. **Rótulo deslocado de `QuickSimFixture`**
+   - O getter em 0x00edc990 consulta a pausa (`IsPaused`). O oráculo
+     desse endereço só verifica `[this+0xbc] > 0`.
+   - A entrada da simulação rápida foi identificada em 0x00ed9f8c
+     pelo chamador `ProcessMatches` em 0x00facf50.
 
 7. **Nota desatualizada na documentação do port**
    - Real: idade vem de data de nascimento decodificada
