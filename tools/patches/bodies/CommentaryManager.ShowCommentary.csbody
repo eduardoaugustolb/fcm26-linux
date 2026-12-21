@@ -1,0 +1,9 @@
+	private bool ShowCommentary(string newCommentary, Club club)
+	{
+		if (string.IsNullOrEmpty(newCommentary))
+			return false;
+		if (commentary != null)
+			commentary.text = newCommentary;
+		timeSinceLastCommentary = 0f;
+		return true;
+	}

@@ -1,0 +1,42 @@
+	private void UpdateTacticsAndRating()
+	{
+		if (_matchSquad == null)
+			return;
+		int def = Mathf.RoundToInt(_matchSquad.GetDefensiveRating(true, false));
+		int mid = Mathf.RoundToInt(_matchSquad.GetMidRating(true, false));
+		int att = Mathf.RoundToInt(_matchSquad.GetAttackRating(true, false));
+		int ovr = Mathf.RoundToInt((def + mid + att) / 3f);
+		currentTeamRating = ovr;
+		if (_defenseRating != null)
+			_defenseRating.value = def;
+		if (_midfieldRating != null)
+			_midfieldRating.value = mid;
+		if (_attackRating != null)
+			_attackRating.value = att;
+		if (_overallRating != null)
+			_overallRating.value = ovr;
+		if (_defenseRatingNum != null)
+			_defenseRatingNum.text = def.ToString();
+		if (_midfieldRatingNum != null)
+			_midfieldRatingNum.text = mid.ToString();
+		if (_attackRatingNum != null)
+			_attackRatingNum.text = att.ToString();
+		if (_activeSquadOverall != null)
+			_activeSquadOverall.text = ovr.ToString();
+		if (_defratingCol != null)
+			_defratingCol.SetRating(def);
+		if (_midratingCol != null)
+			_midratingCol.SetRating(mid);
+		if (_attratingCol != null)
+			_attratingCol.SetRating(att);
+		if (_teamratingCol != null)
+			_teamratingCol.SetRating(ovr);
+		if (teamRating != null)
+			teamRating.SetRating(ovr);
+		if (formation != null)
+			formation.text = showFormation.ToString().Replace("Preset_", "");
+		if (inPossessionTactic != null)
+			inPossessionTactic.text = _matchSquad.GetMentality(false).ToString();
+		if (outOfPossessionTactic != null)
+			outOfPossessionTactic.text = _matchSquad.GetDefensiveTactic(false).ToString();
+	}

@@ -1,0 +1,4 @@
+	public void PlayerGrabbed(PlayerChangeMarker player)
+	{
+		_selectedPlayer = player;
+	}

@@ -1,0 +1,53 @@
+	private void CreateMarkers()
+	{
+		if (_matchSquad == null)
+			return;
+		if (_allMarkers == null)
+			_allMarkers = new List<PlayerChangeMarker>();
+		if (_startingEleven != null)
+		{
+			for (int i = 0; i < _startingEleven.Length; i++)
+			{
+				PlayerChangeMarker m = _startingEleven[i];
+				if (m == null && _playerPrefab != null && _activeElevenContainers != null && i < _activeElevenContainers.Length && _activeElevenContainers[i] != null)
+				{
+					m = Object.Instantiate(_playerPrefab, _activeElevenContainers[i].transform);
+					_startingEleven[i] = m;
+					_allMarkers.Add(m);
+				}
+				if (m == null)
+					continue;
+				Player p = _matchSquad._activePlayers != null && i < _matchSquad._activePlayers.Length ? _matchSquad._activePlayers[i] : null;
+				m.SetPlayer(p, this);
+				m.SetSelectionState(SelectionState.StartingEleven);
+				m.SetMovementState(0);
+				m.SetOnFor(null);
+				m.SetOffFor(null);
+				if (_activeElevenContainers != null && i < _activeElevenContainers.Length && _activeElevenContainers[i] != null)
+					_activeElevenContainers[i].SetMarker(m);
+			}
+		}
+		if (_substitutes != null)
+		{
+			for (int i = 0; i < _substitutes.Length; i++)
+			{
+				PlayerChangeMarker m = _substitutes[i];
+				if (m == null && _playerPrefab != null && _subContainers != null && i < _subContainers.Length && _subContainers[i] != null)
+				{
+					m = Object.Instantiate(_playerPrefab, _subContainers[i].transform);
+					_substitutes[i] = m;
+					_allMarkers.Add(m);
+				}
+				if (m == null)
+					continue;
+				Player p = _matchSquad._reserves != null && i < _matchSquad._reserves.Count ? _matchSquad._reserves[i] : null;
+				m.SetPlayer(p, this);
+				m.SetSelectionState(SelectionState.Substitute);
+				m.SetMovementState(0);
+				m.SetOnFor(null);
+				m.SetOffFor(null);
+				if (_subContainers != null && i < _subContainers.Length && _subContainers[i] != null)
+					_subContainers[i].SetMarker(m);
+			}
+		}
+	}

@@ -1,0 +1,4 @@
+	public void OnSpeedUp()
+	{
+		timeInState = postSpeechDelay;
+	}

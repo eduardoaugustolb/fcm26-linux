@@ -1,0 +1,23 @@
+	public Player GetBestSub(PitchCoord pos)
+	{
+		// Shape reconstruction from 0x00fb5f20 (shifted TSV label):
+		// iterates _reserves, skipping nulls/injured players, and picks the
+		// highest Player.GetRatingForLocation(pos, true, false).
+		if (_reserves == null)
+			return null;
+		Player best = null;
+		float bestRating = float.MinValue;
+		for (int i = 0; i < _reserves.Count; i++)
+		{
+			Player p = _reserves[i];
+			if (p == null || p.IsInjured())
+				continue;
+			float rating = p.GetRatingForLocation(pos, true, false);
+			if (rating > bestRating)
+			{
+				bestRating = rating;
+				best = p;
+			}
+		}
+		return best;
+	}

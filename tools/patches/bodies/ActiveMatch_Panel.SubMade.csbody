@@ -1,0 +1,22 @@
+	private void SubMade(Club club, Player on, Player off)
+	{
+		subMadeThisFrame = true;
+		PlaySound(MatchSound.Substitution, 0UL);
+		if (SmokeTrace.Enabled)
+		{
+			string onName = on != null ? (on.GetSurnameOnly() ?? on._playerName ?? "?") : "?";
+			string offName = off != null ? (off.GetSurnameOnly() ?? off._playerName ?? "?") : "?";
+			SmokeTrace.Log("sub " + onName + " " + offName);
+		}
+		MatchEngine eng = GetEngine();
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		bool isHome = f != null && club == f._homeTeam;
+		SubEvent_Entry prefab = isHome ? _homeSubPrefab : _awaySubPrefab;
+		RectTransform container = isHome ? _homeEventsContainer : _awayEventsContainer;
+		if (prefab != null && container != null)
+		{
+			SubEvent_Entry entry = UnityEngine.Object.Instantiate(prefab, container);
+			entry.SetEvent(on != null ? (on.GetSurnameOnly() ?? "") : "", off != null ? (off.GetSurnameOnly() ?? "") : "");
+		}
+		OnFormationChanged();
+	}

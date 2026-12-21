@@ -1,0 +1,45 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (matchEngine == null)
+			matchEngine = Object.FindObjectOfType<MatchEngine>();
+		if (_squadChanges == null)
+			_squadChanges = new Dictionary<int, SquadChange>();
+		_squadChanges.Clear();
+		if (_backup == null)
+			_backup = new List<Player>();
+		_backup.Clear();
+		if (_activePlayers == null)
+			_activePlayers = new List<Player>();
+		_activePlayers.Clear();
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		int teamIdx = (f != null && myClub != null && f._awayTeam == myClub) ? 1 : 0;
+		_matchSquad = matchEngine != null ? matchEngine.GetTeam(teamIdx) : null;
+		subCount = _matchSquad != null && _matchSquad._stats != null ? _matchSquad._stats._subsMade : 0;
+		_changesRemaining = Mathf.Max(0, 3 - subCount);
+		if (_matchSquad != null)
+		{
+			startFormation = _matchSquad.GetFormation();
+			showFormation = startFormation;
+			startMentality = _matchSquad.GetMentality(false);
+			startTactic = _matchSquad.GetDefensiveTactic(false);
+			startAggTactic = _matchSquad.GetAgressionTactic(false);
+			if (_matchSquad._activePlayers != null)
+			{
+				for (int i = 0; i < _matchSquad._activePlayers.Length; i++)
+				{
+					_backup.Add(_matchSquad._activePlayers[i]);
+					_activePlayers.Add(_matchSquad._activePlayers[i]);
+				}
+			}
+			entryTeamRating = Mathf.RoundToInt((_matchSquad.GetDefensiveRating(true, false) + _matchSquad.GetMidRating(true, false) + _matchSquad.GetAttackRating(true, false)) / 3f);
+		}
+		SetupOptions();
+		CreateMarkers();
+		UpdateStartingEleven();
+		RepositionActiveEleven();
+		UpdateTacticsAndRating();
+		UpdateChangeCount();
+		_initialised = true;
+	}

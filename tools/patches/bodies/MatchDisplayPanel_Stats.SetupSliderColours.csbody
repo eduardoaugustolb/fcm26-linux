@@ -1,0 +1,9 @@
+	private void SetupSliderColours(Fixture fixture)
+	{
+		if (fixture == null)
+			return;
+		if (_homeTeamName != null)
+			_homeTeamName.text = fixture._homeTeam != null ? (fixture._homeTeam._clubName ?? "") : "";
+		if (_awayTeamName != null)
+			_awayTeamName.text = fixture._awayTeam != null ? (fixture._awayTeam._clubName ?? "") : "";
+	}

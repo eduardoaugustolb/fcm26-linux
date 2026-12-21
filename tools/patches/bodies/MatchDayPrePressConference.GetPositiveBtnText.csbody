@@ -1,0 +1,4 @@
+	private string GetPositiveBtnText()
+	{
+		return "Very confident — we are going for the win.";
+	}

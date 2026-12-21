@@ -1,0 +1,10 @@
+	public void UpdateRating(PlayingPosition pos = PlayingPosition.Count)
+	{
+		if (_player == null)
+			return;
+		int r = Mathf.RoundToInt(_player.GetActiveRating());
+		if (_playerRatingText != null)
+			_playerRatingText.text = r.ToString();
+		if (_playerRatingTextCol != null)
+			_playerRatingTextCol.SetRating(r);
+	}

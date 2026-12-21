@@ -1,0 +1,47 @@
+	private void ApplyChanges()
+	{
+		if (_matchSquad == null)
+			return;
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		Club squadClub = myClub ?? (f != null ? f._homeTeam : null);
+		if (_startingEleven != null && _matchSquad._activePlayers != null)
+		{
+			for (int i = 0; i < _startingEleven.Length && i < _matchSquad._activePlayers.Length; i++)
+			{
+				PlayerChangeMarker m = _startingEleven[i];
+				if (m == null)
+					continue;
+				Player desired = m.GetPlayer();
+				Player current = _matchSquad._activePlayers[i];
+				if (desired == null || desired == current)
+					continue;
+				if (_matchSquad._reserves != null && _matchSquad._reserves.Contains(desired))
+				{
+					if (_changesRemaining <= 0)
+						continue;
+					_matchSquad.SubstitutePlayer(i, desired);
+					subCount++;
+					_changesRemaining = Mathf.Max(0, 3 - subCount);
+					if (_matchSquad._stats != null)
+						_matchSquad._stats._subsMade = subCount;
+					if (matchEngine != null && matchEngine.SubstitutionEvent != null)
+						matchEngine.SubstitutionEvent(squadClub, desired, current);
+				}
+				else
+				{
+					int swapIdx = _matchSquad.PlayerIndex(desired);
+					if (swapIdx >= 0 && swapIdx < _matchSquad._activePlayers.Length)
+					{
+						_matchSquad._activePlayers[i] = desired;
+						_matchSquad._activePlayers[swapIdx] = current;
+					}
+				}
+			}
+		}
+		if (showFormation != startFormation)
+			_matchSquad.SetFormation(showFormation);
+		_matchSquad.ClearCachedRatings();
+		if (_matchPanel != null)
+			_matchPanel.OnFormationChanged();
+	}

@@ -1,0 +1,7 @@
+	public void OnAdvance()
+	{
+		if (speechState == SpeechState.questionPosed)
+			ManagerQuestionAnswered(0);
+		else
+			GoToNextTeam();
+	}

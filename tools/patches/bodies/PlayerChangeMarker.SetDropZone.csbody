@@ -1,0 +1,4 @@
+	public void SetDropZone(PlayerChangeDropZone dropZone)
+	{
+		_currentDropZone = dropZone;
+	}

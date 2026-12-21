@@ -1,0 +1,6 @@
+	public void OnPositiveResponse()
+	{
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser.userMoraleData != null)
+			DataManager.Instance.CurrentUser.userMoraleData.AdjustFansConfidenceInYou(0.5f);
+		ShowFinish();
+	}

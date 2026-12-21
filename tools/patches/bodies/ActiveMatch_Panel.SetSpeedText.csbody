@@ -1,0 +1,8 @@
+	private void SetSpeedText()
+	{
+		if (_speedText == null)
+			return;
+		MatchEngine eng = GetEngine();
+		MatchSpeed speed = eng != null ? eng.GetSpeed() : MatchSpeed.Normal;
+		_speedText.text = speed == MatchSpeed.Slow ? "0.5x" : speed == MatchSpeed.Fast ? "2x" : speed == MatchSpeed.Ultra ? "4x" : "1x";
+	}

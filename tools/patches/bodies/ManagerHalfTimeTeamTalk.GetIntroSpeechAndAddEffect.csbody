@@ -1,0 +1,18 @@
+	private string GetIntroSpeechAndAddEffect()
+	{
+		switch (selectedTone)
+		{
+			case ToneOptions.positive:
+				openingResponseImpact = 2f;
+				return "Great effort out there — keep the belief high!";
+			case ToneOptions.realistic:
+				openingResponseImpact = 1f;
+				return "Stay composed, trust the game plan and execute.";
+			case ToneOptions.honest:
+				openingResponseImpact = 0.5f;
+				return "We can be better in possession — raise the standard.";
+			default:
+				openingResponseImpact = -0.5f;
+				return "That was not good enough. I expect a reaction now.";
+		}
+	}

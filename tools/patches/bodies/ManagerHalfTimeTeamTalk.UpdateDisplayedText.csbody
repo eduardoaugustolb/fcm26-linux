@@ -1,0 +1,5 @@
+	private void UpdateDisplayedText()
+	{
+		if (teamTalkText != null)
+			teamTalkText.text = dialogTxt ?? "";
+	}

@@ -1,0 +1,4 @@
+	private void MatchSkipped(int matchTicks)
+	{
+		matchSkipTime = matchTicks;
+	}

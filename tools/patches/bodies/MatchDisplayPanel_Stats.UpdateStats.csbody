@@ -1,0 +1,49 @@
+	private void UpdateStats()
+	{
+		Fixture fixture = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		MatchStats h = engine != null ? engine.GetTeamStats(true) : (fixture != null ? fixture.GetTeamStats(true) : null);
+		MatchStats a = engine != null ? engine.GetTeamStats(false) : (fixture != null ? fixture.GetTeamStats(false) : null);
+		float totalPoss = (h != null ? h._possession : 0f) + (a != null ? a._possession : 0f);
+		if (h != null)
+		{
+			float hPoss = totalPoss > 0f ? h._possession * 100f / totalPoss : 50f;
+			SetValue(_homeTeamShots, _homeTeamShotsSlider, h._shotsOnTarget + h._shotsOffTarget);
+			SetValue(_homeTeamOnShots, _homeTeamOnShotsSlider, h._shotsOnTarget);
+			SetValue(_homeTeamOffShots, _homeTeamOffShotsSlider, h._shotsOffTarget);
+			SetValue(_homeTeamPassAcc, _homeTeamPassAccSlider, h.GetPassAccuracy(), "%");
+			SetValue(_homeTeamPasses, _homeTeamPassesSlider, h._successfulPasses);
+			SetValue(_homeTeamFouls, _homeTeamFoulsSlider, h._foulsMade);
+			SetValue(_homeTeamYellows, _homeTeamYellowsSlider, h._yellowCards);
+			SetValue(_homeTeamReds, _homeTeamRedsSlider, h._redCards);
+			SetValue(_homeCorners, _homeCornersSlider, h._corners);
+			SetValue(_homeTeamPossession, _homeTeamPossessionSlider, hPoss, "%");
+			SetValue(_homeExpectedGoals, _homeExpectedGoalsSlider, h._expectedGoals);
+			SetValue(_homeAttemptedCrosses, _homeAttemptedCrossesSlider, h._attemptedCrosses);
+			SetValue(_homeSuccessfulCrosses, _homeSuccessfulCrossesSlider, h._successfulCrosses);
+			SetValue(_homeClearances, _homeClearancesSlider, h._clearances);
+			SetValue(_homeOppBoxTouches, _homeOppBoxTouchesSlider, h._oppBoxTouches);
+			SetValue(_homeFinalThirdBreaks, _homeFinalThirdBreaksSlider, h._finalThirdBreaks);
+			SetValue(_homePossessionLostInFinalThird, _homePossessionLostInFinalThirdSlider, h._possessionLostInFinalThird);
+		}
+		if (a != null)
+		{
+			float aPoss = totalPoss > 0f ? a._possession * 100f / totalPoss : 50f;
+			SetValue(_awayTeamShots, _awayTeamShotsSlider, a._shotsOnTarget + a._shotsOffTarget);
+			SetValue(_awayTeamOnShots, _awayTeamOnShotsSlider, a._shotsOnTarget);
+			SetValue(_awayTeamOffShots, _awayTeamOffShotsSlider, a._shotsOffTarget);
+			SetValue(_awayTeamPassAcc, _awayTeamPassAccSlider, a.GetPassAccuracy(), "%");
+			SetValue(_awayTeamPasses, _awayTeamPassesSlider, a._successfulPasses);
+			SetValue(_awayTeamFouls, _awayTeamFoulsSlider, a._foulsMade);
+			SetValue(_awayTeamYellows, _awayTeamYellowsSlider, a._yellowCards);
+			SetValue(_awayTeamReds, _awayTeamRedsSlider, a._redCards);
+			SetValue(_awayCorners, _awayCornersSlider, a._corners);
+			SetValue(_awayTeamPossession, _awayTeamPossessionSlider, aPoss, "%");
+			SetValue(_awayExpectedGoals, _awayExpectedGoalsSlider, a._expectedGoals);
+			SetValue(_awayAttemptedCrosses, _awayAttemptedCrossesSlider, a._attemptedCrosses);
+			SetValue(_awaySuccessfulCrosses, _awaySuccessfulCrossesSlider, a._successfulCrosses);
+			SetValue(_awayClearances, _awayClearancesSlider, a._clearances);
+			SetValue(_awayOppBoxTouches, _awayOppBoxTouchesSlider, a._oppBoxTouches);
+			SetValue(_awayFinalThirdBreaks, _awayFinalThirdBreaksSlider, a._finalThirdBreaks);
+			SetValue(_awayPossessionLostInFinalThird, _awayPossessionLostInFinalThirdSlider, a._possessionLostInFinalThird);
+		}
+	}

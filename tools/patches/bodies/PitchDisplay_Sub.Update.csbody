@@ -1,0 +1,12 @@
+	private void Update()
+	{
+		if (!showNeeded)
+			return;
+		showNeeded = false;
+		StopAllCoroutines();
+		System.Collections.IEnumerator routine = HideDelay();
+		if (routine != null)
+			StartCoroutine(routine);
+		else
+			gameObject.SetActive(false);
+	}

@@ -1,0 +1,4 @@
+	private void ShotMade(Player striker, bool onTarget, ShotType shotType, bool cornerAwarded)
+	{
+		PlaySound(onTarget ? MatchSound.Shot : MatchSound.Miss, 0UL);
+	}

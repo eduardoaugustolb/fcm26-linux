@@ -1,0 +1,22 @@
+	private float GetMatchSkippedModifier()
+	{
+		// Decoded at 0x133129c (constants at 0x1331310..0x1331320):
+		// matchSkipTime == -1 => 90f; else clamp(matchSkipTime / 10f, 0f, 90f).
+		// If halfTimTeamTalksSkipped, divide by 1.2f. Return (val + 40f) / 100f.
+		float val;
+		if (matchSkipTime == -1)
+		{
+			val = 90f;
+		}
+		else
+		{
+			val = matchSkipTime / 10f;
+			if (val > 90f)
+				val = 90f;
+			if (val < 0f)
+				val = 0f;
+		}
+		if (halfTimTeamTalksSkipped)
+			val /= 1.2f;
+		return (val + 40f) / 100f;
+	}

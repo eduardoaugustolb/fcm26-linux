@@ -1,0 +1,7 @@
+	private void SetValue(Text textField, Slider slider, float value, string extraStr = "")
+	{
+		if (textField != null)
+			textField.text = value.ToString("0.0") + extraStr;
+		if (slider != null)
+			slider.value = value;
+	}

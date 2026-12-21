@@ -1,0 +1,17 @@
+	public override void PanelDismiss()
+	{
+		if (engine == null)
+			return;
+		engine.Kickoff_Event -= Kickoff;
+		engine.PenaltyShootout_Event -= PenaltyShootout;
+		engine.CornerGiven_Event -= CornerGiven;
+		engine.FoulEvent -= FoulEvent;
+		engine.ShotMade_Event -= ShotMade;
+		engine.Cross_Event -= Cross;
+		engine.GoalScored_Event -= GoalScored;
+		engine.SubstitutionEvent -= SubMade;
+		engine.AdviceEvent -= AdviceEvent;
+		engine.SkipMatch_Event -= SkipMatch;
+		engine.HeatAddedEvent -= HeatAdded;
+		engine.MatchEnded_Event -= MatchEnded;
+	}

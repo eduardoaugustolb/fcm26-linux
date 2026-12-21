@@ -1,0 +1,6 @@
+	private void ShotMade(Player striker, bool onTarget, ShotType shotType, bool cornerAwarded)
+	{
+		DisplayArrow arrow = engine != null && engine._teamOnBall == 0 ? _homeArrow : _awayArrow;
+		if (arrow != null)
+			arrow.SetEvent(transform, onTarget ? DisplayArrow.DisplayEvent.Shot : DisplayArrow.DisplayEvent.Miss, striker != null ? (striker.GetSurnameOnly() ?? "") : "");
+	}

@@ -1,0 +1,7 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (f != null && competitionName != null)
+			competitionName.text = CompetitionManager.GetCompetitionName(f._compID) ?? "";
+	}

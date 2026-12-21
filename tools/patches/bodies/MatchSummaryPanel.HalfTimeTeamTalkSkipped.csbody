@@ -1,0 +1,4 @@
+	private void HalfTimeTeamTalkSkipped()
+	{
+		halfTimTeamTalksSkipped = true;
+	}

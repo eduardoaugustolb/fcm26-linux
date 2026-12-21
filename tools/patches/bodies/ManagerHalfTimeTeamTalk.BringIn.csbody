@@ -1,0 +1,8 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (matchEngine == null)
+			matchEngine = UnityEngine.Object.FindObjectOfType<MatchEngine>();
+		StartTeamTalk(matchEngine);
+		SetState(TeamTalkState.opening);
+	}

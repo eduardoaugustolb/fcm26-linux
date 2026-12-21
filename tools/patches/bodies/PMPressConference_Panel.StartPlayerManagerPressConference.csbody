@@ -1,0 +1,6 @@
+	private void StartPlayerManagerPressConference(MatchStats homeTeamStats, MatchStats awayTeamStats, Fixture fixture, Staff manager)
+	{
+		conferenceType = SetDisplayTextForPressQuestionToPlayerManager(homeTeamScreen, homeTeamStats, awayTeamStats, fixture, manager);
+		SetupResponsesForPlayerManager(homeTeamScreen, homeTeamStats, awayTeamStats, fixture, manager);
+		SetState(SpeechState.questionPosed);
+	}

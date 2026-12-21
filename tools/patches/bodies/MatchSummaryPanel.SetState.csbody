@@ -1,0 +1,9 @@
+	private void SetState(MatchSummaryState newState)
+	{
+		currentState = newState;
+		timeInState = 0f;
+		if (coinRewardObj != null)
+			coinRewardObj.SetActive(coinsAwarded > 0);
+		if (xpRewardObj != null)
+			xpRewardObj.SetActive(xpAwarded > 0);
+	}

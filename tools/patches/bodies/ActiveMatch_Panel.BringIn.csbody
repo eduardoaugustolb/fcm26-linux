@@ -1,18 +1,9 @@
 	public override void BringIn(bool calledByManager)
 	{
-		// Shape reconstruction from the decoded wiring:
-		// ActiveMatch_Panel.GetEngine (@0x12fee44 region)
-		// resolves the scene MatchEngine, each display panel
-		// receives SetEngine, and the engine events are
-		// subscribed once (_initialised guard). Tick driving
-		// itself lives in MatchEngine.Update, not here.
 		base.BringIn(calledByManager);
 		MatchEngine eng = GetEngine();
 		if (eng == null)
 			return;
-		// DEVIATION: the exported scene leaves _displayPanels
-		// unwired (null slots), so resolve display panels by
-		// type when the serialized array is empty.
 		if (_displayPanels == null || _displayPanels.Length == 0)
 			_displayPanels = UnityEngine.Object.FindObjectsOfType<MatchDisplayPanel>();
 		if (_displayPanels != null)
@@ -20,9 +11,26 @@
 			for (int i = 0; i < _displayPanels.Length; i++)
 			{
 				if (_displayPanels[i] != null)
+				{
 					_displayPanels[i].SetEngine(eng);
+					_displayPanels[i].PanelBringIn();
+				}
 			}
 		}
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (f != null)
+		{
+			if (_homeTeamName != null)
+				_homeTeamName.text = f._homeTeam != null ? (f._homeTeam._clubName ?? "") : "";
+			if (_awayTeamName != null)
+				_awayTeamName.text = f._awayTeam != null ? (f._awayTeam._clubName ?? "") : "";
+			if (_compText != null)
+				_compText.text = CompetitionManager.GetCompetitionName(f._compID) ?? "";
+			if (_stadAddText != null && f._homeTeam != null)
+				_stadAddText.text = f._homeTeam.GetGroundName() ?? "";
+		}
+		SetSpeedText();
+		SetHighlightText();
 		if (_initialised)
 			return;
 		_initialised = true;
@@ -38,5 +46,13 @@
 		eng.ParryTurnover_Event += ParryTurnover;
 		eng.SubstitutionEvent += SubMade;
 		eng.FoulEvent += FoulEvent;
+		eng.MatchSpeedBoostStart_Event += MatchSpeedBoostStarted;
+		eng.MatchSpeedBoostEnd_Event += MatchSpeedBoostEnded;
 		_matchActive = true;
+		_halfTime = false;
+		if (skipMatchOnShow)
+		{
+			skipMatchOnShow = false;
+			eng.SkipToEnd();
+		}
 	}

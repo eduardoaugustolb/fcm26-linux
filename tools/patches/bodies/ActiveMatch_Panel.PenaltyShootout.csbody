@@ -1,0 +1,6 @@
+	private void PenaltyShootout()
+	{
+		_shootout = true;
+		if (_shootoutDisplay != null)
+			_shootoutDisplay.gameObject.SetActive(true);
+	}

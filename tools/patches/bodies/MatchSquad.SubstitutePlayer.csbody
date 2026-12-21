@@ -1,0 +1,20 @@
+	public void SubstitutePlayer(int index, Player sub)
+	{
+		// Decoded at 0x00fb6264 (shifted TSV label IsSubAvailable):
+		// checks _reserves.Contains(sub), appends old _activePlayers[index] to
+		// _reserves, assigns _activePlayers[index] = sub, removes sub from
+		// _reserves, and clears cached squad ratings so live ratings refresh.
+		if (_reserves == null || _activePlayers == null || sub == null)
+			return;
+		if (index < 0 || index >= _activePlayers.Length)
+			return;
+		if (!_reserves.Contains(sub))
+			return;
+		Player old = _activePlayers[index];
+		if (old != null)
+			_reserves.Add(old);
+		_activePlayers[index] = sub;
+		_reserves.Remove(sub);
+		sub._squadRef = this;
+		ClearCachedRatings();
+	}

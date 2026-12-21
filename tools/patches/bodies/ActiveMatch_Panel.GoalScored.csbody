@@ -1,0 +1,6 @@
+	private void GoalScored(Player scorer, ShotType shotType)
+	{
+		PlaySound(MatchSound.Goal, 0UL);
+		MatchUpdated();
+		UpdateGoalDisplay(scorer, shotType, false);
+	}

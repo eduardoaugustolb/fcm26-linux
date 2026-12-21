@@ -1,0 +1,19 @@
+	public void SetPlayer(Player player, MatchChangesPanel selectionPanel)
+	{
+		_player = player;
+		_selectionPanel = selectionPanel;
+		if (player == null)
+		{
+			if (_visuals != null)
+				_visuals.SetActive(false);
+			return;
+		}
+		if (_visuals != null)
+			_visuals.SetActive(true);
+		if (_playerNameText != null)
+			_playerNameText.text = player.GetSurnameOnly() ?? player._playerName ?? "";
+		if (_posName != null)
+			_posName.text = player._position.ToString();
+		UpdateAttributes();
+		UpdateRating(player._position);
+	}

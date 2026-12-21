@@ -1,0 +1,5 @@
+	private void EndOfHalf(int half)
+	{
+		string msg = half == 1 ? "The referee blows for half-time." : half == 2 ? "Full-time, extra time ahead." : "End of extra-time period.";
+		AddCommentary(msg, null, 0f);
+	}

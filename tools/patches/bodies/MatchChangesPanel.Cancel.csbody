@@ -1,0 +1,11 @@
+	public void Cancel()
+	{
+		Reset();
+		OnLeavePanel();
+		if (_matchPanel != null && _matchPanel.GetParentGroup() == GetParentGroup())
+			_matchPanel.BringIn(false);
+		else
+			Dismiss();
+		if (matchEngine != null)
+			matchEngine.Resume();
+	}

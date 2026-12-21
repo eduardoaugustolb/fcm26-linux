@@ -1,0 +1,25 @@
+	public void OnProceed()
+	{
+		switch (currentState)
+		{
+			case TeamTalkState.intoDelay:
+			case TeamTalkState.opening:
+				SetState(TeamTalkState.speechIntro);
+				break;
+			case TeamTalkState.speechIntro:
+			case TeamTalkState.introResponse:
+				SetState(TeamTalkState.speechAttackDefence);
+				break;
+			case TeamTalkState.speechAttackDefence:
+			case TeamTalkState.attackDefenceResponse:
+				SetState(TeamTalkState.speechIndividual);
+				break;
+			case TeamTalkState.speechIndividual:
+			case TeamTalkState.individualResponse:
+				SetState(TeamTalkState.speechClosing);
+				break;
+			default:
+				SetState(TeamTalkState.finish);
+				break;
+		}
+	}

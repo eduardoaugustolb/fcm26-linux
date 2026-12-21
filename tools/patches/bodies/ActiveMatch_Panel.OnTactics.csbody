@@ -1,0 +1,8 @@
+	public void OnTactics()
+	{
+		SetupForGoingToTactics();
+		if (_tacticalPanel != null)
+			_tacticalPanel.BringIn(false);
+		else
+			ResumeOnReturnFromTactics();
+	}

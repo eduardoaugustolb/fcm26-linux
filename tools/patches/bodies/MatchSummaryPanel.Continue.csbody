@@ -1,0 +1,14 @@
+	public void Continue()
+	{
+		if (pressConferencePanel != null)
+		{
+			pressConferencePanel.BringIn(false);
+			return;
+		}
+		if (resultsPanel != null)
+		{
+			resultsPanel.BringIn(false);
+			return;
+		}
+		PMResults_Panel.GoGackHome();
+	}

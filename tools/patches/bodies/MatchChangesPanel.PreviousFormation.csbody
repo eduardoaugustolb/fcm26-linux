@@ -1,0 +1,9 @@
+	public void PreviousFormation()
+	{
+		int count = (int)FormationID.Custom1;
+		if (count <= 0)
+			return;
+		int idx = ((int)showFormation - 1 + count) % count;
+		showFormation = (FormationID)idx;
+		ChangeFormation();
+	}

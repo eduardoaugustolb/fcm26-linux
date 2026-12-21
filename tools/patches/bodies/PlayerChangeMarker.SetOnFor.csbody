@@ -1,0 +1,4 @@
+	public void SetOnFor(PlayerChangeMarker onFor)
+	{
+		_onFor = onFor;
+	}
