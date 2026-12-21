@@ -1,0 +1,10 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		if (showClub == null && GameController.Instance != null)
+			showClub = GameController.Instance.GetMyClub();
+		UpdateHeader();
+		InitialiseDisplay(false, showClub);
+	}

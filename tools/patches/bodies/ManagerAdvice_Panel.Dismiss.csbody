@@ -1,0 +1,7 @@
+	public override void Dismiss()
+	{
+		if (m_parentGroup != null)
+			GoToLastPanel();
+		else
+			base.Dismiss();
+	}
