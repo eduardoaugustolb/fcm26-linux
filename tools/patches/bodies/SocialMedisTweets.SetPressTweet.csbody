@@ -1,0 +1,7 @@
+	private bool SetPressTweet(Fixture fixture, Club myClub)
+	{
+		var lines = GetPotentialPressTweetHeadlines(fixture, myClub);
+		string msg = lines.Count > 0 ? lines[0] : "League update";
+		SetTweet("@fcm26press", "FCM26 Press", msg, 1, null, null);
+		return true;
+	}

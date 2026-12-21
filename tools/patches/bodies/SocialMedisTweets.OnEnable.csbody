@@ -1,0 +1,6 @@
+	private void OnEnable()
+	{
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		Fixture next = myClub != null ? FixtureManager.GetNextFixtureForClub(myClub) : null;
+		SetTweet(next, myClub);
+	}

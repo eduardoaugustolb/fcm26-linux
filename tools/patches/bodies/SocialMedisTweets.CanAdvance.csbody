@@ -1,0 +1,4 @@
+	public bool CanAdvance()
+	{
+		return !lerpStarted;
+	}
