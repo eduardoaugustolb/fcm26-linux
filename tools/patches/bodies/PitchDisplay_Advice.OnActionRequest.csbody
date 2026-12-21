@@ -1,0 +1,11 @@
+	public void OnActionRequest()
+	{
+		if (adviceActioned || activeMatchPanel == null)
+			return;
+		adviceActioned = true;
+		if (adviceType == MatchAdviceType.substitution)
+			activeMatchPanel.MakeChanges_Pressed();
+		else
+			activeMatchPanel.OnTactics();
+		PanelDismiss();
+	}

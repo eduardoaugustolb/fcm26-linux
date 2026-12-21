@@ -1,0 +1,4 @@
+	private bool CanActionAdvice()
+	{
+		return adviceType == MatchAdviceType.substitution || adviceType == MatchAdviceType.tactics || adviceType == MatchAdviceType.tacticsGamePlan;
+	}

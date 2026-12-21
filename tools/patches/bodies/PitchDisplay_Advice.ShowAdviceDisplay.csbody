@@ -1,0 +1,15 @@
+	public void ShowAdviceDisplay(Staff staff, string adviceStr, MatchAdviceType matchAdviceType, int param1, int param2, int param3, bool forceClickThrough)
+	{
+		adviceType = matchAdviceType;
+		adviceParam1 = param1;
+		adviceParam2 = param2;
+		adviceParam3 = param3;
+		adviceActioned = false;
+		timeOnScreen = 0f;
+		if (adviceText != null)
+			adviceText.text = adviceStr ?? "";
+		if (actionBtn != null)
+			actionBtn.SetActive(CanActionAdvice());
+		gameObject.SetActive(true);
+		lerping = !forceClickThrough;
+	}
