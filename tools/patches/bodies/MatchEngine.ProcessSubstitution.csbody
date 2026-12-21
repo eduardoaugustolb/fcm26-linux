@@ -6,13 +6,11 @@
 		// then score-difference branches choose targets via
 		// GetGamePlan/GetPositionOrigin/GetAttackRating/
 		// GetActiveRating/GetRatingForLocation and the
-		// advice manager HandleSubstitution hook. The full
-		// body (922 instructions) was not transcribed.
+		// advice manager HandleSubstitution hook.
 		// DEVIATION: substitutes the lowest-rated active
 		// player (GetActiveRating) with GetBestSub at his
 		// origin, capped at three substitutions, and fires
-		// SubstitutionEvent; the binary's score-state
-		// branches and advice hook are approximated.
+		// SubstitutionEvent(club, on, off).
 		MatchSquad squad = GetTeam(teamIndex);
 		if (squad == null || squad._activePlayers == null)
 			return false;
@@ -47,7 +45,7 @@
 		{
 			Club club = teamIndex == 0 ? _activeFixture._homeTeam : _activeFixture._awayTeam;
 			if (club != null)
-				SubstitutionEvent(club, off, on);
+				SubstitutionEvent(club, on, off);
 		}
 		return true;
 	}

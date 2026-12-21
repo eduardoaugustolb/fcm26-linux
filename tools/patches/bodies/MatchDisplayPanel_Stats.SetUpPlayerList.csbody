@@ -1,0 +1,16 @@
+	private void SetUpPlayerList(HTPlayerDisplay[] players, Fixture fixture, Club club)
+	{
+		if (players == null)
+			return;
+		MatchSquad squad = null;
+		if (engine != null && fixture != null)
+			squad = engine.GetTeam(club == fixture._homeTeam ? 0 : 1);
+		Player star = fixture != null ? fixture.GetStarPlayer() : null;
+		for (int i = 0; i < players.Length; i++)
+		{
+			if (players[i] == null)
+				continue;
+			Player p = squad != null && squad._activePlayers != null && i < squad._activePlayers.Length ? squad._activePlayers[i] : null;
+			players[i].SetPlayer(p, p != null && p == star, club);
+		}
+	}

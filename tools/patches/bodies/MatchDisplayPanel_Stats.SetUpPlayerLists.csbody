@@ -1,0 +1,7 @@
+	private void SetUpPlayerLists(Fixture fixture)
+	{
+		if (fixture == null)
+			return;
+		SetUpPlayerList(homePlayers, fixture, fixture._homeTeam);
+		SetUpPlayerList(awayPlayers, fixture, fixture._awayTeam);
+	}
