@@ -1,0 +1,5 @@
+	private void SetupOptions()
+	{
+		if (formation != null)
+			formation.text = showFormation.ToString().Replace("Preset_", "");
+	}

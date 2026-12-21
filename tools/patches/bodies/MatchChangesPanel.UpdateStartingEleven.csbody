@@ -1,0 +1,13 @@
+	private void UpdateStartingEleven()
+	{
+		if (_activePlayers == null)
+			_activePlayers = new List<Player>();
+		_activePlayers.Clear();
+		if (_startingEleven == null)
+			return;
+		for (int i = 0; i < _startingEleven.Length; i++)
+		{
+			if (_startingEleven[i] != null)
+				_activePlayers.Add(_startingEleven[i].GetPlayer());
+		}
+	}

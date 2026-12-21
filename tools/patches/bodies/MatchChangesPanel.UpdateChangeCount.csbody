@@ -1,0 +1,8 @@
+	public void UpdateChangeCount()
+	{
+		if (_remainingChangesText != null)
+			_remainingChangesText.text = _changesRemaining.ToString();
+		_changesAcceptable = true;
+		if (backToMatchBtn != null)
+			backToMatchBtn.interactable = true;
+	}
