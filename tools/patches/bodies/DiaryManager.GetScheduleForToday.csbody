@@ -1,0 +1,4 @@
+	public DiaryEntry GetScheduleForToday()
+	{
+		return GetDaysEvent(DateManager.GetDate());
+	}

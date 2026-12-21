@@ -1,0 +1,6 @@
+	public System.Collections.Generic.List<DiaryEntry> GetThisMonthsDiary()
+	{
+		if (thisMonthsDiary == null || thisMonthsDiary.Count == 0)
+			InitialiseDiary();
+		return thisMonthsDiary;
+	}

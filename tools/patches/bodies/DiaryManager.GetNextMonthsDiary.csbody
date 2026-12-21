@@ -1,0 +1,6 @@
+	public System.Collections.Generic.List<DiaryEntry> GetNextMonthsDiary()
+	{
+		if (nextMonthsDiary == null || nextMonthsDiary.Count == 0)
+			SetupNextMonthsDiary(DateManager.GetDate());
+		return nextMonthsDiary;
+	}
