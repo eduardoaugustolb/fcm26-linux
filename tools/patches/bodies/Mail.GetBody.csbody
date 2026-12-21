@@ -1,0 +1,23 @@
+	public static string GetBody(MailType type, string[] extraText = null)
+	{
+		// Safe pre-M9.2 fallback (no I2.Loc yet): compose legible text from enum and args.
+		string raw = type.ToString();
+		System.Text.StringBuilder sb = new System.Text.StringBuilder(raw.Length + 64);
+		for (int i = 0; i < raw.Length; i++)
+		{
+			char ch = raw[i];
+			if (i > 0 && ch >= 'A' && ch <= 'Z' && raw[i - 1] >= 'a' && raw[i - 1] <= 'z')
+				sb.Append(' ');
+			sb.Append(ch == '_' ? ' ' : ch);
+		}
+		if (extraText != null && extraText.Length > 0)
+		{
+			sb.Append("\n");
+			for (int i = 0; i < extraText.Length; i++)
+			{
+				if (!string.IsNullOrEmpty(extraText[i]))
+					sb.Append(extraText[i]).Append("\n");
+			}
+		}
+		return sb.ToString().TrimEnd();
+	}
