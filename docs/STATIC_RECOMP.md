@@ -8,7 +8,7 @@ Use Linux x86-64 com glibc, Bun, Clang com suporte a ARM e AArch64, Python 3.10+
 
 ```bash
 bun recomp/toolchain.ts
-bun test tools/static_oracle.test.ts
+bun test tests/recomp.test.ts
 ```
 
 O primeiro comando baixa o tradutor e seu cabeçalho, Capstone 5.0.9, pyelftools 0.32 e Unicorn 2.1.4 em `.tools/static-oracle/`. Os hashes estão fixados em [toolchain.ts](../recomp/toolchain.ts) e são conferidos a cada uso. Os demais comandos funcionam offline.
