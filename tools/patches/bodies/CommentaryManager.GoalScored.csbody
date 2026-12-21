@@ -1,0 +1,6 @@
+	private void GoalScored(Player scorer, ShotType shotType)
+	{
+		string name = scorer != null ? (scorer.GetSurnameOnly() ?? scorer._playerName ?? "A player") : "A player";
+		string via = shotType == ShotType.Penalty ? " (penalty)" : shotType == ShotType.Freekick ? " (free kick)" : shotType == ShotType.LongShot ? " (long range)" : "";
+		AddCommentary("GOAL! " + name + " finds the back of the net" + via + "!", null, shotResultDelay);
+	}

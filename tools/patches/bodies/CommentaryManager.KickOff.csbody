@@ -1,0 +1,4 @@
+	private void KickOff()
+	{
+		AddCommentary("And we are underway!", null, 0f);
+	}

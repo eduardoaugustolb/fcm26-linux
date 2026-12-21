@@ -1,0 +1,9 @@
+	private void ShotMade(Player striker, bool onTarget, ShotType shotType, bool cornerAwarded)
+	{
+		string name = striker != null ? (striker.GetSurnameOnly() ?? striker._playerName ?? "The striker") : "The striker";
+		string kind = shotType == ShotType.LongShot ? " from distance" : shotType == ShotType.Penalty ? " from the spot" : shotType == ShotType.Freekick ? " from the free kick" : "";
+		string msg = onTarget
+			? name + " shoots" + kind + " — on target!"
+			: cornerAwarded ? name + " shoots" + kind + " — deflected behind for a corner!" : name + " shoots" + kind + " — wide of the mark.";
+		AddCommentary(msg, null, 0f);
+	}
