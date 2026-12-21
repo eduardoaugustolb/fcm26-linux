@@ -1,0 +1,12 @@
+	public void SetMarker(PlayerChangeMarker marker)
+	{
+		_currentPlayer = marker;
+		if (marker != null)
+		{
+			marker.SetDropZone(this);
+			marker.transform.SetParent(transform, false);
+			marker.transform.localPosition = Vector3.zero;
+			marker.UpdateRating(_idealRole);
+		}
+		SetRoleColour(marker);
+	}

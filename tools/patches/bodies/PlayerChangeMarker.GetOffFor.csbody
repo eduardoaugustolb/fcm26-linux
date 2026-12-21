@@ -1,0 +1,4 @@
+	public PlayerChangeMarker GetOffFor()
+	{
+		return _offFor;
+	}

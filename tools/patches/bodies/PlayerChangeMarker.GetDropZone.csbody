@@ -1,0 +1,4 @@
+	public PlayerChangeDropZone GetDropZone()
+	{
+		return _currentDropZone;
+	}

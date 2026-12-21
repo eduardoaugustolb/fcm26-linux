@@ -1,0 +1,4 @@
+	public void ClearMarker()
+	{
+		_currentPlayer = null;
+	}
