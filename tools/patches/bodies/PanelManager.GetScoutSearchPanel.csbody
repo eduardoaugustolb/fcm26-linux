@@ -1,6 +1,0 @@
-	public ScoutSearch_Panel GetScoutSearchPanel()
-	{
-		if (scoutSearchPanel == null)
-			scoutSearchPanel = GetComponentInChildren<ScoutSearch_Panel>(true);
-		return scoutSearchPanel;
-	}

@@ -1,6 +1,0 @@
-	public TrainingSchedulePanel GetTrainingSchedulePanel()
-	{
-		if (trainingSchedulePanel == null)
-			trainingSchedulePanel = GetComponentInChildren<TrainingSchedulePanel>(true);
-		return trainingSchedulePanel;
-	}

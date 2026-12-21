@@ -1,8 +1,0 @@
-	public Staff GetAssistantManager()
-	{
-		// Decoded from StaffController::GetAssistantManager @ 0x00fb8084 (RID-indexed).
-		Staff primary = GetStaffMember(StaffType.AssistantManager1);
-		if (primary != null && primary._staffID != -1)
-			return primary;
-		return GetStaffMember(StaffType.AssistantManager2);
-	}

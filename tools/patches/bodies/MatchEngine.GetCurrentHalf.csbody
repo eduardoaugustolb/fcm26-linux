@@ -1,9 +1,0 @@
-	public int GetCurrentHalf()
-	{
-		// Shape reconstruction (DEVIATION): the labelled
-		// @0xed1538 takes a team argument (tactical-decision
-		// trigger from MatchUpdate). Half boundary follows
-		// MatchUpdate: injury time extends _halfTime before
-		// HalfTime() runs, so ticks < _halfTime is first half.
-		return _matchTicks < _halfTime ? 1 : 2;
-	}

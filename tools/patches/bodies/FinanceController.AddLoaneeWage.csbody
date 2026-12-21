@@ -1,5 +1,0 @@
-	public void AddLoaneeWage(int wage)
-	{
-		// Decoded from FinanceController::AddLoaneeWage @ 0x00f3bd2c (RID-indexed).
-		_loanedOutWages += wage;
-	}

@@ -1,8 +1,0 @@
-	public void AddItem(GameObject newItem)
-	{
-		if (newItem == null)
-			return;
-		RectTransform rt = newItem.GetComponent<RectTransform>();
-		if (rt != null)
-			AddItem(rt);
-	}

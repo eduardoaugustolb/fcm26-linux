@@ -1,6 +1,0 @@
-	private bool SetStaffTweet(Fixture fixture, Club myClub)
-	{
-		var msgs = GetPotentialPostMatchStaffMessages(fixture, myClub);
-		SetTweet("@coachingstaff", "Coaching Staff", msgs.Count > 0 ? msgs[0] : "Ready to work.", 4, null, null);
-		return true;
-	}

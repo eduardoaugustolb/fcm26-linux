@@ -1,4 +1,0 @@
-	private void MatchSpeedBoostStart()
-	{
-		doingSpeedBoost = true;
-	}

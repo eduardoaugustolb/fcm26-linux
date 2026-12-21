@@ -1,8 +1,0 @@
-	public int GetLastWeekOutgoings()
-	{
-		// Decoded from FinanceController::GetLastWeekOutgoings @ 0x00f43920 (RID-indexed).
-		return _lwDevCosts + _lwTransferCosts + _lwAgentCosts
-			+ _lwWageCosts + _lwOtherWageCosts + _lwOperatingCosts
-			+ _lwStadCosts + _lwCommercialCosts + _lwTrainingCosts
-			+ _lwAcademyCosts + _lwInterestCharged + _lwLoanRepayements;
-	}

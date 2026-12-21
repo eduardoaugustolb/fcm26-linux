@@ -1,8 +1,0 @@
-	public static void Create()
-	{
-		if (Instance != null)
-			return;
-		GameObject go = new GameObject("MoraleManager");
-		Instance = go.AddComponent<MoraleManager>();
-		UnityEngine.Object.DontDestroyOnLoad(go);
-	}

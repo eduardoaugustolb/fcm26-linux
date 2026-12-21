@@ -1,6 +1,0 @@
-	public string GetWeeklyTargetString(int challengeIdx)
-	{
-		if (weeklyTargets == null || challengeIdx < 0 || challengeIdx >= weeklyTargets.Length || weeklyTargets[challengeIdx] == null)
-			return string.Empty;
-		return WeeklyTarget.GetWeeklyTargetString(weeklyTargets[challengeIdx]);
-	}

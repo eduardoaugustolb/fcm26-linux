@@ -1,8 +1,0 @@
-	public float GetMerchRevenuePerGame()
-	{
-		// Decoded from FinanceController::GetMerchRevenuePerGame @ 0x00f439b8 (RID-indexed).
-		int games = _netHomeGateReceiptsCollected + _netAwayGateReceiptsCollected + _netNeutralGateReceiptsCollected;
-		if (games == 0)
-			return 0f;
-		return (float)_netMerchIncome / games;
-	}

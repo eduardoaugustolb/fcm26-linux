@@ -1,8 +1,0 @@
-	public void OnSquadReport()
-	{
-		if (squadInfoPanel != null)
-		{
-			squadInfoPanel.gameObject.SetActive(true);
-			squadInfoPanel.SetClub(showClub);
-		}
-	}

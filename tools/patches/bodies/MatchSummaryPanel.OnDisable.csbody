@@ -1,5 +1,0 @@
-	private void OnDisable()
-	{
-		ActiveMatch_Panel.matchSkipped -= MatchSkipped;
-		ManagerHalfTimeTeamTalk.halfTimeTeamTalkSkipped -= HalfTimeTeamTalkSkipped;
-	}

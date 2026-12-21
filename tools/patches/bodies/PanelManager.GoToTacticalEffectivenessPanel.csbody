@@ -1,7 +1,0 @@
-	public void GoToTacticalEffectivenessPanel()
-	{
-		if (tacticalEffectivenessPanel == null)
-			tacticalEffectivenessPanel = GetComponentInChildren<TacticalEffectivenessPanel>(true);
-		if (tacticalEffectivenessPanel != null)
-			tacticalEffectivenessPanel.BringIn();
-	}

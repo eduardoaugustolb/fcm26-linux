@@ -1,6 +1,0 @@
-	public int GetCapacity(bool excludeConstructionReductions)
-	{
-		// Decoded from Club::GetCapacity(bool) @ 0x01039950 (RID-indexed).
-		// Uses _stadiumLevel directly (M8.4 handles active construction reductions).
-		return GetCapacity(_stadiumLevel);
-	}

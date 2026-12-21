@@ -1,5 +1,0 @@
-	public ShootingTactic GetShootingTactic()
-	{
-		// Decoded from MatchSquad::GetShootingTactic @ 0x00fb3db8.
-		return _shooting;
-	}

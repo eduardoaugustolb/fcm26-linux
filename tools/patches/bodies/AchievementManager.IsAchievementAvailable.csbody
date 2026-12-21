@@ -1,4 +1,0 @@
-	public static bool IsAchievementAvailable(Achievement achievement)
-	{
-		return (int)achievement >= 0 && achievement < Achievement.NumAchievements;
-	}

@@ -1,6 +1,0 @@
-	public int GetNumInjuredPlayers()
-	{
-		// Decoded from SquadController::GetNumInjuredPlayers @ 0x00f86c38.
-		List<Player> injured = GetInjuredPlayers();
-		return injured != null ? injured.Count : 0;
-	}

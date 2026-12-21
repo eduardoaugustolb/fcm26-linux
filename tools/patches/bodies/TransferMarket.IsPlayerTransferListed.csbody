@@ -1,7 +1,0 @@
-	public static bool IsPlayerTransferListed(Player player)
-	{
-		// Decoded from TransferMarket::IsPlayerTransferListed @ 0x010049f4 (RID-indexed).
-		if (player == null || s_transferList == null)
-			return false;
-		return s_transferList.Contains(player);
-	}

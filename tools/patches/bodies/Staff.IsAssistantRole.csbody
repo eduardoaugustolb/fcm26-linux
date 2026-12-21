@@ -1,5 +1,0 @@
-	public static bool IsAssistantRole(StaffType role)
-	{
-		// Decoded from Staff::IsAssistantRole @ 0x0108bfb8 (RID-indexed).
-		return role == StaffType.AssistantManager1 || role == StaffType.AssistantManager2;
-	}

@@ -1,7 +1,0 @@
-	public override void ActivePanelUpdate()
-	{
-		if (!showingMsg || speechFinished)
-			return;
-		timeOnScreen += UnityEngine.Time.deltaTime;
-		UpdateDisplayedText();
-	}

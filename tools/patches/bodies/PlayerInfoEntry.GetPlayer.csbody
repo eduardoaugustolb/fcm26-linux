@@ -1,4 +1,0 @@
-	public Player GetPlayer()
-	{
-		return _player;
-	}

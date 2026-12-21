@@ -1,8 +1,0 @@
-	private void FoulEvent(bool isPenalty, int card, Player challenger, Player victim)
-	{
-		string foulerName = challenger != null ? (challenger.GetSurnameOnly() ?? challenger._playerName ?? "A defender") : "A defender";
-		string msg = isPenalty
-			? "PENALTY! " + foulerName + " commits a foul inside the box!"
-			: card >= 2 ? "RED CARD! " + foulerName + " is sent off!" : card == 1 ? "YELLOW CARD! " + foulerName + " goes into the book." : foulerName + " concedes a free kick.";
-		AddCommentary(msg, null, 0f);
-	}

@@ -1,8 +1,0 @@
-	public void SetCountry(Country country)
-	{
-		selectedCountry = country;
-		if (countryText != null)
-			countryText.text = country.ToString();
-		UpdatePlayers();
-		UpdateToggle();
-	}

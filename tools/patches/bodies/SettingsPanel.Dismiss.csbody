@@ -1,5 +1,0 @@
-	public override void Dismiss(bool calledByManager)
-	{
-		// Binary (0x123a7cc) tail-calls BasePanel::Dismiss.
-		base.Dismiss(calledByManager);
-	}

@@ -1,4 +1,0 @@
-	private string GetNegativeBtnText()
-	{
-		return "It will be a tough test today.";
-	}

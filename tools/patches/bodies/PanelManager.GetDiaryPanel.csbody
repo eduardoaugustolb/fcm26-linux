@@ -1,7 +1,0 @@
-	public DiaryPanel GetDiaryPanel()
-	{
-		// Field anchored at +0xa0 (getter at 0x13dd888).
-		if (diaryPanel == null)
-			diaryPanel = GetComponentInChildren<DiaryPanel>(true);
-		return diaryPanel;
-	}

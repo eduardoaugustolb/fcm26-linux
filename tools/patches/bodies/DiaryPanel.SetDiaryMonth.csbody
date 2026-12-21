@@ -1,5 +1,0 @@
-	public void SetDiaryMonth(DiaryView view, bool isReadOnly)
-	{
-		diaryView = view;
-		readOnly = isReadOnly;
-	}

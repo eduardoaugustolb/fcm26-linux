@@ -1,6 +1,0 @@
-	private int GetFinalOfferAmount(int lastOffer)
-	{
-		// Decoded from TransfersMakeOfferPopUp::GetFinalOfferAmount @ 0x012eb074 (RID-indexed).
-		int minFee = player.GetMinFeeThatTheClubWillAccept(false);
-		return (minFee - lastOffer) + minFee;
-	}

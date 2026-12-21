@@ -1,6 +1,0 @@
-	public ManagerAdvice_Panel GetManagersAdvicePanel()
-	{
-		if (managersAdvicePanel == null)
-			managersAdvicePanel = GetComponentInChildren<ManagerAdvice_Panel>(true);
-		return managersAdvicePanel;
-	}

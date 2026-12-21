@@ -1,8 +1,0 @@
-	public static bool IsSupportRole(StaffType staffRole)
-	{
-		// Decoded from StaffController::IsSupportRole @ 0x00fbf6e0 (bitmask 0x109e8, < 17).
-		int r = (int)staffRole;
-		if (r < 0 || r >= 17)
-			return false;
-		return ((0x109e8 >> r) & 1) != 0;
-	}

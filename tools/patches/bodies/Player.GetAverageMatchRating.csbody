@@ -1,8 +1,0 @@
-	public float GetAverageMatchRating()
-	{
-		// Decoded at 0x106df78: sums _matchRating[2] + [1] + [0]
-		// (ldrsh at +0x14/+0x12/+0x10), integer-divides by 3
-		// (smmul magic 0x55555556), converts to float and
-		// divides by the literal at 0x106e01c (exactly 100.0f).
-		return (_matchRating[0] + _matchRating[1] + _matchRating[2]) / 3 / 100f;
-	}

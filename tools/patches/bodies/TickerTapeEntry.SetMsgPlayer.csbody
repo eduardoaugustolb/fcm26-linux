@@ -1,5 +1,0 @@
-	public void SetMsgPlayer(Player msgPlayer)
-	{
-		player = msgPlayer;
-		playerID = msgPlayer != null ? msgPlayer._pID : -1;
-	}

@@ -1,6 +1,0 @@
-	public void SetDefensiveTactic(DefensiveTactic defensiveTactic)
-	{
-		// Decoded from MatchSquad::SetDefensiveTactic @ 0x00fb379c.
-		_defenseTactic = defensiveTactic;
-		TacticsChanged?.Invoke();
-	}

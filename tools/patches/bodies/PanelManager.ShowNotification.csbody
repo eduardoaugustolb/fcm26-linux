@@ -1,7 +1,0 @@
-	public void ShowNotification(string titleTxt, string msgTxt, bool doWaitForDismiss)
-	{
-		if (notification == null)
-			notification = GetComponentInChildren<NotificationPopUp>(true);
-		if (notification != null)
-			notification.ShowNotification(titleTxt, msgTxt, doWaitForDismiss);
-	}

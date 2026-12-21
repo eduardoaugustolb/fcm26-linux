@@ -1,7 +1,0 @@
-	private int GetRemainingTransferBudget()
-	{
-		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
-		if (myClub == null || myClub._financeController == null)
-			return 0;
-		return myClub._financeController.GetRemainingTransferBudget(true);
-	}

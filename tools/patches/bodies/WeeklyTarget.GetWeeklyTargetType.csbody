@@ -1,4 +1,0 @@
-	public WeeklyTargetType GetWeeklyTargetType()
-	{
-		return targetType;
-	}

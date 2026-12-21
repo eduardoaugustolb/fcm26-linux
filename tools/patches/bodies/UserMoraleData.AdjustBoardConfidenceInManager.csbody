@@ -1,9 +1,0 @@
-	public void AdjustBoardConfidenceInManager(float confidenceChange)
-	{
-		// Verified against libil2cpp.so @ 0x015af750: clamps to [0f, 99f].
-		boardConfidenceInManager += confidenceChange;
-		if (boardConfidenceInManager < 0f)
-			boardConfidenceInManager = 0f;
-		else if (boardConfidenceInManager > 99f)
-			boardConfidenceInManager = 99f;
-	}

@@ -1,5 +1,0 @@
-	public int GetNewShirtNumber(Player player)
-	{
-		// Decoded from SquadController::GetNewShirtNumber(Player) @ 0x00f94188.
-		return GetNewShirtNumber(player, null);
-	}

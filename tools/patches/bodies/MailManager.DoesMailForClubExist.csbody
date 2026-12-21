@@ -1,8 +1,0 @@
-	public static bool DoesMailForClubExist(Mail.MailType mailType, Club club, bool includingPending)
-	{
-		if (club == null)
-			return false;
-		if (_mailBox != null && _mailBox.Exists(m => m != null && m._mailType == mailType && m._clubID == club._clubID))
-			return true;
-		return includingPending && _pendingMail != null && _pendingMail.Exists(m => m != null && m._mailType == mailType && m._clubID == club._clubID);
-	}

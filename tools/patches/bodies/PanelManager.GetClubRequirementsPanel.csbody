@@ -1,6 +1,0 @@
-	public ClubRequirementsPanel GetClubRequirementsPanel()
-	{
-		if (clubRequirementsPanel == null)
-			clubRequirementsPanel = GetComponentInChildren<ClubRequirementsPanel>(true);
-		return clubRequirementsPanel;
-	}

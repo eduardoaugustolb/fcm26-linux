@@ -1,6 +1,0 @@
-	public void ShowWarning(int fromAgent, string message)
-	{
-		ShowTickerTapeMessage(fromAgent,
-			TickerTapeEntry.TickerTapePanelType.GenericWarning,
-			null, null, 0, -1, -1, -1, message);
-	}

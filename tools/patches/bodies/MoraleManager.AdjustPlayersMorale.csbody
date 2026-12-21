@@ -1,5 +1,0 @@
-	public static void AdjustPlayersMorale(Player player, float amount)
-	{
-		if (player != null)
-			player.AdjustMorale(amount);
-	}

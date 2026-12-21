@@ -1,6 +1,0 @@
-	public override void BringIn(bool calledByManager)
-	{
-		// Decoded from BudgetsPanel::BringIn @ 0x0111a530 (RID-indexed).
-		base.BringIn(calledByManager);
-		UpdateFinanceData(true);
-	}

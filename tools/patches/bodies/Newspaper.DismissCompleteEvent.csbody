@@ -1,6 +1,0 @@
-	public override void DismissCompleteEvent()
-	{
-		base.DismissCompleteEvent();
-		showingHeadline = false;
-		canDismiss = false;
-	}

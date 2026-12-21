@@ -1,6 +1,0 @@
-	public HintsAndTipsPanel GetHintsAndTipsPanel()
-	{
-		if (hintsAndTipsPanel == null)
-			hintsAndTipsPanel = GetComponentInChildren<HintsAndTipsPanel>(true);
-		return hintsAndTipsPanel;
-	}

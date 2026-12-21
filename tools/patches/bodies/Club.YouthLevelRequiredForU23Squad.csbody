@@ -1,5 +1,0 @@
-	public static int YouthLevelRequiredForU23Squad()
-	{
-		// Decoded from Club::YouthLevelRequiredForU23Squad @ 0x01041e64 (mov r0, #3).
-		return 3;
-	}

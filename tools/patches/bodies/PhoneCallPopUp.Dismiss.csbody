@@ -1,5 +1,0 @@
-	public override void Dismiss()
-	{
-		inPhoneCall = false;
-		base.Dismiss();
-	}

@@ -1,6 +1,0 @@
-	public void SetFinal3rdTactic(Final3rdTactic final3rdTactic)
-	{
-		// Decoded from MatchSquad::SetFinal3rdTactic @ 0x00fb3e80.
-		_final3rd = final3rdTactic;
-		TacticsChanged?.Invoke();
-	}

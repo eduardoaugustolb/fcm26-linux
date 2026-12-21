@@ -1,6 +1,0 @@
-	public float GetAttacking()
-	{
-		// Decoded from Player::GetAttacking @ 0x0106d2c8.
-		float growth = _baseLevel + _cumulativeGrowth * (100 - _baseLevel);
-		return growth / 100f * (7f + 0.35f * m_attacking);
-	}

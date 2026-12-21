@@ -1,7 +1,0 @@
-	public void OnSquadReport()
-	{
-		if (managerAdvicePanel == null && PanelManager.Instance != null)
-			managerAdvicePanel = PanelManager.Instance.GetManagersAdvicePanel();
-		if (managerAdvicePanel != null)
-			managerAdvicePanel.BringIn();
-	}

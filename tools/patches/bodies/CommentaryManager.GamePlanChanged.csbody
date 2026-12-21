@@ -1,5 +1,0 @@
-	private void GamePlanChanged(Club club, Staff manager, GamePlan gamePlan, bool areTied)
-	{
-		string clubName = club != null ? (club._clubName ?? "The team") : "The team";
-		AddGamePlanCommentary(club, clubName + " switch to a " + gamePlan.ToString() + " game plan.");
-	}

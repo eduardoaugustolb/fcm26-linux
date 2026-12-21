@@ -1,5 +1,0 @@
-	public void OnSkipTeamTalk()
-	{
-		halfTimeTeamTalkSkipped?.Invoke();
-		HideTeamTalk();
-	}

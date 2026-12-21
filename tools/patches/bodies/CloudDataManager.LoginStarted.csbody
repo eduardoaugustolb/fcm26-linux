@@ -1,4 +1,0 @@
-	public void LoginStarted()
-	{
-		awaitingLogin = false;
-	}

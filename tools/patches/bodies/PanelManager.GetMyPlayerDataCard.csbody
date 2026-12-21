@@ -1,6 +1,0 @@
-	public PlayerInfo_Panel GetMyPlayerDataCard()
-	{
-		if (generalPlayerDataCard == null)
-			generalPlayerDataCard = GetComponentInChildren<PlayerInfo_Panel>(true);
-		return generalPlayerDataCard;
-	}

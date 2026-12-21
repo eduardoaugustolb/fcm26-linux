@@ -1,9 +1,0 @@
-	public int GetProjectedSurplusDeficitWithThreshold(float transferThreshold, float wageThreshold)
-	{
-		// Decoded from FinanceController::GetProjectedSurplusDeficitWithThreshold @ 0x00f3bad4 (RID-indexed).
-		int spend = _twDevCosts + _twTransferCosts + _twAgentCosts
-			+ _netDevCosts + _netTransferCosts + _netAgentCosts + _witheldTransfer
-			+ GetProjectedAnnualWage();
-		float val = (_transferBudget * transferThreshold) + ((_wageBudget + _netWageChanges) * wageThreshold) - spend;
-		return float.IsPositiveInfinity(val) ? int.MinValue : (int)val;
-	}

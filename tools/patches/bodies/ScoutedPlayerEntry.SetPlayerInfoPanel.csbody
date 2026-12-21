@@ -1,5 +1,0 @@
-	public void SetPlayerInfoPanel(PlayerInfo_Panel infoPanel, PlayerInfo_Panel myInfoPanel)
-	{
-		playerInfoPanel = infoPanel;
-		myPlayerInfoPanel = myInfoPanel;
-	}

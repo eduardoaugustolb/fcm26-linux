@@ -1,4 +1,0 @@
-	public void SetDateOfBirth(double index)
-	{
-		_dob = index > 0.0 ? DateTime.FromOADate(index) : DateTime.MinValue;
-	}

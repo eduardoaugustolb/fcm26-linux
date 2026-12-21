@@ -1,6 +1,0 @@
-	private void UpdateTransferListBtnText()
-	{
-		if (transferListBtnText == null || _player == null)
-			return;
-		transferListBtnText.text = _player.IsTransferListed() ? "Unlist" : "Transfer List";
-	}

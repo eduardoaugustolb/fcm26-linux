@@ -1,5 +1,0 @@
-	public override void PanelDismiss()
-	{
-		lerping = false;
-		gameObject.SetActive(false);
-	}

@@ -1,4 +1,0 @@
-	public int GetTimesTargetSet()
-	{
-		return timesTargetSet;
-	}

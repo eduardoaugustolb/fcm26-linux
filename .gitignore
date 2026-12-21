@@ -1,3 +1,14 @@
+# Private Linux builds, compiler outputs and verified dependencies
+/gen/
+fcm26-smoke
+lifted_*.c
+lifted.h
+*.whl
+*.so.*
+*.dll
+*.csbody
+/tools/patches/
+
 # Builds
 /fcm26
 /fcm26-sdl
@@ -26,8 +37,15 @@ venv/
 .DS_Store
 
 # Original game package and extracted game content
-*.xapk
-*.apk
+*.[Xx][Aa][Pp][Kk]
+*.[Aa][Pp][Kk]
+*.apks
+*.aab
+*.bin
+*.dex
+*.obb
+*.dat
+*.csd
 /extracted/
 /assets/extracted/
 /assets/bin/
@@ -43,7 +61,7 @@ venv/
 /assets/ui/*.json
 
 # Local saves, sessions, and private working notes
-/fcm26-save.txt
+fcm26-save.txt
 /last_chat.md
 /vault/
 
@@ -73,7 +91,7 @@ venv/
 /analysis/pairip-blobs/sections/*.out
 /analysis/pairip-blobs/sections/*-strings.txt
 
-# Local Unity rebuild tools, ripped project, and Linux Unity builds
+# Toolchain cache and local files from archived checkouts
 /.tools/
 /unity-project/
 /unity-build/

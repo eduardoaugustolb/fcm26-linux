@@ -1,5 +1,0 @@
-	private void UpdateShootingTactic()
-	{
-		if (shootingTacticCurrent != null)
-			shootingTacticCurrent.text = userShootingTactic.ToString();
-	}

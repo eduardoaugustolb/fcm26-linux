@@ -1,6 +1,0 @@
-	public void ClearZone()
-	{
-		if (_currentDropZone != null && _currentDropZone.GetMarker() == this)
-			_currentDropZone.ClearMarker();
-		_currentDropZone = null;
-	}

@@ -1,5 +1,0 @@
-	public void OnFormationNameChanged()
-	{
-		if (finishedButton != null && formationNameText != null)
-			finishedButton.interactable = !string.IsNullOrEmpty(formationNameText.text.Trim());
-	}

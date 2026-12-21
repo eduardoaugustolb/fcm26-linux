@@ -1,4 +1,0 @@
-	public override void PanelBringIn()
-	{
-		gameObject.SetActive(true);
-	}

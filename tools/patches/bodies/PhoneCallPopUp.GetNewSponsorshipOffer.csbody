@@ -1,5 +1,0 @@
-	private int GetNewSponsorshipOffer(int startAmount)
-	{
-		// Decoded constant range at 0x0120e594: Random.Range(1.04f, 1.10f).
-		return UnityEngine.Mathf.RoundToInt(startAmount * UnityEngine.Random.Range(1.04f, 1.10f));
-	}

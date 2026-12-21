@@ -1,9 +1,0 @@
-	public void DefendingChanges(int idx)
-	{
-		if (idx >= 0 && idx < (int)DefensiveTactic.Count)
-		{
-			userDefTactic = (DefensiveTactic)idx;
-			UpdateDefensivePlayerCounterPositions();
-			ShowTactics();
-		}
-	}

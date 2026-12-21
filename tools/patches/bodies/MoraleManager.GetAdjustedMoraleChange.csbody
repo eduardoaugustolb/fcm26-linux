@@ -1,8 +1,0 @@
-	private static float GetAdjustedMoraleChange(float currentMorale, float moraleChange)
-	{
-		if (currentMorale <= lowerBound && moraleChange < 0f)
-			return moraleChange * 0.5f;
-		if (currentMorale >= upperBound && moraleChange > 0f)
-			return moraleChange * 0.5f;
-		return moraleChange;
-	}

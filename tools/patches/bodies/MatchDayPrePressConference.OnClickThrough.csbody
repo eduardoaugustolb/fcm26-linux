@@ -1,7 +1,0 @@
-	public void OnClickThrough()
-	{
-		if (state == ConferenceState.StartDelay || state == ConferenceState.Intro || state == ConferenceState.IntroPause)
-			SetState(ConferenceState.Question);
-		else if (state == ConferenceState.Finish || state == ConferenceState.EndDelay)
-			SetState(ConferenceState.End);
-	}

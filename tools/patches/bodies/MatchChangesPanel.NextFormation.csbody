@@ -1,9 +1,0 @@
-	public void NextFormation()
-	{
-		int count = (int)FormationID.Custom1;
-		if (count <= 0)
-			return;
-		int idx = ((int)showFormation + 1) % count;
-		showFormation = (FormationID)idx;
-		ChangeFormation();
-	}

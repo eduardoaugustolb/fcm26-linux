@@ -1,6 +1,0 @@
-	public NewSigningPanel GetNewSigningPanel()
-	{
-		if (newSigningPanel == null)
-			newSigningPanel = GetComponentInChildren<NewSigningPanel>(true);
-		return newSigningPanel;
-	}

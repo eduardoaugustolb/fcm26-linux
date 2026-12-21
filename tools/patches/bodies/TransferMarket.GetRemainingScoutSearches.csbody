@@ -1,5 +1,0 @@
-	public static int GetRemainingScoutSearches(Staff scout)
-	{
-		// Decoded from TransferMarket::GetRemainingScoutSearches @ 0x00fec3d4 (RID-indexed).
-		return 1 - GetActiveScoutSearchCount(scout);
-	}

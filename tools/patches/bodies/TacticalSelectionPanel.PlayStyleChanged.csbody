@@ -1,9 +1,0 @@
-	public void PlayStyleChanged(int idx)
-	{
-		int val = idx + 1;
-		if (val >= (int)PlayStyle.Possession && val < (int)PlayStyle.max)
-		{
-			userPlayeStyle = (PlayStyle)val;
-			UpdatePlayStyle();
-		}
-	}

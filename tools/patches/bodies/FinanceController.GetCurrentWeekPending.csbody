@@ -1,5 +1,0 @@
-	public int GetCurrentWeekPending()
-	{
-		// Decoded from FinanceController::GetCurrentWeekPending @ 0x00f3b69c (RID-indexed).
-		return GetCurrentWeekPendingIncome() - GetCurrentWeekPendingOutgoing();
-	}

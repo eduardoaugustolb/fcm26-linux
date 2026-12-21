@@ -1,9 +1,0 @@
-	public int GetDataSize()
-	{
-		// Decoded at 0x1081c58: loads the static `data` list
-		// and returns its _size field ([list+0xc]) — i.e. the
-		// byte count produced by the last Serialize() call on
-		// any Fixture (28). Throws NullReferenceException if
-		// Serialize was never called, as the binary does.
-		return data.Count;
-	}

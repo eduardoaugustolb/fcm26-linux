@@ -1,7 +1,0 @@
-	private string GetIntroText()
-	{
-		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
-		string h = f != null && f._homeTeam != null ? (f._homeTeam._clubName ?? "Home") : "Home";
-		string a = f != null && f._awayTeam != null ? (f._awayTeam._clubName ?? "Away") : "Away";
-		return "Pre-match press conference: " + h + " vs " + a + ".";
-	}

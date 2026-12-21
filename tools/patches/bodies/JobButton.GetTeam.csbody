@@ -1,6 +1,0 @@
-	public Club GetTeam()
-	{
-		// Decoded at 0x1113e24: ldr r0, [r0, #0x44] (field team
-		// at +0x44 in the stub field order).
-		return team;
-	}

@@ -1,5 +1,0 @@
-	public void SetCompetitionID(CompetitionID ID)
-	{
-		_competitionID = ID;
-		NeedsUpdate();
-	}

@@ -1,5 +1,0 @@
-	public int GetStadiumLevel()
-	{
-		// Decoded from Club::GetStadiumLevel @ 0x01041dd8 (RID-indexed).
-		return _stadiumLevel;
-	}

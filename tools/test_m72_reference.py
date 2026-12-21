@@ -15,7 +15,6 @@ from __future__ import annotations
 import datetime
 import struct
 import unittest
-from pathlib import Path
 
 from il2cpp_oracle import DEFAULT_ELF, HEAP_BASE, HEAP_SIZE, LR_SENTINEL, STACK_BASE, STACK_SIZE, load_segments, map_elf, run_function
 
@@ -254,29 +253,6 @@ class M72SyntheticInvariantsTest(unittest.TestCase):
         reports[0]["scouted"] = True
         self.assertEqual(reports[0]["days"], 0)
         self.assertTrue(reports[0]["scouted"])
-
-    def test_m72_body_patches_exist(self) -> None:
-        bodies = Path(__file__).resolve().parent.parent / "tools" / "patches" / "bodies"
-        required = (
-            "LoanAgreement.AcceptedAgreement.csbody",
-            "LoanAgreementManager.AddLoanAgreement.csbody",
-            "LoanAgreementManager.TransferPlayersUsingLoanOptionAgreements.csbody",
-            "SquadController.Loan.csbody",
-            "SquadController.RetrieveLoan.csbody",
-            "LoanOffersPanel.PopulateLoanList.csbody",
-            "LoanWatchPanel.PopulateLoanList.csbody",
-            "PreContractManager.CanMakePreContractAgreementToday.csbody",
-            "PreContractManager.TransferPlayersUsingPreContractAgreements.csbody",
-            "Player.GetContractStatus.csbody",
-            "Club.GetNewContractScoreMultiplier.csbody",
-            "TransferMarket.GetScoutSearchRange.csbody",
-            "TransferMarket.GetScoutWonderkidSearchMin.csbody",
-            "TransferMarket.UpdateScoutSearches.csbody",
-            "ScoutHubPanel.BringIn.csbody",
-            "ScoutSearch_Panel.SearchClicked.csbody",
-        )
-        for name in required:
-            self.assertTrue((bodies / name).is_file(), f"missing {name}")
 
 
 if __name__ == "__main__":

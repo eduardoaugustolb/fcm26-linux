@@ -1,9 +1,0 @@
-	public void OnSetShirtNumber()
-	{
-		if (player == null)
-			return;
-		player._shirtNumber = (sbyte)shirtNumber;
-		SquadController.shirtNumberAssigned?.Invoke();
-		if (playerPanel != null)
-			playerPanel.OnShirtNumberChanged();
-	}

@@ -1,6 +1,0 @@
-	public void AddSuspension(Player player, CompetitionID comp, short duration)
-	{
-		if (player == null)
-			return;
-		AddSuspension(player._pID, comp, duration);
-	}

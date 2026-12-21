@@ -1,6 +1,0 @@
-	public static void UpdateMoraleAfterSackingManager(bool firedByBoard, int oldManagerRating, bool severance)
-	{
-		UpdateBoardConfidenceInManager(0f);
-		UpdateFansConfidenceInYou(firedByBoard ? -3f : -1f);
-		UpdateBoardMorale(-2f);
-	}

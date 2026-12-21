@@ -1,9 +1,0 @@
-	public void OnToggleIntensity(int newIntensity)
-	{
-		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
-		if (user == null)
-			return;
-		user.trainingIntensity = UnityEngine.Mathf.Clamp(newIntensity, 0, 4);
-		UpdateCurrentIntensityText();
-		UpdateToggles();
-	}

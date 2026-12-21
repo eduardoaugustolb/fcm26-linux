@@ -1,5 +1,0 @@
-	public static int ScoutingLevelRequiredForYouthScout()
-	{
-		// Decoded from Club::ScoutingLevelRequiredForYouthScout @ 0x01041e6c (mov r0, #3).
-		return 3;
-	}

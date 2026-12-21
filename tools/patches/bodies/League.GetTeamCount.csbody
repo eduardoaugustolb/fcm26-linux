@@ -1,7 +1,0 @@
-	public int GetTeamCount()
-	{
-		// Shape reconstruction: live team count (the
-		// _teamCount ctor argument is the authored size;
-		// populated leagues use the actual list size).
-		return _teams.Count;
-	}

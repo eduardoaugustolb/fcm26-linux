@@ -1,7 +1,0 @@
-		public void AddMatchStats(int minssPlayed, int goalsScored, int assistsMade, bool wasStartPlayer, float matchRating)
-		{
-			// Decoded from LoanedPlayerData::AddMatchStats @ 0x0109f180 (RID-indexed).
-			if (matchStats == null)
-				matchStats = new List<LoanedPlayerMatchStats>();
-			matchStats.Add(new LoanedPlayerMatchStats(minssPlayed, goalsScored, assistsMade, wasStartPlayer, matchRating));
-		}

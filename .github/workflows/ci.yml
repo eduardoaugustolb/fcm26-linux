@@ -30,8 +30,8 @@ jobs:
         with:
           bun-version: '1.4.2'
 
-      - name: Install test dependencies
-        run: python3 -m pip install unicorn==2.1.4
+      - name: Prepare pinned translator and oracles
+        run: bun run setup
 
       - name: Check commit rules and run tests
         env:
@@ -45,9 +45,3 @@ jobs:
             python3 tools/check_changes.py --range "$PUSH_BEFORE..HEAD"
           fi
           make check
-          bun test tools/rebuild.test.ts
-
-      - name: Recompile synthetic ARM64 routines and compare both ARM ABIs
-        run: |
-          bun tools/static_deps.ts
-          bun test tools/static_oracle.test.ts

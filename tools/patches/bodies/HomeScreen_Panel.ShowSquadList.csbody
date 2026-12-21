@@ -1,9 +1,0 @@
-	public void ShowSquadList()
-	{
-		// Shape reconstruction (real body not isolated in the
-		// shifted HomeScreen cluster; the labelled address
-		// 0x1184f14 toggles the vipPass GameObject at +0x104):
-		// Hub Squad button -> this panel's squadListPanel field.
-		if (squadListPanel != null)
-			squadListPanel.BringIn();
-	}

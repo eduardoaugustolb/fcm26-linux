@@ -1,6 +1,0 @@
-	public bool GetWeeklyTargetCompleted(int challengeIdx)
-	{
-		if (weeklyTargets == null || challengeIdx < 0 || challengeIdx >= weeklyTargets.Length || weeklyTargets[challengeIdx] == null)
-			return false;
-		return weeklyTargets[challengeIdx].GetCompleted();
-	}

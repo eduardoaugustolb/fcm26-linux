@@ -1,6 +1,0 @@
-	public ManagerMatchAdviceManager GetManagerMatchAdviceManager()
-	{
-		// Decoded at 0xed1530: ldr r0,[r0,#0xcc]; bx lr
-		// (managerMatchAdviceManager field).
-		return managerMatchAdviceManager;
-	}

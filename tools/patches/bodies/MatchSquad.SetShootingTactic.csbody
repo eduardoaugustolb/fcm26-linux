@@ -1,6 +1,0 @@
-	public void SetShootingTactic(ShootingTactic shootingTactic)
-	{
-		// Decoded from MatchSquad::SetShootingTactic @ 0x00fb3de0.
-		_shooting = shootingTactic;
-		TacticsChanged?.Invoke();
-	}

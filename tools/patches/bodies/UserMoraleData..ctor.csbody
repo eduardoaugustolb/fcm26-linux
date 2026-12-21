@@ -1,6 +1,0 @@
-	public UserMoraleData()
-	{
-		// Decoded at 0x15af7dc: agentConfidenceInYou = new float[4]
-		// (Array.CreateInstance with length 4), then base ctor.
-		agentConfidenceInYou = new float[4];
-	}

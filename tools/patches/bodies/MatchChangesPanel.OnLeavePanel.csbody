@@ -1,4 +1,0 @@
-	private void OnLeavePanel()
-	{
-		_selectedPlayer = null;
-	}

@@ -1,8 +1,0 @@
-	public void Final3rdChanged(int idx)
-	{
-		if (idx >= 0 && idx < (int)Final3rdTactic.Count)
-		{
-			userFinal3rdTactic = (Final3rdTactic)idx;
-			UpdateFinal3rdTactic();
-		}
-	}

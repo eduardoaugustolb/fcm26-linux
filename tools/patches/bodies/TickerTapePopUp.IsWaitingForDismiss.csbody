@@ -1,4 +1,0 @@
-	public bool IsWaitingForDismiss()
-	{
-		return waitingForDismiss;
-	}

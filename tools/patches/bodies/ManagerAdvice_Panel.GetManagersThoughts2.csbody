@@ -1,4 +1,0 @@
-	public static string GetManagersThoughts2()
-	{
-		return _managersThoughts2 ?? string.Empty;
-	}

@@ -1,5 +1,0 @@
-	public int GetRemaingAdvertisingOffers()
-	{
-		// Decoded from FinanceController::GetRemaingAdvertisingOffers @ 0x00f45978 (RID-indexed).
-		return _remainingStadiumAdvertisingOffers;
-	}

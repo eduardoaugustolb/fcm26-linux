@@ -1,8 +1,0 @@
-	private void UpdateProjectedSurplusDefecitText(int surplusDeficit)
-	{
-		// Decoded from BudgetsPanel::UpdateProjectedSurplusDefecitText @ 0x0111d4bc (RID-indexed).
-		if (projectedSurplusDeficit == null)
-			return;
-		projectedSurplusDeficit.text = Utils.GetFormattedCurrency(surplusDeficit);
-		projectedSurplusDeficit.color = surplusDeficit >= 0 ? Color.green : Color.red;
-	}

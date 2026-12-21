@@ -1,7 +1,0 @@
-	public void ShowMatchPreparationPanel()
-	{
-		if (matchPreparationPanel == null)
-			matchPreparationPanel = GetComponentInChildren<MatchPreparationPanel>(true);
-		if (matchPreparationPanel != null)
-			matchPreparationPanel.BringIn();
-	}

@@ -1,6 +1,0 @@
-	public int GetOverdraftLimit()
-	{
-		// Decoded from FinanceController::GetOverdraftLimit @ 0x00f43784 (RID-indexed).
-		float val = Utils.RoundToShortFigure(GetThreshold() * (_financialHealth - 1));
-		return float.IsPositiveInfinity(val) ? int.MinValue : (int)val;
-	}

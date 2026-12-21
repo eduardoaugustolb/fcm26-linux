@@ -1,6 +1,0 @@
-	public TrainingPlannerPanel GetTrainingPlannerPanel()
-	{
-		if (trainingPlannerPanel == null)
-			trainingPlannerPanel = GetComponentInChildren<TrainingPlannerPanel>(true);
-		return trainingPlannerPanel;
-	}

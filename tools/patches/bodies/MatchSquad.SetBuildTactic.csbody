@@ -1,6 +1,0 @@
-	public void SetBuildTactic(BuildTactic buildTactic)
-	{
-		// Decoded from MatchSquad::SetBuildTactic @ 0x00fb3fc0.
-		_build = buildTactic;
-		TacticsChanged?.Invoke();
-	}

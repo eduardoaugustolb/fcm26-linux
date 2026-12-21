@@ -1,5 +1,0 @@
-	public void OnGoHome()
-	{
-		// Decoded at 0x136c618: tail-call to GoGackHome.
-		GoGackHome();
-	}

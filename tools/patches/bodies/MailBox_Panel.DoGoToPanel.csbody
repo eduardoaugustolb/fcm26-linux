@@ -1,5 +1,0 @@
-	public void DoGoToPanel(BasePanel nextPanel)
-	{
-		if (nextPanel != null)
-			nextPanel.BringIn();
-	}

@@ -1,5 +1,0 @@
-	public static void ClearPendingTickerTapeWithParam(TickerTapeEntry.TickerTapePanelType panelType, int param1)
-	{
-		if (tickerMessages != null)
-			tickerMessages.RemoveAll(e => e != null && e.panelType == panelType && e.param1 == param1);
-	}

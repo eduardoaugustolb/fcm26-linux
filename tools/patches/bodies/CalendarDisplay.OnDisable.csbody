@@ -1,4 +1,0 @@
-	private void OnDisable()
-	{
-		_isActive = false;
-	}

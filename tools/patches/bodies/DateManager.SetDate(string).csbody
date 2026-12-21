@@ -1,9 +1,0 @@
-	public static void SetDate(string date)
-	{
-		// Decoded at 0xf23300: DateTime.TryParse; on success tail-calls
-		// SetDate(DateTime); on failure logs via Debugger.Print icall.
-		if (System.DateTime.TryParse(date, out System.DateTime result))
-			SetDate(result);
-		else
-			Debugger.Print(date);
-	}

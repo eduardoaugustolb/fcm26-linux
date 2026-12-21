@@ -1,17 +1,17 @@
 ## Escopo
 
-<Resumo de uma responsabilidade por PR e, se aplicável, `Refs #N` da issue do roadmap.>
+Refs #N
+
+Descreva a mudança e o limite do que foi verificado.
 
 ## Evidência
 
-- [ ] `make check-fast` verde (staged)
-- [ ] `make check` verde
-- [ ] CI verde
-- [ ] Oráculo IL2CPP quando houver fórmula de gameplay reconstruída — ou "Não executado" declarado abaixo com o bloqueio registrado
+- [ ] `make check-fast` executado com os arquivos preparados para cada commit
+- [ ] `make check` executado na revisão final
+- [ ] Controle negativo e resultado observado para o caminho afetado
+- [ ] Comparação ARMv7, ARM64 e Linux quando aplicável, com contagens e limitações
+- [ ] Somente ferramentas, documentação e entradas sintéticas no Git
 
-## Regras do repo
-
-- [ ] <= 400 linhas / 10 arquivos por commit, sem asset original versionado (`unity-project/`, `*.unity`, `*.xapk`, ...)
-- [ ] Nenhum commit direto na `main`: merge + delete da branch executados pelo agente após os gates
+Inclua os comandos e resultados. Identifique evidência pendente como “Não executado” e vincule a issue de bloqueio. O merge exige CI verde, revisão dos limites por commit e testes locais verdes.
 
 Co-authored-by: Ivvo <ivvo@eduardoaugusto.work>

@@ -1,8 +1,0 @@
-	public static void HardReset()
-	{
-		// Mirrors YouthManager::HardReset @ 0x013ada50.
-		if (youthPlayers == null)
-			youthPlayers = new List<Player>();
-		else
-			youthPlayers.Clear();
-	}

@@ -1,5 +1,0 @@
-	public void SetMsgClub(Club msgClub)
-	{
-		club = msgClub;
-		clubID = msgClub != null ? msgClub._clubID : -1;
-	}

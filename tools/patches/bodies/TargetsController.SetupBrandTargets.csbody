@@ -1,8 +1,0 @@
-	private int SetupBrandTargets(int slotsFilled)
-	{
-		if (slotsFilled >= targets.Length)
-			return slotsFilled;
-		if (SetNewTarget(TargetType.RunSocialMediaCampaign, 1))
-			slotsFilled++;
-		return slotsFilled;
-	}

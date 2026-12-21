@@ -1,5 +1,0 @@
-	public void OnPurchaseTicketSalesBoost()
-	{
-		// Decoded at 0x010a8acc: sets ticketDemandBoostDaysRemaining = 70 (0x46).
-		ticketDemandBoostDaysRemaining = 70;
-	}

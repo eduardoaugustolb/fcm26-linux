@@ -25,6 +25,6 @@ O envio deve ser confirmado em até sete dias. Aguarde um período razoável par
 
 ## Escopo
 
-O port atualmente não inclui contas, serviços online ou telemetria. Problemas em clientes de terceiros ou no jogo Android original devem ser dirigidos aos seus respectivos responsáveis.
+O escopo inclui a leitura de pacotes, a verificação das dependências, a tradução e a execução das ferramentas locais. Problemas em clientes de terceiros ou no jogo Android original devem ser dirigidos aos seus respectivos responsáveis.
 
 Não inclua saves de usuários, credenciais, tokens, assets do jogo ou dados pessoais em um relatório. Prefira uma reprodução mínima com dados sintéticos.

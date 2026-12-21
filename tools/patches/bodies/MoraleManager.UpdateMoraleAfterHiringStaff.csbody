@@ -1,8 +1,0 @@
-	public static void UpdateMoraleAfterHiringStaff(Staff gainedStaff)
-	{
-		if (gainedStaff == null)
-			return;
-		UpdateBoardConfidenceInYou(1.5f);
-		UpdateFansConfidenceInYou(1f);
-		UpdateBoardMorale(1f);
-	}

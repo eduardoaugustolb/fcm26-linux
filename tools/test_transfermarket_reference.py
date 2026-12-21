@@ -14,12 +14,8 @@ import datetime
 import math
 import struct
 import unittest
-from pathlib import Path
 
 from il2cpp_oracle import DEFAULT_ELF, HEAP_BASE, run_function
-
-ROOT = Path(__file__).resolve().parent.parent
-BODIES = ROOT / "tools" / "patches" / "bodies"
 
 
 def f32_bits(value: float) -> int:
@@ -267,46 +263,6 @@ class TransferMarketSyntheticTests(unittest.TestCase):
                 self.assertGreaterEqual(len(data["squad"]), 16)
             all_players.extend(data["squad"])
         self.assertEqual(len(all_players), len(set(all_players)))
-
-    def test_m71_csbody_patches_exist(self) -> None:
-        required = [
-            "DateManager.GetEndOfSeasonDate.csbody",
-            "TransferMarket.CanShowTransferMarket.csbody",
-            "TransferMarket.GetSummerWindowStartDate.csbody",
-            "TransferMarket.GetSummerWindowEndDate.csbody",
-            "TransferMarket.GetWinterWindowStartDate.csbody",
-            "TransferMarket.GetWinterWindowEndDate.csbody",
-            "TransferMarket.IsOpen.csbody",
-            "TransferMarket.GetDaysLeftOfTransferWindow.csbody",
-            "TransferMarket.DaysIntoWindow.csbody",
-            "TransferMarket.ListPlayer.csbody",
-            "TransferMarket.UnlistPlayer.csbody",
-            "TransferMarket.IsPlayerTransferListed.csbody",
-            "TransferMarket.AddShortlistedPlayer.csbody",
-            "TransferMarket.UpdateShortListedPlayers.csbody",
-            "TransferMarket.DailyUpdate.csbody",
-            "TransferMarket.GetAvailablePlayers.csbody",
-            "TransferMarket.FilterPlayers.csbody",
-            "TransferMarket.ProcessOffers.csbody",
-            "TransferMarket.GetGenericBidAmount.csbody",
-            "TransferMarket.GetTransferNegotiationPayement.csbody",
-            "SquadController.Hire.csbody",
-            "SquadController.ReleasePlayer.csbody",
-            "FinanceController.GetRemainingTransferBudget.csbody",
-            "FinanceController.PayTransferFee.csbody",
-            "FinanceController.ReceiveTransferFee.csbody",
-            "TransfersMakeOfferPopUp.RoundTransferFee.csbody",
-            "TransfersMakeOfferPopUp.GetFinalOfferAmount.csbody",
-            "TransfersMakeOfferPopUp.GetMinUltimatumFee.csbody",
-            "TransfersRecieveOfferPopUp.GetPlayerAcceptedWage.csbody",
-            "TransferMarketMain_Panel.BringIn.csbody",
-            "TransferMarket_Panel.BringIn.csbody",
-            "TransferFilter_Panel.SetFilter.csbody",
-            "PlayerSearchPanel.OnSubmitPlayerSearch.csbody",
-            "NewSigningPanel.SetUpNewSigning.csbody",
-        ]
-        missing = [name for name in required if not (BODIES / name).exists()]
-        self.assertEqual(missing, [], f"missing M7.1 csbody patches: {missing}")
 
 
 if __name__ == "__main__":

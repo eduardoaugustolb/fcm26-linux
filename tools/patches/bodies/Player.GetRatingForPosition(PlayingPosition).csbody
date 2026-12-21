@@ -1,6 +1,0 @@
-	public float GetRatingForPosition(PlayingPosition pos)
-	{
-		// Decoded from Player::GetRatingForPosition @ 0x0107b4cc:
-		// forwards to (pos, false, true).
-		return GetRatingForPosition(pos, false, true);
-	}

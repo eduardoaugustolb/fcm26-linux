@@ -1,4 +1,0 @@
-		private set
-		{
-			_instance = value;
-		}

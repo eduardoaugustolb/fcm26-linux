@@ -1,6 +1,0 @@
-	public void SetIdealRole(PlayingPosition pos)
-	{
-		_idealRole = pos;
-		if (_roleText != null)
-			_roleText.text = pos.ToString();
-	}

@@ -1,7 +1,0 @@
-	public void SetText(string ratingStr)
-	{
-		if (rating == null)
-			rating = GetComponentInChildren<Text>(true);
-		if (rating != null)
-			rating.text = ratingStr;
-	}

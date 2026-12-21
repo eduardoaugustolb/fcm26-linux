@@ -1,4 +1,0 @@
-	public static void SetPendingFanTweet(PendingFanTweet pendingFanTweet)
-	{
-		pendingTweet = pendingFanTweet;
-	}

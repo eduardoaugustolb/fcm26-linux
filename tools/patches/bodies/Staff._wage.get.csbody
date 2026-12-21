@@ -1,5 +1,0 @@
-		get
-		{
-			// Decoded from Staff::get__wage @ 0x01084a3c (ldr r0, [r0, #0x88]).
-			return wage;
-		}

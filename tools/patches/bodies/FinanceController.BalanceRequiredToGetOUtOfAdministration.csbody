@@ -1,5 +1,0 @@
-	public int BalanceRequiredToGetOUtOfAdministration()
-	{
-		// Decoded from FinanceController::BalanceRequiredToGetOUtOfAdministration @ 0x00f43648 (RID-indexed).
-		return GetThreshold();
-	}

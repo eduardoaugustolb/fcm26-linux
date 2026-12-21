@@ -1,6 +1,0 @@
-	public void SetCreateTactic(CreateTactic createTactic)
-	{
-		// Decoded from MatchSquad::SetCreateTactic @ 0x00fb4060.
-		_create = createTactic;
-		TacticsChanged?.Invoke();
-	}

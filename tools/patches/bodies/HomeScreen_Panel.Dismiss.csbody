@@ -1,7 +1,0 @@
-	public override void Dismiss(bool calledByManager)
-	{
-		// Empty exported override kept the Home panel canvas up
-		// (and skipped its input lock) when navigating away;
-		// forward to BasePanel.Dismiss like every sibling panel.
-		base.Dismiss(calledByManager);
-	}

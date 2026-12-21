@@ -1,9 +1,0 @@
-	public void SetMessage(Fixture fixture, MatchEngine matchEngine, Club myClub)
-	{
-		if (msgType == MsgType.manager)
-			SetManagerMsg(fixture, matchEngine, myClub);
-		else if (msgType == MsgType.assistant)
-			SetAssistantManagerMsg(fixture, matchEngine, myClub);
-		else
-			SetSportsScientistMsg(fixture, matchEngine, myClub);
-	}

@@ -1,8 +1,0 @@
-	public int GetNumStadiumAdvertisingSlots()
-	{
-		// Decoded from FinanceController::GetNumStadiumAdvertisingSlots @ 0x00f45700 (RID-indexed).
-		if (_parentClub == null)
-			return 0;
-		int slots = _parentClub.GetStadiumTier() + 2;
-		return slots > 8 ? 8 : slots;
-	}

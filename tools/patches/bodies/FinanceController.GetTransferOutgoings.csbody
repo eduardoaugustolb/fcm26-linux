@@ -1,5 +1,0 @@
-	public int GetTransferOutgoings()
-	{
-		// Decoded from FinanceController::GetTransferOutgoings @ 0x00f3b654 (RID-indexed).
-		return _twTransferCosts + _twAgentCosts + _netTransferCosts + _netAgentCosts;
-	}

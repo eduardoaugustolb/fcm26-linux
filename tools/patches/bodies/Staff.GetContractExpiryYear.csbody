@@ -1,8 +1,0 @@
-	public int GetContractExpiryYear()
-	{
-		// Mirrors Staff::GetContractExpiryYear @ 0x0108828c.
-		if (_contractEnd > 0)
-			return _contractEnd;
-		DateTime exp = GetContractExpiry();
-		return exp == DateTime.MinValue ? 0 : exp.Year;
-	}

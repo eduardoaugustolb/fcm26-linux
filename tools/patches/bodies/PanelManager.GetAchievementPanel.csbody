@@ -1,6 +1,0 @@
-	public AchievementPanel GetAchievementPanel()
-	{
-		if (achievementPanel == null)
-			achievementPanel = GetComponentInChildren<AchievementPanel>(true);
-		return achievementPanel;
-	}

@@ -1,4 +1,0 @@
-	private string GetAttackDefenceSpeechAndAddEffect()
-	{
-		return "Attack with tempo and keep our defensive shape tight.";
-	}

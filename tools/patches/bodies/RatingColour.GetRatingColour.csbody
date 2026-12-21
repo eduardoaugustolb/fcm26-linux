@@ -1,8 +1,0 @@
-	private Color GetRatingColour(int rating)
-	{
-		if (rating >= 75)
-			return new Color(0.20f, 0.75f, 0.30f, 1f);
-		if (rating >= 50)
-			return new Color(0.95f, 0.70f, 0.15f, 1f);
-		return new Color(0.85f, 0.25f, 0.22f, 1f);
-	}

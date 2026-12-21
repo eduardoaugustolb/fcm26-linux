@@ -1,5 +1,0 @@
-	private int GetMinUltimatumFee()
-	{
-		// Decoded from TransfersMakeOfferPopUp::GetMinUltimatumFee @ 0x012eb0d8 (RID-indexed).
-		return RoundTransferFee((int)(player.GetMinFeeThatTheClubWillAccept(false) * 1.2f));
-	}

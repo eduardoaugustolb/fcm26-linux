@@ -1,9 +1,0 @@
-	public void OnPrevious()
-	{
-		Player prev = GetPreviousPlayer(_player);
-		if (prev != null && prev != _player)
-		{
-			_player = prev;
-			RefreshPanelInfo();
-		}
-	}

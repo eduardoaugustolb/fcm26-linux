@@ -1,7 +1,0 @@
-	public void ShowMyProfilePanel(bool showEndCareerProfile)
-	{
-		if (myProfilePanel == null)
-			myProfilePanel = GetComponentInChildren<MyProfilePanel>(true);
-		if (myProfilePanel != null)
-			myProfilePanel.BringIn();
-	}

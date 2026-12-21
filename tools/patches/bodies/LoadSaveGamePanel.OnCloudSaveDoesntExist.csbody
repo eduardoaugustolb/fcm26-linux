@@ -1,5 +1,0 @@
-	public void OnCloudSaveDoesntExist()
-	{
-		cloudResultReturned = true;
-		cloudSaveAvailable = false;
-	}

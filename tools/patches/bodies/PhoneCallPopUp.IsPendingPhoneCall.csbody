@@ -1,6 +1,0 @@
-	public static bool IsPendingPhoneCall()
-	{
-		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
-			? DataManager.Instance.CurrentUser.userMessageData : null;
-		return umd != null && umd.PendingPhoneCall != PhoneCallType.None;
-	}

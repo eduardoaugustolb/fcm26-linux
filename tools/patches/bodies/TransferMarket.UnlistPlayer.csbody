@@ -1,7 +1,0 @@
-	public static void UnlistPlayer(Player player)
-	{
-		// Decoded from TransferMarket::UnlistPlayer @ 0x010048f4 (RID-indexed).
-		if (player == null || s_transferList == null)
-			return;
-		s_transferList.Remove(player);
-	}

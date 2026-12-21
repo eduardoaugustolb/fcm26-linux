@@ -1,9 +1,0 @@
-	public void OnAcceptOffer()
-	{
-		// Decoded from SponsorOfferItem::OnAcceptOffer @ 0x010dbd74 (RID-indexed).
-		if (sponorshipOffer == null || PanelManager.Instance == null)
-			return;
-		SponsorshipOfferPopUp popUp = PanelManager.Instance.GetSponsorshipOfferPopUp();
-		if (popUp != null)
-			popUp.ShowPanel(sponorshipOffer, parentPanel);
-	}

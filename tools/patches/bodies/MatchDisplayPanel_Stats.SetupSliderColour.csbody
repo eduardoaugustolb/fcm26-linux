@@ -1,8 +1,0 @@
-	private void SetupSliderColour(Slider slider, Color colour)
-	{
-		if (slider == null || slider.fillRect == null)
-			return;
-		Image img = slider.fillRect.GetComponent<Image>();
-		if (img != null)
-			img.color = colour;
-	}

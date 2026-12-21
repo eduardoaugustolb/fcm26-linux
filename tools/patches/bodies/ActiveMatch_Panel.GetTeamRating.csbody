@@ -1,6 +1,0 @@
-	private float GetTeamRating(MatchSquad squad)
-	{
-		if (squad == null)
-			return 0f;
-		return (squad.GetDefensiveRating(true, false) + squad.GetMidRating(true, false) + squad.GetAttackRating(true, false)) / 3f;
-	}

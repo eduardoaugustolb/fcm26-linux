@@ -1,5 +1,0 @@
-	public void PaySeverance(int amount)
-	{
-		// Decoded from FinanceController::PaySeverance @ 0x00f3be2c (RID-indexed).
-		_twTransferCosts += amount;
-	}

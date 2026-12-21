@@ -1,9 +1,0 @@
-	public void ReturnHome()
-	{
-		if (PanelManager.Instance != null)
-		{
-			BasePanel home = PanelManager.Instance.GetHomeScreenPanel();
-			if (home != null)
-				home.BringIn();
-		}
-	}

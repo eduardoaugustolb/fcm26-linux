@@ -1,8 +1,0 @@
-	public int GetRemainingWageBudget(bool perWeek)
-	{
-		// Decoded from FinanceController::GetRemainingWageBudget @ 0x00f3b468 (RID-indexed).
-		int total = _wageBudget + _netWageChanges;
-		if (!perWeek)
-			return total - _netWageCosts;
-		return (total / 52) - GetTotalWageBill(true);
-	}

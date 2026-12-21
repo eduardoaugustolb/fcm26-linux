@@ -1,8 +1,0 @@
-	public int GetDailyOverdraftInterest()
-	{
-		// Decoded from FinanceController::GetDailyOverdraftInterest @ 0x00f40898 (RID-indexed).
-		if (_balance >= 0)
-			return 0;
-		float interest = System.Math.Abs(_balance * 0.0026f);
-		return float.IsPositiveInfinity(interest) ? int.MinValue : (int)interest;
-	}

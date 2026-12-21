@@ -1,6 +1,0 @@
-	public void HideTeamTalk()
-	{
-		Dismiss();
-		if (matchEngine != null)
-			matchEngine.Resume();
-	}

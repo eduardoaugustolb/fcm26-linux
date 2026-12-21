@@ -1,6 +1,0 @@
-	public void ShowPendingSponsorshipOffers()
-	{
-		SponsorshipOfferPopUp panel = GetSponsorshipOfferPopUp();
-		if (panel != null)
-			panel.BringIn();
-	}

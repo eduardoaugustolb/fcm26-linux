@@ -1,6 +1,0 @@
-	public Player GetPlayer()
-	{
-		if (_player == null && _playerID >= 0 && DataManager.Instance != null && DataManager.Instance.Players != null)
-			_player = DataManager.Instance.Players.Find(p => p != null && p._pID == _playerID);
-		return _player;
-	}

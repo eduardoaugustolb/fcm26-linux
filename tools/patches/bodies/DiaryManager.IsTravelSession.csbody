@@ -1,7 +1,0 @@
-	public static bool IsTravelSession(DiarySession sessionType)
-	{
-		// Decoded at 0x00f36c08 (leaf ARM32 routine, verified via Unicorn):
-		// travel sessions [36..39] -> true; else false.
-		int s = (int)sessionType;
-		return s >= 36 && s <= 39;
-	}

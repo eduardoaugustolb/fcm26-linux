@@ -1,7 +1,0 @@
-	public static void UpdateMoraleAfterLosingStaff(Staff lostStaff, bool firedByBoard)
-	{
-		if (lostStaff == null)
-			return;
-		UpdateBoardConfidenceInYou(firedByBoard ? -2f : -1f);
-		UpdateBoardMorale(-1f);
-	}

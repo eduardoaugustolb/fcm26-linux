@@ -1,9 +1,0 @@
-	public float GetProgressTowardsNextXPLevel()
-	{
-		int lvl = GetXPLevel();
-		if (lvl >= 16)
-			return 1f;
-		int baseXp = (lvl - 1) * 10000;
-		float prog = (userXP - baseXp) / 10000f;
-		return prog < 0f ? 0f : (prog > 1f ? 1f : prog);
-	}

@@ -6,6 +6,14 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 
 ## [Não publicado]
 
+### Recompilação estática
+
+- O build com Bun recebe os pacotes ou as bibliotecas locais das duas ABIs, mede os intervalos ARM64 e compila quatro rotinas em uma biblioteca Linux x86-64.
+- O teste nativo usa os resultados verificados por comparação diferencial. O relatório local registra 47 instruções e 393.216 casos, com limites explícitos.
+- O fluxo do Editor Unity e os patches C# ficaram preservados em [v1-unity-rebuild-archive](https://github.com/eduardoaugustolb/fcm26-linux/tree/v1-unity-rebuild-archive). A nova saída ainda não inicia o aplicativo.
+
+## Histórico do port C++ arquivado
+
 ### Adicionado
 
 - Os 12 idiomas da tabela `I2Languages` do original ficam disponíveis em Ajustes, com preferência persistida entre execuções.
@@ -36,5 +44,5 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e o 
 - Interface textual e interface gráfica experimental em SDL2.
 - Ferramentas de análise dos formatos de dados e bundles do jogo Android.
 
-[Não publicado]: https://github.com/eduardoaugustolb/fcm26-linux/compare/v0.1.0...HEAD
+[Não publicado]: https://github.com/eduardoaugustolb/fcm26-linux/compare/v1-unity-rebuild-archive...HEAD
 [0.1.0]: https://github.com/eduardoaugustolb/fcm26-linux/releases/tag/v0.1.0

@@ -1,9 +1,0 @@
-	public int GetRoundedOverallRating()
-	{
-		// Decoded from libil2cpp.so @0x1071184: (int)floorf(_overall)
-		// via the libm floorf shim (@0xec63b8 -> floorf GOT), with
-		// the float->int saturation pattern (inf becomes int.MinValue).
-		if (float.IsPositiveInfinity(_overall))
-			return int.MinValue;
-		return (int)Math.Floor(_overall);
-	}

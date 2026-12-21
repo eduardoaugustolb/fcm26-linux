@@ -1,4 +1,0 @@
-	public float GetProgress1()
-	{
-		return progress1;
-	}

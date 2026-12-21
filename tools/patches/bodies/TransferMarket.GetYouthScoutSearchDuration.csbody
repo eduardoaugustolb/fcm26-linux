@@ -1,5 +1,0 @@
-	public static int GetYouthScoutSearchDuration()
-	{
-		// Decoded from TransferMarket::GetYouthScoutSearchDuration @ 0x00febf0c (RID-indexed).
-		return 60;
-	}

@@ -1,5 +1,0 @@
-	public int GetWeeklyWageBudget()
-	{
-		// Decoded from FinanceController::GetWeeklyWageBudget @ 0x00f3b0b4 (RID-indexed).
-		return (_wageBudget + _netWageChanges) / 52;
-	}

@@ -1,7 +1,0 @@
-	public StaffTransferMarket_Panel GetStaffTransferMarketPanel()
-	{
-		// Field anchored at +0x90 (getter at 0x13d7d24).
-		if (staffTransferMarketPanel == null)
-			staffTransferMarketPanel = GetComponentInChildren<StaffTransferMarket_Panel>(true);
-		return staffTransferMarketPanel;
-	}

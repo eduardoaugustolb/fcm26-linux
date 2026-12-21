@@ -1,7 +1,0 @@
-	public void SetPlayerSearchString(string search)
-	{
-		// Decoded from TransferMarket_Panel::SetPlayerSearchString @ 0x012e7fa0 (RID-indexed).
-		searchString = search;
-		if (_filter != null)
-			_filter._name = search;
-	}

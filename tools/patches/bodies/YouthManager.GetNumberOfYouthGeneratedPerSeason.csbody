@@ -1,6 +1,0 @@
-	public static int GetNumberOfYouthGeneratedPerSeason()
-	{
-		// Decoded from YouthManager::GetNumberOfYouthGeneratedPerSeason @ 0x013ae020 (_youthLevel + 3).
-		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
-		return myClub == null ? 0 : myClub._youthLevel + 3;
-	}

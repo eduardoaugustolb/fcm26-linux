@@ -1,6 +1,0 @@
-	public int GetThreshold()
-	{
-		// Decoded from FinanceController::GetThreshold @ 0x00f3c8e0 (RID-indexed).
-		int tier = _parentClub.GetFinancialTier();
-		return _parentClub._fanbase * (tier == 1 ? 20 : 5);
-	}

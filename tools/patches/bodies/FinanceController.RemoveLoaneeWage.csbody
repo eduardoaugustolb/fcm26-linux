@@ -1,7 +1,0 @@
-	public void RemoveLoaneeWage(int wage)
-	{
-		// Decoded from FinanceController::RemoveLoaneeWage @ 0x00f3bd3c (RID-indexed).
-		_loanedOutWages -= wage;
-		if (_loanedOutWages < 0)
-			_loanedOutWages = 0;
-	}

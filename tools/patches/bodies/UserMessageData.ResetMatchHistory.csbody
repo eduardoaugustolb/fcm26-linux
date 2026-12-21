@@ -1,9 +1,0 @@
-	public void ResetMatchHistory()
-	{
-		if (matchHistory == null)
-			matchHistory = new System.Collections.Generic.List<sbyte>();
-		else
-			matchHistory.Clear();
-		currentStreak = 0;
-		streakLength = 0;
-	}

@@ -1,5 +1,5 @@
 name: Sugestão de funcionalidade
-description: Propõe uma melhoria para o port Linux.
+description: Propõe uma melhoria para as ferramentas de recompilação e integração Linux.
 title: "[Feature] "
 labels: [enhancement]
 body:
@@ -21,7 +21,7 @@ body:
     id: scope
     attributes:
       label: Escopo
-      options: [Motor de simulação, Interface terminal, Interface SDL2, Dados locais, Ferramentas, Documentação]
+      options: [Tradução, Oráculo, Runtime Linux, Recursos locais, Validação de jogo, Ferramentas, Documentação]
     validations:
       required: true
   - type: textarea

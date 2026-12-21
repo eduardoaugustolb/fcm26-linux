@@ -1,8 +1,0 @@
-	public static bool DoesMailForPlayerExist(Mail.MailType mailType, Player player)
-	{
-		if (player == null)
-			return false;
-		if (_mailBox != null && _mailBox.Exists(m => m != null && m._mailType == mailType && m._playerID == player._pID))
-			return true;
-		return _pendingMail != null && _pendingMail.Exists(m => m != null && m._mailType == mailType && m._playerID == player._pID);
-	}

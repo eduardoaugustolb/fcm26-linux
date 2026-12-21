@@ -1,7 +1,0 @@
-	public int GetAnnualRevenue()
-	{
-		// Decoded from FinanceController::GetAnnualRevenue @ 0x00f3bc1c (RID-indexed).
-		return _netCommercialIncome + _netMerchIncome + _netCompetitionIncome
-			+ _netSponsorshipIncome + _netTVIncome + _netGateIncome
-			+ _netTransferFeesIncome + _netOtherIncome;
-	}

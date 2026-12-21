@@ -1,6 +1,0 @@
-	public SetTicketPricePopUp GetSetTicketPricePopUp()
-	{
-		if (setTicketPricePopUp == null)
-			setTicketPricePopUp = GetComponentInChildren<SetTicketPricePopUp>(true);
-		return setTicketPricePopUp;
-	}

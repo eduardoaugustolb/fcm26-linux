@@ -1,8 +1,0 @@
-	public MatchStats GetTeamStats(bool homeTeam)
-	{
-		// Decoded at 0xed14cc: homeTeam selects _teams[0]
-		// (array +0x10) else _teams[1] (array +0x14), then
-		// returns [squad+0x70] (_stats).
-		MatchSquad squad = GetTeam(homeTeam ? 0 : 1);
-		return squad != null ? squad._stats : null;
-	}

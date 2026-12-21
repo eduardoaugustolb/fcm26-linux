@@ -1,7 +1,0 @@
-	public void ShowAwardsPanel(bool immediate)
-	{
-		if (awardsPanel == null)
-			awardsPanel = GetComponentInChildren<SeasonAwardsPanel>(true);
-		if (awardsPanel != null)
-			awardsPanel.BringIn();
-	}

@@ -1,8 +1,0 @@
-	private void SetState(SpeechState newState)
-	{
-		speechState = newState;
-		timeInState = 0f;
-		if (managerInteractionsObj != null)
-			managerInteractionsObj.SetActive(newState == SpeechState.questionPosed);
-		UpdateDisplayedText();
-	}

@@ -1,5 +1,0 @@
-	public override void PanelDismiss()
-	{
-		if (engine != null)
-			engine.MatchUpdated_Event -= UpdateStats;
-	}

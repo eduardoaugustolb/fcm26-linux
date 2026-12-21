@@ -1,7 +1,0 @@
-	public void StartPhoneCall(PhoneCallPopUp.PhoneCallType callType)
-	{
-		if (phoneCallPopUp == null)
-			phoneCallPopUp = GetComponentInChildren<PhoneCallPopUp>(true);
-		if (phoneCallPopUp != null)
-			phoneCallPopUp.StartPhoneCall(callType);
-	}

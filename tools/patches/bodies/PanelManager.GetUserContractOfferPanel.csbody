@@ -1,6 +1,0 @@
-	public UserContractOfferPanel GetUserContractOfferPanel()
-	{
-		if (userContractOfferPanel == null)
-			userContractOfferPanel = GetComponentInChildren<UserContractOfferPanel>(true);
-		return userContractOfferPanel;
-	}

@@ -1,5 +1,0 @@
-	private void EnableShareButtons()
-	{
-		// Online social share SDKs are neutralized in the Linux offline rebuild.
-		DisableShareButtons();
-	}

@@ -1,4 +1,0 @@
-	public bool GetRead()
-	{
-		return _read;
-	}

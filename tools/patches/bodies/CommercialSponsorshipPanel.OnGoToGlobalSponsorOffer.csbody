@@ -1,5 +1,0 @@
-	public void OnGoToGlobalSponsorOffer()
-	{
-		// Decoded from CommercialSponsorshipPanel::OnGoToGlobalSponsorOffer @ 0x011340e4 (RID-indexed).
-		OnGoToOffer(SponsorshipType.GlobalSponsor);
-	}

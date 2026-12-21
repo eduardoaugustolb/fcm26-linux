@@ -1,9 +1,0 @@
-	public void AdjustFansConfidenceInManager(float confidenceChange)
-	{
-		// Verified against libil2cpp.so @ 0x015af684: clamps to [0f, 99f].
-		fansConfidenceInManager += confidenceChange;
-		if (fansConfidenceInManager < 0f)
-			fansConfidenceInManager = 0f;
-		else if (fansConfidenceInManager > 99f)
-			fansConfidenceInManager = 99f;
-	}

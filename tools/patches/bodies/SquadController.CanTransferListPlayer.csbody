@@ -1,9 +1,0 @@
-	public bool CanTransferListPlayer(Player player)
-	{
-		// Decoded from SquadController::CanTransferListPlayer @ 0x00f9a118.
-		if (player == null)
-			return false;
-		if (GameController.Instance != null && GameController.Instance.GetMyClub() == _parentClub)
-			return player.GetContractExpiry() != default(System.DateTime);
-		return true;
-	}

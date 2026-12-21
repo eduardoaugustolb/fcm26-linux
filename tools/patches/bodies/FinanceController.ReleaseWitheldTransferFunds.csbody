@@ -1,7 +1,0 @@
-	public void ReleaseWitheldTransferFunds(int amount)
-	{
-		// Decoded from FinanceController::ReleaseWitheldTransferFunds @ 0x00f3bebc (RID-indexed).
-		_witheldTransfer -= amount;
-		if (_witheldTransfer < 0)
-			_witheldTransfer = 0;
-	}

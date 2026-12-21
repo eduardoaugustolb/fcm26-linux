@@ -1,9 +1,0 @@
-	public static void CancelScoutSearch(StaffType scoutRole)
-	{
-		if (scoutRole == StaffType.HeadScout)
-			headScoutSearch = null;
-		else if (scoutRole == StaffType.OverseasScout)
-			overseasScoutSearch = null;
-		else if (scoutRole == StaffType.YouthScout)
-			youthScoutSearch = null;
-	}

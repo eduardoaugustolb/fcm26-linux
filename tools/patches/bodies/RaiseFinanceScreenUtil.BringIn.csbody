@@ -1,6 +1,0 @@
-	public override void BringIn(bool calledByManager)
-	{
-		// Decoded from RaiseFinanceScreenUtil::BringIn @ 0x01224efc (RID-indexed).
-		base.BringIn(calledByManager);
-		SetupScreen();
-	}

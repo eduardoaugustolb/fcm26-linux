@@ -1,5 +1,0 @@
-	public void AdjustMatchSharpness(float amount)
-	{
-		// Decoded from Player::AdjustMatchSharpness @ 0x01071444 (clamped [50f, 99f]).
-		_matchSharpness = UnityEngine.Mathf.Clamp(_matchSharpness + amount, 50f, 99f);
-	}

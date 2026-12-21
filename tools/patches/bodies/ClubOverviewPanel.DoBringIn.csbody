@@ -1,7 +1,0 @@
-	private void DoBringIn()
-	{
-		if (club == null && GameController.Instance != null)
-			club = GameController.Instance.GetMyClub();
-		UpdateClubInfo();
-		UpdateJobAndClubObjs();
-	}

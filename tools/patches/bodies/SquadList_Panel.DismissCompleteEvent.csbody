@@ -1,6 +1,0 @@
-	public override void DismissCompleteEvent()
-	{
-		// Empty exported override drops base dismissal (UnlockInput
-		// + canvas hide); forward to base.
-		base.DismissCompleteEvent();
-	}

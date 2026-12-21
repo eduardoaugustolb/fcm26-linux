@@ -1,5 +1,0 @@
-	private void UpdateDisplayedText()
-	{
-		if (managerSpeech != null)
-			managerSpeech.text = fullDisplayText ?? displayText1 ?? "";
-	}

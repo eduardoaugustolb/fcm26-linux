@@ -1,8 +1,0 @@
-	private void Update()
-	{
-		if (!lerping || matchSkipped)
-			return;
-		timeOnScreen += Time.deltaTime;
-		if (timeOnScreen >= visibleTime)
-			PanelDismiss();
-	}

@@ -1,7 +1,0 @@
-	public void ShowLoanedOutMessage(Player player, Club club)
-	{
-		if (notification == null)
-			notification = GetComponentInChildren<NotificationPopUp>(true);
-		if (notification != null)
-			notification.BringIn();
-	}

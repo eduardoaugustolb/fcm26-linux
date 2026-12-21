@@ -1,5 +1,0 @@
-	public static void RemoveEntriesFromStaff(Staff oldStaff)
-	{
-		if (tickerMessages != null && oldStaff != null)
-			tickerMessages.RemoveAll(e => e != null && e.staffID == oldStaff._staffID);
-	}

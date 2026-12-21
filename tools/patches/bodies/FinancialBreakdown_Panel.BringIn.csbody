@@ -1,7 +1,0 @@
-	public override void BringIn(bool calledByManager)
-	{
-		// Decoded from FinancialBreakdown_Panel::BringIn @ 0x0116b080 (RID-indexed).
-		base.BringIn(calledByManager);
-		int projInc, projOut, projClose;
-		UpdateFinanceStrings(out projInc, out projOut, out projClose);
-	}

@@ -1,6 +1,0 @@
-	public MonthlyAwardsPanel GetMonthlyAwardsPanel()
-	{
-		if (monthlyAwardsPanel == null)
-			monthlyAwardsPanel = GetComponentInChildren<MonthlyAwardsPanel>(true);
-		return monthlyAwardsPanel;
-	}

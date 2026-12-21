@@ -1,6 +1,0 @@
-	private int GetBoardConfidenceInManager()
-	{
-		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null || DataManager.Instance.CurrentUser.userMoraleData == null)
-			return 0;
-		return Mathf.RoundToInt(DataManager.Instance.CurrentUser.userMoraleData.BoardConfidenceInManager);
-	}

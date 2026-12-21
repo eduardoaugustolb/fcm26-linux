@@ -1,5 +1,0 @@
-	private void KeeperSave(Player goalKeeper, bool parry)
-	{
-		string name = goalKeeper != null ? (goalKeeper.GetSurnameOnly() ?? goalKeeper._playerName ?? "The keeper") : "The keeper";
-		AddCommentary(parry ? name + " parries the shot away!" : name + " makes a solid save!", null, shotResultDelay);
-	}

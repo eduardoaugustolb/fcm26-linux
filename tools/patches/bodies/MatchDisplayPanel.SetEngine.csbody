@@ -1,9 +1,0 @@
-	public virtual void SetEngine(MatchEngine matchEngine)
-	{
-		engine = matchEngine;
-		if (matchEngine != null)
-		{
-			homeTeam = matchEngine.GetTeam(0);
-			awayTeam = matchEngine.GetTeam(1);
-		}
-	}

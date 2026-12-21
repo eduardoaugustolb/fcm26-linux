@@ -1,5 +1,0 @@
-	public bool GetWontRenewContract()
-	{
-		// Decoded from Staff::GetWontRenewContract @ 0x01088cd8 (ldrb r0, [r0, #0x48]).
-		return _wontRenew;
-	}

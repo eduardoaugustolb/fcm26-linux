@@ -1,4 +1,0 @@
-	public void SaveClubListBinary(Action<bool> callback)
-	{
-		SaveClassObjectList(Clubs, clubsBinary, callback);
-	}

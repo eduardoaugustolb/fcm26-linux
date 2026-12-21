@@ -1,5 +1,0 @@
-	public static void RemoveEntry(TickerTapeEntry entry)
-	{
-		if (tickerMessages != null && entry != null)
-			tickerMessages.Remove(entry);
-	}

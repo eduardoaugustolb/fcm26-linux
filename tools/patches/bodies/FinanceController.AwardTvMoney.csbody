@@ -1,5 +1,0 @@
-	public void AwardTvMoney(int amount)
-	{
-		// Decoded from FinanceController::AwardTvMoney @ 0x00f3ca2c (RID-indexed).
-		_twTVIncome += amount;
-	}

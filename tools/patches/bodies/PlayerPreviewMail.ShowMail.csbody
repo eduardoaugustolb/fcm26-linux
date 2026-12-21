@@ -1,7 +1,0 @@
-	public void ShowMail(string body, Player player)
-	{
-		if (_body != null)
-			_body.text = body ?? string.Empty;
-		if (_playerPreview != null && player != null)
-			_playerPreview.SetPlayer(player);
-	}

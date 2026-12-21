@@ -1,5 +1,0 @@
-	public bool IsInjured()
-	{
-		// Decoded from Player::IsInjured @ 0x0106f0d0 (ldrsb r1, [r0, #0x60]; return r1 > -1).
-		return _injuryIndex > -1;
-	}

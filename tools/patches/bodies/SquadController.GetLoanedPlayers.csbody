@@ -1,5 +1,0 @@
-	public List<Player> GetLoanedPlayers()
-	{
-		// Decoded from SquadController::GetLoanedPlayers @ 0x00f98c60 (RID-indexed).
-		return _loanedOut;
-	}

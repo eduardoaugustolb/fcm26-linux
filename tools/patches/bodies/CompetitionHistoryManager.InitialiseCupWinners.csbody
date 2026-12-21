@@ -1,9 +1,0 @@
-	private void InitialiseCupWinners(int manageableCups)
-	{
-		// Decoded at 0x15bd6d8: allocate the winners array and a new
-		// List<int> per cup (bool array for this season included).
-		cupWinners = new System.Collections.Generic.List<int>[manageableCups];
-		for (int i = 0; i < manageableCups; i++)
-			cupWinners[i] = new System.Collections.Generic.List<int>();
-		cupWonThisSeason = new bool[manageableCups];
-	}

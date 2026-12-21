@@ -1,8 +1,0 @@
-	public void SwitchTo(int team)
-	{
-		_teamInPos = team;
-		if (_homeChevronContainer != null)
-			_homeChevronContainer.alpha = team == 0 ? 1f : 0.25f;
-		if (_awayChevronContainer != null)
-			_awayChevronContainer.alpha = team == 1 ? 1f : 0.25f;
-	}

@@ -1,6 +1,0 @@
-	public TransfersRecieveOfferPopUp GetTransfersRecieveOfferPopUp()
-	{
-		if (transfersRecieveOfferPopUp == null)
-			transfersRecieveOfferPopUp = GetComponentInChildren<TransfersRecieveOfferPopUp>(true);
-		return transfersRecieveOfferPopUp;
-	}

@@ -1,8 +1,0 @@
-	public void DecreaseOffer()
-	{
-		float step = Utils.GetSignificantFigureInterval(offer, false);
-		offer = RoundTransferFee(offer - (int)step);
-		if (offer < minOffer)
-			offer = minOffer;
-		UpdateOfferText();
-	}

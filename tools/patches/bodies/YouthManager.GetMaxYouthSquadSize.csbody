@@ -1,6 +1,0 @@
-	public static int GetMaxYouthSquadSize()
-	{
-		// Decoded from YouthManager::GetMaxYouthSquadSize @ 0x013adfac (10 + _youthLevel * 2).
-		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
-		return myClub == null ? 0 : 10 + (myClub._youthLevel * 2);
-	}

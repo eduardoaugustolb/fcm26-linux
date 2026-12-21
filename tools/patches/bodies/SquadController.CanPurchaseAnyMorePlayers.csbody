@@ -1,6 +1,0 @@
-	public bool CanPurchaseAnyMorePlayers()
-	{
-		// Decoded from SquadController::CanPurchaseAnyMorePlayers @ 0x00f98e7c.
-		int loaned = _loanedOut != null ? _loanedOut.Count : 0;
-		return GetPlayerCount() + loaned < GetTargetSquadSize();
-	}

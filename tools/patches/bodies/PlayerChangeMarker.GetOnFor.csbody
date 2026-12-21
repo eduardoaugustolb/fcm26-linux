@@ -1,4 +1,0 @@
-	public PlayerChangeMarker GetOnFor()
-	{
-		return _onFor;
-	}

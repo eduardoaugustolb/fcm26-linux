@@ -1,6 +1,0 @@
-	private void Cross(Player player)
-	{
-		DisplayArrow arrow = engine != null && engine._teamOnBall == 0 ? _homeArrow : _awayArrow;
-		if (arrow != null)
-			arrow.SetEvent(transform, DisplayArrow.DisplayEvent.Attacking, "CROSS");
-	}

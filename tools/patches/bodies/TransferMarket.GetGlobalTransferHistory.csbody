@@ -1,6 +1,0 @@
-	public static List<TransferHistory> GetGlobalTransferHistory()
-	{
-		if (globalTransferHistory == null)
-			globalTransferHistory = new List<TransferHistory>();
-		return globalTransferHistory;
-	}

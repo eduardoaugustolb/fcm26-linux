@@ -1,7 +1,0 @@
-	public PlayerScoutReport(int pID, int duration, PlayerScoutReportType scoutReportType, StaffType scoutsRole)
-	{
-		playerID = pID;
-		daysRemaining = duration;
-		reportType = scoutReportType;
-		staffRole = scoutsRole;
-	}

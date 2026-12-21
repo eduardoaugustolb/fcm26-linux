@@ -1,5 +1,0 @@
-	public static int GetMinSquadSize()
-	{
-		// Decoded from SquadController::GetMinSquadSize @ 0x00f94518 (mov r0, #0x13).
-		return 19;
-	}

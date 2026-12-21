@@ -1,6 +1,0 @@
-	public FriendlyTeamSelect GetFriendlyTeamSelect()
-	{
-		if (friendlyTeamSelect == null)
-			friendlyTeamSelect = GetComponentInChildren<FriendlyTeamSelect>(true);
-		return friendlyTeamSelect;
-	}

@@ -1,4 +1,0 @@
-	public void UnlockAchievement(Achievement achievement)
-	{
-		SetAchievementProgress(achievement, 100.0);
-	}

@@ -1,7 +1,0 @@
-	public List<Player> GetPlayers()
-	{
-		// Decoded from SquadController::GetPlayers @ 0x00f98094 (RID-indexed).
-		if (_allPlayers == null)
-			_allPlayers = new List<Player>();
-		return _allPlayers;
-	}

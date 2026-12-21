@@ -1,6 +1,0 @@
-	public int GetCurrentWeekPendingOutgoing()
-	{
-		// Decoded from FinanceController::GetCurrentWeekPendingOutgoing @ 0x00f3b744 (RID-indexed).
-		return _twDevCosts + _twTransferCosts + _twAgentCosts
-			+ _twInterestCharged + _twOperatingCosts + _twLoanRepayements;
-	}

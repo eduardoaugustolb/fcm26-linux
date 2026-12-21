@@ -1,8 +1,0 @@
-	public void TargetCompleted()
-	{
-		// Verified against libil2cpp.so @ 0x010157f0: increments timesTargetReached
-		// and caps completedInARow at 100 (checks <= 99 before ++).
-		timesTargetReached++;
-		if (completedInARow <= 99)
-			completedInARow++;
-	}

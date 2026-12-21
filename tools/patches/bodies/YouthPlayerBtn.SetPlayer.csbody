@@ -1,5 +1,0 @@
-	public void SetPlayer(Player player)
-	{
-		youthPlayer = player;
-		UpdateButton();
-	}

@@ -1,9 +1,0 @@
-	public void SetAmount(int newAmount)
-	{
-		// Reconstructed ProfitLossTextColour::SetAmount for M7.3 financial UI.
-		if (amountText == null)
-			amountText = GetComponent<Text>();
-		if (amountText != null)
-			amountText.text = Utils.GetFormattedCurrency(newAmount);
-		UpdateColour(newAmount);
-	}

@@ -1,9 +1,0 @@
-	public void Continue()
-	{
-		if (pressAndTeamTalkPanel != null)
-		{
-			pressAndTeamTalkPanel.BringIn(false);
-			return;
-		}
-		OnResume();
-	}

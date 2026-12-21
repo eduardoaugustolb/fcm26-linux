@@ -1,7 +1,0 @@
-	public float GetFinishing(bool withMods)
-	{
-		// Decoded at 0x1074124: 2-insn wrapper loading matchMod
-		// 1.0f (0x3f800000) and branching to the core at
-		// 0x107412c (same shape as GetDefense(bool) @0x1073e78).
-		return GetFinishing(withMods, 1f);
-	}

@@ -1,9 +1,0 @@
-	public float GetFinishing()
-	{
-		// Decoded at 0x106d31c (no-mods stat template, same shape
-		// as the withMods=false path at 0x10741ac): growth =
-		// _baseLevel + _cumulativeGrowth * (100 - _baseLevel);
-		// return (growth / 100) * (7 + 0.35 * m_finishing).
-		float growth = _baseLevel + _cumulativeGrowth * (100 - _baseLevel);
-		return growth / 100f * (7f + 0.35f * m_finishing);
-	}

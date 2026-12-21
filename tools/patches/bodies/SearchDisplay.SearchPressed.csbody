@@ -1,8 +1,0 @@
-	public void SearchPressed()
-	{
-		if (_state == 1 && searchPanel != null && scout != null)
-		{
-			searchPanel.SetStaff(scout);
-			searchPanel.BringIn(false);
-		}
-	}

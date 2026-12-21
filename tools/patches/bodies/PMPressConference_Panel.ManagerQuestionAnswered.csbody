@@ -1,5 +1,0 @@
-	private void ManagerQuestionAnswered(int answerIdx)
-	{
-		HandleResponseResult(answerIdx);
-		SetState(SpeechState.showResponse);
-	}

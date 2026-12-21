@@ -1,4 +1,0 @@
-	public void SetStartTeamTalk(MatchEngine engine)
-	{
-		matchEngine = engine;
-	}

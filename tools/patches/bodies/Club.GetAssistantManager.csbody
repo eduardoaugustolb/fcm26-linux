@@ -1,4 +1,0 @@
-	public Staff GetAssistantManager()
-	{
-		return _staffController != null ? _staffController.GetAssistantManager() : null;
-	}

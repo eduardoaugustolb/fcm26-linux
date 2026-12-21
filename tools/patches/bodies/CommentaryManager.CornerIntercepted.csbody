@@ -1,5 +1,0 @@
-	private void CornerIntercepted(Player keeper)
-	{
-		string name = keeper != null ? (keeper.GetSurnameOnly() ?? keeper._playerName ?? "The keeper") : "The keeper";
-		AddCommentary(name + " claims the corner comfortably.", null, 0.25f);
-	}

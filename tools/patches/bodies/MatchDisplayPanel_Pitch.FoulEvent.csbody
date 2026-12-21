@@ -1,8 +1,0 @@
-	private void FoulEvent(bool isPenalty, int card, Player challenger, Player victim)
-	{
-		if (card > 0 && _cardDisplay != null)
-			_cardDisplay.ShowCardDisplay(challenger, card);
-		DisplayArrow arrow = engine != null && engine._teamOnBall == 0 ? _homeArrow : _awayArrow;
-		if (arrow != null)
-			arrow.SetEvent(transform, isPenalty ? DisplayArrow.DisplayEvent.PenaltyGiven : DisplayArrow.DisplayEvent.FreeKick, "");
-	}

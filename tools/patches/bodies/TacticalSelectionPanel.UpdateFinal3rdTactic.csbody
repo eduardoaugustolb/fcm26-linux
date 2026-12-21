@@ -1,5 +1,0 @@
-	private void UpdateFinal3rdTactic()
-	{
-		if (final3rdTacticCurrent != null)
-			final3rdTacticCurrent.text = userFinal3rdTactic.ToString();
-	}

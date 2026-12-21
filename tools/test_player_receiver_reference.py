@@ -1,37 +1,10 @@
 #!/usr/bin/env python3
-"""Player receiver/pace getters reference (#27).
-
-Decoded leaf routines in libil2cpp.so:
-
-- GetReceiverValue @0x1074208: _activeRating(+0x8c) *
-  _statModifier(+0xa0) * matchMod; zone ignored.
-- GetReceiverDefensiveValue @0x1074224 / Attack @0x10742a0:
-  cached no-mods stat template (growth/100 *
-  (7+0.35*byte), caches at +0xcc/+0xd0, stat bytes
-  m_defending+0x39 / m_attacking+0x3b) + the
-  GetReceiverValue term.
-- GetPace @0x106d370: 7+0.35*m_pace(+0x3d), scaled by
-  (1-min(0.2,(months-384)*0.005)) past 384 growth months.
-- GetGrowthMonth @0x106d3f8: 12*max(0,today.Year-dob.Year)
-  + (today.Month-dob.Month) + 1 over _dob(+0xa8) and
-  DateManager's gameDate.
-
-The receiver getters are pinned bit-exactly against the
-binary through the Unicorn oracle with a synthetic Player
-object; GetPace/GetGrowthMonth are mirrored in Python
-(the binary reads the DateManager singleton chain, which
-the oracle harness cannot fabricate) and pinned
-structurally against the shipped bodies.
-"""
+"""ARMv7 reference tests for Player receiver getters and synthetic pace checks."""
 
 from __future__ import annotations
 
 import struct
 import unittest
-from pathlib import Path
-
-REPO = Path(__file__).resolve().parents[1]
-BODIES = REPO / "tools" / "patches" / "bodies"
 
 try:
     from tools import il2cpp_oracle as oracle
@@ -133,26 +106,6 @@ class PlayerPaceMirrorTest(unittest.TestCase):
         self.assertEqual(growth_months(2025, 1, 2000, 12), 290)
         # future dob: year diff clamped to 0 by the bic trick
         self.assertEqual(growth_months(2025, 6, 2026, 1), 6)
-
-    def test_bodies_pin_formulas(self) -> None:
-        checks = {
-            "Player.GetReceiverValue.csbody": ("_activeRating * _statModifier * matchMod",),
-            "Player.GetReceiverDefensiveValue.csbody": (
-                "cachedDefending", "m_defending", "0.35f",
-                "_activeRating * _statModifier * matchMod"),
-            "Player.GetReceiverAttackValue.csbody": (
-                "cachedAttacking", "m_attacking", "0.35f",
-                "_activeRating * _statModifier * matchMod"),
-            "Player.GetPace.csbody": (
-                "m_pace", "GetGrowthMonth()", "384", "0.005f", "0.2f", "0.35f"),
-            "Player.GetGrowthMonth.csbody": (
-                "DateManager.GetDate()", "_dob.Year", "_dob.Month",
-                "today.Year", "today.Month"),
-        }
-        for name, tokens in checks.items():
-            text = (BODIES / name).read_text(encoding="utf-8")
-            for token in tokens:
-                self.assertIn(token, text, f"{name}: {token}")
 
 
 if __name__ == "__main__":

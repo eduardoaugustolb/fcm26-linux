@@ -1,6 +1,0 @@
-	public static void TransferWindowUpdate()
-	{
-		// Decoded from TransferMarket::TransferWindowUpdate @ 0x00ff5178 (RID-indexed).
-		UpdateScoutSearches();
-		ProcessOffers(false);
-	}

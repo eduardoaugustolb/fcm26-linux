@@ -7,25 +7,64 @@ O [primeiro marco](https://github.com/eduardoaugustolb/fcm26-linux/issues/78) pr
 Use Linux x86-64 com glibc, Bun, Clang com suporte a ARM e AArch64, Python 3.10+ e `unzip`. Prepare as ferramentas uma vez com rede e execute os testes sintéticos sem dados do jogo.
 
 ```bash
-bun tools/static_deps.ts
-bun test tools/static_oracle.test.ts
+bun run setup
+make check
 ```
 
-O primeiro comando baixa o tradutor e seu cabeçalho, Capstone 5.0.9, pyelftools 0.32 e Unicorn 2.1.4 em `.tools/static-oracle/`. Os hashes estão fixados em [static_deps.ts](../tools/static_deps.ts) e são conferidos a cada uso. Os demais comandos funcionam offline.
+O primeiro comando baixa o tradutor e seu cabeçalho, Capstone 5.0.9, pyelftools 0.32 e Unicorn 2.1.4 em `.tools/static-oracle/`. Os hashes estão fixados em [toolchain.ts](../recomp/toolchain.ts) e são conferidos a cada uso. Os demais comandos funcionam offline.
 
-Para a comparação real, aponte as variáveis para duas cópias locais de `libil2cpp.so`. O XAPK testado forneceu apenas `armeabi-v7a`. A segunda veio de `lib/arm64-v8a/` do APK de arquitetura da mesma versão instalada. O comando rejeita outras versões e arquiteturas antes de gerar código.
+Para a comparação real, use os dois pacotes locais da versão 1.1.7 (50). O XAPK testado forneceu apenas `armeabi-v7a`. A segunda biblioteca veio de `lib/arm64-v8a/` do APK de arquitetura da instalação local.
+
+```bash
+bun run build "$FCM26_XAPK" "$FCM26_ARM64_APK"
+```
+
+O build lê o split `config.armeabi_v7a.apk` do XAPK e a biblioteca de cada ABI nos APKs. A leitura tem limite de 80 MiB por entrada. O comando rejeita entradas ausentes, duplicadas e hashes desconhecidos antes da tradução. Também aceita os dois arquivos `libil2cpp.so` extraídos localmente.
 
 ```bash
 export FCM26_ARMV7_SO="$PWD/extracted/native-full/lib/armeabi-v7a/libil2cpp.so"
 export FCM26_ARM64_SO="/caminho/local/arm64-v8a/libil2cpp.so"
-bun tools/static_oracle.ts "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO"
+bun run build "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO"
 ```
 
-Em caso de sucesso, o comando imprime o diretório privado `.quality/static-oracle-*/` com `libmatchengine.so` e `report.json`. O relatório identifica os insumos, a revisão do tradutor, o compilador, os símbolos e as contagens por etapa. O C gerado e as cópias temporárias são descartados. Mantenha os resultados fora do Git. `make clean` remove esse diretório.
+O build verifica o executável antes de publicar a saída privada em `build/linux-x86_64-*/`. A saída padrão contém apenas o caminho do diretório. Para repetir o teste em outro processo, mantenha `fcm26-smoke` e `libmatchengine.so` lado a lado em um Linux com glibc e `/proc` montado.
+
+```bash
+BUILD_DIR=$(bun run build "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO")
+"$BUILD_DIR/fcm26-smoke"
+```
+
+O teste confere a transição de pausa com os três valores medidos no oráculo. Não precisa de APK, Python, rede ou Unicorn em tempo de execução. O relatório `report.json` identifica os insumos, a revisão do tradutor, o compilador, os símbolos e as contagens por etapa. O C gerado e as cópias temporárias são descartados. Mantenha os resultados fora do Git.
+
+## Limites de código ARM64
+
+O [inventário](../recomp/inventory.ts) confere o endereço virtual e o offset de cada seção em um segmento `PT_LOAD` executável. Para a versão fixada, percorre os registros FDE de `.eh_frame`, que descrevem intervalos para o desenrolamento da pilha. O índice `.eh_frame_hdr` omite um intervalo de 4 bytes que começa no mesmo endereço de um registro vazio. O build descarta o registro vazio, ordena os demais e rejeita sobreposição ou limite divergente nas rotinas selecionadas.
+
+| Seção | Intervalos não vazios | Bytes sem FDE | Rotinas recompiladas |
+| --- | ---: | ---: | ---: |
+| `.text` | 65.923 | 404 | 0 |
+| `il2cpp` | 195.306 | 1.192 | 4 |
+
+Os 261.229 intervalos são candidatos para análise. Um método pode abranger mais de um intervalo. A contagem não mede o percentual jogável. A seção `.plt` e segmentos sem essas seções ficam fora do levantamento.
+
+Para reproduzir a referência independente de `frames.sha256` com LLVM, ordene os pares de RVA e tamanho como inteiros de 32 bits em little-endian. A verificação abaixo é opcional e usa somente o arquivo ARM64 local.
+
+```bash
+llvm-dwarfdump --eh-frame "$FCM26_ARM64_SO" | awk '/ FDE cie=/ {print $NF}' | bun -e '
+const rows = (await Bun.stdin.text()).trim().split("\n")
+  .map(row => row.slice(3).split("...").map(n => parseInt(n, 16)))
+  .filter(([a,b]) => b > a).sort((a,b) => a[0] - b[0])
+const pairs = Buffer.alloc(rows.length * 8)
+rows.forEach(([a,b],i) => {
+  pairs.writeUInt32LE(a, 8*i)
+  pairs.writeUInt32LE(b-a, 8*i+4)
+})
+console.log(rows.length, Bun.SHA256.hash(pairs, "hex"))'
+```
 
 ## O que a comparação prova
 
-Os nomes são associações por comportamento e chamadas. Os endereços e tamanhos em [static_recomp.ts](../tools/static_recomp.ts) valem somente para os dois binários identificados por SHA-256.
+Os nomes são associações por comportamento e chamadas. Os endereços e tamanhos em [target.ts](../recomp/target.ts) valem somente para os dois binários identificados por SHA-256.
 
 | Rotina | RVA ARMv7 | RVA ARM64 | Entradas sintéticas | Casos |
 | --- | --- | --- | --- | ---: |
@@ -38,8 +77,8 @@ O [teste histórico](../tools/test_quicksim_oracle.py) usa o rótulo deslocado `
 
 1. A ferramenta confere o hash de cada arquivo e o dos intervalos selecionados na seção executável `il2cpp`. O trecho ARMv7 de `CatchupMod` inclui o literal lido via PC. Os quatro intervalos ARM64 seguem os limites de `.eh_frame`.
 2. O tradutor procura código em `.text` e `.plt`. A ferramenta cria um ELF temporário com os intervalos em `.text`, preserva as distâncias e confere cada byte. Exige tradução dos 47 endereços de instrução, sem funções substitutas, antes de compilar com Clang.
-3. O [verificador](../tools/static_oracle.c) preenche os campos nos offsets de cada arquitetura. Compara os 16 bits de `GetMatchTime` entre ARMv7 e ARM64, os bits de ponto flutuante de `CatchupMod` em R0 e S0 e a palavra de `IsPaused`. O x86-64 precisa reproduzir os 32 bits de W0 ou S0 do ARM64.
+3. O [verificador](../oracle/matchengine.c) preenche os campos nos offsets de cada arquitetura. Compara os 16 bits de `GetMatchTime` entre ARMv7 e ARM64, os bits de ponto flutuante de `CatchupMod` em R0 e S0 e a palavra de `IsPaused`. O x86-64 precisa reproduzir os 32 bits de W0 ou S0 do ARM64.
 4. Na [sequência de estado](https://github.com/eduardoaugustolb/fcm26-linux/issues/80), cada execução usa um objeto de 4 KiB. O teste compara a palavra gravada por `Pause` (ARMv7 em +0xbc e ARM64 em +0x144), confere os bytes vizinhos e chama `IsPaused` sem reinicializar a memória. Cada par de chamadas conta uma vez.
 5. Uma divergência, um retorno ausente, uma alteração inesperada, um resultado constante ou uma contagem incompleta encerra a execução com erro. A aprovação exige 327.680 leituras independentes e 65.536 sequências de estado, com zero casos ignorados.
 
-O verificador chama as funções em sequência. Ainda falta validar saltos entre métodos. A candidata a `Resume`, por exemplo, transfere controle para outra rotina após escrever no contador. Cenas, inicialização Android, saves e uma partida completa ficam fora da medição. O fluxo de build do Unity permanece separado.
+O verificador chama as funções em sequência. Ainda falta validar saltos entre métodos. A candidata a `Resume`, por exemplo, transfere controle para outra rotina após escrever no contador. Cenas, inicialização Android, saves e uma partida completa ficam fora da medição.

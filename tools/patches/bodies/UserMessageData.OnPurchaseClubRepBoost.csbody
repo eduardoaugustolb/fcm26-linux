@@ -1,5 +1,0 @@
-	public void OnPurchaseClubRepBoost()
-	{
-		// Decoded at 0x010a8ac0: sets clubRepBoostDaysRemaining = 56 (0x38).
-		clubRepBoostDaysRemaining = 56;
-	}

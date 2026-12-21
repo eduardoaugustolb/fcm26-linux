@@ -1,6 +1,0 @@
-	public Player GetMsgPlayer()
-	{
-		if (player == null && playerID >= 0)
-			player = GetPlayer(playerID);
-		return player;
-	}

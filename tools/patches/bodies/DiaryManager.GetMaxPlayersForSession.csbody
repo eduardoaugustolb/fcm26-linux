@@ -1,7 +1,0 @@
-	public static int GetMaxPlayersForSession(DiarySession sessionType)
-	{
-		// Decoded at 0x00f36bf4 (leaf ARM32 routine, verified via Unicorn):
-		// specialist sessions [31..35] -> 2; all other sessions -> -1.
-		int s = (int)sessionType;
-		return (s >= 31 && s <= 35) ? 2 : -1;
-	}

@@ -1,4 +1,0 @@
-	public PlayerChangeMarker GetMarker()
-	{
-		return _currentPlayer;
-	}

@@ -1,6 +1,0 @@
-	public static void GenerateNewYouthAtStartOfSeason()
-	{
-		// Mirrors YouthManager::GenerateNewYouthAtStartOfSeason @ 0x013af278.
-		RefreshPlayerList();
-		GenerateNewYouth(1);
-	}

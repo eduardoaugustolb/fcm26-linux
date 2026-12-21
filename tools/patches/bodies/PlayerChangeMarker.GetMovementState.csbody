@@ -1,4 +1,0 @@
-	public int GetMovementState()
-	{
-		return _movementState;
-	}

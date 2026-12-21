@@ -1,7 +1,0 @@
-	public override void BringIn(bool calledByManager)
-	{
-		base.BringIn(calledByManager);
-		if (_filter == null)
-			_filter = new StaffFilter { _staffRole = startFilter };
-		RefineSearch();
-	}

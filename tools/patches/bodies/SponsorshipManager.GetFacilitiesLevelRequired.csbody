@@ -1,9 +1,0 @@
-	public static int GetFacilitiesLevelRequired(SponsorshipType sponsorshipType)
-	{
-		// Decoded from SponsorshipManager::GetFacilitiesLevelRequired @ 0x015b9b48 (RID-indexed).
-		int idx = (int)sponsorshipType;
-		int[] levels = new int[] { 1, 6, 10, 14, 18, 22, 28 };
-		if (idx >= 0 && idx < levels.Length)
-			return levels[idx];
-		return 0;
-	}

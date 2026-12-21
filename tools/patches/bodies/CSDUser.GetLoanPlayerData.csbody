@@ -1,6 +1,0 @@
-	public List<LoanedPlayerData> GetLoanPlayerData()
-	{
-		if (loanedPlayerData == null)
-			loanedPlayerData = new List<LoanedPlayerData>();
-		return loanedPlayerData;
-	}

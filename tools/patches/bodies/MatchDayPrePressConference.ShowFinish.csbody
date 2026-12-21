@@ -1,4 +1,0 @@
-	private void ShowFinish()
-	{
-		SetState(ConferenceState.Finish);
-	}

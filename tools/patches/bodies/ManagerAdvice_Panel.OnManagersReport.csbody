@@ -1,4 +1,0 @@
-	public void OnManagersReport()
-	{
-		InitialiseDisplay(false, showClub);
-	}

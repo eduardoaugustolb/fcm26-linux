@@ -1,6 +1,0 @@
-	public RateAppPopUp GetRateAppPopUp()
-	{
-		if (rateAppPopUp == null)
-			rateAppPopUp = GetComponentInChildren<RateAppPopUp>(true);
-		return rateAppPopUp;
-	}

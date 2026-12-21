@@ -1,7 +1,0 @@
-	private void OnEnable()
-	{
-		matchSkipTime = -1;
-		halfTimTeamTalksSkipped = false;
-		ActiveMatch_Panel.matchSkipped += MatchSkipped;
-		ManagerHalfTimeTeamTalk.halfTimeTeamTalkSkipped += HalfTimeTeamTalkSkipped;
-	}

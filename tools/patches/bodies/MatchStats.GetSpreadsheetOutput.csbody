@@ -1,4 +1,0 @@
-	public string GetSpreadsheetOutput()
-	{
-		return _goals + "," + _shotsOnTarget + "," + _shotsOffTarget + "," + _successfulPasses + "," + _failedPasses + "," + _foulsMade + "," + _yellowCards + "," + _redCards + "," + _corners + "," + _possession.ToString("0.0") + "," + _expectedGoals.ToString("0.00") + "," + _subsMade;
-	}

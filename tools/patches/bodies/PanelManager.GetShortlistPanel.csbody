@@ -1,6 +1,0 @@
-	public TransferMarketShortlist_Panel GetShortlistPanel()
-	{
-		if (shortlistPanel == null)
-			shortlistPanel = GetComponentInChildren<TransferMarketShortlist_Panel>(true);
-		return shortlistPanel;
-	}

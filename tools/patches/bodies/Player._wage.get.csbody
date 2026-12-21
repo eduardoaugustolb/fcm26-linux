@@ -1,5 +1,0 @@
-		get
-		{
-			// Decoded from Player::get__wage @ 0x0106b150 (ldr r0, [r0, #0xc8]).
-			return _wages;
-		}

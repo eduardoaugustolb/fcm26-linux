@@ -1,7 +1,0 @@
-	public void ReportProgress(double progress, AchievementManager.Achievement achievement)
-	{
-		if (progress > percentCompleted)
-			percentCompleted = progress > completedPerecentage ? completedPerecentage : progress;
-		if (percentCompleted >= completedPerecentage)
-			completed = true;
-	}
