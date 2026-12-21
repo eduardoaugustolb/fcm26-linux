@@ -33,9 +33,10 @@
 		int idx = 0;
 		while (!done)
 		{
-			List<Fixture> allFixtures = FixtureManager.GetAllFixturesBetweenDates(System.DateTime.MinValue, System.DateTime.MaxValue);
+			System.DateTime today = DateManager.GetDate();
+			List<Fixture> allFixtures = FixtureManager.GetAllFixturesBetweenDates(System.DateTime.MinValue, today);
 			unplayedFixtures = allFixtures != null
-				? allFixtures.FindAll(delegate (Fixture f) { return f != null && !f._played && f._homeTeam != null && f._awayTeam != null && f._fixtureType != FixtureType.Friendly; })
+				? allFixtures.FindAll(delegate (Fixture f) { return f != null && !f._played && f._homeTeam != null && f._awayTeam != null && f._fixtureType != FixtureType.Friendly && f.GetMatchDate() <= today; })
 				: null;
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{

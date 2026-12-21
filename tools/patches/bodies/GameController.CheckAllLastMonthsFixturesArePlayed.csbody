@@ -32,7 +32,7 @@
 		{
 			List<Fixture> monthFixtures = FixtureManager.GetAllFixturesForMonth(today.Month, today.Year);
 			unplayedFixtures = monthFixtures != null
-				? monthFixtures.FindAll(delegate (Fixture f) { return f != null && !f._played && f._homeTeam != null && f._awayTeam != null && f._fixtureType != FixtureType.Friendly; })
+				? monthFixtures.FindAll(delegate (Fixture f) { return f != null && !f._played && f._homeTeam != null && f._awayTeam != null && f._fixtureType != FixtureType.Friendly && f.GetMatchDate() <= today; })
 				: null;
 			if (unplayedFixtures == null || unplayedFixtures.Count < 1)
 			{
