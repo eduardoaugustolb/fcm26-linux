@@ -1,8 +1,7 @@
 	public override void BringIn(bool calledByManager)
 	{
-		// Decoded at 0x115ddb0: BasePanel.BringIn first, then
-		// `if (!calledByManager) return;` before diary setup
-		// (domain setup in M7.7; empty exported override dropped
-		// the base call and deadened the Hub Diary button).
 		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		SetupDiaryEntries();
 	}

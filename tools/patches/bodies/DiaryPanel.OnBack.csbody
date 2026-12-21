@@ -1,0 +1,7 @@
+	public void OnBack()
+	{
+		if (m_parentGroup != null)
+			GoToLastPanel();
+		else
+			Dismiss();
+	}

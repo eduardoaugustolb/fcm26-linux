@@ -1,0 +1,40 @@
+	public void SetEntry(DiaryPanel parent, System.DateTime date, DiaryEntry diaryEntry, bool isReadOnly, bool thisMonth)
+	{
+		if (dateStr != null)
+			dateStr.text = date.ToString("ddd dd");
+		DiaryEvent ev = diaryEntry != null ? diaryEntry.todaysEvent : DiaryEvent.none;
+		bool isMatch = ev == DiaryEvent.match || ev == DiaryEvent.friendly;
+		bool isTraining = ev == DiaryEvent.training || ev == DiaryEvent.recovery;
+		bool isSpecial = !isMatch && !isTraining && ev != DiaryEvent.none;
+		if (matchEntry != null) matchEntry.SetActive(isMatch);
+		if (trainingEntry != null) trainingEntry.SetActive(isTraining);
+		if (eventEntry != null) eventEntry.SetActive(isSpecial);
+		if (travelEntry != null) travelEntry.SetActive(false);
+		if (internationalBreak != null) internationalBreak.SetActive(false);
+		if (isTraining && trainingStr != null)
+			trainingStr.text = DiaryManager.GetEventStr(ev);
+		if (isSpecial && eventStr != null)
+			eventStr.text = DiaryManager.GetEventStr(ev);
+		if (isMatch && diaryEntry != null)
+		{
+			if (opponent != null)
+			{
+				var fixtures = FixtureManager.GetFixturesForDate(date);
+				Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+				Fixture match = fixtures != null ? fixtures.Find(f => f != null && myClub != null && (f._homeTeamID == myClub._clubID || f._awayTeamID == myClub._clubID)) : null;
+				if (match != null)
+				{
+					bool isHome = match._homeTeamID == myClub._clubID;
+					Club opp = isHome ? match._awayTeam : match._homeTeam;
+					opponent.text = opp != null ? opp._clubName : "TBD";
+					if (homeAway != null) homeAway.text = isHome ? "H" : "A";
+					if (competitionName != null) competitionName.text = CompetitionManager.GetCompetitionName(match._compID);
+					if (opponentBadge != null && opp != null) opponentBadge.SetBadge(opp);
+				}
+				else
+				{
+					opponent.text = DiaryManager.GetEventStr(ev);
+				}
+			}
+		}
+	}

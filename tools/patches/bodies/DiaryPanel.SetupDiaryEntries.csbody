@@ -1,0 +1,36 @@
+	private void SetupDiaryEntries()
+	{
+		CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+		DiaryManager dm = user != null ? user.diary : null;
+		if (dm == null)
+			return;
+		System.DateTime today = DateManager.GetDate();
+		bool nextMonth = diaryView == DiaryView.nextMonth;
+		startDate = nextMonth
+			? new System.DateTime(today.Year, today.Month, 1).AddMonths(1)
+			: new System.DateTime(today.Year, today.Month, 1);
+		var list = nextMonth ? dm.GetNextMonthsDiary() : dm.GetThisMonthsDiary();
+		if (readOnlyBanner != null)
+			readOnlyBanner.SetActive(readOnly);
+		if (confirmButton != null)
+			confirmButton.SetActive(!readOnly);
+		if (diaryEntries == null)
+			return;
+		int days = System.DateTime.DaysInMonth(startDate.Year, startDate.Month);
+		for (int i = 0; i < diaryEntries.Length; i++)
+		{
+			DiaryPanelEntry slot = diaryEntries[i];
+			if (slot == null)
+				continue;
+			if (i < days)
+			{
+				slot.gameObject.SetActive(true);
+				DiaryEntry entry = (list != null && i < list.Count) ? list[i] : null;
+				slot.SetEntry(this, startDate.AddDays(i), entry, readOnly, !nextMonth);
+			}
+			else
+			{
+				slot.gameObject.SetActive(false);
+			}
+		}
+	}
