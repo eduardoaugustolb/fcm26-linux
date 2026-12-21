@@ -1,18 +1,33 @@
-# Qualidade do Rebuild Unity 6
+# Qualidade da recompilação estática
 
-Use `make check-fast` antes de cada commit e `make check` na revisão final. Para ativar os hooks locais: se você já usa `core.hooksPath` global (ex.: `~/.config/git/hooks` para `Co-authored-by`), **não** defina `core.hooksPath` local (isso sobrescreve e desativa os hooks globais) — em vez disso, crie wrappers executáveis em `.git/hooks/{pre-commit,commit-msg}` que chamem `.githooks/<hook>`. Sem `core.hooksPath` global, use `git config --local core.hooksPath .githooks`.
+## Verificações
 
-| Estado | Evidência exigida |
+| Comando | O que estabelece |
 | --- | --- |
-| Verificado | Revisão, comando executado e saída observada comprovando todos os critérios |
-| Falhou | Comando, código de saída, log ou passos reproduzíveis |
-| Não executado | Cenário pendente e bloqueio registrado (ex.: dependência de Unity Editor local) |
+| `bun run setup` | Cache completo com hashes conferidos. Requer rede apenas na primeira obtenção de cada arquivo. |
+| `make check-fast` | Limites do staged, controle de artefatos, leitura de pacotes e inventário ELF sintético. |
+| `make check` | Validação do staged e suíte completa em Bun, incluindo testes Python com o Unicorn fixado, tradução, compilação e teste nativo sintéticos. |
+| `FCM26_ARMV7_SO=/caminho/libil2cpp.so make check` | Inclui as referências históricas ARMv7 da versão verificada. A suíte também detecta o caminho local padrão em `extracted/`. |
+| `bun run build "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO"` | Tradução e comparação reais. Consulte o [protocolo](STATIC_RECOMP.md) para usar pacotes. |
+| `make smoke BUILD_DIR="$BUILD_DIR"` | Repete o teste do artefato publicado sem depender do tradutor ou emulador. |
 
-## Regras de verificação
+O CI verifica cada commit e usa fixtures sintéticas. Um teste ignorado por falta do ELF local é **Não executado**. A aprovação do CI sozinha não demonstra paridade com o jogo. O relatório do build deve indicar separadamente o que foi localizado, traduzido, compilado e comparado. Rejeite uma instrução omitida, um substituto, um retorno ausente ou uma alteração de estado sem justificativa.
 
-1. **Testes automatizados independentes do XAPK:** todos os testes em `tools/test_*.py` devem usar fixtures sintéticas (`TemporaryDirectory`) e passar em CI sem `unity-project/`, `extracted/` ou `.xapk`.
-2. **Auditoria de projeto local:** `make audit` valida o grafo de cenas, GUIDs de `m_Script`, shaders e plugins em `unity-project/` e grava `.quality/unity-audit.json`.
-3. **Oráculo diferencial (anti-drift):** nenhuma fórmula de gameplay reconstruída em C# é aceita sem comparação reproduzível contra o método correspondente de `libil2cpp.so` (ou evidência explícita de impossibilidade de dados).
-4. **Orçamento serial:** até 400 linhas alteradas em 10 arquivos por commit (`tools/check_changes.py`). Use `Quality-Exception: <motivo>` apenas quando justificado. Nunca versione `unity-project/`, `unity-build/`, `.tools/`, `*.unity`, `*.prefab`, `*.asset` ou `*.xapk`. Inclua `Co-authored-by: Ivvo <ivvo@eduardoaugusto.work>` em **todos os commits**.
-5. **Roadmap em GitHub Issues:** todo novo step técnico, sub-step ou bloqueio detectado deve virar issue padronizada seguindo [`.agents/skills/fcm26-roadmap-issues/SKILL.md`](../.agents/skills/fcm26-roadmap-issues/SKILL.md) antes de fechar o ciclo.
-6. **Pull Request + merge autônomo pelo agente:** toda implementação nova entra via PR — commit direto na `main` está proibido, sem exceção. Sequência obrigatória, executada pelo agente por conta própria, sem aguardar aprovação manual do usuário: (a) branch dedicada a partir da `main` sincronizada (`git pull --ff-only`); (b) commits seriais na branch (regra 4); (c) PR via `gh pr create` com descrição contendo escopo, evidência dos comandos executados, `Refs #N` da issue do roadmap (quando aplicável) e o trailer `Co-authored-by: Ivvo <ivvo@eduardoaugusto.work>`; (d) gates de merge — CI verde **e** `make check` verde (evidência local impossível no momento é declarada no PR como "Não executado" + bloqueio/issue registrada, nunca omitida); (e) merge com `gh pr merge --merge --delete-branch`; (f) apagar a branch local residual, sincronizar a `main` (`git checkout main && git pull --ff-only`) e fechar a issue com evidência (regra 5). Com CI vermelho ou evidência faltando, o agente corrige na branch (novo commit serial) ou registra o bloqueio — nunca mergeia um PR sem os gates verdes.
+## Evidência
+
+| Estado | Registro mínimo |
+| --- | --- |
+| Verificado | Revisão, comando, entradas identificadas sem caminhos pessoais e resultado observado |
+| Falhou | Comando, código de saída e reprodução reduzida ou log sanitizado |
+| Não executado | Cenário, razão e issue de bloqueio |
+
+Cada nova etapa ou impedimento técnico segue a [governança do roteiro](../.agents/skills/fcm26-roadmap-issues/SKILL.md). Use somente originais locais autorizados. Não publique assets, saves, código traduzido ou resultados que contenham dados do usuário.
+
+## Commits e integração
+
+1. Sincronize `main` com `git pull --ff-only` e crie uma branch de trabalho. Se a principal já estiver em outro checkout, use a mesma revisão de `origin/main` após o fetch.
+2. Faça commits seriais de uma responsabilidade em ordem de dependência. Confira `git diff --cached --stat` e `make check-fast`. O limite por commit é de 400 linhas somando inclusões e remoções em até 10 arquivos. `Quality-Exception: <motivo>` justifica apenas uma exceção de tamanho. Valide a mensagem com `make check-fast CHECK_ARGS="--message <arquivo>"`.
+3. Inclua o trailer `Co-authored-by: Ivvo <ivvo@eduardoaugusto.work>` em todos os commits e na descrição do PR. Para os hooks, use `git config --local core.hooksPath .githooks` apenas quando não houver um caminho global. Se houver, preserve-o e encadeie as chamadas a `.githooks/` nos wrappers existentes.
+4. Rode `make check` e abra um PR via `gh pr create` com escopo, `Refs #N` e evidência. Não envie commits diretamente à `main`. Registre explicitamente verificações locais indisponíveis e seus bloqueios. Não afirme que um critério pendente foi cumprido.
+5. O agente confere CI e `make check` verdes no estado final. Corrija falhas na branch e repita os testes antes de integrar. Com os critérios atendidos, faça o merge autônomo via `gh pr merge --merge --delete-branch`, remova a branch local se restar e sincronize `main` por fast-forward.
+6. Encerre as issues entregues apenas após o merge com o PR, SHA, comando e resultado. Quando uma arquitetura for substituída, vincule a etapa sucessora e diferencie o encerramento por mudança de escopo de uma implementação verificada.
