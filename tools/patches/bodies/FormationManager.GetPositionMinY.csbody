@@ -1,0 +1,10 @@
+	public static byte GetPositionMinY(PlayingPosition pos)
+	{
+		// Decoded from FormationManager::GetPositionMinY @ 0x015abed4
+		// (table @ 0x006cef00 for pos 1..13).
+		int idx = (int)pos - 1;
+		if (idx < 0 || idx > 12)
+			return 0;
+		byte[] table = { 5, 6, 6, 10, 10, 10, 14, 14, 14, 17, 17, 17, 20 };
+		return table[idx];
+	}

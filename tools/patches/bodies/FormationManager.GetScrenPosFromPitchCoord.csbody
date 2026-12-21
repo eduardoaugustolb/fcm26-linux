@@ -1,25 +1,27 @@
 	public static Vector2 GetScrenPosFromPitchCoord(PitchCoord playerLoc, RectTransform _pitchDisplay, bool showLandscapePitch, bool flipDirection = false, float scalar = 1f)
 	{
-		// Shape reconstruction (DEVIATION): the binary body
-		// was not isolated in the shifted FormationManager
-		// cluster (labelled @0x15acdb4 is GetPosForPitchCoord,
-		// already transcribed in the stub). Linear map of the
-		// 21x29 pitch grid (x 0..20, y 0..28) onto the display
-		// rect, centred, with landscape transpose and flip;
-		// the exported stub returned Vector2.zero, collapsing
-		// every marker to the origin.
+		// Decoded from FormationManager::GetScrenPosFromPitchCoord @ 0x015acc20.
+		// Literals @ 0x015acdac (+0.85f) and 0x015acdb0 (-0.85f).
 		if (_pitchDisplay == null)
 			return Vector2.zero;
-		float w = _pitchDisplay.rect.width;
-		float h = _pitchDisplay.rect.height;
-		float fx = playerLoc.x / 20f;
-		float fy = playerLoc.y / 28f;
+		Rect rect = _pitchDisplay.rect;
+		float w = rect.width;
+		float h = rect.height;
+		float yRel = playerLoc.y - 11.5f;
+		float xAxis;
+		float yTerm;
 		if (flipDirection)
 		{
-			fx = 1f - fx;
-			fy = 1f - fy;
+			xAxis = (w / 21f) * yRel * 0.85f * scalar;
+			yTerm = playerLoc.x - 10f;
 		}
-		if (showLandscapePitch)
-			return new Vector2((fy - 0.5f) * h * scalar, (fx - 0.5f) * w * scalar);
-		return new Vector2((fx - 0.5f) * w * scalar, (fy - 0.5f) * h * scalar);
+		else
+		{
+			xAxis = yRel * (w / 21f) * -0.85f * scalar;
+			yTerm = 10f - playerLoc.x;
+		}
+		if (scalar != 1f)
+			xAxis += (1f - scalar) * (flipDirection ? 0.5f : -0.5f) * w;
+		float yAxis = yTerm * (h / 23f);
+		return showLandscapePitch ? new Vector2(xAxis, yAxis) : new Vector2(yAxis, xAxis);
 	}

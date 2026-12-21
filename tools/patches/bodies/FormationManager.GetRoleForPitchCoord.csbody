@@ -1,0 +1,9 @@
+	public static PlayerRole GetRoleForPitchCoord(PitchCoord loc)
+	{
+		// Decoded from FormationManager::GetRoleForPitchCoord @ 0x015acf94.
+		if (loc.y == 0)
+			return PlayerRole.GoalKeeper;
+		if (loc.y < 10)
+			return PlayerRole.Defender;
+		return loc.y > 16 ? PlayerRole.Forward : PlayerRole.Midfielder;
+	}
