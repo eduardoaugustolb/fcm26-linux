@@ -1,0 +1,10 @@
+	public void SetEvent(string text, Sprite icon)
+	{
+		if (m_eventText != null)
+			m_eventText.text = text ?? "";
+		if (m_eventIcon != null)
+		{
+			m_eventIcon.sprite = icon;
+			m_eventIcon.enabled = icon != null;
+		}
+	}

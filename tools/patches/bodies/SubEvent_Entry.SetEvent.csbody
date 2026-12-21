@@ -1,0 +1,7 @@
+	public void SetEvent(string playerOn, string playerOff)
+	{
+		if (m_playerOnText != null)
+			m_playerOnText.text = playerOn ?? "";
+		if (m_playerOffText != null)
+			m_playerOffText.text = playerOff ?? "";
+	}
