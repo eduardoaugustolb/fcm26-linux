@@ -16,13 +16,11 @@
 		// per-team tactical trigger (rating sum vs staff
 		// modifier, value floored at 35), quiet commentary
 		// from ballY >= 10, and the speed-boost tail call.
-		// DEVIATIONS: (1) the early-shootout curve at
-		// 0xedce10 (log-based remaining-penalty estimate)
-		// is approximated by linear remaining penalties;
-		// (2) the tactical-trigger callee @0xec31e4 could not
+		// DEVIATIONS: the tactical-trigger callee @0xec31e4 could not
 		// be isolated — the decoded arithmetic (staff* -3 +
 		// int(sum)) * 5 + 70 floored at 35 is reproduced and
 		// MakeTacticalDecision fires at the floor value.
+		// Early-shootout curve decoded at 0xedce10 (floorf @ 0xec63b8).
 		if (_isShootOut)
 		{
 			if (shootoutOver)
@@ -38,10 +36,13 @@
 			{
 				byte homePens = _activeFixture._homePenalties;
 				byte awayPens = _activeFixture._awayPenalties;
-				int remaining = 5 - _stateIndex / 2;
-				if (remaining < 0)
-					remaining = 0;
-				if (homePens - awayPens > remaining || awayPens - homePens > remaining)
+				int remA = (int)(5f - UnityEngine.Mathf.Floor(_stateIndex * 0.5f));
+				int remB = (int)(6f - UnityEngine.Mathf.Floor((_stateIndex + 1) * 0.5f));
+				if (_teamOnBall == 0)
+					remA--;
+				else
+					remB--;
+				if (homePens != awayPens && (homePens - awayPens > remB || awayPens - homePens > remA))
 				{
 					shootoutOver = true;
 					_activeFixture._homeScore = (byte)(_activeFixture._homeScore + homePens);

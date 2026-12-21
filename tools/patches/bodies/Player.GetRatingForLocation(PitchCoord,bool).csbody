@@ -1,0 +1,5 @@
+	public float GetRatingForLocation(PitchCoord loc, bool usePositionalModifier)
+	{
+		// Decoded pattern matching GetRatingForPosition(pos) -> (pos, false, true).
+		return GetRatingForLocation(loc, false, usePositionalModifier);
+	}

@@ -1,0 +1,12 @@
+	public void SuspendPlayer(short matchCount, CompetitionID comp, bool includesCurrentMatch, int dueToNumYellowCards = 0)
+	{
+		// Decoded from Player::SuspendPlayer @ 0x0107bcc4:
+		// ignores Friendly (1) and Under23 (2) competitions, delegates to
+		// _currentClub.AddSuspension(_pID, comp, matchCount).
+		if (comp == CompetitionID.Friendly || comp == CompetitionID.Under23)
+			return;
+		if (matchCount <= 0)
+			return;
+		if (_currentClub != null)
+			_currentClub.AddSuspension(_pID, comp, matchCount);
+	}

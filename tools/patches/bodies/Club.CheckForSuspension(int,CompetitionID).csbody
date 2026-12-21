@@ -1,0 +1,12 @@
+	public bool CheckForSuspension(int playerID, CompetitionID comp)
+	{
+		if (_suspensions == null)
+			return false;
+		for (int i = 0; i < _suspensions.Count; i++)
+		{
+			MatchBan ban = _suspensions[i];
+			if (ban != null && ban._playerID == playerID && ban._compID == comp && ban._duration > 0)
+				return true;
+		}
+		return false;
+	}

@@ -1,0 +1,10 @@
+	public static byte GetPositionMaxY(PlayingPosition pos)
+	{
+		// Decoded from FormationManager::GetPositionMaxY @ 0x015abef4
+		// (table @ 0x006cef0d for pos 1..13).
+		int idx = (int)pos - 1;
+		if (idx < 0 || idx > 12)
+			return 0;
+		byte[] table = { 9, 9, 9, 13, 13, 13, 16, 16, 16, 19, 21, 21, 22 };
+		return table[idx];
+	}

@@ -1,0 +1,40 @@
+	public float GetRatingForPosition(PlayingPosition pos, bool withMods, bool usePositionalModifier)
+	{
+		// Decoded from Player::GetRatingForPosition @ 0x01078788:
+		// refreshes _statModifier, computes GK or canonical-coord rating,
+		// multiplies by GetBoostForPositionalChange and caps at _overall - 1f.
+		_statModifier = GetNewStatModifier();
+		float rating;
+		if (pos == PlayingPosition.GK)
+		{
+			float growth = (_baseLevel + _cumulativeGrowth * (100 - _baseLevel)) / 100f;
+			rating = 2f + (7f + m_goalkeeping * 0.35f) * growth;
+		}
+		else
+		{
+			PitchCoord coord;
+			switch (pos)
+			{
+				case PlayingPosition.CB: coord = new PitchCoord(10, 6); break;
+				case PlayingPosition.LB: coord = new PitchCoord(3, 8); break;
+				case PlayingPosition.RB: coord = new PitchCoord(17, 8); break;
+				case PlayingPosition.LWB: coord = new PitchCoord(3, 11); break;
+				case PlayingPosition.RWB: coord = new PitchCoord(17, 11); break;
+				case PlayingPosition.CDM: coord = new PitchCoord(10, 12); break;
+				case PlayingPosition.CM: coord = new PitchCoord(10, 14); break;
+				case PlayingPosition.LM: coord = new PitchCoord(3, 15); break;
+				case PlayingPosition.RM: coord = new PitchCoord(17, 15); break;
+				case PlayingPosition.CAM: coord = new PitchCoord(10, 16); break;
+				case PlayingPosition.LW: coord = new PitchCoord(3, 19); break;
+				case PlayingPosition.RW: coord = new PitchCoord(17, 19); break;
+				case PlayingPosition.CF: coord = new PitchCoord(10, 22); break;
+				default: coord = new PitchCoord(10, 0); break;
+			}
+			rating = GetRatingForLocation(coord, withMods, usePositionalModifier);
+		}
+		rating *= GetBoostForPositionalChange(_position, pos, _dominantFoot);
+		float cap = _overall - 1f;
+		if (_overall > 0f && rating >= cap)
+			return cap;
+		return rating;
+	}

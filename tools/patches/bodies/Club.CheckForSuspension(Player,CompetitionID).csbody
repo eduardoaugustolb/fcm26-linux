@@ -1,0 +1,6 @@
+	public bool CheckForSuspension(Player player, CompetitionID comp)
+	{
+		if (player == null)
+			return false;
+		return CheckForSuspension(player._pID, comp);
+	}

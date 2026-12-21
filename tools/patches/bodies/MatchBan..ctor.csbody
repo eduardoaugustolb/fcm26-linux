@@ -1,0 +1,6 @@
+	public MatchBan(int playerID, CompetitionID compID, short duration)
+	{
+		_playerID = playerID;
+		_compID = compID;
+		_duration = duration;
+	}

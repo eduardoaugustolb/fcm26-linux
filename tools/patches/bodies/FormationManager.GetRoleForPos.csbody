@@ -1,0 +1,7 @@
+	public static PlayingPosition GetRoleForPos(FormationID form, int posID)
+	{
+		// Decoded from FormationManager::GetRoleForPos @ 0x015ac7c0.
+		if (posID == 0)
+			return PlayingPosition.GK;
+		return GetPosForPitchCoord(GetPositionOrigin(form, posID));
+	}

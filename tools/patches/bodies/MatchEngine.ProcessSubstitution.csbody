@@ -38,6 +38,7 @@
 		if (on == null)
 			return false;
 		squad.SubstitutePlayer(worstIndex, on);
+		on.SetActivePosition((sbyte)worstIndex, FormationManager.GetPositionOrigin(squad.GetFormation(), worstIndex));
 		subCount++;
 		if (squad._stats != null)
 			squad._stats._subsMade++;

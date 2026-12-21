@@ -1,8 +1,22 @@
 	public static PitchCoord GetLivePositionOrigin(FormationID form, int posNum, Mentality ment, PitchCoord relativeBallPos)
 	{
-		// Shape reconstruction (DEVIATION): see
-		// GetLiveDefPositionOrigin — the ball-relative live
-		// shift (@0x15acae8) was not transcribed; base origin
-		// is used for the midfield/attack weighting.
-		return GetPositionOrigin(form, posNum);
+		// Decoded from FormationManager::GetLivePositionOrigin @ 0x015ac844
+		// (verified bit-for-bit via Unicorn ARMv7).
+		if (posNum == 0)
+			return new PitchCoord(10, 0);
+		PlayingPosition role = GetRoleForPos(form, posNum);
+		PitchCoord origin = GetPositionOrigin(form, posNum);
+		int baseY;
+		if (ment == Mentality.Cautious)
+			baseY = GetPositionMinY(role);
+		else if (ment == Mentality.Attacking)
+			baseY = GetPositionMaxY(role);
+		else
+			baseY = origin.y;
+		int y = ((byte)(baseY + relativeBallPos.y)) - 15;
+		if (y < 0) y = 0;
+		int dx = relativeBallPos.x - 10;
+		int x = origin.x + dx / 4;
+		if (x < 0) x = 0;
+		return ClampLivePosition(role, new PitchCoord((byte)x, (byte)y));
 	}

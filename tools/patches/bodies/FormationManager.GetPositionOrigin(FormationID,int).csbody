@@ -1,7 +1,49 @@
 	public static PitchCoord GetPositionOrigin(FormationID form, int posNum)
 	{
-		// See the (FormationID, int, DefensiveTactic) overload:
-		// shared generic-template shape (DEVIATION: binary
-		// per-formation tables not transcribed).
-		return GetPositionOrigin(form, posNum, default(DefensiveTactic));
+		// Extracted bit-for-bit from FormationManager::GetPositionOrigin
+		// (@0x015ac334) via Unicorn ARMv7 for all 21 preset formations
+		// (posNum 1..10); posNum 0 is GK (10, 0), out-of-range is (5, 0),
+		// and Custom1..Custom3 delegate to CustomFormationManager.
+		if (posNum == 0)
+			return new PitchCoord(10, 0);
+		if (posNum < 1 || posNum > 10)
+			return new PitchCoord(5, 0);
+		int f = (int)form;
+		if (f >= 21 && f <= 23)
+		{
+			CustomFormationManager cfm = (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+				? DataManager.Instance.CurrentUser.customFormationManager
+				: null;
+			if (cfm != null)
+				return cfm.GetPositionOrigin(f - 21, posNum);
+			return new PitchCoord(5, 0);
+		}
+		if (f < 0 || f >= 21)
+			return new PitchCoord(5, 0);
+		int i = posNum - 1;
+		switch (f)
+		{
+			case 0: return new PitchCoord(new byte[] { 10, 4, 16, 7, 13, 1, 19, 10, 6, 14 }[i], new byte[] { 6, 7, 7, 12, 12, 13, 13, 17, 21, 21 }[i]);
+			case 1: return new PitchCoord(new byte[] { 10, 4, 16, 7, 13, 1, 19, 3, 17, 10 }[i], new byte[] { 6, 7, 7, 12, 12, 14, 14, 20, 20, 21 }[i]);
+			case 2: return new PitchCoord(new byte[] { 10, 4, 16, 10, 5, 15, 2, 18, 7, 13 }[i], new byte[] { 6, 7, 7, 12, 14, 14, 20, 20, 22, 22 }[i]);
+			case 3: return new PitchCoord(new byte[] { 10, 4, 16, 6, 14, 2, 18, 10, 6, 14 }[i], new byte[] { 6, 7, 7, 12, 12, 15, 15, 17, 22, 22 }[i]);
+			case 4: return new PitchCoord(new byte[] { 10, 4, 16, 6, 14, 1, 19, 6, 14, 10 }[i], new byte[] { 6, 7, 7, 12, 12, 15, 15, 18, 18, 22 }[i]);
+			case 5: return new PitchCoord(new byte[] { 10, 4, 16, 10, 5, 15, 10, 2, 18, 10 }[i], new byte[] { 6, 7, 7, 11, 14, 14, 17, 20, 20, 22 }[i]);
+			case 6: return new PitchCoord(new byte[] { 7, 13, 2, 18, 10, 6, 14, 1, 19, 10 }[i], new byte[] { 7, 7, 8, 8, 11, 14, 14, 15, 15, 21 }[i]);
+			case 7: return new PitchCoord(new byte[] { 7, 13, 2, 18, 7, 13, 1, 19, 7, 13 }[i], new byte[] { 7, 7, 8, 8, 14, 14, 15, 15, 20, 20 }[i]);
+			case 8: return new PitchCoord(new byte[] { 6, 14, 1, 19, 10, 5, 15, 10, 6, 14 }[i], new byte[] { 7, 7, 9, 9, 10, 14, 14, 17, 22, 22 }[i]);
+			case 9: return new PitchCoord(new byte[] { 7, 13, 2, 18, 7, 13, 1, 19, 7, 13 }[i], new byte[] { 7, 7, 8, 8, 14, 14, 19, 19, 21, 21 }[i]);
+			case 10: return new PitchCoord(new byte[] { 7, 13, 2, 18, 10, 5, 15, 1, 19, 10 }[i], new byte[] { 7, 7, 8, 8, 12, 17, 17, 19, 19, 21 }[i]);
+			case 11: return new PitchCoord(new byte[] { 7, 13, 1, 19, 6, 14, 10, 3, 17, 10 }[i], new byte[] { 7, 7, 8, 8, 13, 14, 17, 19, 19, 22 }[i]);
+			case 12: return new PitchCoord(new byte[] { 7, 13, 1, 19, 10, 4, 16, 6, 14, 10 }[i], new byte[] { 7, 7, 8, 8, 11, 13, 13, 18, 18, 22 }[i]);
+			case 13: return new PitchCoord(new byte[] { 7, 13, 2, 18, 7, 13, 1, 19, 10, 10 }[i], new byte[] { 7, 7, 8, 8, 13, 13, 16, 16, 16, 22 }[i]);
+			case 14: return new PitchCoord(new byte[] { 7, 13, 2, 18, 10, 6, 14, 2, 18, 10 }[i], new byte[] { 7, 7, 8, 8, 11, 15, 15, 16, 16, 21 }[i]);
+			case 15: return new PitchCoord(new byte[] { 7, 13, 2, 18, 10, 10, 4, 16, 6, 14 }[i], new byte[] { 7, 7, 8, 8, 10, 16, 17, 17, 22, 22 }[i]);
+			case 16: return new PitchCoord(new byte[] { 7, 13, 1, 19, 7, 13, 6, 14, 7, 13 }[i], new byte[] { 7, 7, 9, 9, 12, 12, 17, 17, 22, 22 }[i]);
+			case 17: return new PitchCoord(new byte[] { 7, 13, 2, 18, 10, 5, 15, 2, 18, 10 }[i], new byte[] { 7, 7, 9, 9, 11, 14, 14, 20, 20, 22 }[i]);
+			case 18: return new PitchCoord(new byte[] { 7, 13, 1, 19, 7, 13, 10, 3, 17, 10 }[i], new byte[] { 7, 7, 8, 8, 12, 12, 16, 20, 20, 21 }[i]);
+			case 19: return new PitchCoord(new byte[] { 10, 5, 15, 1, 19, 10, 6, 14, 6, 14 }[i], new byte[] { 6, 7, 7, 10, 10, 11, 14, 14, 21, 21 }[i]);
+			case 20: return new PitchCoord(new byte[] { 10, 5, 15, 1, 19, 7, 13, 4, 16, 10 }[i], new byte[] { 6, 7, 7, 10, 10, 12, 12, 15, 15, 21 }[i]);
+			default: return new PitchCoord(5, 0);
+		}
 	}

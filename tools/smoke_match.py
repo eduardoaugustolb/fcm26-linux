@@ -102,17 +102,44 @@ def live(smoke, club, fast, mode):
         and image_delta(first, frame, pitch) > 0.001
     ), timeout=20)
     smoke.shot("05-live-mid.png")
+    def _advance_halftime_and_skip(wait_timeout):
+        try:
+            smoke.event(r"\[smoke\] panel open HalfTimePanel", start, timeout=wait_timeout, unlocked=True)
+        except SmokeError:
+            return False
+        print("[m82] HalfTimePanel opened, advancing to PressAndTeamTalkPanel", flush=True)
+        time.sleep(1.5)
+        ht_mark = smoke.mark()
+        smoke.click(*coordinate("M81_HT_CONT_XY", "420,1136"))
+        smoke.event(r"\[smoke\] panel open PressAndTeamTalkPanel", ht_mark, timeout=30, unlocked=True)
+        print("[m82] PressAndTeamTalkPanel opened, clicking RESUME", flush=True)
+        time.sleep(1.5)
+        for _retry in range(3):
+            res_mark = smoke.mark()
+            # Dead center of RESUME button (x=198..370, y=1085..1155)
+            smoke.click(*coordinate("M81_HT_RESUME_XY", "284,1120"))
+            try:
+                smoke.event(r"\[smoke\] panel open ActiveMatch_Panel", res_mark, timeout=30, unlocked=True)
+                print("[m82] ActiveMatch_Panel resumed for 2nd half", flush=True)
+                time.sleep(1.0)
+                return True
+            except SmokeError:
+                continue
+        raise SmokeError("não conseguiu retomar ActiveMatch_Panel a partir de PressAndTeamTalkPanel")
+
+    timeout = 360 if fast else 900
+    halftime_done = False
     if fast:
         try:
             smoke.event(r"\[smoke\] fast-rate 6 render-interval 8", start, timeout=120)
+        except SmokeError:
+            pass
+        halftime_done = _advance_halftime_and_skip(timeout)
+        try:
             smoke.event(r"\[smoke\] tick (?:700|800)", start, timeout=300)
         except SmokeError:
-            # Tick clock can stall before tick 50 on rare match
-            # states; fall through to the skip clicks below
-            # (skip speed does not need the fast-rate boost).
             pass
         smoke.shot("06-live-late.png")
-    timeout = 360 if fast else 900
     finished_line = None
     if mode != "m41" and os.environ.get("M42_SKIP_XY"):
         # SKIP clicks can land during panel animation/input
@@ -125,13 +152,50 @@ def live(smoke, club, fast, mode):
                 break
             except SmokeError:
                 continue
+    if finished_line is None and not halftime_done:
+        # Post-M8.1 (#40): ActiveMatch_Panel opens HalfTimePanel at halftime
+        # and waits for Continue -> PressAndTeamTalkPanel -> Resume.
+        halftime_done = _advance_halftime_and_skip(timeout)
+        if halftime_done:
+            for _attempt in range(4):
+                smoke.click(*coordinate("M81_SKIP_XY", "464,1137"))
+                try:
+                    finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, 60)[1]
+                    break
+                except SmokeError:
+                    continue
     if finished_line is None:
         finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout)[1]
     finished = Result.from_log(finished_line)
     ticks = int(smoke.event(r"\[smoke\] end-tick (\d+)", start)[1])
     if finished.identity != fixture.identity or not finished.played or ticks < 900:
         raise SmokeError(f"fim da partida não confirmou o fixture inicial e os 900 ticks: {finished}, {ticks}")
-    smoke.event(HUB, start, timeout=60)
+    try:
+        smoke.event(HUB, start, timeout=10)
+    except SmokeError:
+        for _xy, expect in [
+            ((395, 1110), "MatchSummaryPanel"),
+            ((445, 1120), "PMPressConference_Panel"),
+            ((270, 845), None),
+            ((270, 1120), "PMResults_Panel"),
+            ((110, 1110), None),
+            ((400, 1110), None),
+        ]:
+            m = smoke.mark()
+            smoke.click(*_xy)
+            if expect:
+                try:
+                    smoke.event(r"\[smoke\] panel open " + expect, m, timeout=10, unlocked=True)
+                except SmokeError:
+                    pass
+            else:
+                time.sleep(0.5)
+            try:
+                smoke.event(HUB, start, timeout=2)
+                break
+            except SmokeError:
+                continue
+        smoke.event(HUB, start, timeout=60)
     smoke.event(r"\[smoke\] panel (?:open|initial) HomeScreen_Panel", start, timeout=25, unlocked=True)
     smoke.stable("Hub renderizado", (230, 920, 350, 1040))
     smoke.shot("08-hub-after-match.png")
@@ -968,7 +1032,7 @@ def match_flow(smoke, variant, mode):
         if manifest["sha256"] != profile_manifest(source):
             raise SmokeError("o perfil rápido diverge do seu manifesto")
     smoke.seed(source, fixtures=fast)
-    smoke.start("player1", FCM26_SMOKE_FAST="1" if fast else "")
+    smoke.start("player1", FCM26_SMOKE_FAST="1" if (fast or os.environ.get("FCM26_SMOKE_FAST") == "1") else "")
     (club, today), load = load_hub(smoke)
     smoke.event(r"\[smoke\] fixtures loaded \d+" if fast else r"\[smoke\] fixtures generated", load)
     files = smoke.config / "unity3d/Go Play Games/FCM26/LastSave1"

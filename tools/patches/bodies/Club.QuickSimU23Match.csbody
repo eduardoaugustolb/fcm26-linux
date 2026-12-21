@@ -19,9 +19,9 @@
 		// are omitted; (2) the engine teardown pair
 		// 0xec656c/0xec657c (@0x1045524, also present in
 		// ProcessMatches) is skipped as unresolved there too;
-		// (3) GetU23MatchDaySquad is still a stub returning null,
-		// so QuickSimU23Fixture's GetMatchDaySquad fallback
-		// supplies both squads; (4) M4.5 persistence: the binary
+		// (3) GetU23MatchDaySquad is now implemented (M8.2 #41), with
+		// QuickSimU23Fixture keeping GetMatchDaySquad as a null-safe
+		// fallback; (4) M4.5 persistence: the binary
 		// keeps the fixture transient (watch slot / sim-only),
 		// here it is registered via FixtureManager.AddFixture
 		// so the played U23 result persists in the save.
