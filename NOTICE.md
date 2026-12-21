@@ -1,6 +1,6 @@
 # Aviso legal
 
-Este repositório contém uma reimplementação comunitária independente e não oficial para Linux do *Football Club Manager 26*.
+Este repositório contém ferramentas independentes e não oficiais de recompilação estática para Linux do *Football Club Manager 26*.
 
 ## Direitos do jogo original
 
@@ -12,14 +12,14 @@ Nenhum direito sobre o jogo original é concedido ou implicitamente transferido 
 
 ## Escopo da licença
 
-A licença MIT em [`LICENSE`](LICENSE) aplica-se somente ao código-fonte original escrito para este port e aos documentos criados especificamente para ele.
+A licença MIT em [`LICENSE`](LICENSE) aplica-se somente ao código-fonte original escrito para este projeto e aos documentos criados especificamente para ele.
 
-Ela **não** se aplica a:
+Os seguintes itens ficam fora da licença do projeto.
 
-- código, marcas, arte, áudio, textos ou dados do jogo original;
-- arquivos extraídos do APK/XAPK, bundles Unity, databases ou saves;
-- binários, bibliotecas de terceiros ou dependências com licenças próprias;
-- marcas registradas pertencentes a clubes, jogadores, equipes e outras entidades citadas nos dados do jogo;
+- código, marcas, arte, áudio, textos ou dados do jogo original
+- arquivos extraídos do APK/XAPK, bundles Unity, databases ou saves
+- código gerado a partir do jogo, binários recompilados e dependências com licenças próprias
+- marcas registradas pertencentes a clubes, jogadores, equipes e outras entidades citadas nos dados do jogo
 - direitos de imagem, voz, personalidade ou quaisquer outros direitos de pessoas e entidades citadas nos dados do jogo.
 
 ## Uso de material original

@@ -8,9 +8,9 @@ Agradecemos e reconhecemos publicamente a equipe criadora e desenvolvedora do *F
 
 O nome, o logotipo e os elementos visuais do *Football Club Manager 26* não estão incluídos nesta licença e permanecem sujeitos aos direitos de seus titulares.
 
-## Port comunitário
+## Ferramentas para Linux
 
-O código e a documentação do port Linux são mantidos por **Eduardo Augusto** e colaboradores do projeto, sob a licença MIT definida em [`LICENSE`](LICENSE).
+O código e a documentação das ferramentas para Linux são mantidos por **Eduardo Augusto** e colaboradores do projeto, sob a licença MIT definida em [`LICENSE`](LICENSE).
 
 A iniciativa é independente e não oficial, não é associada, endossada ou patrocinada pela Gameplay Group, pela GoPlayGames ou por qualquer equipe associada ao jogo original.
 
@@ -20,8 +20,8 @@ Nomes, estatísticas, escudos, características físicas e informações relacio
 
 ## Tecnologias e projetos de terceiros
 
-O port utiliza ou pode utilizar bibliotecas de terceiros sob suas próprias licenças, incluindo a biblioteca padrão de C++, SDL2, SDL2_image e FreeType. As licenças aplicáveis são as de cada respectivo projeto.
+O tradutor e o contexto de registradores vêm de [AndroidRecomp](https://github.com/sp00nznet/androidrecomp/tree/4a2004953e396fca04e940c300cad7c9f5fa77f3). A saída local inclui a licença desse projeto. [Capstone](https://github.com/capstone-engine/capstone) e [pyelftools](https://github.com/eliben/pyelftools) apoiam a tradução. [Unicorn](https://github.com/unicorn-engine/unicorn) executa as referências ARM. O processo também usa Bun, Python, Clang/LLVM e Info-ZIP. As licenças de cada ferramenta permanecem válidas.
 
 ## Contribuições
 
-Agradecemos contribuições. Ao submeter código, o autor confirma que possui permissão para hacerlo e que sua contribuição é licenciada sob a licença MIT deste repositório, sem apropriar ou distribuir material protegido do jogo original.
+Agradecemos contribuições. Ao submeter código, o autor confirma que possui permissão para fazê-lo e que sua contribuição é licenciada sob a licença MIT deste repositório, sem apropriar ou distribuir material protegido do jogo original.
