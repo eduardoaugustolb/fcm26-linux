@@ -1,6 +1,0 @@
-	public float GetGoalkeeping(bool withMods)
-	{
-		// Decoded wrapper (@0x1073d94): matchMod = 1.0f, then
-		// the core at 0x1073d9c.
-		return GetGoalkeeping(withMods, 1f);
-	}

@@ -1,4 +1,0 @@
-	private void PenaltyShootout()
-	{
-		_shootout = true;
-	}

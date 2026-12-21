@@ -1,6 +1,0 @@
-	public Club GetClub()
-	{
-		if (_club == null && _clubID >= 0 && DataManager.Instance != null && DataManager.Instance.Clubs != null)
-			_club = DataManager.Instance.Clubs.Find(c => c != null && c._clubID == _clubID);
-		return _club;
-	}

@@ -1,4 +1,0 @@
-	public void ActionButton1_Pressed()
-	{
-		Confirm();
-	}

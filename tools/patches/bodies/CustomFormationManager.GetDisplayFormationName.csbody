@@ -1,8 +1,0 @@
-	public string GetDisplayFormationName(int slotIdx)
-	{
-		// Decoded from CustomFormationManager::GetDisplayFormationName @ 0x00f104d0.
-		string slotLabel = (slotIdx + 1).ToString();
-		if (IsCustomFormationAvailable(slotIdx))
-			return "C" + slotLabel + " - " + GetFormationName(slotIdx);
-		return "Custom " + slotLabel;
-	}

@@ -1,7 +1,0 @@
-	public static void ClearPlayerBids()
-	{
-		if (openPlayerBids == null)
-			openPlayerBids = new Dictionary<int, PlayerBidDetails>();
-		else
-			openPlayerBids.Clear();
-	}

@@ -1,7 +1,0 @@
-	public float GetMatchDayMerchRevenuePerFan()
-	{
-		// Decoded from FinanceController::GetMatchDayMerchRevenuePerFan @ 0x00f3f350 (RID-indexed).
-		if (_parentClub == null)
-			return 0f;
-		return 2f + _parentClub._facilitiesLevel * 0.5f + _parentClub.GetStadiumLevel();
-	}

@@ -1,9 +1,0 @@
-	public static void AddToGlobalTransferHistory(Player transferPlayer, DateTime transferDate, Club transferFrom, Club transferTo, int transferFee)
-	{
-		// Decoded from TransferMarket::AddToGlobalTransferHistory @ 0x01006500 (RID-indexed).
-		if (globalTransferHistory == null)
-			globalTransferHistory = new List<TransferHistory>();
-		TransferHistory entry = new TransferHistory();
-		entry.AddTransfer(transferPlayer, transferDate, transferFrom, transferTo, transferFee);
-		globalTransferHistory.Add(entry);
-	}

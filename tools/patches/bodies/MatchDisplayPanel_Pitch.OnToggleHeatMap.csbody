@@ -1,8 +1,0 @@
-	public void OnToggleHeatMap()
-	{
-		// Decoded at 0x13277e0 (shifted TSV label GetThirdsPosessions):
-		// cycles heatMapToggleState 0->1->2->3->0 and calls UpdateHeatMapToggle.
-		int next = ((int)heatMapToggleState + 1) % 4;
-		heatMapToggleState = (HeatMapToggleState)next;
-		UpdateHeatMapToggle();
-	}

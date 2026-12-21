@@ -1,4 +1,0 @@
-	public override void ActivePanelUpdate()
-	{
-		timeOnScreen += UnityEngine.Time.deltaTime;
-	}

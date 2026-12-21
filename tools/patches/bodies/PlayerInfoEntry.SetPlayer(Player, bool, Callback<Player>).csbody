@@ -1,7 +1,0 @@
-	public void SetPlayer(Player player, bool doHighlightOnSelect = false, Callback<Player> onSelectPlayerCallback = null)
-	{
-		_player = player;
-		highlightOnSelect = doHighlightOnSelect;
-		onSelectPlayer = onSelectPlayerCallback;
-		RefreshDetails();
-	}

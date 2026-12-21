@@ -1,5 +1,0 @@
-	public bool IsTransferLocked()
-	{
-		// Decoded from Player::IsTransferLocked @ 0x0106fd38 (RID-indexed).
-		return _transferState == 2 || _transferState == 4;
-	}

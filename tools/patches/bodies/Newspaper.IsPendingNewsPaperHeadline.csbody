@@ -1,4 +1,0 @@
-	public static bool IsPendingNewsPaperHeadline()
-	{
-		return GetNextNewspaperHeadline() != null;
-	}

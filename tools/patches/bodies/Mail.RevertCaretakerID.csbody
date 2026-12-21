@@ -1,5 +1,0 @@
-	public void RevertCaretakerID()
-	{
-		if (_staff != null)
-			_staffID = _staff._staffID;
-	}

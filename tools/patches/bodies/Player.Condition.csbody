@@ -1,5 +1,0 @@
-	public float Condition()
-	{
-		// Decoded from Player::Condition @ 0x01072dc8 (ldr r0, [r0, #0x30]).
-		return _fitness;
-	}

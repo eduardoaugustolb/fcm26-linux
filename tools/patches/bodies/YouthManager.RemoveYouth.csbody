@@ -1,8 +1,0 @@
-	public static void RemoveYouth(Player player)
-	{
-		// Mirrors YouthManager::RemoveYouth @ 0x013b03e4.
-		if (player == null)
-			return;
-		if (youthPlayers != null)
-			youthPlayers.Remove(player);
-	}

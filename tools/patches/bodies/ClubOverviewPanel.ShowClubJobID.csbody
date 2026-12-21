@@ -1,6 +1,0 @@
-	public void ShowClubJobID(int clubID, InterviewPanel.InterviewType fromInterviewType)
-	{
-		showClubJobID = clubID;
-		interviewType = fromInterviewType;
-		ShowClub(clubID, 0, false, false);
-	}

@@ -1,6 +1,0 @@
-	public bool IsSplitLeague()
-	{
-		// Decoded at 0x14b38ac: return _splitLeague byte
-		// ([this+0x31]).
-		return _splitLeague;
-	}

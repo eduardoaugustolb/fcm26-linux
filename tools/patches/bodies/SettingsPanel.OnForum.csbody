@@ -1,7 +1,0 @@
-	public void OnForum()
-	{
-		// Binary (0x123ca0c) tail-calls Application.OpenURL; the site
-		// literal recovered from libil2cpp.so strings is used here.
-		Debug.Log("[ui] OnForum");
-		Application.OpenURL("http://www.footballclubmanagement.co.uk");
-	}

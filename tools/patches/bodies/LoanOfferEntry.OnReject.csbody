@@ -1,7 +1,0 @@
-	public void OnReject()
-	{
-		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null && loanee != null && offerClub != null)
-			DataManager.Instance.CurrentUser.RemoveLoanOffer(loanee, offerClub);
-		if (loanOffersPanel != null)
-			loanOffersPanel.RefreshPanel();
-	}

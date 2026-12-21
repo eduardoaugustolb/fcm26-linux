@@ -1,9 +1,0 @@
-	public void OnHangUp()
-	{
-		inPhoneCall = false;
-		doDismissAfterText = false;
-		if (m_parentGroup != null)
-			GoToLastPanel();
-		else
-			Dismiss();
-	}

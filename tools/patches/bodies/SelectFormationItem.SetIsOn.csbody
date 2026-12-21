@@ -1,5 +1,0 @@
-	public void SetIsOn(bool isSelected)
-	{
-		if (isOn != null)
-			isOn.SetActive(isSelected);
-	}

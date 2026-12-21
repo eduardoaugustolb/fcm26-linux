@@ -1,9 +1,0 @@
-	public void TransferListPlayer(int askingPrice)
-	{
-		// Decoded from Player::TransferListPlayer @ 0x0106f4ec (RID-indexed).
-		if (_transferState > 0)
-			return;
-		_listedValue = askingPrice;
-		_transferState = 1;
-		TransferMarket.ListPlayer(this);
-	}

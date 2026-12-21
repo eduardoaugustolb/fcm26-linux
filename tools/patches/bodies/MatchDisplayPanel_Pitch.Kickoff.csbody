@@ -1,6 +1,0 @@
-	private void Kickoff()
-	{
-		_teamInPos = -1;
-		if (_kickoffDisplay != null)
-			_kickoffDisplay.SetActive(true);
-	}

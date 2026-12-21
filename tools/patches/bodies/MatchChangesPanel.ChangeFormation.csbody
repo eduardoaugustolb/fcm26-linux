@@ -1,7 +1,0 @@
-	public void ChangeFormation()
-	{
-		SetupOptions();
-		RepositionActiveEleven();
-		UpdateTacticsAndRating();
-		UpdateChangeCount();
-	}

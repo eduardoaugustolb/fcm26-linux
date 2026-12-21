@@ -1,9 +1,0 @@
-	public void Continue()
-	{
-		if (todaysFixturesPanel != null)
-		{
-			todaysFixturesPanel.BringIn(false);
-			return;
-		}
-		DoBeginMatch();
-	}

@@ -1,8 +1,0 @@
-	public void OnIncrease()
-	{
-		// Decoded from SetTicketPricePopUp::OnIncrease @ 0x01239874 (RID-indexed).
-		currentTicketPrice += priceIntervals > 0 ? priceIntervals : 10;
-		if (currentTicketPrice > maxTicketPrice)
-			currentTicketPrice = maxTicketPrice;
-		UpdateTicketPriceText();
-	}

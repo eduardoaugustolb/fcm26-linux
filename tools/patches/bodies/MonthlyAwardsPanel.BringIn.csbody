@@ -1,9 +1,0 @@
-	public override void BringIn(bool calledByManager)
-	{
-		// Empty exported override would leave the awards
-		// panel dead; forward to BasePanel.BringIn (same
-		// pattern as the M6.1 primary Hub panels). Pending-
-		// award display wiring (ShowPendingAward) lands with
-		// the awards data flow in a follow-up sub-step.
-		base.BringIn(calledByManager);
-	}

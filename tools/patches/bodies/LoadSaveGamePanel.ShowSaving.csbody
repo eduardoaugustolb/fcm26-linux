@@ -1,6 +1,0 @@
-	private void ShowSaving()
-	{
-		titleString = overrideTitleMsg;
-		currentState = LoadSaveState.uploading;
-		timeInState = 0f;
-	}

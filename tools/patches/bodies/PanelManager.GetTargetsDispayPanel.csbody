@@ -1,6 +1,0 @@
-	public TargetsDispayPanel GetTargetsDispayPanel()
-	{
-		if (targetsDispayPanel == null)
-			targetsDispayPanel = GetComponentInChildren<TargetsDispayPanel>(true);
-		return targetsDispayPanel;
-	}

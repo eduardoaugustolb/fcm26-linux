@@ -1,5 +1,0 @@
-	public void OnGoToMatchdaySponsorOffer()
-	{
-		// Decoded from CommercialSponsorshipPanel::OnGoToMatchdaySponsorOffer @ 0x011340cc (RID-indexed).
-		OnGoToOffer(SponsorshipType.Matchday);
-	}

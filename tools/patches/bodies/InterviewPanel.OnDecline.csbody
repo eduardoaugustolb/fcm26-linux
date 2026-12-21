@@ -1,5 +1,0 @@
-	public void OnDecline()
-	{
-		interviewingForClub = null;
-		Dismiss();
-	}

@@ -1,5 +1,0 @@
-	public int GetContractExpiryYear()
-	{
-		// Decoded from Player::GetContractExpiryYear @ 0x0106eac0 (RID-indexed).
-		return _contractEndDate != DateTime.MinValue ? _contractEndDate.Year : _contractEnd;
-	}

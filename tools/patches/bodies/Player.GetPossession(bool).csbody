@@ -1,6 +1,0 @@
-	public float GetPossession(bool withMods)
-	{
-		// Decoded wrapper (@0x1073f5c): matchMod 1.0f, then
-		// the core at 0x1073f64.
-		return GetPossession(withMods, 1f);
-	}

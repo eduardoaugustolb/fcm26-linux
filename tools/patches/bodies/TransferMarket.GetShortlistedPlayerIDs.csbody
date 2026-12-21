@@ -1,7 +1,0 @@
-	public static List<int> GetShortlistedPlayerIDs()
-	{
-		// Decoded from TransferMarket::GetShortlistedPlayerIDs @ 0x00fe8004 (RID-indexed).
-		if (playerShortlist == null)
-			return new List<int>();
-		return new List<int>(playerShortlist.Keys);
-	}

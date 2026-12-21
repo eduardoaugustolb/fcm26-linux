@@ -1,8 +1,0 @@
-	public MatchSquad GetMatchDaySquad()
-	{
-		// Shape reconstruction (labelled body permuted in the
-		// codemap): prep reads the controller's match squad
-		// field directly at [ctrl+0xc] (0xeda1c0 store into
-		// _teams), i.e. _matchSquad.
-		return _matchSquad;
-	}

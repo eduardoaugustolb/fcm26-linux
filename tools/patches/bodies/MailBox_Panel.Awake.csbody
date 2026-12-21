@@ -1,7 +1,0 @@
-	public override void Awake()
-	{
-		base.Awake();
-		if (mailEntries == null)
-			mailEntries = new System.Collections.Generic.List<EmailEntry>();
-		MailManager.MailBoxUpdated += MailUpdated;
-	}

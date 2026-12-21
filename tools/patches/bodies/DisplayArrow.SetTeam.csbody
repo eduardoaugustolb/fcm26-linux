@@ -1,5 +1,0 @@
-	public void SetTeam(string teamName)
-	{
-		if (_teamText != null)
-			_teamText.text = teamName ?? "";
-	}

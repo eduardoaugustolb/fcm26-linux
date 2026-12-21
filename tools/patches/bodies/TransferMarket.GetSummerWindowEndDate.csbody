@@ -1,6 +1,0 @@
-	public static DateTime GetSummerWindowEndDate()
-	{
-		// Decoded from TransferMarket::GetSummerWindowEndDate @ 0x00feaf04 (RID-indexed).
-		int year = DateManager.GetDate().Year;
-		return new DateTime(year, 8, DateTime.DaysInMonth(year, 8));
-	}

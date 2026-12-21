@@ -1,6 +1,0 @@
-	public void SetFormation(FormationID formation)
-	{
-		// Decoded from MatchSquad::SetFormation @ 0x00fb3160.
-		_formation = formation;
-		TacticsChanged?.Invoke();
-	}

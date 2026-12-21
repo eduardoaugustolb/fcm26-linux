@@ -1,6 +1,0 @@
-	public static bool DoesMailWithArgExist(Mail.MailType mailType, int arg1)
-	{
-		if (_mailBox != null && _mailBox.Exists(m => m != null && m._mailType == mailType && m._value1 == arg1))
-			return true;
-		return _pendingMail != null && _pendingMail.Exists(m => m != null && m._mailType == mailType && m._value1 == arg1);
-	}

@@ -1,6 +1,0 @@
-	public ScoutHubPanel GetScoutHubPanel()
-	{
-		if (scoutHubPanel == null)
-			scoutHubPanel = GetComponentInChildren<ScoutHubPanel>(true);
-		return scoutHubPanel;
-	}

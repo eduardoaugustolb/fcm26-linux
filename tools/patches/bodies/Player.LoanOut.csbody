@@ -1,8 +1,0 @@
-	public void LoanOut()
-	{
-		// Decoded from Player::LoanOut @ 0x0107010c (RID-indexed).
-		if (_transferState == 1)
-			Unlist();
-		_listedValue = _wages;
-		_transferState = (sbyte)(_transferState == 2 ? 4 : 3);
-	}

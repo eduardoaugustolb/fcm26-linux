@@ -1,5 +1,0 @@
-	public bool AreFacilitiesGoodEnoughForOverseasScout()
-	{
-		// Decoded from StaffController::AreFacilitiesGoodEnoughForOverseasScout @ 0x00fbdd54 (RID-indexed).
-		return _parentClub != null && _parentClub._scoutingLevel >= Club.ScoutingLevelRequiredForOverseasScout();
-	}

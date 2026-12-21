@@ -1,7 +1,0 @@
-	public void BlockTransfers()
-	{
-		// Decoded from Player::BlockTransfers @ 0x0106f42c (RID-indexed).
-		if (_transferState == 1)
-			Unlist();
-		_transferState = (sbyte)((_transferState == 3 || _transferState == 4) ? 4 : 2);
-	}

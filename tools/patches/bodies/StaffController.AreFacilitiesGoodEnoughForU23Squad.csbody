@@ -1,5 +1,0 @@
-	public bool AreFacilitiesGoodEnoughForU23Squad()
-	{
-		// Decoded from StaffController::AreFacilitiesGoodEnoughForU23Squad @ 0x00fbda78 (RID-indexed).
-		return _parentClub != null && _parentClub._youthLevel >= Club.YouthLevelRequiredForU23Squad();
-	}

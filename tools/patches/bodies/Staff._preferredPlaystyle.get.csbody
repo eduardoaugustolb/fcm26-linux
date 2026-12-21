@@ -1,5 +1,0 @@
-		get
-		{
-			// Decoded from Staff::get__preferredPlaystyle @ 0x01084afc (returns preferredPlayStyle field +0x8c).
-			return preferredPlayStyle;
-		}

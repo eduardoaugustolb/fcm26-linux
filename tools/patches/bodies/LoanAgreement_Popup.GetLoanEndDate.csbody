@@ -1,7 +1,0 @@
-	public static DateTime GetLoanEndDate(int loanLengthInMonths)
-	{
-		// Decoded from LoanAgreement_Popup::GetLoanEndDate @ 0x0119fb50 (RID-indexed).
-		DateTime now = DateManager.GetDate();
-		int lastDay = DateTime.DaysInMonth(now.Year, now.Month);
-		return new DateTime(now.Year, now.Month, lastDay).AddMonths(loanLengthInMonths);
-	}

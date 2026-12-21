@@ -1,8 +1,0 @@
-	public static DateTime GetEndOfSeasonDate()
-	{
-		// Decoded from DateManager::GetEndOfSeasonDate @ 0x00f24b24 (RID-indexed).
-		int year = (gameDate.Month < 6 || (gameDate.Month == 6 && gameDate.Day <= 7 && gameDate.Year != startYear))
-			? gameDate.Year
-			: gameDate.Year + 1;
-		return new DateTime(year, 6, 7);
-	}

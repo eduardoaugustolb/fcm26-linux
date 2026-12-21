@@ -1,9 +1,0 @@
-	public static int GetSearchDuration(StaffType scoutRole, Club club)
-	{
-		if (scoutRole == StaffType.YouthScout)
-			return GetYouthScoutSearchDuration();
-		Staff scout = club != null ? club.GetStaffMember(scoutRole) : null;
-		int rating = scout != null ? scout.GetRating() : 50;
-		int days = 30 - (rating / 6);
-		return days < 7 ? 7 : days;
-	}

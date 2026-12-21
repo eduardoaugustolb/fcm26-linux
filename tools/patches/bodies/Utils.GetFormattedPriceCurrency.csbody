@@ -1,5 +1,0 @@
-	public static string GetFormattedPriceCurrency(float price)
-	{
-		// Reconstructed price currency formatter for M7.3 UI display (M9.2 localization).
-		return price < 0f ? "-£" + (-price).ToString("0.00") : "£" + price.ToString("0.00");
-	}

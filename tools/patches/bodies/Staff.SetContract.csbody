@@ -1,9 +1,0 @@
-	public void SetContract(DateTime startDate, DateTime endDate)
-	{
-		// Mirrors Staff::SetContract @ 0x010889a0 (stores start/end dates and string/year fields).
-		_contractStartDate = startDate;
-		_contractEndDate = endDate;
-		_contractStart = startDate.ToString("yyyy-MM-dd");
-		_contractEnd = (ushort)endDate.Year;
-		_wontRenew = false;
-	}

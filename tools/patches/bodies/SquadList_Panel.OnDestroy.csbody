@@ -1,4 +1,0 @@
-	private void OnDestroy()
-	{
-		SquadController.shirtNumberAssigned -= UpdatePlayerDetails;
-	}

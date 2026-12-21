@@ -1,9 +1,0 @@
-	public void InitialiseDiary()
-	{
-		System.DateTime today = DateManager.GetDate();
-		if (today == System.DateTime.MinValue)
-			today = new System.DateTime(DateManager.startYear, DateManager.startMonth, DateManager.startDay);
-		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
-		SetUpMonth(null, myClub, 1, today.Month, today.Year, out thisMonthsDiary, true);
-		SetupNextMonthsDiary(today);
-	}

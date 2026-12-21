@@ -1,9 +1,0 @@
-	public void UpdateButtonsForUserRole()
-	{
-		if (DataManager.Instance == null || DataManager.Instance.CurrentUser == null)
-			return;
-		bool isDir = DataManager.Instance.CurrentUser.userRole != CSDUser.UserRole.Manager;
-		if (directorActions != null) directorActions.SetActive(isDir);
-		if (leaderboardBtn != null) leaderboardBtn.SetActive(false);
-		if (resignBtn != null) resignBtn.SetActive(DataManager.Instance.CurrentUser.CanResignFromJob());
-	}

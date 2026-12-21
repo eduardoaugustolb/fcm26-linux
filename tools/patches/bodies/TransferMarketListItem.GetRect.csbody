@@ -1,6 +1,0 @@
-	public override RectTransform GetRect()
-	{
-		if (_rect == null)
-			_rect = GetComponent<RectTransform>();
-		return _rect;
-	}

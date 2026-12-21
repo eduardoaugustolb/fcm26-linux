@@ -1,8 +1,0 @@
-	public static void ClearNewspaperHeadlines()
-	{
-		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
-			? DataManager.Instance.CurrentUser.userMessageData : null;
-		if (umd != null && umd.newspaperData != null)
-			umd.newspaperData.Clear();
-		showingHeadline = false;
-	}

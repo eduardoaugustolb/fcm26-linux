@@ -1,6 +1,0 @@
-	public GameObject GetItem(int index)
-	{
-		if (m_listItems == null || index < 0 || index >= m_listItems.Count || m_listItems[index] == null)
-			return null;
-		return m_listItems[index].gameObject;
-	}

@@ -1,5 +1,0 @@
-	public static void RemoveEntriesFromPlayer(Player oldPlayer)
-	{
-		if (tickerMessages != null && oldPlayer != null)
-			tickerMessages.RemoveAll(e => e != null && e.playerID == oldPlayer._pID);
-	}

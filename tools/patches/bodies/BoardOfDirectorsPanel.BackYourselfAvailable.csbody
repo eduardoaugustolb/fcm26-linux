@@ -1,7 +1,0 @@
-	public static bool BackYourselfAvailable()
-	{
-		return DataManager.Instance != null
-			&& DataManager.Instance.CurrentUser != null
-			&& DataManager.Instance.CurrentUser.userMoraleData != null
-			&& DataManager.Instance.CurrentUser.userMoraleData.BoardConfidenceInYou < 85f;
-	}

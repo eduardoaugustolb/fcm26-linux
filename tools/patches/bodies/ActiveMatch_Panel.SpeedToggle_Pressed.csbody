@@ -1,9 +1,0 @@
-	public void SpeedToggle_Pressed()
-	{
-		MatchEngine eng = GetEngine();
-		if (eng == null)
-			return;
-		int next = ((int)eng.GetSpeed() + 1) % 4;
-		eng.SetSpeed((MatchSpeed)next);
-		SetSpeedText();
-	}

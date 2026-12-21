@@ -1,4 +1,0 @@
-	public override void SwitchSides()
-	{
-		_flipped = !_flipped;
-	}

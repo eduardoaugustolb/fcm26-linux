@@ -1,6 +1,0 @@
-	public RecordsPanel GetRecordsPanel()
-	{
-		if (recordsPanel == null)
-			recordsPanel = GetComponentInChildren<RecordsPanel>(true);
-		return recordsPanel;
-	}

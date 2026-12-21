@@ -1,9 +1,0 @@
-		public LoanedPlayerMatchStats(int minssPlayed, int goalsScored, int assistsMade, bool wasStartPlayer, float matchRating)
-		{
-			// Decoded from LoanedPlayerMatchStats::.ctor @ 0x0109ef14 (RID-indexed).
-			minutesPlayed = minssPlayed;
-			goals = goalsScored;
-			assists = assistsMade;
-			startPlayer = wasStartPlayer;
-			rating = matchRating;
-		}

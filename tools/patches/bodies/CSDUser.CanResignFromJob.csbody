@@ -1,4 +1,0 @@
-	public bool CanResignFromJob()
-	{
-		return _club >= 0 && !playingAnyClubMode;
-	}

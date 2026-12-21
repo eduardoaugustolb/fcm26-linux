@@ -1,6 +1,0 @@
-	private bool SetPlayerTweet(Fixture fixture, Club myClub)
-	{
-		string clubName = myClub != null ? myClub._clubName : "the team";
-		SetTweet("@squad", "First Team", "Focused and ready for " + clubName + "!", 3, null, null);
-		return true;
-	}

@@ -1,4 +1,0 @@
-	public void OnAnswer4()
-	{
-		ManagerQuestionAnswered(3);
-	}

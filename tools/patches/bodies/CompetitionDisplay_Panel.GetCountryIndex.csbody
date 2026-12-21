@@ -1,9 +1,0 @@
-	private int GetCountryIndex(Country country)
-	{
-		// Decoded at 0x11399e8 (slot 6932): linear scan of
-		// _countryReference (get_Item loop at 0x1139a44+)
-		// returning the matching index or -1.
-		if (_countryReference == null)
-			return -1;
-		return _countryReference.IndexOf(country);
-	}

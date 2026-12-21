@@ -1,6 +1,0 @@
-	public CurrencyDisplay GetCurrencyDisplay()
-	{
-		if (currencyDisplay == null)
-			currencyDisplay = GetComponentInChildren<CurrencyDisplay>(true);
-		return currencyDisplay;
-	}

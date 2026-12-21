@@ -1,5 +1,0 @@
-	public void OnMakeChanges()
-	{
-		if (matchPanel != null)
-			matchPanel.MakeChanges_Pressed();
-	}

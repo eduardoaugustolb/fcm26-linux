@@ -1,6 +1,0 @@
-	public static TickerTapeEntry GetNextEntryOfType(TickerTapeEntry.TickerTapePanelType tickerTapeMessage)
-	{
-		if (tickerMessages == null)
-			return null;
-		return tickerMessages.Find(e => e != null && e.panelType == tickerTapeMessage);
-	}

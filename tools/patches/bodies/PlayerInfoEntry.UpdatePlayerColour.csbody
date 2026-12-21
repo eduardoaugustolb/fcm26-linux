@@ -1,5 +1,0 @@
-	public void UpdatePlayerColour()
-	{
-		if (backgroundColour != null)
-			backgroundColour.color = GetDfeaultBackgroundColour();
-	}

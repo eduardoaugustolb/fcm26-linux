@@ -1,8 +1,0 @@
-	public void SetContract(DateTime startDate, DateTime endDate)
-	{
-		// Decoded from Player::SetContract @ 0x01070514 (RID-indexed).
-		_contractStartDate = startDate;
-		_contractEndDate = endDate;
-		_wontRenew = false;
-		_contractEnd = (short)endDate.Year;
-	}

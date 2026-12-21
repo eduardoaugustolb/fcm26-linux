@@ -1,7 +1,0 @@
-	public void GoToHomeScreenPanel()
-	{
-		if (homeScreen == null)
-			homeScreen = GetComponentInChildren<HomeScreen_Panel>(true);
-		if (homeScreen != null)
-			homeScreen.BringIn();
-	}

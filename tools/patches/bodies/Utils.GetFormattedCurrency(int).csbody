@@ -1,6 +1,0 @@
-	public static string GetFormattedCurrency(int wage)
-	{
-		// Reconstructed currency formatter for M7.3 UI display (returns GBP format;
-		// full multi-currency/localization table deferred to M9.2).
-		return wage < 0 ? "-£" + (-((long)wage)).ToString("N0") : "£" + wage.ToString("N0");
-	}

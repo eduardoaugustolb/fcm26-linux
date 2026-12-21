@@ -1,5 +1,0 @@
-	public string GetAverageMatchRatingString()
-	{
-		// Decoded from Player::GetAverageMatchRatingString @ 0x0106df4c.
-		return GetAverageMatchRating().ToString("0.0");
-	}

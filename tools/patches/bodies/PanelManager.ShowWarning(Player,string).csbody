@@ -1,8 +1,0 @@
-	public void ShowWarning(Player fromPlayer, string message)
-	{
-		// Wrapper at 0x13d8b34 funnels into the ticker core with
-		// panelType GenericWarningPlayer=404.
-		ShowTickerTapeMessage(fromPlayer,
-			TickerTapeEntry.TickerTapePanelType.GenericWarningPlayer,
-			null, null, 0, -1, -1, -1, message);
-	}

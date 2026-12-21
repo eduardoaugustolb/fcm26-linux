@@ -1,7 +1,0 @@
-	public void DoNotifiedSave()
-	{
-		if (notification == null)
-			notification = GetComponentInChildren<NotificationPopUp>(true);
-		if (notification != null)
-			notification.DoNotificationSave();
-	}

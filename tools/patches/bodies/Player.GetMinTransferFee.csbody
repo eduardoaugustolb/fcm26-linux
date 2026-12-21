@@ -1,9 +1,0 @@
-	public int GetMinTransferFee(bool listed)
-	{
-		// Uses reconstructed GetGenericMarketValuation (@0x01075f34) as base.
-		// DEVIATION: full Player::GetMinTransferFee (@0x0106f5c8) contract/club multipliers deferred.
-		if (listed && _listedValue > 0)
-			return _listedValue;
-		int val = GetGenericMarketValuation();
-		return val > 5000 ? val : 5000;
-	}

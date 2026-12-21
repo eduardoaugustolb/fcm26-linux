@@ -1,4 +1,0 @@
-	public int GetPrimaryTargetMatchesRemaining()
-	{
-		return primaryTargetMatchesRemaining;
-	}

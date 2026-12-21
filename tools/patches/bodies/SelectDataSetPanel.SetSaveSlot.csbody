@@ -1,4 +1,0 @@
-	public void SetSaveSlot(int selectedSaveSlot)
-	{
-		saveSlot = selectedSaveSlot;
-	}

@@ -1,5 +1,0 @@
-	public static void ClearPlayerBid(Staff staff)
-	{
-		if (staff != null && openPlayerBids != null)
-			openPlayerBids.Remove(staff._staffID);
-	}

@@ -1,4 +1,0 @@
-	public AchievementManager.AchievementRewardType GetPrimaryTargetRewardType()
-	{
-		return primaryTarget != null ? primaryTarget.GetTargetRewardType() : AchievementManager.AchievementRewardType.None;
-	}

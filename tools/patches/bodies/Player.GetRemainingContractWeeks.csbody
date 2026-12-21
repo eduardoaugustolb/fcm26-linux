@@ -1,5 +1,0 @@
-	public int GetRemainingContractWeeks()
-	{
-		// Reconstructed from Player::GetRemainingContractWeeks @ 0x01070e8c (RID-indexed).
-		return GetRemainingContractDays() / 7;
-	}

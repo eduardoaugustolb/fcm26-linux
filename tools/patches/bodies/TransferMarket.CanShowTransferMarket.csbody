@@ -1,5 +1,0 @@
-	public static bool CanShowTransferMarket()
-	{
-		// Decoded from TransferMarket::CanShowTransferMarket @ 0x00fe7030 (RID-indexed).
-		return true;
-	}

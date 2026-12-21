@@ -1,5 +1,0 @@
-	public bool IsFormationAvailable()
-	{
-		// Decoded from CustomFormation::IsFormationAvailable @ 0x00f0fef8.
-		return !string.IsNullOrEmpty(customFormationName);
-	}

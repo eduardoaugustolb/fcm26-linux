@@ -1,6 +1,0 @@
-	public void UseAdvertisingOffer()
-	{
-		// Decoded from FinanceController::UseAdvertisingOffer @ 0x00f45980 (RID-indexed).
-		if (_remainingStadiumAdvertisingOffers >= 1)
-			_remainingStadiumAdvertisingOffers--;
-	}

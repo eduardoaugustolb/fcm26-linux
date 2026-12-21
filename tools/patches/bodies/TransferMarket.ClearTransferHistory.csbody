@@ -1,7 +1,0 @@
-	public static void ClearTransferHistory()
-	{
-		if (transferHistory == null)
-			transferHistory = new List<TransferHistory>();
-		else
-			transferHistory.Clear();
-	}

@@ -1,6 +1,0 @@
-	private void CrossMade(Player crosser)
-	{
-		lastCrosser = crosser;
-		string name = crosser != null ? (crosser.GetSurnameOnly() ?? crosser._playerName ?? "A winger") : "A winger";
-		AddCommentary(name + " whips a cross into the area!", null, 0f);
-	}

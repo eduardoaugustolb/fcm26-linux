@@ -1,5 +1,0 @@
-	public void ClearLoanPlayerData()
-	{
-		if (loanedPlayerData != null)
-			loanedPlayerData.Clear();
-	}

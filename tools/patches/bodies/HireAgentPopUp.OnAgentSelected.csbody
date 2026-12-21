@@ -1,8 +1,0 @@
-	public void OnAgentSelected(int agent)
-	{
-		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
-			DataManager.Instance.CurrentUser.SetAgent(agent);
-		if (AgentChangedEvent != null)
-			AgentChangedEvent();
-		Dismiss();
-	}

@@ -1,6 +1,0 @@
-	public void OnClickLoanOutPlayer()
-	{
-		if (_player == null || _loanAgreementPopup == null)
-			return;
-		_loanAgreementPopup.gameObject.SetActive(true);
-	}

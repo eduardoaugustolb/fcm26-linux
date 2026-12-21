@@ -1,6 +1,0 @@
-	public static bool IsShortlisted(Player player)
-	{
-		if (player == null || playerShortlist == null)
-			return false;
-		return playerShortlist.ContainsKey(player._pID);
-	}

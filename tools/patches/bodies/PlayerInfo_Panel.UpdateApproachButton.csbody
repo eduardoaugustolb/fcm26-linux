@@ -1,8 +1,0 @@
-	public void UpdateApproachButton()
-	{
-		if (makeApprochButton == null || _player == null)
-			return;
-		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
-		bool isMine = myClub != null && _player.GetClub() == myClub;
-		makeApprochButton.gameObject.SetActive(!isMine);
-	}

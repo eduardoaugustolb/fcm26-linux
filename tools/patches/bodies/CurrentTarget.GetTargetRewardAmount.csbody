@@ -1,4 +1,0 @@
-	public int GetTargetRewardAmount()
-	{
-		return reward;
-	}

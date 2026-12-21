@@ -1,4 +1,0 @@
-	public string GetPrimaryTargetString()
-	{
-		return GetPrimaryTargetString(targetType, targetValue);
-	}

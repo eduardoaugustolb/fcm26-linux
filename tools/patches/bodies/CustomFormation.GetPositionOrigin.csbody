@@ -1,5 +1,0 @@
-	public PitchCoord GetPositionOrigin(int posNum)
-	{
-		// Decoded from CustomFormation::GetPositionOrigin @ 0x00f0ff64.
-		return positions[posNum - 1];
-	}

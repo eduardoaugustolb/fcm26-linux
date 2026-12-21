@@ -1,4 +1,0 @@
-	public SelectionState GetSelectionState()
-	{
-		return _state;
-	}

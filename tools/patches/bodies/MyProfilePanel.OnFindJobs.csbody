@@ -1,5 +1,0 @@
-	public void OnFindJobs()
-	{
-		if (PanelManager.Instance != null)
-			PanelManager.Instance.ShowJobScreenPanel();
-	}

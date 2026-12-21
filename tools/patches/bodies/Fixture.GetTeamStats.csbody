@@ -1,6 +1,0 @@
-	public MatchStats GetTeamStats(bool homeTeam)
-	{
-		// Decoded at 0x1082d78: offset 0x44 selected when
-		// homeTeam == 0, 0x40 otherwise (loads [this, offset]).
-		return homeTeam ? homeTeamStats : awayTeamStats;
-	}

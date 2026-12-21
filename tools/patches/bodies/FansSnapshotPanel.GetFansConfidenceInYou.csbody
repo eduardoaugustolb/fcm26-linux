@@ -1,9 +1,0 @@
-	private int GetFansConfidenceInYou()
-	{
-		// Decoded tail at 0x1167f04: GameController._currentUser
-		// (via the helper at 0xf10e04, which returns null when there
-		// is no current user) -> userMoraleData (+0x11c), float field
-		// at +0x2c, converted with vcvt; NaN yields int.MinValue.
-		float value = DataManager.Instance.CurrentUser.userMoraleData.FansConfidenceInYou;
-		return float.IsNaN(value) ? int.MinValue : (int)value;
-	}

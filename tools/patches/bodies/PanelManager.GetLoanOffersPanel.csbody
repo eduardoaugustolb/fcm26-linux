@@ -1,6 +1,0 @@
-	public LoanOffersPanel GetLoanOffersPanel()
-	{
-		if (loanOffersPanel == null)
-			loanOffersPanel = GetComponentInChildren<LoanOffersPanel>(true);
-		return loanOffersPanel;
-	}

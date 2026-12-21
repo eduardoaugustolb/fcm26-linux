@@ -1,8 +1,0 @@
-		set
-		{
-			float clamped = value < minReputation ? minReputation : (value > maxReputation ? maxReputation : value);
-			if (userRole == UserRole.Manager)
-				managerReputation = clamped;
-			else
-				dirChairReputation = clamped;
-		}

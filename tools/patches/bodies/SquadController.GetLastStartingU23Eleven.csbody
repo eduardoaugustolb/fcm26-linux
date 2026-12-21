@@ -1,5 +1,0 @@
-	public List<Player> GetLastStartingU23Eleven()
-	{
-		// Decoded from SquadController::GetLastStartingU23Eleven @ 0x00f7ee60.
-		return _lastStartingU23Eleven;
-	}

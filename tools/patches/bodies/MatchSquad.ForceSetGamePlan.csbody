@@ -1,8 +1,0 @@
-	public void ForceSetGamePlan(GamePlan newGamePlan)
-	{
-		// Shape reconstruction (DEVIATION): stores the plan
-		// the tactical band selectors read via GetGamePlan
-		// (binary body not isolated; previousGamePlan /
-		// ignoreGamePlan bookkeeping omitted).
-		gamePlan = newGamePlan;
-	}

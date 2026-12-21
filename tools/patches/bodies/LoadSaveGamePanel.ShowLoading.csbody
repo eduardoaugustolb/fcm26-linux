@@ -1,6 +1,0 @@
-	private void ShowLoading()
-	{
-		titleString = overrideTitleMsg;
-		currentState = LoadSaveState.loading;
-		timeInState = 0f;
-	}

@@ -1,8 +1,0 @@
-	public static Color GetAverageMatchRatingColor(float rating)
-	{
-		// Decoded from Player::GetAverageMatchRatingColor(float) @ 0x0106e140.
-		float t = rating / 10f;
-		float r = Mathf.Clamp01(2.25f - 2f * t);
-		float g = Mathf.Clamp01((t - 0.3f) / 0.7f);
-		return new Color(r, g, 0f, 1f);
-	}

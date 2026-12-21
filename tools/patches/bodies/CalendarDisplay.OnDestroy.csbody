@@ -1,4 +1,0 @@
-	private void OnDestroy()
-	{
-		_isActive = false;
-	}

@@ -1,5 +1,0 @@
-	public void SetPlaystyle(PlayStyle playStyle)
-	{
-		// Decoded from MatchSquad::SetPlaystyle @ 0x00fb355c.
-		_playStyle = playStyle;
-	}

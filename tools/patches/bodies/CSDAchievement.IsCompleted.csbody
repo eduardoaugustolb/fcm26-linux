@@ -1,4 +1,0 @@
-	public bool IsCompleted()
-	{
-		return completed || percentCompleted >= completedPerecentage;
-	}

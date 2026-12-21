@@ -1,6 +1,0 @@
-	public static int GetNeutralVenueTicketPrice(Club _homeTeam, Club _awayTeam)
-	{
-		// Decoded from FinanceController::GetNeutralVenueTicketPrice @ 0x00f3eeac (RID-indexed).
-		float val = ((_homeTeam._fanbase + _awayTeam._fanbase) / 50000f) + 30f;
-		return float.IsPositiveInfinity(val) ? int.MinValue : (int)val;
-	}

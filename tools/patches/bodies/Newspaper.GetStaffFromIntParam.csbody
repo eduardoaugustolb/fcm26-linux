@@ -1,8 +1,0 @@
-	private Staff GetStaffFromIntParam()
-	{
-		if (headlineData == null || headlineData.PendingNewsIntPaperParam1 < 0)
-			return null;
-		if (DataManager.Instance == null || DataManager.Instance.Staffs == null)
-			return null;
-		return DataManager.Instance.Staffs.Find(s => s != null && s._staffID == headlineData.PendingNewsIntPaperParam1);
-	}

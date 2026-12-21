@@ -1,5 +1,0 @@
-	public void OnSelected()
-	{
-		if (parentPanel != null)
-			parentPanel.OnFormationChanges(formation);
-	}

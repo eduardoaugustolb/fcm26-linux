@@ -1,8 +1,0 @@
-	public float GetAverageTicketPrice()
-	{
-		// Decoded from FinanceController::GetAverageTicketPrice @ 0x00f439f4 (RID-indexed).
-		int games = _netHomeGateReceiptsCollected + _netAwayGateReceiptsCollected + _netNeutralGateReceiptsCollected;
-		if (games == 0)
-			return 0f;
-		return (float)_netSeasonTotalTicketPrice / games;
-	}

@@ -1,8 +1,0 @@
-	public static bool IsNewspaperHeadlinePending(NewsPaperHeadline headline)
-	{
-		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
-			? DataManager.Instance.CurrentUser.userMessageData : null;
-		if (umd == null || umd.newspaperData == null)
-			return false;
-		return umd.newspaperData.Exists(n => n != null && n.PendingNewsPaperHeadline == (int)headline);
-	}

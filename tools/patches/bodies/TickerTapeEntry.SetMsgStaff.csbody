@@ -1,5 +1,0 @@
-	public void SetMsgStaff(Staff msgStaff)
-	{
-		staff = msgStaff;
-		staffID = msgStaff != null ? msgStaff._staffID : -1;
-	}

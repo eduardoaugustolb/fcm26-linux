@@ -1,6 +1,0 @@
-	public void CancelLerp()
-	{
-		lerpStarted = false;
-		scale = 1f;
-		transform.localScale = UnityEngine.Vector3.one;
-	}

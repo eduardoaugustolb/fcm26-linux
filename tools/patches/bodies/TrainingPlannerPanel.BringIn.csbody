@@ -1,7 +1,0 @@
-	public override void BringIn(bool calledByManager)
-	{
-		// Empty exported override makes the Hub Training button
-		// dead; forward to BasePanel.BringIn (training setup in
-		// M7.5).
-		base.BringIn(calledByManager);
-	}

@@ -1,7 +1,0 @@
-	public int GetDefaultSeverence(Staff staff)
-	{
-		// Mirrors StaffController::GetDefaultSeverence @ 0x00fb9844.
-		if (staff == null)
-			return 0;
-		return staff.GetDefaultSeverence();
-	}

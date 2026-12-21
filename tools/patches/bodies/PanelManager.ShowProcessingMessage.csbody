@@ -1,6 +1,0 @@
-	public void ShowProcessingMessage()
-	{
-		ProcessingPanel panel = GetComponentInChildren<ProcessingPanel>(true);
-		if (panel != null)
-			panel.BringIn();
-	}

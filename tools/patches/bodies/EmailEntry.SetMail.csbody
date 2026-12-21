@@ -1,5 +1,0 @@
-	public void SetMail(Mail mail)
-	{
-		_mail = mail;
-		UpdateMail();
-	}

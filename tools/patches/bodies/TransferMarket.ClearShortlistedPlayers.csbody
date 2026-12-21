@@ -1,8 +1,0 @@
-	public static void ClearShortlistedPlayers()
-	{
-		// Decoded from TransferMarket::ClearShortlistedPlayers @ 0x01006d68 (RID-indexed).
-		if (playerShortlist == null)
-			playerShortlist = new Dictionary<int, ShortlistInfo>();
-		else
-			playerShortlist.Clear();
-	}

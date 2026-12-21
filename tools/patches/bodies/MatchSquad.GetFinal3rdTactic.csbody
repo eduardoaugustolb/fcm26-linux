@@ -1,5 +1,0 @@
-	public Final3rdTactic GetFinal3rdTactic()
-	{
-		// Decoded from MatchSquad::GetFinal3rdTactic @ 0x00fb3e58.
-		return _final3rd;
-	}

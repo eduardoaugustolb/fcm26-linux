@@ -1,4 +1,0 @@
-	public Mail GetMail()
-	{
-		return _mail;
-	}

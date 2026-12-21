@@ -1,5 +1,0 @@
-	public static int GetMaxScoutSearches(Staff scout)
-	{
-		// Decoded from TransferMarket::GetMaxScoutSearches @ 0x00fec3cc (RID-indexed).
-		return 1;
-	}

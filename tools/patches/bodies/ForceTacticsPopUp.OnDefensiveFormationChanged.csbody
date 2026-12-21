@@ -1,8 +1,0 @@
-	public void OnDefensiveFormationChanged(int value)
-	{
-		if (value >= 0 && value < (int)FormationID.Count)
-		{
-			selectedDefensiveFormation = (FormationID)value;
-			UpdateDefensivePlayerCounterPositions();
-		}
-	}

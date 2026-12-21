@@ -1,5 +1,0 @@
-	public static void ClearAllMessages()
-	{
-		if (tickerMessages != null)
-			tickerMessages.Clear();
-	}

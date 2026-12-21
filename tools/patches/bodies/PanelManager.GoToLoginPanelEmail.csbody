@@ -1,7 +1,0 @@
-	public void GoToLoginPanelEmail()
-	{
-		if (loginPanelEmail == null)
-			loginPanelEmail = GetComponentInChildren<LoginPanelEmail>(true);
-		if (loginPanelEmail != null)
-			loginPanelEmail.BringIn();
-	}

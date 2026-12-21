@@ -1,5 +1,0 @@
-	public override void Clear()
-	{
-		targetType = PrimaryTargetType.Max;
-		base.Clear();
-	}

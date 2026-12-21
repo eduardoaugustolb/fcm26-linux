@@ -1,7 +1,0 @@
-	public int GetDefaultTargetSquadSize()
-	{
-		// Decoded from SquadController::GetDefaultTargetSquadSize @ 0x00f98870 (29 - _financialHealth).
-		if (_parentClub == null || _parentClub._financeController == null)
-			return 24;
-		return 29 - _parentClub._financeController._financialHealth;
-	}

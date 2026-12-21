@@ -1,6 +1,0 @@
-	private List<Player> GetYouthPlayers()
-	{
-		// Mirrors YouthAcademyPanel::GetYouthPlayers @ 0x0110e0b4.
-		YouthManager.RefreshPlayerList();
-		return YouthManager.GetAllScholars() ?? new List<Player>();
-	}

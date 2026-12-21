@@ -1,6 +1,0 @@
-	public float GetDefense(bool withMods)
-	{
-		// Decoded at 0x1073e78: mov r2,#0x3f800000 (matchMod
-		// 1.0f) then branch to the core at 0x1073e80.
-		return GetDefense(withMods, 1f);
-	}

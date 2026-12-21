@@ -1,4 +1,0 @@
-	public void SetAwarded()
-	{
-		awarded = true;
-	}

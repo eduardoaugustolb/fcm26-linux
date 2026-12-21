@@ -1,5 +1,0 @@
-	public void OnGoToRegionalSponsorOffer()
-	{
-		// Decoded from CommercialSponsorshipPanel::OnGoToRegionalSponsorOffer @ 0x011340c4 (RID-indexed).
-		OnGoToOffer(SponsorshipType.Regional);
-	}

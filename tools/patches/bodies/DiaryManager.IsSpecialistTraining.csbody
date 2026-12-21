@@ -1,5 +1,0 @@
-	public static bool IsSpecialistTraining(DiarySession sessionType)
-	{
-		int s = (int)sessionType;
-		return s >= 31 && s <= 35;
-	}

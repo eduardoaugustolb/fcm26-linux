@@ -1,6 +1,0 @@
-	public List<LoanOffer> GetLoanOffers()
-	{
-		if (loanOffers == null)
-			loanOffers = new List<LoanOffer>();
-		return loanOffers;
-	}

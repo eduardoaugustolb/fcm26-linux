@@ -1,8 +1,0 @@
-	private void Initialise()
-	{
-		if (winMoraleChange == 0f) winMoraleChange = 4f;
-		if (drawMoraleChange == 0f) drawMoraleChange = 0.5f;
-		if (loseMoraleChange == 0f) loseMoraleChange = -3.5f;
-		if (cleanSheetMoraleChange == 0f) cleanSheetMoraleChange = 1.5f;
-		if (fansAndBoardMoraleBoostAfterSeasonFinish == 0f) fansAndBoardMoraleBoostAfterSeasonFinish = 5f;
-	}

@@ -1,7 +1,0 @@
-	public string GetFormationName(int slotIdx)
-	{
-		// Decoded from CustomFormationManager::GetFormationName @ 0x00f105cc.
-		if (!IsCustomFormationAvailable(slotIdx))
-			return string.Empty;
-		return customFormations[slotIdx].customFormationName;
-	}

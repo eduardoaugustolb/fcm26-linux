@@ -1,7 +1,0 @@
-	public int GetCareerWinRatio()
-	{
-		int played = GetCareerGamesPlayed();
-		if (played <= 0)
-			return 0;
-		return (int)(GetCareerWins() * 100f / played);
-	}

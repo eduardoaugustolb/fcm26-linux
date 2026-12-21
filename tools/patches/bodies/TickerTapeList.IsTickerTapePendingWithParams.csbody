@@ -1,6 +1,0 @@
-	public static bool IsTickerTapePendingWithParams(TickerTapeEntry.TickerTapePanelType panelType, int param1, string stringParam)
-	{
-		if (tickerMessages == null)
-			return false;
-		return tickerMessages.Exists(e => e != null && e.panelType == panelType && e.param1 == param1 && (stringParam == null || e.stringParam == stringParam));
-	}

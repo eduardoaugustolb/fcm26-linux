@@ -1,4 +1,0 @@
-	public float GetWeeklyTargetValue()
-	{
-		return targetValue;
-	}

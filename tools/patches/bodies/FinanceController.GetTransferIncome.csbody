@@ -1,5 +1,0 @@
-	public int GetTransferIncome()
-	{
-		// Decoded from FinanceController::GetTransferIncome @ 0x00f3b644 (RID-indexed).
-		return _twTransferFeesIncome + _netTransferFeesIncome;
-	}

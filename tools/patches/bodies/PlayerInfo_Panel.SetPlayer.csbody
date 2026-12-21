@@ -1,6 +1,0 @@
-	public void SetPlayer(Player p, List<Player> playerList = null)
-	{
-		_player = p;
-		callingPlayerList = playerList;
-		RefreshPanelInfo();
-	}

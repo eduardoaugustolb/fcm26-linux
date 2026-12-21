@@ -1,4 +1,0 @@
-	private bool AllDataInitialised()
-	{
-		return _clubsInit && _staffInit && _playersInit && _fixturesInit;
-	}

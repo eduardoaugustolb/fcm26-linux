@@ -1,5 +1,0 @@
-	public int GetSaveVersion(int saveSlot)
-	{
-		int version = PlayerPrefs.GetInt("saveVersion" + saveSlot, 0);
-		return version != 0 ? version : SAVE_VERSION;
-	}

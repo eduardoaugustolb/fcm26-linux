@@ -1,5 +1,0 @@
-	private static void OnDestroyMail(Mail destroyMail)
-	{
-		if (destroyMail != null)
-			destroyMail.OnDestroy();
-	}

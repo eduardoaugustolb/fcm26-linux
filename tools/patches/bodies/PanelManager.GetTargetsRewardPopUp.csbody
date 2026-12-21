@@ -1,6 +1,0 @@
-	public TargetsRewardPopUp GetTargetsRewardPopUp()
-	{
-		if (targetsRewardPopUp == null)
-			targetsRewardPopUp = GetComponentInChildren<TargetsRewardPopUp>(true);
-		return targetsRewardPopUp;
-	}

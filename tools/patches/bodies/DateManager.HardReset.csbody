@@ -1,5 +1,0 @@
-	public static void HardReset()
-	{
-		gameDate = new DateTime(startYear, startMonth, startDay);
-		dayIndex = 0;
-	}

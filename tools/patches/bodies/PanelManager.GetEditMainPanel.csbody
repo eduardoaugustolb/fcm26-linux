@@ -1,8 +1,0 @@
-	public static BasePanel GetEditMainPanel()
-	{
-		if (Instance == null)
-			return null;
-		if (Instance.editMainPanel == null)
-			Instance.editMainPanel = Instance.GetComponentInChildren<EditorMain>(true);
-		return Instance.editMainPanel;
-	}

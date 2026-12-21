@@ -1,6 +1,0 @@
-	public void SignContract(int numYears)
-	{
-		int years = numYears > 0 ? numYears : 1;
-		contractExpiry = DateManager.GetDate().Year + years;
-		contractExpiryDate = new DateTime(contractExpiry, 6, 30).ToString("yyyy-MM-dd");
-	}

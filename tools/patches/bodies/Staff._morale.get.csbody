@@ -1,5 +1,0 @@
-		get
-		{
-			// Decoded from Staff::get__morale @ 0x01084d94 (ldr r0, [r0, #0x90]).
-			return morale;
-		}

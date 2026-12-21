@@ -1,5 +1,0 @@
-		set
-		{
-			// Decoded from Player::set__wage @ 0x0106b158.
-			_wages = (int)Utils.RoundToSignificantFigure((float)value);
-		}

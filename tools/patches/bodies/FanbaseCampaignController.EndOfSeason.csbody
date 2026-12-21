@@ -1,6 +1,0 @@
-	public void EndOfSeason(Club myClub)
-	{
-		// Verified against libil2cpp.so @ 0x00f38cac.
-		socialMediaCampaignRunning = false;
-		communityCampaignRunning = false;
-	}

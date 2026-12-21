@@ -1,6 +1,0 @@
-	public void SetMatchDate(DateTime newDate)
-	{
-		// Decoded at 0x1081460: stores the DateTime pair at
-		// this+0x38 (_matchDate).
-		_matchDate = newDate;
-	}

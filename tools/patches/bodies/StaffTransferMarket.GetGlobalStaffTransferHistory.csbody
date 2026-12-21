@@ -1,6 +1,0 @@
-	public static List<StaffTransferHistory> GetGlobalStaffTransferHistory()
-	{
-		if (globalStaffTransferHistory == null)
-			globalStaffTransferHistory = new List<StaffTransferHistory>();
-		return globalStaffTransferHistory;
-	}

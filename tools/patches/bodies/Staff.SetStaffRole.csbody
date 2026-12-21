@@ -1,5 +1,0 @@
-	public void SetStaffRole(StaffType newPosition)
-	{
-		// Decoded from Staff::SetStaffRole @ 0x0108bdac (str r1, [r0, #0x10]).
-		_position = newPosition;
-	}

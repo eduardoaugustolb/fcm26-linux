@@ -1,7 +1,0 @@
-	public InterviewPanel GetInterviewPanel()
-	{
-		// Field anchored at +0xe4 (getter at 0x13d85ec).
-		if (interviewPanel == null)
-			interviewPanel = GetComponentInChildren<InterviewPanel>(true);
-		return interviewPanel;
-	}

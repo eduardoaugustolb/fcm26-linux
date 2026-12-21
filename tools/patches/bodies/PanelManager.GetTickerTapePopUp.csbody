@@ -1,6 +1,0 @@
-	public TickerTapePopUp GetTickerTapePopUp()
-	{
-		if (tickerTapePopUp == null)
-			tickerTapePopUp = GetComponentInChildren<TickerTapePopUp>(true);
-		return tickerTapePopUp;
-	}

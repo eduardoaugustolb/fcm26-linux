@@ -1,7 +1,0 @@
-	public void OnSpeechFinished()
-	{
-		speechFinished = true;
-		waitingForDismiss = true;
-		if (messageText != null) messageText.text = displayText ?? string.Empty;
-		if (socialMessageText != null) socialMessageText.text = displayText ?? string.Empty;
-	}

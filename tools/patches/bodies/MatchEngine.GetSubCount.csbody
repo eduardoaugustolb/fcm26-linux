@@ -1,6 +1,0 @@
-	public int GetSubCount()
-	{
-		// Decoded at 0xed1e2c: ldr r0,[r0,#0x50]; bx lr
-		// (subCount field).
-		return subCount;
-	}

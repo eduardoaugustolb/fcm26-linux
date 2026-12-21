@@ -1,5 +1,0 @@
-	public Club GetClub()
-	{
-		// Decoded from Staff::GetClub @ 0x0108a370 (ldr r0, [r0, #0x74]).
-		return _currentClub;
-	}

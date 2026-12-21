@@ -1,5 +1,0 @@
-	private void HeatAdded(PitchCoord ballPos)
-	{
-		if (heatMapDisplay != null)
-			heatMapDisplay.AddHeat(ballPos);
-	}

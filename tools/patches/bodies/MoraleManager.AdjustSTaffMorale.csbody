@@ -1,5 +1,0 @@
-	public static void AdjustSTaffMorale(Staff staffMember, float moraleChange)
-	{
-		if (staffMember != null)
-			staffMember.AdjustMorale(moraleChange);
-	}

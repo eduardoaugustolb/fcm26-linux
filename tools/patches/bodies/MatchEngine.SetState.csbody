@@ -1,7 +1,0 @@
-	private void SetState(int newState)
-	{
-		// Decoded at 0xedbd6c: single store str r1,[r0,#0x40]
-		// (_stateIndex). The labelled @0xedd178 body is the
-		// substitution processor (team, bool), not SetState.
-		_stateIndex = newState;
-	}

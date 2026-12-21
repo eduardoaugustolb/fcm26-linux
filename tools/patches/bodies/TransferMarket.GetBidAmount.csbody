@@ -1,5 +1,0 @@
-	private static int GetBidAmount(Player player, PlayerTransferOffer offer, int numBids)
-	{
-		// Decoded from TransferMarket::GetBidAmount @ 0x00ffe010 (RID-indexed).
-		return GetGenericBidAmount(player, offer, numBids);
-	}

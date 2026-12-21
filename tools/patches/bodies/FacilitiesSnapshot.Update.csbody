@@ -1,7 +1,0 @@
-	public void Update()
-	{
-		// Decoded at 0x012461cc: keeps the reputation star active
-		// whenever it is assigned.
-		if (reputationStar != null)
-			reputationStar.SetActive(true);
-	}

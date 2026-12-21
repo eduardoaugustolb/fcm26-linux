@@ -1,5 +1,0 @@
-	public void OnGoToMainClubSponsorOffer()
-	{
-		// Decoded from CommercialSponsorshipPanel::OnGoToMainClubSponsorOffer @ 0x011340dc (RID-indexed).
-		OnGoToOffer(SponsorshipType.MainClubSponsor);
-	}

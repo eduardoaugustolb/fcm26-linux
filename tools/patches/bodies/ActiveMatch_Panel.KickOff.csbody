@@ -1,4 +1,0 @@
-	private void KickOff()
-	{
-		PlaySound(MatchSound.KickOff, 0UL);
-	}

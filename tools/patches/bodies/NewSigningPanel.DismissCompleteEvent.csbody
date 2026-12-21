@@ -1,5 +1,0 @@
-	public override void DismissCompleteEvent()
-	{
-		showingPopUp = false;
-		base.DismissCompleteEvent();
-	}

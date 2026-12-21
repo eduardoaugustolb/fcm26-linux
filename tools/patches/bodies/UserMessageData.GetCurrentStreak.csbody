@@ -1,6 +1,0 @@
-	public void GetCurrentStreak(out sbyte streakResult, out int length)
-	{
-		// Decoded at 0x010a9340: direct read of currentStreak (+0x188) and streakLength (+0x18c).
-		streakResult = currentStreak;
-		length = streakLength;
-	}

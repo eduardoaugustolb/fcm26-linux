@@ -1,7 +1,0 @@
-	public bool WentToPenalties()
-	{
-		// Decoded at 0x1082d8c: returns 1 when the byte at
-		// this+0x1b (_homePenalties) is non-zero, else whether
-		// the byte at this+0x1c (_awayPenalties) is non-zero.
-		return _homePenalties != 0 || _awayPenalties != 0;
-	}

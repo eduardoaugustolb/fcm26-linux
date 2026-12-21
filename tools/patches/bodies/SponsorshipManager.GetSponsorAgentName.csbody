@@ -1,8 +1,0 @@
-	public static string GetSponsorAgentName(int sponsor)
-	{
-		// Decoded from SponsorshipManager::GetSponsorAgentName @ 0x015b96c8 (RID-indexed).
-		if (Instance == null || Instance.sponsors == null || sponsor < 0 || sponsor >= Instance.sponsors.Length)
-			return string.Empty;
-		Sponsor s = Instance.sponsors[sponsor];
-		return s != null && s.agentName != null ? s.agentName : string.Empty;
-	}

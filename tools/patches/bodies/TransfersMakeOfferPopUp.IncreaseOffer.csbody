@@ -1,8 +1,0 @@
-	public void IncreaseOffer()
-	{
-		float step = Utils.GetSignificantFigureInterval(offer, true);
-		offer = RoundTransferFee(offer + (int)step);
-		if (maxOffer > 0 && offer > maxOffer)
-			offer = maxOffer;
-		UpdateOfferText();
-	}

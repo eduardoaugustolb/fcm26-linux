@@ -1,4 +1,0 @@
-	public StaffType GetStaffType()
-	{
-		return _staffType;
-	}

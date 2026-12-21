@@ -1,5 +1,0 @@
-	public void ShowMail(string body)
-	{
-		if (_body != null)
-			_body.text = body ?? string.Empty;
-	}

@@ -1,7 +1,0 @@
-	public void OnToggleView()
-	{
-		// Reconstructed grounded in TransferMarketMain_Panel::OnToggleView @ 0x012e5ccc.
-		currentView = (CurrentView)(((int)currentView + 1) % 3);
-		UpdateToggleBtn();
-		PopulateTransfers();
-	}

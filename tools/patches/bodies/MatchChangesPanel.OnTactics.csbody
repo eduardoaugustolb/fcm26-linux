@@ -1,5 +1,0 @@
-	public void OnTactics()
-	{
-		if (tacticalSelectioPanel != null)
-			tacticalSelectioPanel.BringIn(false);
-	}

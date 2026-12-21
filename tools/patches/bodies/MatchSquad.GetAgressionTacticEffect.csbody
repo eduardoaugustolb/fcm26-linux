@@ -1,9 +1,0 @@
-	public float GetAgressionTacticEffect()
-	{
-		// Decoded at 0xfb3814 (issue #27): returns
-		// 0.2 + 0.1 * (float)GetAgressionTactic(true)
-		// (pool 0.1/0.2 at 0xfb383c/0xfb3840; the inner
-		// getter at 0xfb3844 resolves the aggression
-		// tactic from game plan/defensive tactic).
-		return 0.2f + 0.1f * (int)GetAgressionTactic(true);
-	}

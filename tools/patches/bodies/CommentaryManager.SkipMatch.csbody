@@ -1,6 +1,0 @@
-	private void SkipMatch()
-	{
-		skipMatch = true;
-		if (upcomingCommentary != null)
-			upcomingCommentary.Clear();
-	}

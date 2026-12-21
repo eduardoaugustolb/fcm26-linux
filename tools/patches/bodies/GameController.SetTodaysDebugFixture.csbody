@@ -1,9 +1,0 @@
-	public void SetTodaysDebugFixture(Fixture debugFixture)
-	{
-		// Offset-anchored (see GetTodaysFixture): the stub
-		// declares no separate debug fixture field, so the
-		// argument lands in _todaysFixture (+0x20). Any
-		// _matchDay side effect could not be isolated from
-		// the shifted cluster and is not reproduced.
-		_todaysFixture = debugFixture;
-	}

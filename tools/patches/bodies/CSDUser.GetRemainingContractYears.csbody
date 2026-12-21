@@ -1,6 +1,0 @@
-	public int GetRemainingContractYears()
-	{
-		int year = DateManager.GetDate().Year;
-		int rem = contractExpiry - year;
-		return rem > 0 ? rem : 0;
-	}

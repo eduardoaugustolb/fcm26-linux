@@ -1,6 +1,0 @@
-	public void ShowAchievementMessage(string achievementStr)
-	{
-		BadgeAchievementRewardPopUp panel = GetBadgeAchievementRewardsPopUp();
-		if (panel != null)
-			panel.BringIn();
-	}

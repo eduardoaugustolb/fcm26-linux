@@ -1,9 +1,0 @@
-	public static void AdvanceDate()
-	{
-		// Minimal reconstructed day tick: the full process (fixtures,
-		// contract/season checks) lives in GameController.AdvancementProcess.
-		gameDate = gameDate.AddDays(1);
-		dayIndex++;
-		if (DateChanged != null)
-			DateChanged();
-	}

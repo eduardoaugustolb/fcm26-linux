@@ -1,5 +1,0 @@
-	public int GetTotalWageBudget()
-	{
-		// Decoded from FinanceController::GetTotalWageBudget @ 0x00f3b0d8 (RID-indexed).
-		return _wageBudget + _netWageChanges;
-	}

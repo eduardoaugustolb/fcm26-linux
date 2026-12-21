@@ -1,5 +1,0 @@
-		set
-		{
-			// Decoded from Staff::set__wage @ 0x01084a44.
-			wage = (int)Utils.RoundToSignificantFigure((float)value);
-		}

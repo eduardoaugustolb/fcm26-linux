@@ -1,7 +1,0 @@
-	private void MailUpdated()
-	{
-		if (clearMailBtn != null)
-			clearMailBtn.SetActive(MailManager.AreThereEmailsToClear());
-		if (IsActive() && MailManager.ListRefreshPending())
-			PopulateList();
-	}

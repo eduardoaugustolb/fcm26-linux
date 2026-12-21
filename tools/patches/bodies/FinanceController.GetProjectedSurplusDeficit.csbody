@@ -1,8 +1,0 @@
-	public int GetProjectedSurplusDeficit()
-	{
-		// Decoded from FinanceController::GetProjectedSurplusDeficit @ 0x00f3ba70 (RID-indexed).
-		int spend = _twDevCosts + _twTransferCosts + _twAgentCosts
-			+ _netDevCosts + _netTransferCosts + _netAgentCosts + _witheldTransfer
-			+ GetProjectedAnnualWage();
-		return _wageBudget + _netWageChanges + _transferBudget - spend;
-	}

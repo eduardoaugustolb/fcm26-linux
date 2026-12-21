@@ -1,6 +1,0 @@
-	public void AdjustMorale(float moraleChange)
-	{
-		// Decoded from Staff::AdjustMorale @ 0x010886e0 (RID-indexed).
-		morale = UnityEngine.Mathf.Clamp(morale + moraleChange, 0f, 100f);
-		_moraleChange = moraleChange;
-	}

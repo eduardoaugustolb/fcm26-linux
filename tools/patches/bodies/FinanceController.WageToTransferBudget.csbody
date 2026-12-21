@@ -1,6 +1,0 @@
-	public void WageToTransferBudget(int amount)
-	{
-		// Decoded from FinanceController::WageToTransferBudget @ 0x00f43ad4 (RID-indexed).
-		_netWageChanges -= amount;
-		_transferBudget += amount;
-	}

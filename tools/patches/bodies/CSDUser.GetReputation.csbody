@@ -1,9 +1,0 @@
-	public float GetReputation(bool withBoosts = true)
-	{
-		float baseRep = reputation;
-		if (baseRep < minReputation)
-			baseRep = minReputation;
-		if (withBoosts)
-			baseRep += repBoosts;
-		return baseRep > maxReputation ? maxReputation : baseRep;
-	}

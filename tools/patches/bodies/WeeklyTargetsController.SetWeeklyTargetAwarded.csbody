@@ -1,6 +1,0 @@
-	public void SetWeeklyTargetAwarded(int challengeIdx)
-	{
-		if (weeklyTargets == null || challengeIdx < 0 || challengeIdx >= weeklyTargets.Length || weeklyTargets[challengeIdx] == null)
-			return;
-		weeklyTargets[challengeIdx].SetAwarded();
-	}

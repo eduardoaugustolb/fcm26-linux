@@ -1,4 +1,0 @@
-	private int GetActualOffer()
-	{
-		return TransfersMakeOfferPopUp.RoundTransferFee(currentBidAmount > 0 ? currentBidAmount : fullOffer);
-	}

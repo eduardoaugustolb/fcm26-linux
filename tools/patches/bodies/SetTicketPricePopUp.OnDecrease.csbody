@@ -1,8 +1,0 @@
-	public void OnDecrease()
-	{
-		// Decoded from SetTicketPricePopUp::OnDecrease @ 0x01239890 (RID-indexed).
-		currentTicketPrice -= priceIntervals > 0 ? priceIntervals : 10;
-		if (currentTicketPrice < minTicketPrice)
-			currentTicketPrice = minTicketPrice;
-		UpdateTicketPriceText();
-	}

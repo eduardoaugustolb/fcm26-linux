@@ -1,9 +1,0 @@
-	public float GetShotAccuracy()
-	{
-		// Decoded at 0x1083ae0: ldrd loads (_shotsOnTarget
-		// at this+0xc, _shotsOffTarget at this+0x10) and
-		// returns onTarget / (onTarget + offTarget) as float
-		// division with no zero guard (0/0 yields NaN, as in
-		// the binary's vdiv.f32).
-		return (float)_shotsOnTarget / (_shotsOnTarget + _shotsOffTarget);
-	}

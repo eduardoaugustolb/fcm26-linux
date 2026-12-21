@@ -1,7 +1,0 @@
-	public void OnClickThrough()
-	{
-		if (!speechFinished)
-			OnSpeechFinished();
-		else
-			OnDecline();
-	}

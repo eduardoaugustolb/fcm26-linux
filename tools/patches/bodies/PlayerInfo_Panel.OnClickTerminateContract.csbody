@@ -1,6 +1,0 @@
-	public void OnClickTerminateContract()
-	{
-		if (_player == null || terminateContractPopUp == null)
-			return;
-		terminateContractPopUp.gameObject.SetActive(true);
-	}

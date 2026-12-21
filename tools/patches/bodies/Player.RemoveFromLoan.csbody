@@ -1,7 +1,0 @@
-	public void RemoveFromLoan()
-	{
-		// Decoded from Player::RemoveFromLoan @ 0x01070148 (RID-indexed).
-		if (_transferState != 3 && _transferState != 4)
-			return;
-		_transferState = (sbyte)(_transferState == 4 ? 2 : 0);
-	}

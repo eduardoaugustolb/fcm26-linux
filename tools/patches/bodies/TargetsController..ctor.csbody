@@ -1,8 +1,0 @@
-	public TargetsController()
-	{
-		// Arrays allocated to maxSlots (5) as in the stub const;
-		// ClearTargets fills targets with -1 and values with 0.
-		targets = new TargetType[5];
-		targetValues = new int[5];
-		ClearTargets();
-	}

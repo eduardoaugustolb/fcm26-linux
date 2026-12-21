@@ -1,7 +1,0 @@
-	public int GetStadiumAdvertiser(int slot)
-	{
-		// Decoded from FinanceController::GetStadiumAdvertiser @ 0x00f46980 (RID-indexed).
-		if (_stadiumAdvertisingIds == null || slot < 0 || slot >= _stadiumAdvertisingIds.Length)
-			return -1;
-		return _stadiumAdvertisingIds[slot];
-	}

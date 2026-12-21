@@ -1,4 +1,0 @@
-	public bool GetCompleted()
-	{
-		return completed;
-	}

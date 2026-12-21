@@ -1,7 +1,0 @@
-	private System.Collections.Generic.List<string> GetPotentialPostMatchStaffMessages(Fixture fixture, Club myClub)
-	{
-		var list = new System.Collections.Generic.List<string>();
-		string clubName = myClub != null ? myClub._clubName : "the club";
-		list.Add("Good shift on the training ground at " + clubName + ".");
-		return list;
-	}

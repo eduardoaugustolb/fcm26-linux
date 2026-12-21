@@ -1,8 +1,0 @@
-	public string GetTargetsExpiryString()
-	{
-		DateTime now = DateManager.GetDate();
-		TimeSpan rem = targetsExpiryDate - now;
-		if (rem.TotalSeconds <= 0)
-			return "Expired";
-		return $"{(int)rem.TotalDays}d {rem.Hours}h";
-	}

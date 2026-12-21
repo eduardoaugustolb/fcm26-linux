@@ -1,6 +1,0 @@
-	public void OnClickRenewContract()
-	{
-		if (_player == null || renewContractPopUp == null)
-			return;
-		renewContractPopUp.gameObject.SetActive(true);
-	}

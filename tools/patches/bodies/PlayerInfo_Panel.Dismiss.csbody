@@ -1,4 +1,0 @@
-	public override void Dismiss()
-	{
-		base.Dismiss(false);
-	}

@@ -1,9 +1,0 @@
-	public byte[] Serialize()
-	{
-		// Mirror of Deserialize at 0x1142710 (Serialize at
-		// 0x11425dc writes the same field order).
-		System.Collections.Generic.List<byte> bytes = new System.Collections.Generic.List<byte>();
-		bytes.AddRange(System.BitConverter.GetBytes(percentCompleted));
-		bytes.AddRange(System.BitConverter.GetBytes(completed));
-		return bytes.ToArray();
-	}

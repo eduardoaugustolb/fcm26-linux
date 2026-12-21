@@ -1,6 +1,0 @@
-	public EditorImport GetEditorImportPanel()
-	{
-		if (editorImport == null)
-			editorImport = GetComponentInChildren<EditorImport>(true);
-		return editorImport;
-	}

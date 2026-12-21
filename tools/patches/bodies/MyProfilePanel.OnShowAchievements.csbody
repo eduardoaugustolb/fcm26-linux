@@ -1,8 +1,0 @@
-	public void OnShowAchievements()
-	{
-		if (PanelManager.Instance == null)
-			return;
-		AchievementPanel panel = PanelManager.Instance.GetAchievementPanel();
-		if (panel != null)
-			panel.BringIn(true);
-	}

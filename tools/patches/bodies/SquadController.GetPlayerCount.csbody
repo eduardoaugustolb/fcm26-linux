@@ -1,5 +1,0 @@
-	public int GetPlayerCount()
-	{
-		// Decoded from SquadController::GetPlayerCount @ 0x00f8741c (RID-indexed).
-		return _allPlayers != null ? _allPlayers.Count : 0;
-	}

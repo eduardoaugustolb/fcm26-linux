@@ -1,9 +1,0 @@
-	public static void AdvanceDay()
-	{
-		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
-			? DataManager.Instance.CurrentUser.userMessageData : null;
-		if (umd == null || umd.newspaperData == null)
-			return;
-		int today = DateManager.GetDayIndex();
-		umd.newspaperData.RemoveAll(n => n == null || n.PendingNewsDayIdx < today - 3);
-	}

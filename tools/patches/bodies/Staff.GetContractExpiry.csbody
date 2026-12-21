@@ -1,7 +1,0 @@
-	public DateTime GetContractExpiry()
-	{
-		// Decoded from Staff::GetContractExpiry @ 0x01088280 (ldrd [r1, #0x80]).
-		if (_contractEndDate == DateTime.MinValue && _contractEnd > 1900 && _contractEnd < 5000)
-			return new DateTime(_contractEnd, 6, 30);
-		return _contractEndDate;
-	}

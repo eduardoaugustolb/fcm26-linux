@@ -1,5 +1,0 @@
-	public void SetUpForClub(Club forClub)
-	{
-		showClub = forClub;
-		UpdateHeader();
-	}

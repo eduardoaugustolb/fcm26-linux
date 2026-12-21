@@ -1,7 +1,0 @@
-	public void ShowLeaderboardPanel()
-	{
-		if (leaderboardPanel == null)
-			leaderboardPanel = GetComponentInChildren<LeaderboardPanel>(true);
-		if (leaderboardPanel != null)
-			leaderboardPanel.BringIn();
-	}

@@ -1,6 +1,0 @@
-	public Staff_Panel GetStaffPanel()
-	{
-		if (staffPanel == null)
-			staffPanel = GetComponentInChildren<Staff_Panel>(true);
-		return staffPanel;
-	}

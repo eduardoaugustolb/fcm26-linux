@@ -1,7 +1,0 @@
-	public void GoToLoginPanel()
-	{
-		if (loginPanel == null)
-			loginPanel = GetComponentInChildren<LoginPanel>(true);
-		if (loginPanel != null)
-			loginPanel.BringIn();
-	}

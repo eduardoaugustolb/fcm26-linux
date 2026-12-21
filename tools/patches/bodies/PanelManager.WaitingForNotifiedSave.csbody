@@ -1,6 +1,0 @@
-	public bool WaitingForNotifiedSave()
-	{
-		if (notification == null)
-			notification = GetComponentInChildren<NotificationPopUp>(true);
-		return notification != null && notification.IsAwaitingSave();
-	}

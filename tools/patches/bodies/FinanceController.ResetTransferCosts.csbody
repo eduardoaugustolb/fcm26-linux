@@ -1,5 +1,0 @@
-	public void ResetTransferCosts()
-	{
-		// Decoded from FinanceController::ResetTransferCosts @ 0x00f3bd20 (RID-indexed).
-		_twTransferCosts = 0;
-	}

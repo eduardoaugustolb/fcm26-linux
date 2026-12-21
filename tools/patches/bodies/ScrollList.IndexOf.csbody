@@ -1,7 +1,0 @@
-	public int IndexOf(GameObject item)
-	{
-		if (m_listItems == null || item == null)
-			return -1;
-		RectTransform rt = item.GetComponent<RectTransform>();
-		return rt != null ? m_listItems.IndexOf(rt) : -1;
-	}

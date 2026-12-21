@@ -1,5 +1,0 @@
-	public void OnScoutReport()
-	{
-		if (scoutReportObj != null)
-			scoutReportObj.gameObject.SetActive(true);
-	}

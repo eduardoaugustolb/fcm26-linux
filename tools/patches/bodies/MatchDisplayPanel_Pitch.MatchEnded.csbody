@@ -1,5 +1,0 @@
-	private void MatchEnded()
-	{
-		if (heatMapDisplay != null)
-			heatMapDisplay.MatchEnded();
-	}
