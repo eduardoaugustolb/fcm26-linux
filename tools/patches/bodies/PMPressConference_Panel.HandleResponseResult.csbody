@@ -1,0 +1,30 @@
+	private void HandleResponseResult(int answerIdx)
+	{
+		if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null && DataManager.Instance.CurrentUser.userMoraleData != null)
+		{
+			UserMoraleData md = DataManager.Instance.CurrentUser.userMoraleData;
+			if (answerIdx == 0)
+			{
+				md.AdjustFansConfidenceInYou(0.75f);
+				fullDisplayText = "The fans will be delighted to hear that. Credit to the whole squad.";
+			}
+			else if (answerIdx == 1)
+			{
+				md.AdjustBoardConfidenceInYou(0.5f);
+				fullDisplayText = "One game at a time. We keep working hard in training.";
+			}
+			else if (answerIdx == 2)
+			{
+				md.AdjustBoardConfidenceInYou(0.25f);
+				fullDisplayText = "We saw things we can tighten up and we will address them this week.";
+			}
+			else
+			{
+				fullDisplayText = "No further comment. Thank you.";
+			}
+		}
+		else
+		{
+			fullDisplayText = "Thank you — on to the next match.";
+		}
+	}

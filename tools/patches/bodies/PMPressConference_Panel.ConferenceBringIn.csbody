@@ -1,0 +1,26 @@
+	public void ConferenceBringIn()
+	{
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (f == null)
+		{
+			GoToNextTeam();
+			return;
+		}
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		bool isHome = myClub != null && f._homeTeam == myClub;
+		homeTeamScreen = isHome;
+		playerManagerConference = true;
+		MatchStats hs = f.GetTeamStats(true);
+		MatchStats as_ = f.GetTeamStats(false);
+		Club club = isHome ? f._homeTeam : f._awayTeam;
+		string hName = f._homeTeam != null ? (f._homeTeam._clubName ?? "Home") : "Home";
+		string aName = f._awayTeam != null ? (f._awayTeam._clubName ?? "Away") : "Away";
+		if (resultText != null)
+			resultText.text = hName + " " + f._homeScore + " - " + f._awayScore + " " + aName;
+		if (roleOrTeam != null)
+			roleOrTeam.text = club != null ? (club._clubName ?? "") : "";
+		if (managerName != null && DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
+			managerName.text = "Manager";
+		Staff manager = club != null && club._staffController != null ? club._staffController.GetStaffMember(StaffType.Manager) : null;
+		StartPlayerManagerPressConference(hs, as_, f, manager);
+	}
