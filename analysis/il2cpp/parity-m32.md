@@ -24,7 +24,7 @@ Verificação: `make check` (oráculo Unicorn ARMv7 quando o
 | `Utils.RoundToShortFigure` | 0x013ce538 (+0x13ce414/0x13ce5b0) | `Utils.RoundToShortFigure.csbody` | `tools/test_roundtoshort_reference.py` (divisor por magnitude, banker) |
 | `FinanceController.GetAverageWage` | 0x00f3bd50 | `FinanceController.GetAverageWage.csbody` | `tools/test_finance_wage_oracle.py` — oráculo bit-exato |
 | `FinanceController.GetAverageWageForValuations` | 0x00f3bd9c | idem | idem (teto 200000, NaN, saturação) |
-| `MatchEngine.QuickSimFixture` | 0x00edc990 | `MatchEngine.QuickSimFixture.csbody` (`_matchPaused > 0`) | `tools/test_quicksim_oracle.py` — oráculo bit-exato |
+| `MatchEngine.IsPaused` | 0x00edc990 | `MatchEngine.IsPaused.csbody` (`_matchPaused > 0`) | `tools/test_quicksim_oracle.py` e [oráculo estático](../../docs/STATIC_RECOMP.md) |
 | `MatchEngine.SwitchPossession` | 0x00ee5f88 | `MatchEngine.SwitchPossession.csbody` | `tools/test_switchpossession_reference.py` (momentum/tabela {1,1,1,2}/tiers) |
 | `MatchEngine.GoalScored` | 0x00edabc8 | `MatchEngine.GoalScored.csbody` | `tools/test_goalscored_reference.py` (placar, assist, behind quirk) |
 | Tweener (polinomiais/transcendentais) | 0x013b68dc | `tools/patches/Tweener.cs` | oráculo + referência (pré-existentes) |

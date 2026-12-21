@@ -102,9 +102,8 @@ jogo real o valor é relativo ao mercado salarial do clube, não absoluto.
 
 ### 3.4 Motor de partida — `MatchEngine`
 
-- `QuickSimFixture` (0x00edc990): trivial — retorna 1 se `[this+0xbc] > 0`.
-  A simulação rápida não tem lógica própria aqui; o resultado vem do estado
-  do jogo já preparado.
+- `IsPaused` (0x00edc990) retorna 1 se `[this+0xbc] > 0`. A tabela histórica
+  deslocou o rótulo de `QuickSimFixture`, cuja entrada fica em 0x00ed9f8c.
 - `GoalScored` (0x00ee5f88): incrementa o placar (bytes em `+0x34`/`+0x35`),
   limpa ratings em cache do elenco (`MatchSquad::ClearCachedRatings`),
   ajusta a agressividade (`MatchSquad::GetAgressionTactic`) e move uma
