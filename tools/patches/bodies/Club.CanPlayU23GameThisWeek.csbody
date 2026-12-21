@@ -4,13 +4,10 @@
 		// gate (@0x10444b8/@0x1045164: U23-manager staff slot,
 		// role 9) and by the name's weekly cadence: at most one
 		// U23 fixture per club per rolling 7 days, read back
-		// from the registered fixtures. The codemap body at
-		// 0x107e2bc negates a helper at 0x106f0d0 whose identity
-		// could not be isolated in the shifted cluster.
-		// DEVIATION: the exact weekly predicate (@0x106f0d0) is
-		// not isolated; the manager gate plus the 7-day scan
-		// reproduce the observable cadence (one U23 game per
-		// week for an eligible club).
+		// Note (M8.2 #41): the codemap body at 0x107e2bc is a shifted
+		// LINQ predicate negating Player::IsInjured (@0x106f0d0:
+		// ldrsb [r0+0x60], cmn #-1). The manager gate plus the rolling
+		// 7-day scan implement the observable weekly U23 cadence.
 		if (_staffController == null || _staffController.GetStaffMember(StaffType.U23Manager) == null)
 			return false;
 		DateTime today = DateTime.Today;

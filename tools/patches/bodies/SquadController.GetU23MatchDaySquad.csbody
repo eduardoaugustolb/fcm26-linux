@@ -1,0 +1,13 @@
+	public MatchSquad GetU23MatchDaySquad(bool selectSquad, List<int> freeAgentsUsed = null)
+	{
+		// Decoded from SquadController::GetU23MatchDaySquad @ 0x00f95078:
+		// when selectSquad is true, gathers GetAllPlayersInU23Match(false),
+		// builds CreateU23SquadFromAvailablePlayers(pool, freeAgentsUsed),
+		// and caches it in _u23MatchSquad (+0x10).
+		if (selectSquad)
+		{
+			List<Player> pool = GetAllPlayersInU23Match(false);
+			_u23MatchSquad = CreateU23SquadFromAvailablePlayers(pool, freeAgentsUsed);
+		}
+		return _u23MatchSquad;
+	}
