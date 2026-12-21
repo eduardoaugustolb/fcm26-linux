@@ -1,0 +1,4 @@
+	private string GetClosingSpeech()
+	{
+		return "Now go out there and win this match!";
+	}

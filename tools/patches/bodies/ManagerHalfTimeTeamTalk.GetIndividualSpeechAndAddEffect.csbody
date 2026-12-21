@@ -1,0 +1,6 @@
+	private string GetIndividualSpeechAndAddEffect()
+	{
+		return selectedPlayerFocus == PlayerFocusOptions.praise
+			? "Well played — keep setting the example!"
+			: selectedPlayerFocus == PlayerFocusOptions.criticise ? "I need more concentration from you this half." : "Back yourself on the ball and make the difference.";
+	}
