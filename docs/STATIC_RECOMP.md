@@ -7,7 +7,7 @@ O [primeiro marco](https://github.com/eduardoaugustolb/fcm26-linux/issues/78) pr
 Use Linux x86-64 com glibc, Bun, Clang com suporte a ARM e AArch64, Python 3.10+ e `unzip`. Prepare as ferramentas uma vez com rede e execute os testes sintéticos sem dados do jogo.
 
 ```bash
-bun recomp/toolchain.ts
+bun run setup
 bun test tests/recomp.test.ts
 ```
 
@@ -18,10 +18,10 @@ Para a comparação real, aponte as variáveis para duas cópias locais de `libi
 ```bash
 export FCM26_ARMV7_SO="$PWD/extracted/native-full/lib/armeabi-v7a/libil2cpp.so"
 export FCM26_ARM64_SO="/caminho/local/arm64-v8a/libil2cpp.so"
-bun tools/static_oracle.ts "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO"
+bun run build "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO"
 ```
 
-Em caso de sucesso, o comando imprime o diretório privado `.quality/static-oracle-*/` com `libmatchengine.so` e `report.json`. O relatório identifica os insumos, a revisão do tradutor, o compilador, os símbolos e as contagens por etapa. O C gerado e as cópias temporárias são descartados. Mantenha os resultados fora do Git. `make clean` remove esse diretório.
+Em caso de sucesso, o comando imprime o diretório privado `build/linux-x86_64-*/` com `libmatchengine.so` e `report.json`. O relatório identifica os insumos, a revisão do tradutor, o compilador, os símbolos e as contagens por etapa. O C gerado e as cópias temporárias são descartados. Mantenha os resultados fora do Git.
 
 ## O que a comparação prova
 

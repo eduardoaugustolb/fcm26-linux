@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prepare, run } from "../recomp/toolchain";
-import { compare } from "../tools/static_oracle";
+import { compare } from "../oracle/compare";
 import { codeImage, recompile, verifiedInput } from "../recomp/translate";
 
 const dir = await mkdtemp(join(tmpdir(), "fcm26-static-"));

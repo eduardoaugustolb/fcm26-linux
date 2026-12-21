@@ -36,7 +36,7 @@ export async function prepare(dir?: string) {
     if (await local.exists()) {
       data = await local.bytes();
     } else {
-      if (dir) throw new Error("Execute bun recomp/toolchain.ts antes do oráculo.");
+      if (dir) throw new Error("Execute bun run setup antes do build.");
       const response = await fetch(url, { signal: AbortSignal.timeout(60_000) });
       if (!response.ok) throw new Error(`${name}: HTTP ${response.status}`);
       data = await response.bytes();

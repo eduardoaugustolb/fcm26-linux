@@ -1,0 +1,8 @@
+{
+  "name": "fcm26-linux",
+  "private": true,
+  "scripts": {
+    "setup": "bun recomp/toolchain.ts",
+    "build": "bun recomp/build.ts"
+  }
+}
