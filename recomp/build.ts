@@ -4,6 +4,7 @@ import { compare } from "../oracle/compare";
 import { prepare, revision, run } from "./toolchain";
 import { builds } from "./target";
 import { verifiedInput } from "./inputs";
+import { inventory } from "./inventory";
 import { recompile } from "./translate";
 
 export function compileSmoke(dir: string, { methods, probe }: Awaited<ReturnType<typeof compare>>) {
@@ -24,8 +25,9 @@ async function main() {
   const dir = await mkdtemp(join(root, ".recomp-"));
   const out = join(dir, "result");
   try {
-    const armv7 = await verifiedInput(paths[0], "armv7", dir);
-    const arm64 = await verifiedInput(paths[1], "arm64", dir);
+    const { image: armv7 } = await verifiedInput(paths[0], "armv7", dir);
+    const { image: arm64, elf } = await verifiedInput(paths[1], "arm64", dir);
+    const frames = inventory(elf);
     await prepare(dir);
     const translation = await recompile(dir, arm64);
     const verification = await compare(dir, armv7);
@@ -36,7 +38,7 @@ async function main() {
     const library = "libmatchengine.so";
     const data = await Bun.file(join(dir, library)).bytes();
     const report = {
-      game: "FCM26 1.1.7 (50)", inputs: builds, section: "il2cpp",
+      game: "FCM26 1.1.7 (50)", inputs: builds, section: "il2cpp", frames,
       translator: { name: "AndroidRecomp", revision, ...translation },
       compiler: run(dir, "clang", "--version").split("\n")[0],
       target: { arch: "Linux x86-64", library, sha256: Bun.SHA256.hash(data, "hex"), compiled: methods.length },

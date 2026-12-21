@@ -5,7 +5,7 @@ CHECK_ARGS ?=
 check-fast:
 	python3 -B tools/check_changes.py $(CHECK_ARGS)
 	python3 -B -m unittest tools.test_quality
-	bun test tests/inputs.test.ts
+	bun test tests/inputs.test.ts tests/inventory.test.ts
 
 check:
 	python3 -B tools/check_changes.py $(CHECK_ARGS)

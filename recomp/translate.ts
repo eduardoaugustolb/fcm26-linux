@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { run } from "./toolchain";
-import { executable } from "./inputs";
+import { section } from "./inputs";
 import { routines } from "./target";
 
 export async function recompile(dir: string, image: Buffer) {
@@ -12,7 +12,7 @@ export async function recompile(dir: string, image: Buffer) {
   await Bun.write(join(dir, "sample.s"), [".text", ...assembly, ""].join("\n"));
   run(dir, "clang", "--target=aarch64-linux-gnu", "-c", "sample.s", "-o", "sample.o");
   const sample = Buffer.from(await Bun.file(join(dir, "sample.o")).arrayBuffer());
-  const text = executable(sample, "arm64", ".text");
+  const text = section(sample, "arm64", ".text");
   const expected = routines.flatMap(({ arm64: [offset, size] }) => {
     if (!image.subarray(offset, offset + size).equals(text.data.subarray(offset, offset + size)))
       throw new Error("Bytes ARM64 alterados antes da tradução");

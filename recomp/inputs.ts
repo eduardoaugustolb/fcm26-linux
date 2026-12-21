@@ -43,11 +43,11 @@ export async function verifiedInput(path: string, arch: Arch, dir: string) {
     hash.update(image.subarray(offset, offset + size));
   }
   if (hash.digest("hex") !== builds[arch].sliceHash) throw new Error(`Intervalos incorretos em ${arch}`);
-  return image;
+  return { image, elf: data };
 }
 
 // Read both the section table and the code from the exact buffer we hashed.
-export function executable(elf: Buffer, arch: Arch, name: string) {
+export function section(elf: Buffer, arch: Arch, name: string, code = true) {
   const wide = arch === "arm64";
   if (elf.toString("hex", 0, 4) !== "7f454c46" || elf[4] !== (wide ? 2 : 1) ||
       elf[5] !== 1 || elf.readUInt16LE(18) !== (wide ? 183 : 40))
@@ -70,23 +70,23 @@ export function executable(elf: Buffer, arch: Arch, name: string) {
     const offset = word(entry + (wide ? 24 : 16));
     const size = word(entry + (wide ? 32 : 20));
     // SHT_PROGBITS, SHF_ALLOC | SHF_EXECINSTR
-    if (elf.readUInt32LE(entry + 4) !== 1 || (word(entry + 8) & 6) !== 6 || offset + size > elf.length)
+    if (elf.readUInt32LE(entry + 4) !== 1 || (word(entry + 8) & 6) !== (code ? 6 : 2) || offset + size > elf.length)
       throw new Error(`Seção ${name} inválida ou não executável`);
-    matches.push({ addr, data: elf.subarray(offset, offset + size) });
+    matches.push({ addr, offset, data: elf.subarray(offset, offset + size) });
   }
   if (matches.length !== 1) throw new Error(`Seção ${name} ausente ou ambígua`);
   return matches[0];
 }
 
 export function codeImage(elf: Buffer, arch: Arch, base = builds[arch].image) {
-  const section = executable(elf, arch, "il2cpp");
+  const code = section(elf, arch, "il2cpp");
   const image = Buffer.alloc(65536);
   for (const routine of routines) {
     const [offset, size] = routine[arch];
-    const start = base + offset - section.addr;
-    if (start < 0 || start + size > section.data.length || offset + size > image.length)
+    const start = base + offset - code.addr;
+    if (start < 0 || start + size > code.data.length || offset + size > image.length)
       throw new Error(`${routine.name} fora da seção il2cpp (${arch})`);
-    section.data.copy(image, offset, start, start + size);
+    code.data.copy(image, offset, start, start + size);
   }
   return image;
 }
