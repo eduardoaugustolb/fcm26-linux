@@ -1,0 +1,4 @@
+	private string GetFinishText()
+	{
+		return "Thank you. Let's get ready for kick-off.";
+	}

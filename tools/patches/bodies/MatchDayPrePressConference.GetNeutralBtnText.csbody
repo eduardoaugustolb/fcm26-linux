@@ -1,0 +1,4 @@
+	private string GetNeutralBtnText()
+	{
+		return "We are focused on our own game.";
+	}
