@@ -1,0 +1,4 @@
+	public static void ListRefreshed()
+	{
+		refreshMailList = false;
+	}

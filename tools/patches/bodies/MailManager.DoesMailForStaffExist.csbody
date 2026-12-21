@@ -1,0 +1,8 @@
+	public static bool DoesMailForStaffExist(Mail.MailType mailType, Staff staff)
+	{
+		if (staff == null)
+			return false;
+		if (_mailBox != null && _mailBox.Exists(m => m != null && m._mailType == mailType && m._staffID == staff._staffID))
+			return true;
+		return _pendingMail != null && _pendingMail.Exists(m => m != null && m._mailType == mailType && m._staffID == staff._staffID);
+	}

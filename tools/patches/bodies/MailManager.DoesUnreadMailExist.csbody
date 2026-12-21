@@ -1,0 +1,4 @@
+	public static bool DoesUnreadMailExist(Mail.MailType mailType)
+	{
+		return _mailBox != null && _mailBox.Exists(m => m != null && m._mailType == mailType && m.IsUnread());
+	}
