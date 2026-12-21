@@ -1,0 +1,16 @@
+	private void SetupSquadPlayers()
+	{
+		if (squadPlayers == null || matchEngine == null)
+			return;
+		MatchSquad squad = matchEngine.GetTeam(ourTeamIdx);
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		Club club = f != null ? (ourTeamIdx == 0 ? f._homeTeam : f._awayTeam) : null;
+		for (int i = 0; i < squadPlayers.Length; i++)
+		{
+			if (squadPlayers[i] == null)
+				continue;
+			Player p = squad != null && squad._activePlayers != null && i < squad._activePlayers.Length ? squad._activePlayers[i] : null;
+			if (p != null)
+				squadPlayers[i].SetPlayer(p, club);
+		}
+	}
