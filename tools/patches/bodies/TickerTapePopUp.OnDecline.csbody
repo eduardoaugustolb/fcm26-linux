@@ -1,0 +1,11 @@
+	public void OnDecline()
+	{
+		if (thisEntry != null)
+		{
+			TickerTapeList.RemoveEntry(thisEntry);
+			thisEntry = null;
+		}
+		showingMsg = false;
+		waitingForDismiss = false;
+		DismissThisPanel();
+	}

@@ -1,0 +1,7 @@
+	private void StartTickerTape()
+	{
+		showingMsg = true;
+		waitingForDismiss = false;
+		speechFinished = false;
+		timeOnScreen = 0f;
+	}
