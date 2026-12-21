@@ -1,0 +1,8 @@
+	public void ClearRestrictedHeadlines()
+	{
+		if (weekLastRestrictedHeadlineShown != null)
+		{
+			for (int i = 0; i < weekLastRestrictedHeadlineShown.Length; i++)
+				weekLastRestrictedHeadlineShown[i] = 0;
+		}
+	}

@@ -1,0 +1,29 @@
+	public void DailyUpdate()
+	{
+		// Shape reconstruction for daily decay of message/boost cooldowns
+		// (0x010a800c): decrement positive boost day counters, reset
+		// managerTookTodaysTraining, and decrement specialist training cooldowns.
+		managerTookTodaysTraining = false;
+		if (clubRepBoostDaysRemaining > 0)
+			clubRepBoostDaysRemaining--;
+		if (ticketDemandBoostDaysRemaining > 0)
+			ticketDemandBoostDaysRemaining--;
+		if (treatmentsRunToday != null)
+		{
+			for (int i = 0; i < treatmentsRunToday.Length; i++)
+				treatmentsRunToday[i] = 0;
+		}
+		if (playerSpecialistManagerTrainingCoolDowns != null && playerSpecialistManagerTrainingCoolDowns.Count > 0)
+		{
+			var keys = new System.Collections.Generic.List<short>(playerSpecialistManagerTrainingCoolDowns.Keys);
+			for (int i = 0; i < keys.Count; i++)
+			{
+				short k = keys[i];
+				short v = playerSpecialistManagerTrainingCoolDowns[k];
+				if (v <= 1)
+					playerSpecialistManagerTrainingCoolDowns.Remove(k);
+				else
+					playerSpecialistManagerTrainingCoolDowns[k] = (short)(v - 1);
+			}
+		}
+	}

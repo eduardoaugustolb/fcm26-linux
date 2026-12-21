@@ -1,0 +1,11 @@
+	public void SetFromData(int pendingNewsPaperHeadline, int pendingNewsIntPaperParam1, int pendingNewsIntPaperParam2, int pendingNewsIntPaperParam3, string pendingNewsStringPaperParam1, int pendingNewsDayIdx, CompetitionID compID = CompetitionID.None)
+	{
+		// Decoded at 0x011e15f8 (exact field store sequence).
+		PendingNewsPaperHeadline = pendingNewsPaperHeadline;
+		PendingNewsIntPaperParam1 = pendingNewsIntPaperParam1;
+		PendingNewsIntPaperParam2 = pendingNewsIntPaperParam2;
+		PendingNewsIntPaperParam3 = pendingNewsIntPaperParam3;
+		PendingNewsStringPaperParam1 = pendingNewsStringPaperParam1;
+		PendingNewsDayIdx = pendingNewsDayIdx;
+		compIDParam = compID;
+	}

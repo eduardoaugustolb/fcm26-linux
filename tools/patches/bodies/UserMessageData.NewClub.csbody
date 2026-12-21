@@ -1,0 +1,20 @@
+	public void NewClub(bool changedRoleInSameClub)
+	{
+		if (newspaperData != null)
+			newspaperData.Clear();
+		ClearRestrictedHeadlines();
+		ClearRestrictedPreMatchQuestions();
+		ResetMatchHistory();
+		ConfidenceInManagerQuestioned = 0;
+		LastBoardActionOnManager = 0;
+		ManagerRequestedSupport = false;
+		LastSquadMoraleMessage = 0;
+		BudgetChangedRequested = 0;
+		if (!changedRoleInSameClub)
+		{
+			NumberWageBudgetRequests = 0;
+			budgetBoostsUsed = 0;
+		}
+		managerTookTodaysTraining = false;
+		pendingScoutReport = -1;
+	}
