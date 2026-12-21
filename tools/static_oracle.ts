@@ -1,8 +1,8 @@
 import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { writeJson } from "./rebuild_cache";
-import { prepare, revision, run } from "./static_deps";
-import { builds, recompile, routines, verifiedInput } from "./static_recomp";
+import { prepare, revision, run } from "../recomp/toolchain";
+import { builds, recompile, routines, verifiedInput } from "../recomp/translate";
 
 export async function compare(dir: string, armv7: Buffer) {
   await Bun.write(join(dir, "armv7.bin"), armv7);

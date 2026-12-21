@@ -7,11 +7,11 @@ O [primeiro marco](https://github.com/eduardoaugustolb/fcm26-linux/issues/78) pr
 Use Linux x86-64 com glibc, Bun, Clang com suporte a ARM e AArch64, Python 3.10+ e `unzip`. Prepare as ferramentas uma vez com rede e execute os testes sintéticos sem dados do jogo.
 
 ```bash
-bun tools/static_deps.ts
+bun recomp/toolchain.ts
 bun test tools/static_oracle.test.ts
 ```
 
-O primeiro comando baixa o tradutor e seu cabeçalho, Capstone 5.0.9, pyelftools 0.32 e Unicorn 2.1.4 em `.tools/static-oracle/`. Os hashes estão fixados em [static_deps.ts](../tools/static_deps.ts) e são conferidos a cada uso. Os demais comandos funcionam offline.
+O primeiro comando baixa o tradutor e seu cabeçalho, Capstone 5.0.9, pyelftools 0.32 e Unicorn 2.1.4 em `.tools/static-oracle/`. Os hashes estão fixados em [toolchain.ts](../recomp/toolchain.ts) e são conferidos a cada uso. Os demais comandos funcionam offline.
 
 Para a comparação real, aponte as variáveis para duas cópias locais de `libil2cpp.so`. O XAPK testado forneceu apenas `armeabi-v7a`. A segunda veio de `lib/arm64-v8a/` do APK de arquitetura da mesma versão instalada. O comando rejeita outras versões e arquiteturas antes de gerar código.
 
@@ -25,7 +25,7 @@ Em caso de sucesso, o comando imprime o diretório privado `.quality/static-orac
 
 ## O que a comparação prova
 
-Os nomes são associações por comportamento e chamadas. Os endereços e tamanhos em [static_recomp.ts](../tools/static_recomp.ts) valem somente para os dois binários identificados por SHA-256.
+Os nomes são associações por comportamento e chamadas. Os endereços e tamanhos em [translate.ts](../recomp/translate.ts) valem somente para os dois binários identificados por SHA-256.
 
 | Rotina | RVA ARMv7 | RVA ARM64 | Entradas sintéticas | Casos |
 | --- | --- | --- | --- | ---: |

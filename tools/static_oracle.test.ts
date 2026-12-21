@@ -2,9 +2,9 @@ import { afterAll, expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { prepare, run } from "./static_deps";
+import { prepare, run } from "../recomp/toolchain";
 import { compare } from "./static_oracle";
-import { codeImage, recompile, verifiedInput } from "./static_recomp";
+import { codeImage, recompile, verifiedInput } from "../recomp/translate";
 
 const dir = await mkdtemp(join(tmpdir(), "fcm26-static-"));
 afterAll(() => rm(dir, { recursive: true, force: true }));

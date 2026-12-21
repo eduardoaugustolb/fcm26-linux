@@ -49,5 +49,5 @@ jobs:
 
       - name: Recompile synthetic ARM64 routines and compare both ARM ABIs
         run: |
-          bun tools/static_deps.ts
+          bun recomp/toolchain.ts
           bun test tools/static_oracle.test.ts

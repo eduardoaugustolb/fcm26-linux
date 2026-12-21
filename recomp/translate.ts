@@ -1,5 +1,5 @@
 import { join } from "node:path";
-import { run } from "./static_deps";
+import { run } from "./toolchain";
 
 export const builds = {
   armv7: {
