@@ -1,0 +1,13 @@
+	public void OnDisagree()
+	{
+		if (timesCalledBack < callbacks && phoneCallType == PhoneCallType.NegotateLoan)
+		{
+			timesCalledBack++;
+			weeklyLoanFee = System.Math.Min(weeklyLoanFee + feeIncrements, maxFeeOffer > 0 ? maxFeeOffer : weeklyLoanFee + feeIncrements);
+			negState = LoanNegotiationState.reOffer;
+			SetCallText();
+			return;
+		}
+		negState = LoanNegotiationState.pullOut;
+		OnHangUp();
+	}

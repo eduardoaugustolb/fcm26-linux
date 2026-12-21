@@ -1,0 +1,13 @@
+	private void SetupForCalling()
+	{
+		if (answer != null) answer.SetActive(true);
+		if (hangUp != null) hangUp.SetActive(true);
+		if (agreeBtn != null) agreeBtn.SetActive(false);
+		if (disagreeBtn != null) disagreeBtn.SetActive(false);
+		string cname = clubCaller != null ? clubCaller._clubName : "Club";
+		string caller = staffCaller != null ? staffCaller._name : "Chairman";
+		if (callingClubName != null) callingClubName.text = cname;
+		if (callingCallerName != null) callingCallerName.text = caller;
+		if (callingClubBadge != null && clubCaller != null) callingClubBadge.SetBadge(clubCaller);
+		if (callingAvatar != null && staffCaller != null) callingAvatar.SetFromStaff(staffCaller);
+	}
