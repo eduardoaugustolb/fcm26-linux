@@ -1,0 +1,4 @@
+	private void OnDestroy()
+	{
+		MailManager.MailBoxUpdated -= MailUpdated;
+	}
