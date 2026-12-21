@@ -1,0 +1,5 @@
+	private void UpdateHighlightsBtn()
+	{
+		if (_highlightsText != null)
+			_highlightsText.text = PlayerPrefs.GetInt("MatchHighlights", 1) == 1 ? "HIGHLIGHTS: ON" : "HIGHLIGHTS: OFF";
+	}

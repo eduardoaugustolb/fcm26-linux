@@ -1,0 +1,27 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		Fixture f = GameController.Instance != null ? GameController.Instance.GetTodaysFixture() : null;
+		if (f != null)
+		{
+			if (homeTeamName != null)
+				homeTeamName.text = f._homeTeam != null ? (f._homeTeam._clubName ?? "") : "";
+			if (awayTeamName != null)
+				awayTeamName.text = f._awayTeam != null ? (f._awayTeam._clubName ?? "") : "";
+			if (homeTeamRank != null && f._homeTeam != null)
+				homeTeamRank.text = f._homeTeam.GetCurrentPositionString() ?? "";
+			if (awayTeamRank != null && f._awayTeam != null)
+				awayTeamRank.text = f._awayTeam.GetCurrentPositionString() ?? "";
+			if (venueName != null && f._homeTeam != null)
+				venueName.text = f._homeTeam.GetGroundName() ?? "";
+			if (attendance != null)
+				attendance.text = f.GetAttendance(false).ToString("N0");
+			if (competitionName != null)
+				competitionName.text = CompetitionManager.GetCompetitionName(f._compID) ?? "";
+			if (roundName != null)
+				roundName.text = "Round " + f._round;
+			if (matchDate != null)
+				matchDate.text = f.GetMatchDate().ToString("dd MMM yyyy");
+		}
+		UpdateHighlightsBtn();
+	}

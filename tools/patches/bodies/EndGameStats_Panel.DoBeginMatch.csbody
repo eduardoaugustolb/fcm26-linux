@@ -1,0 +1,7 @@
+	private void DoBeginMatch()
+	{
+		if (preMatchPress != null && preMatchPress.ShowPressConference())
+			return;
+		if (activeMatchPanel != null)
+			activeMatchPanel.BringIn(false);
+	}
