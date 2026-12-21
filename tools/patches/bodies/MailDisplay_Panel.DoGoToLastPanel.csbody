@@ -1,0 +1,7 @@
+	private void DoGoToLastPanel()
+	{
+		if (m_parentGroup != null)
+			GoToLastPanel();
+		else
+			Dismiss();
+	}
