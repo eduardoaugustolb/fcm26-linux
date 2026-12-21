@@ -1,0 +1,12 @@
+	public void UpdateSelected()
+	{
+		if (mailEntries == null)
+			return;
+		for (int i = 0; i < mailEntries.Count; i++)
+		{
+			if (mailEntries[i] != null)
+				mailEntries[i].UpdateMail();
+		}
+		if (clearMailBtn != null)
+			clearMailBtn.SetActive(MailManager.AreThereEmailsToClear());
+	}
