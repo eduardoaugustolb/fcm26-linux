@@ -1,0 +1,16 @@
+	private PlayerManagerPostConferenceType SetDisplayTextForPressQuestionToPlayerManager(bool isHomeManager, MatchStats homeTeamStats, MatchStats awayTeamStats, Fixture fixture, Staff manager)
+	{
+		int res = GetResult(isHomeManager, fixture);
+		if (res > 0)
+		{
+			fullDisplayText = "Congratulations on the win — what pleased you most about the performance?";
+			return PlayerManagerPostConferenceType.PostMatchUnbeaten;
+		}
+		if (res < 0)
+		{
+			fullDisplayText = "A tough result today — what needs to improve for the next fixture?";
+			return PlayerManagerPostConferenceType.PostMatchPoorPerformance;
+		}
+		fullDisplayText = "Honours even today — are you satisfied with a point?";
+		return PlayerManagerPostConferenceType.PostMatchGoodPerformanceNoWin;
+	}

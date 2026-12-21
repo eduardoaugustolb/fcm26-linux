@@ -1,0 +1,5 @@
+	public void SetNextTeam(bool homeTeam, int interviewNum = 1)
+	{
+		homeTeamScreen = homeTeam;
+		interviewNumber = interviewNum;
+	}

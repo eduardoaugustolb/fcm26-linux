@@ -1,0 +1,17 @@
+	private void SetupResponsesForPlayerManager(bool isHomeManager, MatchStats homeTeamStats, MatchStats awayTeamStats, Fixture fixture, Staff manager)
+	{
+		if (managerQuestionsText == null)
+			return;
+		string[] answers = new string[]
+		{
+			"Praise the players and the supporters.",
+			"Stay grounded and focus on the next match.",
+			"Highlight areas to sharpen in training.",
+			"Keep it brief — no further comment."
+		};
+		for (int i = 0; i < managerQuestionsText.Length && i < answers.Length; i++)
+		{
+			if (managerQuestionsText[i] != null)
+				managerQuestionsText[i].text = answers[i];
+		}
+	}
