@@ -1,0 +1,25 @@
+	private void FixedUpdate()
+	{
+		if (!initialised || textFields == null || scrollSpeed == 0f)
+			return;
+		float delta = System.Math.Abs(scrollSpeed) * UnityEngine.Time.fixedDeltaTime;
+		float exitX = exitPos != null ? exitPos.anchoredPosition.x : -1000f;
+		float startX = startPos != null ? startPos.anchoredPosition.x : 1000f;
+		for (int i = 0; i < textFields.Length; i++)
+		{
+			UnityEngine.UI.Text field = textFields[i];
+			if (field == null || string.IsNullOrEmpty(field.text))
+				continue;
+			UnityEngine.RectTransform rt = field.rectTransform;
+			if (rt == null)
+				continue;
+			UnityEngine.Vector2 pos = rt.anchoredPosition;
+			pos.x -= delta;
+			if (pos.x + GetLengthOfMessage(field) < exitX)
+			{
+				pos.x = startX;
+				field.text = GetNextString();
+			}
+			rt.anchoredPosition = pos;
+		}
+	}

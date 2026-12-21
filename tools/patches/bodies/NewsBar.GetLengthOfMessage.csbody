@@ -1,0 +1,6 @@
+	private float GetLengthOfMessage(UnityEngine.UI.Text message)
+	{
+		if (message == null)
+			return 0f;
+		return message.preferredWidth > 0f ? message.preferredWidth : 200f;
+	}
