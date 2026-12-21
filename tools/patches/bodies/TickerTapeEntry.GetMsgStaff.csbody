@@ -1,0 +1,6 @@
+	public Staff GetMsgStaff()
+	{
+		if (staff == null && staffID >= 0)
+			staff = GetStaff(staffID);
+		return staff;
+	}

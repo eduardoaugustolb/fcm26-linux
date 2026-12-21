@@ -1,0 +1,6 @@
+	public Club GetMsgClub()
+	{
+		if (club == null && clubID >= 0)
+			club = GetClub(clubID);
+		return club;
+	}
