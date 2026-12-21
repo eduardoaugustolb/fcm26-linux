@@ -1,0 +1,6 @@
+	private void CornerGiven(int teamIndex)
+	{
+		DisplayArrow arrow = teamIndex == 0 ? _homeArrow : _awayArrow;
+		if (arrow != null)
+			arrow.SetEvent(transform, DisplayArrow.DisplayEvent.Corner, "");
+	}
