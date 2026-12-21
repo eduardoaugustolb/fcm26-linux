@@ -38,7 +38,7 @@ O [teste histórico](../tools/test_quicksim_oracle.py) usa o rótulo deslocado `
 
 1. A ferramenta confere o hash de cada arquivo e o dos intervalos selecionados na seção executável `il2cpp`. O trecho ARMv7 de `CatchupMod` inclui o literal lido via PC. Os quatro intervalos ARM64 seguem os limites de `.eh_frame`.
 2. O tradutor procura código em `.text` e `.plt`. A ferramenta cria um ELF temporário com os intervalos em `.text`, preserva as distâncias e confere cada byte. Exige tradução dos 47 endereços de instrução, sem funções substitutas, antes de compilar com Clang.
-3. O [verificador](../tools/static_oracle.c) preenche os campos nos offsets de cada arquitetura. Compara os 16 bits de `GetMatchTime` entre ARMv7 e ARM64, os bits de ponto flutuante de `CatchupMod` em R0 e S0 e a palavra de `IsPaused`. O x86-64 precisa reproduzir os 32 bits de W0 ou S0 do ARM64.
+3. O [verificador](../oracle/matchengine.c) preenche os campos nos offsets de cada arquitetura. Compara os 16 bits de `GetMatchTime` entre ARMv7 e ARM64, os bits de ponto flutuante de `CatchupMod` em R0 e S0 e a palavra de `IsPaused`. O x86-64 precisa reproduzir os 32 bits de W0 ou S0 do ARM64.
 4. Na [sequência de estado](https://github.com/eduardoaugustolb/fcm26-linux/issues/80), cada execução usa um objeto de 4 KiB. O teste compara a palavra gravada por `Pause` (ARMv7 em +0xbc e ARM64 em +0x144), confere os bytes vizinhos e chama `IsPaused` sem reinicializar a memória. Cada par de chamadas conta uma vez.
 5. Uma divergência, um retorno ausente, uma alteração inesperada, um resultado constante ou uma contagem incompleta encerra a execução com erro. A aprovação exige 327.680 leituras independentes e 65.536 sequências de estado, com zero casos ignorados.
 

@@ -10,7 +10,7 @@ export async function compare(dir: string, armv7: Buffer) {
     `[${name}] = { .name="${name}", .armv7=${a}, .arm64=${b}, .size64=${size}, .native=fn0_${b.toString(16)} },`);
   await Bun.write(join(dir, "routines.inc"), entries.join("\n") + "\n");
   run(dir, "clang", "-std=gnu11", "-O2", "-Wall", "-Wextra", "-Werror", "-I.", "-Igen",
-    "-Iunicorn/include", join(import.meta.dir, "static_oracle.c"), "-L.", "-Lunicorn/lib",
+    "-Iunicorn/include", join(import.meta.dir, "../oracle/matchengine.c"), "-L.", "-Lunicorn/lib",
     "-lmatchengine", "-l:libunicorn.so.2", "-Wl,-rpath,$ORIGIN:$ORIGIN/unicorn/lib", "-o", "check");
   const lines = run(dir, "./check").trim().split("\n");
   if (lines.length !== routines.length) throw new Error("Contagem de rotinas incorreta");
