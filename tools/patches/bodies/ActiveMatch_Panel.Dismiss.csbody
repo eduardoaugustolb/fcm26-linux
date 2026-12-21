@@ -1,5 +1,7 @@
 	public override void Dismiss()
 	{
+		if (hlViewer != null)
+			hlViewer.SkipReplay();
 		ClearListeners();
 		if (_displayPanels != null)
 		{

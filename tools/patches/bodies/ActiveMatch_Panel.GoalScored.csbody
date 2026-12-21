@@ -2,5 +2,12 @@
 	{
 		PlaySound(MatchSound.Goal, 0UL);
 		MatchUpdated();
-		UpdateGoalDisplay(scorer, shotType, false);
+		bool hlShown = false;
+		MatchEngine eng = GetEngine();
+		if (_matchActive && !_halfTime && hlViewer != null && eng != null && PlayerPrefs.GetInt("MatchHighlights", 1) == 1)
+		{
+			SSCVIS.SSCData.ETeam team = eng._teamOnBall == 0 ? SSCVIS.SSCData.ETeam.HOME : SSCVIS.SSCData.ETeam.AWAY;
+			hlShown = hlViewer.ShowShotHighlight(null, team, MatchEvent.Goal, 0, shotType, scorer);
+		}
+		UpdateGoalDisplay(scorer, shotType, hlShown);
 	}

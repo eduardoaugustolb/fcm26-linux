@@ -3,6 +3,8 @@
 		// Shape reconstruction: skip-to-end delegates to the
 		// engine (SkipToEnd @0xee1ef8 sets _isSkipping, fires
 		// SkipMatch_Event and ticks MatchUpdate).
+		if (hlViewer != null)
+			hlViewer.SkipReplay();
 		MatchEngine eng = GetEngine();
 		if (eng != null)
 			eng.SkipToEnd();
