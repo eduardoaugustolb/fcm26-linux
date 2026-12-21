@@ -1,0 +1,5 @@
+	private void DisableShareButtons()
+	{
+		if (fbShareButton != null) fbShareButton.SetActive(false);
+		if (twShareButton != null) twShareButton.SetActive(false);
+	}

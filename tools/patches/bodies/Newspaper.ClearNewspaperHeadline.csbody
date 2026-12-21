@@ -1,0 +1,7 @@
+	public static void ClearNewspaperHeadline(NewsPaperHeadline headline)
+	{
+		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+			? DataManager.Instance.CurrentUser.userMessageData : null;
+		if (umd != null && umd.newspaperData != null)
+			umd.newspaperData.RemoveAll(n => n != null && n.PendingNewsPaperHeadline == (int)headline);
+	}
