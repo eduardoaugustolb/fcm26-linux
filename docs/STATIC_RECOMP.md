@@ -27,7 +27,14 @@ export FCM26_ARM64_SO="/caminho/local/arm64-v8a/libil2cpp.so"
 bun run build "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO"
 ```
 
-Em caso de sucesso, o comando imprime o diretório privado `build/linux-x86_64-*/` com `libmatchengine.so` e `report.json`. O relatório identifica os insumos, a revisão do tradutor, o compilador, os símbolos e as contagens por etapa. O C gerado e as cópias temporárias são descartados. Mantenha os resultados fora do Git.
+O build verifica o executável antes de publicar a saída privada em `build/linux-x86_64-*/`. A saída padrão contém apenas o caminho do diretório. Para repetir o teste em outro processo, mantenha `fcm26-smoke` e `libmatchengine.so` lado a lado em um Linux com glibc e `/proc` montado.
+
+```bash
+BUILD_DIR=$(bun run build "$FCM26_ARMV7_SO" "$FCM26_ARM64_SO")
+"$BUILD_DIR/fcm26-smoke"
+```
+
+O teste confere a transição de pausa com os três valores medidos no oráculo. Não precisa de APK, Python, rede ou Unicorn em tempo de execução. O relatório `report.json` identifica os insumos, a revisão do tradutor, o compilador, os símbolos e as contagens por etapa. O C gerado e as cópias temporárias são descartados. Mantenha os resultados fora do Git.
 
 ## O que a comparação prova
 

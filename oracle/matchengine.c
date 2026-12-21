@@ -25,6 +25,7 @@ static struct machine {
     uint8_t code[65536], object[512];
     _Alignas(4096) uint8_t state[4096];
 } armv7, arm64;
+static uint32_t first_paused;
 
 static void init(struct machine *vm, uc_arch arch, const char *path) {
     FILE *file = fopen(path, "rb");
@@ -148,6 +149,7 @@ static void pause_sequence(uint32_t word) {
 
     // Reset registers only. The getter sees the same memory the writer left.
     uint32_t paused = original(&armv7, IsPaused, 0, STATE);
+    if (word == 0) first_paused = paused;
     if (paused != original(&arm64, IsPaused, 0, STATE) || paused != native(IsPaused, 0, host)) {
         fprintf(stderr, "Pause -> IsPaused mismatch for %08x\n", word);
         exit(1);
@@ -187,6 +189,8 @@ int main(void) {
         }
         printf("%s %u\n", methods[i].name, methods[i].count);
     }
+    // The first input in both suites is zero. Export the three agreed values.
+    printf("probe %u %u %u\n", methods[IsPaused].first, methods[Pause].first, first_paused);
     CHECK(uc_context_free(armv7.initial));
     CHECK(uc_context_free(arm64.initial));
     CHECK(uc_close(armv7.cpu));

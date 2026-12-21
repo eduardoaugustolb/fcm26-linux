@@ -1,8 +1,9 @@
 import { afterAll, expect, test } from "bun:test";
-import { mkdtemp, rm } from "node:fs/promises";
+import { cp, mkdtemp, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prepare, run } from "../recomp/toolchain";
+import { compileSmoke } from "../recomp/build";
 import { compare } from "../oracle/compare";
 import { codeImage, verifiedInput } from "../recomp/inputs";
 import { recompile } from "../recomp/translate";
@@ -103,10 +104,21 @@ test("lifts every instruction and compiles an independent x86-64 shared object",
   expect(so.readUInt16LE(16)).toBe(3); // ET_DYN
   expect(so.readUInt16LE(18)).toBe(62); // EM_X86_64
   expect(so.includes("libunicorn")).toBe(false);
-  const methods = await compare(dir, await image7());
-  expect(methods.map(r => [r.name, r.cases])).toEqual([
+  const verification = await compare(dir, await image7());
+  expect(verification.methods.map(r => [r.name, r.cases])).toEqual([
     ["Pause", 65536], ["GetMatchTime", 131072], ["CatchupMod", 131072], ["IsPaused", 65536],
   ]);
+  expect(verification.probe).toEqual({ before: 0xffffffff, counter: 255, after: 0xffffff00 });
+  compileSmoke(dir, verification);
+  const relocated = await mkdtemp(join(dir, "build with spaces "));
+  const smoke = join(relocated, "fcm26-smoke");
+  await rename(join(dir, "fcm26-smoke"), smoke);
+  expect(() => run(dir, smoke)).toThrow("libmatchengine.so");
+  await cp(join(dir, "libmatchengine.so"), join(relocated, "libmatchengine.so"));
+  expect(run(dir, smoke)).toContain("4294967295 -> 4294967040");
+  verification.probe.counter++;
+  compileSmoke(dir, verification);
+  expect(() => run(dir, "./fcm26-smoke")).toThrow("Divergência");
 }, 60_000);
 
 test("rejects an ARMv7 disagreement and a loop even when Unicorn stops without an error", async () => {

@@ -11,8 +11,10 @@ export async function compare(dir: string, armv7: Buffer) {
     "-Iunicorn/include", join(import.meta.dir, "matchengine.c"), "-L.", "-Lunicorn/lib",
     "-lmatchengine", "-l:libunicorn.so.2", "-Wl,-rpath,$ORIGIN:$ORIGIN/unicorn/lib", "-o", "check");
   const lines = run(dir, "./check").trim().split("\n");
+  const probe = /^probe (\d+) (\d+) (\d+)$/.exec(lines.pop() ?? "");
+  if (!probe || probe[1] === probe[3]) throw new Error("Transição de pausa ausente no oráculo");
   if (lines.length !== routines.length) throw new Error("Contagem de rotinas incorreta");
-  return routines.map((r, i) => {
+  const methods = routines.map((r, i) => {
     const [name, count] = lines[i].split(" ");
     const cases = Number(count);
     if (name !== r.name || cases !== r.cases) throw new Error(`Contagem incorreta para ${r.name}: ${lines[i]}`);
@@ -23,4 +25,5 @@ export async function compare(dir: string, armv7: Buffer) {
       cases, skipped: r.cases - cases, mismatches: 0,
     };
   });
+  return { methods, probe: { before: +probe[1], counter: +probe[2], after: +probe[3] } };
 }
