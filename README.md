@@ -1,71 +1,54 @@
-# FCM26 Linux — Rebuild Nativo Unity 6
+# FCM26 Linux
 
-Reconstrução nativa para Linux de **Football Club Manager 26** em **Unity `6000.0.63f1`**, combinando os assets e cenas originais extraídos localmente com verificação diferencial contra `libil2cpp.so` via oráculo ARMv7 (Unicorn).
+Recompilador estático experimental para **Football Club Manager 26**. O build traduz instruções ARM64 de `libil2cpp.so` para C, compila o resultado com Clang para Linux x86-64 e verifica o comportamento com os binários ARM64 e ARMv7 da versão 1.1.7 (50).
 
-> [!NOTE]
-> O port anterior em C++20 / SDL2 / WebKit2GTK foi congelado e arquivado na branch `archive/cpp-port` e na tag `v0-cpp-port-archive`.
+**Ainda não dá para jogar.** A saída atual é uma biblioteca nativa com quatro rotinas do MatchEngine e um executável que testa a pausa. O carregamento do aplicativo, a janela e a partida completa estão no [roteiro](docs/ROADMAP.md).
 
-> [!IMPORTANT]
-> **Créditos e direitos do jogo:** *Football Club Manager 26* foi criado por **Gameplay Group / GoPlayGames**. Este repositório não é oficial, não distribui o `.xapk`, `unity-project/`, builds ou bancos de dados do jogo original. Consulte [`CREDITS.md`](CREDITS.md) e [`NOTICE.md`](NOTICE.md).
+## Testar sem o jogo
 
-## Estratégia de reconstrução
-
-1. **Extração com AssetRipper (`unity-project/`):** importa `data.unity3d`, `datapack.unity3d`, `global-metadata.dat` (v31.1) e `libil2cpp.so` (ARMv7), preservando cenas, prefabs, materiais, sprites, áudio e campos serializados.
-2. **Isolamento Linux offline:** neutralização de plugins Android e serviços online/monetização (`PlayFab`, `Unity.Services`, `Purchasing`, `GPGS`, `PairIP`, `AndroidJNI`).
-3. **Paridade 1:1 com oráculo ARMv7:** fórmulas de gameplay (`MatchEngine`, `Player`, `TransferMarket`, `FinanceController`, parsers `.csd`) são validadas contra `libil2cpp.so` em emulador Unicorn ARMv7 para eliminar *drift*.
-
-O [experimento de recompilação estática](docs/STATIC_RECOMP.md) gera uma biblioteca x86-64 diretamente de quatro rotinas ARM64 e compara retornos e alterações de memória com os originais ARMv7 e ARM64. Ele roda separado do player Unity.
-
-## Requisitos e ferramentas no repositório
-
-- Python 3.10+ (stdlib para auditoria/testes; `unicorn` + `capstone` para o oráculo IL2CPP)
-- Bun para executar o pipeline de recomp e os testes sintéticos
-- AssetRipper GUI Free em `.tools/assetripper/AssetRipper.GUI.Free`
-- Unity Hub + Unity Editor `6000.0.63f1` com **Linux Build Support (IL2CPP/Mono)** (instalado localmente pelo usuário)
-- `gh` CLI autenticado para rastreamento ordenado do roadmap
-
-## Comandos principais
+Use Linux x86-64 com glibc, Bun, Python 3.10+, Git, Make, `unzip` e Clang com suporte a ARM, AArch64 e x86-64. O CI usa Bun 1.4.2 e Python 3.12.
 
 ```bash
-bun tools/rebuild.ts /caminho/jogo.xapk
-bun tools/rebuild.ts /caminho/jogo.apk
-bun tools/rebuild.ts --export-only /caminho/jogo.xapk
-bun tools/rebuild.ts --incremental /caminho/jogo.xapk
+bun run setup
+make check
 ```
 
-Use um XAPK ou APK completo com os cinco datasets Unity. O rebuild frio continua criando um diretório em `unity-build/rebuild-*/`, com o projeto em `export/ExportedProject/` e o player, quando aprovado, em `linux/FCM26.x86_64`. Defina `ASSETRIPPER` ou `UNITY` para escolher outras instalações. O pipeline corrige ciclos de cena, rebind do uGUI e o atributo DOTS antes do build.
+O primeiro comando baixa ferramentas com versões e hashes fixados. Depois disso, os testes sintéticos funcionam sem rede, Editor Unity ou instalação Android. Os testes de referência que exigem o arquivo ARMv7 são identificados como ignorados quando ele está ausente.
 
-`--incremental` reaproveita o projeto gerado, o `Library/` e a mesma saída Linux. Edite os patches em `tools/patches/`. O próximo build reaplica o conjunto a partir dos stubs originais e atualiza apenas os scripts alterados. Cada execução tem um diretório de logs, `timings.json` por etapa e `build.json` quando aprovada. Os caminhos impressos por `Player Linux` e o `latest.json` do workspace são atualizados depois do gate do Unity. Use o rebuild frio para release ou para repetir a validação desde o pacote.
+## Recompilar a partir dos seus arquivos
 
-### Smoke Linux
+Use cópias locais autorizadas da **mesma versão**. São necessárias as duas arquiteturas. O XAPK testado contém apenas ARMv7. O segundo arquivo vem do pacote ARM64 da instalação correspondente.
 
-O player gerado registra eventos de observação quando chamado pelos smokes. A máquina precisa de Xvfb, `xauth`, Pillow e `python-xlib`. Cada chamada cria um subdiretório de evidências com display e perfil próprios.
+| Argumento | Entrada local | Função |
+| --- | --- | --- |
+| 1 | XAPK com `config.armeabi_v7a.apk`, APK ARMv7 ou `libil2cpp.so` ARMv7 | Referência independente |
+| 2 | APK com `lib/arm64-v8a/libil2cpp.so`, XAPK com o split ARM64 ou `libil2cpp.so` ARM64 | Código de origem e segunda referência |
 
 ```bash
-make smoke SMOKE_PLAYER="$PLAYER"
-make smoke-release SMOKE_PLAYER="$PLAYER" SMOKE_OUT=.quality/smoke-release
-bash tools/smoke_m23.sh "$PLAYER"
-bash tools/smoke_m42.sh "$PLAYER" .quality/m42 "$PROFILE_SRC"
-bash tools/smoke_m42.sh "$PLAYER" .quality/prepare "$PROFILE_SRC" --prepare-fast
-bash tools/smoke_m42.sh "$PLAYER" .quality/fast "$NEAR_MATCH_PROFILE" --fast
+export FCM26_XAPK="/caminho/local/FCM26.xapk"
+export FCM26_ARM64_APK="/caminho/local/split_config.arm64_v8a.apk"
+BUILD_DIR=$(bun run build "$FCM26_XAPK" "$FCM26_ARM64_APK") &&
+  make smoke BUILD_DIR="$BUILD_DIR"
 ```
 
-`PLAYER` é o caminho emitido pelo rebuild. `PROFILE_SRC` é uma cópia local de uma carreira criada no slot 1, com `prefs` e os arquivos binários de clube, jogadores, staff e usuário. O caminho histórico padrão é `.quality/career-boot87/before-reload`. O percurso completo rege a validação de partida e reload. `--prepare-fast` usa os mesmos cliques de avanço e grava um `next-match-profile` imediatamente antes do Match Day. Passe o caminho emitido como `NEAR_MATCH_PROFILE`. `--fast` retoma esse save, observa o início da partida na cadência normal e acelera o tempo após 50 ticks, com menos frames renderizados durante o restante da partida. Os checkpoints mantêm a resolução e a configuração gráfica do player. Ambos conferem o placar do fixture no save e no player reiniciado.
+Com as duas bibliotecas já extraídas, também é possível exportar `FCM26_ARMV7_SO` e `FCM26_ARM64_SO` e rodar `bun run build` sem argumentos. O build valida os arquivos antes de usar o tradutor. Um XAPK com apenas uma arquitetura é insuficiente.
 
-Guarde fora de `.quality/` os perfis de teste que pretende reutilizar após `make clean`.
+Um resultado aprovado em `build/linux-x86_64-*/` contém `libmatchengine.so`, `fcm26-smoke`, a licença do AndroidRecomp e `report.json`. O processo de teste imprime `IsPaused 0 -> 1, contador 1`. Ele roda com a biblioteca ao lado, sem Unicorn ou os pacotes.
 
-```bash
-bun test tools/rebuild.test.ts
-make check-fast   # valida regras de staged/commit e roda os testes Python
-make check        # suíte completa de testes unitários com Fixtures sintéticas
-make audit        # audita cenas, scripts, shaders e plugins em unity-project/
-make clean        # remove relatórios temporários em .quality/
-```
+## O que foi verificado
 
-## Documentação e governança
+| Medição | Resultado na versão 1.1.7 (50) |
+| --- | ---: |
+| Intervalos não vazios na seção `il2cpp` | 195.306 |
+| Rotinas traduzidas, compiladas e comparadas | 4 |
+| Instruções ARM64 traduzidas nessas rotinas | 47 |
+| Leituras individuais em objetos sintéticos | 327.680 |
+| Sequências de escrita e leitura da pausa | 65.536 |
 
-- [`AGENTS.md`](AGENTS.md) — regras do repositório, anti-drift e versionamento serial
-- [`docs/UNITY_REBUILD_PLAN.md`](docs/UNITY_REBUILD_PLAN.md) — resultado da auditoria M0 e roadmap M0–M5
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — arquitetura da reconstrução Unity 6 + oráculo IL2CPP
-- [`docs/QUALITY.md`](docs/QUALITY.md) — protocolo de qualidade e critérios de verificação
-- [`.agents/skills/fcm26-roadmap-issues/SKILL.md`](.agents/skills/fcm26-roadmap-issues/SKILL.md) — padrão obrigatório para abertura e ordenação de issues de roadmap no GitHub
+O build exige zero divergências nos 393.216 casos. A quantidade de intervalos de código não indica quanto do jogo já funciona. Consulte a [arquitetura](docs/ARCHITECTURE.md), os [limites da verificação](docs/STATIC_RECOMP.md) e as [regras de contribuição](CONTRIBUTING.md).
+
+## Histórico e atribuição
+
+O rebuild Unity e seus patches C# estão preservados na [tag `v1-unity-rebuild-archive`](https://github.com/eduardoaugustolb/fcm26-linux/tree/v1-unity-rebuild-archive) e na branch `archive/unity-rebuild`. Mantenha os saves e diretórios de trabalho antigos intactos. A recompilação estática usa uma pasta nova por execução.
+
+O jogo original é de **Gameplay Group / GoPlayGames**. Este projeto independente distribui apenas ferramentas e testes. Mantenha pacotes, dados, saves, código gerado e binários de saída em sua máquina. Veja [créditos](CREDITS.md), [aviso](NOTICE.md) e [licença](LICENSE).

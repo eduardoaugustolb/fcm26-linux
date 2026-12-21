@@ -1,7 +1,7 @@
-# Análises
+# Referências de análise
 
-Este diretório guarda a documentação textual das análises técnicas e, localmente, inventários e evidências gerados pelas ferramentas.
+O alvo ativo e os hashes ficam em [target.ts](../recomp/target.ts). O inventário e o [protocolo de comparação](../docs/STATIC_RECOMP.md) são reproduzíveis a partir dos binários locais. Salve relatórios e tabelas geradas em `.quality/` ou `build/`, fora do Git.
 
-JSONs volumosos, dumps de strings, tabelas de jogadores e capturas de tela não são versionados porque podem conter material derivado do jogo original. Consulte [`../docs/ASSETS.md`](../docs/ASSETS.md) e [`../docs/DATASETS.md`](../docs/DATASETS.md).
+Os utilitários [il2cpp_metadata.py](../tools/il2cpp_metadata.py), [il2cpp_codemap.py](../tools/il2cpp_codemap.py) e [il2cpp_disasm.py](../tools/il2cpp_disasm.py) dão suporte à investigação dos metadados e do ARMv7. As tabelas históricas podem conter nomes deslocados. Confirme o endereço por chamadores, campos e comportamento nas duas ABIs antes de adicionar uma rotina.
 
-O relatório principal e a metodologia de investigação estão em [`../PORTING.md`](../PORTING.md).
+As [anotações e mapas do rebuild](https://github.com/eduardoaugustolb/fcm26-linux/tree/v1-unity-rebuild-archive/analysis) continuam acessíveis no arquivo histórico.
