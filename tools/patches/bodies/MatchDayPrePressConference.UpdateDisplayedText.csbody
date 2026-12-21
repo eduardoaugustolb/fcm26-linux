@@ -1,0 +1,5 @@
+	private void UpdateDisplayedText()
+	{
+		if (introText != null)
+			introText.text = showText ?? "";
+	}

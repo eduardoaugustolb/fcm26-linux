@@ -1,0 +1,5 @@
+	private void AdviceEvent(Staff staff, string adviceStr, PitchDisplay_Advice.MatchAdviceType matchAdviceType, int param1, int param2, int param3, bool forceClickThrough)
+	{
+		if (_adviceDisplay != null)
+			_adviceDisplay.ShowAdviceDisplay(staff, adviceStr, matchAdviceType, param1, param2, param3, forceClickThrough);
+	}

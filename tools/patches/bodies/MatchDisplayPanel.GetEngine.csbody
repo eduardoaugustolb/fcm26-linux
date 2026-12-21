@@ -1,0 +1,4 @@
+	public virtual MatchEngine GetEngine()
+	{
+		return engine;
+	}
