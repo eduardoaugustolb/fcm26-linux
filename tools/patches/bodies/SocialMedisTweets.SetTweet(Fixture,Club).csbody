@@ -1,0 +1,10 @@
+	public bool SetTweet(Fixture fixture, Club myClub)
+	{
+		if (tweetType == TweetType.press)
+			return SetPressTweet(fixture, myClub);
+		if (tweetType == TweetType.fans)
+			return SetFanTweet(fixture, myClub);
+		if (tweetType == TweetType.player)
+			return SetPlayerTweet(fixture, myClub);
+		return SetStaffTweet(fixture, myClub);
+	}

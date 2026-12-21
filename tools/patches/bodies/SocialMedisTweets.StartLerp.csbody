@@ -1,0 +1,6 @@
+	public void StartLerp()
+	{
+		lerpStarted = true;
+		scale = 0f;
+		transform.localScale = UnityEngine.Vector3.zero;
+	}

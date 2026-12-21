@@ -1,0 +1,18 @@
+	private void SetTweet(string fromAddrStr, string fromNameStr, string tweetStr, int avatar = -1, Staff fromStaff = null, Player fromPlayer = null)
+	{
+		if (fromAddress != null) fromAddress.text = fromAddrStr ?? string.Empty;
+		if (fromName != null) fromName.text = fromNameStr ?? string.Empty;
+		if (tweet != null) tweet.text = SetTweeTColours(tweetStr);
+		if (fromAvatar != null)
+		{
+			if (fromStaff != null) fromAvatar.SetFromStaff(fromStaff);
+			else if (fromPlayer != null) fromAvatar.SetFromSeed(fromPlayer._avatarID);
+			else fromAvatar.SetFromSeed(avatar >= 0 ? avatar : 0);
+		}
+		comments = UnityEngine.Random.Range(5, 120);
+		retweets = UnityEngine.Random.Range(10, 400);
+		likes = UnityEngine.Random.Range(40, 1800);
+		if (numComments != null) numComments.text = comments.ToString();
+		if (numRetweets != null) numRetweets.text = retweets.ToString();
+		if (numLikes != null) numLikes.text = likes.ToString();
+	}

@@ -1,0 +1,4 @@
+	private string SetTweeTColours(string tweetStr)
+	{
+		return tweetStr ?? string.Empty;
+	}

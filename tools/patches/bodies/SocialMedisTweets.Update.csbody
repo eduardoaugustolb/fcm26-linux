@@ -1,0 +1,12 @@
+	private void Update()
+	{
+		if (!lerpStarted)
+			return;
+		scale += UnityEngine.Time.deltaTime / lerpTime;
+		if (scale >= 1f)
+		{
+			scale = 1f;
+			lerpStarted = false;
+		}
+		transform.localScale = new UnityEngine.Vector3(scale, scale, 1f);
+	}
