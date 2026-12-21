@@ -1,0 +1,20 @@
+	public void AddSuspension(int playerID, CompetitionID comp, short duration)
+	{
+		// Decoded from Club::AddSuspension @ 0x01031c48: appends MatchBan
+		// to _suspensions (normalising league comps when applicable).
+		if (duration <= 0)
+			return;
+		if (_suspensions == null)
+			_suspensions = new List<MatchBan>();
+		for (int i = 0; i < _suspensions.Count; i++)
+		{
+			MatchBan existing = _suspensions[i];
+			if (existing != null && existing._playerID == playerID && existing._compID == comp)
+			{
+				if (duration > existing._duration)
+					existing._duration = duration;
+				return;
+			}
+		}
+		_suspensions.Add(new MatchBan(playerID, comp, duration));
+	}

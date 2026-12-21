@@ -1,0 +1,13 @@
+	public List<MatchBan> GetActiveSuspensions(int playerID)
+	{
+		List<MatchBan> result = new List<MatchBan>();
+		if (_suspensions == null)
+			return result;
+		for (int i = 0; i < _suspensions.Count; i++)
+		{
+			MatchBan ban = _suspensions[i];
+			if (ban != null && ban._playerID == playerID && ban._duration > 0)
+				result.Add(ban);
+		}
+		return result;
+	}

@@ -1,0 +1,8 @@
+	public bool IsSuspended(CompetitionID compID)
+	{
+		// Decoded from Player::IsSuspended @ 0x01071fec:
+		// delegates to _currentClub.CheckForSuspension(_pID, compID).
+		if (_currentClub == null)
+			return false;
+		return _currentClub.CheckForSuspension(_pID, compID);
+	}
