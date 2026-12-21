@@ -1,0 +1,11 @@
+	private string GetSubHeadingText()
+	{
+		if (headlineData == null)
+			return string.Empty;
+		if (!string.IsNullOrEmpty(headlineData.PendingNewsStringPaperParam1))
+			return headlineData.PendingNewsStringPaperParam1;
+		if (headlineData.compIDParam != CompetitionID.None)
+			return CompetitionManager.GetCompetitionName(headlineData.compIDParam);
+		Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		return myClub != null ? myClub._clubName : string.Empty;
+	}
