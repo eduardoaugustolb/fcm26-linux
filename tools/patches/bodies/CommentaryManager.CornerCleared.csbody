@@ -1,0 +1,5 @@
+	private void CornerCleared(Player clearer)
+	{
+		string name = clearer != null ? (clearer.GetSurnameOnly() ?? clearer._playerName ?? "The defender") : "The defender";
+		AddCommentary(name + " clears the corner away from danger.", null, 0.25f);
+	}

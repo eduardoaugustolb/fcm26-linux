@@ -1,0 +1,4 @@
+	private void EndOfMatch()
+	{
+		AddCommentary("Full-time! The referee brings the match to a close.", null, 0f);
+	}

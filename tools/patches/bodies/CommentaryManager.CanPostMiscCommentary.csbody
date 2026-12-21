@@ -1,0 +1,10 @@
+	private bool CanPostMiscCommentary()
+	{
+		if (skipMatch || doingSpeedBoost)
+			return false;
+		if (commentary == null)
+			return false;
+		if (string.IsNullOrEmpty(commentary.text))
+			return true;
+		return timeSinceLastCommentary >= 1.5f;
+	}

@@ -1,0 +1,17 @@
+	private void AddCommentary(string newCommentary, Club club, float delay)
+	{
+		if (string.IsNullOrEmpty(newCommentary) || skipMatch)
+			return;
+		if (delay <= 0f && timeSinceLastCommentary >= minMessageTime && (upcomingCommentary == null || upcomingCommentary.Count == 0))
+		{
+			ShowCommentary(newCommentary, club);
+			return;
+		}
+		if (upcomingCommentary == null)
+			upcomingCommentary = new System.Collections.Generic.List<UpcomingCommentary>();
+		UpcomingCommentary entry;
+		entry.delay = delay;
+		entry.club = club;
+		entry.commentary = newCommentary;
+		upcomingCommentary.Add(entry);
+	}

@@ -1,0 +1,5 @@
+	private void CornerTaken(Player cornerTaker)
+	{
+		string name = cornerTaker != null ? (cornerTaker.GetSurnameOnly() ?? cornerTaker._playerName ?? "The taker") : "The taker";
+		AddCommentary(name + " swings the corner into the box!", null, 0f);
+	}
