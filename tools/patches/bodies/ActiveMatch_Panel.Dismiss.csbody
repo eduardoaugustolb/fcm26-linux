@@ -1,0 +1,13 @@
+	public override void Dismiss()
+	{
+		ClearListeners();
+		if (_displayPanels != null)
+		{
+			for (int i = 0; i < _displayPanels.Length; i++)
+			{
+				if (_displayPanels[i] != null)
+					_displayPanels[i].PanelDismiss();
+			}
+		}
+		base.Dismiss();
+	}
