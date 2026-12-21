@@ -84,7 +84,7 @@ namespace SSCVIS
 			cam.nearClipPlane = 0.3f;
 			cam.farClipPlane = 800f;
 			cam.clearFlags = CameraClearFlags.SolidColor;
-			cam.backgroundColor = new Color(0.18f, 0.28f, 0.42f, 1f);
+			cam.backgroundColor = new Color(0.28f, 0.45f, 0.72f, 1f);
 			cam.transform.position = tvCamPos;
 			cam.transform.LookAt(Vector3.zero);
 		}
@@ -171,8 +171,8 @@ namespace SSCVIS
 		public static void CamBehindShooter(HLCameras c)
 		{
 			Vector3 t = c.TargetPos();
-			float dir = t.z >= 0f ? -1f : 1f;
-			c.ApplyPose(t + new Vector3(-4f, 4.5f, dir * 16f), t + new Vector3(0f, 1f, -dir * 12f), 42f);
+			float dir = t.z >= 0f ? 1f : -1f;
+			c.ApplyPose(new Vector3(-11f, 13f, dir * 14f), new Vector3(0f, 1.5f, dir * 50f), 46f);
 		}
 
 		public static void CamAheadOfShooter(HLCameras c)
@@ -186,7 +186,7 @@ namespace SSCVIS
 		{
 			Vector3 t = c.TargetPos();
 			float side = t.z >= 0f ? 1f : -1f;
-			c.ApplyPose(new Vector3(3f, 4.2f, side * 34f), new Vector3(0f, 1.5f, side * 58f), 40f);
+			c.ApplyPose(new Vector3(5f, 9f, side * 26f), new Vector3(0f, 1.8f, side * 56f), 46f);
 		}
 
 		public static void CamFreeKick(HLCameras c) => CamBehindShooter(c);

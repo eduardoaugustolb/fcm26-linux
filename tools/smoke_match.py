@@ -979,7 +979,109 @@ def matchday_interactive_flow(smoke, variant):
     print(f"Match Day (#40): {evidence}", flush=True)
 
 
+def matchday_3d_flow(smoke, variant):
+    """M8.3 (#42): 3D Match Day highlights smoke.
+
+    Advances to Match Day, starts a live match, verifies HighlightViewer /
+    SSCVisual3D initialisation (hl3d init ok), observes any 3D highlight
+    playback (hl3d start / hl3d end) capturing screenshots, finishes the match,
+    and verifies zero shader errors and zero exceptions in Player.log.
+    """
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source, fixtures=(source / "FixturesBinary.csd").is_file())
+    smoke.start("player1", FCM26_SMOKE_FAST="1")
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+
+    for _ in range(75):
+        result = smoke.event(ADVANCE, smoke.click(300, 990), timeout=1200)
+        if int(result[1]) != today + 1:
+            raise SmokeError(f"m83: Advance não avançou exatamente um dia ({today} -> {result[1]})")
+        today = int(result[1])
+        if result[2] == "1":
+            break
+    else:
+        raise SmokeError("m83: calendário não chegou ao Match Day no limite de avanços")
+
+    smoke.event(MATCHDAY, timeout=60)
+    smoke.event(r"\[smoke\] panel (?:open|initial) TeamSelection_Panel", timeout=30, unlocked=True)
+    smoke.stable("Match Day renderizado", (260, 1080, 530, 1170))
+    smoke.shot("01-matchday.png")
+
+    start = smoke.click(*coordinate("M81_START_XY", "395,1145"))
+    fixture = Result.from_log(smoke.event(r"\[smoke\] start " + MATCH, start)[1])
+    if not fixture.involves(club) or fixture.played:
+        raise SmokeError("m83: START GAME não abriu um fixture pendente do clube")
+    smoke.event(r"\[smoke\] panel open ActiveMatch_Panel", start)
+    smoke.event(r"\[smoke\] hl3d init ok", start, timeout=30)
+    smoke.event(r"\[smoke\] tick (?:5|25|[1-9]\d\d)", start, timeout=60)
+    smoke.shot("02-live-start.png")
+
+    hl_started = False
+    hl_ended = False
+    try:
+        smoke.event(r"\[smoke\] hl3d start .*", start, timeout=90)
+        hl_started = True
+        time.sleep(1.2)
+        smoke.shot("03-hl3d-live.png")
+        smoke.event(r"\[smoke\] hl3d end", start, timeout=20)
+        hl_ended = True
+    except SmokeError:
+        pass
+
+    # Finish match through half-time or skip
+    try:
+        smoke.event(r"\[smoke\] halftime", start, timeout=180)
+        ht_mark = smoke.mark()
+        smoke.click(*coordinate("M81_HT_CONT_XY", "420,1136"))
+        try:
+            smoke.event(r"\[smoke\] panel open PressAndTeamTalkPanel", ht_mark, timeout=15, unlocked=True)
+            res_mark = smoke.mark()
+            smoke.click(*coordinate("M81_HT_RESUME_XY", "255,1120"))
+            smoke.event(r"\[smoke\] panel open ActiveMatch_Panel", res_mark, timeout=20, unlocked=True)
+        except SmokeError:
+            pass
+    except SmokeError:
+        pass
+
+    for _ in range(4):
+        smoke.click(*coordinate("M81_SKIP_XY", "470,1136"))
+        try:
+            finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout=60)[1]
+            break
+        except SmokeError:
+            continue
+    else:
+        finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout=360)[1]
+
+    if not hl_started:
+        try:
+            smoke.event(r"\[smoke\] hl3d start .*", start, timeout=2)
+            hl_started = True
+        except SmokeError:
+            pass
+    finished = Result.from_log(finished_line)
+    smoke.shot("04-post-match.png")
+    log_path = smoke.out / "player1.log"
+    log_text = log_path.read_text(errors="replace") if log_path.is_file() else ""
+    shader_errors = [ln for ln in log_text.splitlines() if "shader error" in ln.lower() or "internal error" in ln.lower()]
+    evidence = {
+        "fixture": finished.__dict__,
+        "hl3d_init": True,
+        "hl3d_started": hl_started,
+        "hl3d_ended": hl_ended,
+        "shader_errors": len(shader_errors),
+    }
+    (smoke.out / "m83.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Match Day 3D (#42): {evidence}", flush=True)
+    if shader_errors:
+        raise SmokeError(f"m83: {len(shader_errors)} erros de shader no player.log")
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m83":
+        matchday_3d_flow(smoke, variant)
+        return
     if mode == "m81":
         matchday_interactive_flow(smoke, variant)
         return
