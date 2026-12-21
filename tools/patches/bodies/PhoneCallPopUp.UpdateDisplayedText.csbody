@@ -1,0 +1,13 @@
+	private void UpdateDisplayedText()
+	{
+		if (conversationText == null || string.IsNullOrEmpty(displayText))
+			return;
+		int chars = (int)(timeOnScreen / timeToNextLetter);
+		if (chars >= displayText.Length)
+			conversationText.text = displayText;
+		else if (chars > lettersShownInLastUpdate)
+		{
+			lettersShownInLastUpdate = chars;
+			conversationText.text = displayText.Substring(0, chars);
+		}
+	}
