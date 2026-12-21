@@ -122,6 +122,37 @@ class FloatStubPatchTest(unittest.TestCase):
             self.assertIn("return 42f;", text)
 
 
+STUB_UINT = """public static class MailManager
+{
+\tpublic static uint GetNewMailID()
+\t{
+\t\treturn 0u;
+\t}
+}
+"""
+
+FRAGMENT_UINT = """\tpublic static uint GetNewMailID()
+\t{
+\t\treturn 1u;
+\t}
+"""
+
+
+class UIntStubPatchTest(unittest.TestCase):
+    def test_apply_replaces_uint_returning_stub(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            assets = root / "Assets" / "Scripts" / "Assembly-CSharp"
+            write(assets / "MailManager.cs", STUB_UINT)
+            bodies = root / "bodies"
+            write(bodies / "MailManager.GetNewMailID.csbody", FRAGMENT_UINT)
+            report = apply_body_patches(root, bodies)
+            self.assertEqual(report["errors"], [])
+            self.assertEqual(report["applied"], ["MailManager.GetNewMailID"])
+            text = (assets / "MailManager.cs").read_text(encoding="utf-8")
+            self.assertIn("return 1u;", text)
+
+
 class EnumStubPatchTest(unittest.TestCase):
     def test_apply_replaces_enum_returning_stub(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
