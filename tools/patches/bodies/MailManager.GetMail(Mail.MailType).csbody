@@ -1,0 +1,11 @@
+	public static Mail GetMail(Mail.MailType mailType)
+	{
+		if (_mailBox == null)
+			return null;
+		for (int i = 0; i < _mailBox.Count; i++)
+		{
+			if (_mailBox[i] != null && _mailBox[i]._mailType == mailType)
+				return _mailBox[i];
+		}
+		return null;
+	}

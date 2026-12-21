@@ -1,0 +1,11 @@
+	public static void DestroyMail(Mail destroyMail)
+	{
+		if (destroyMail == null || _mailBox == null)
+			return;
+		if (_mailBox.Remove(destroyMail))
+		{
+			OnDestroyMail(destroyMail);
+			refreshMailList = true;
+			Updated();
+		}
+	}

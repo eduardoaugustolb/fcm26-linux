@@ -1,0 +1,17 @@
+	public static void AddMail(Mail.MailType type, string sender, int mailExpiry = 30, int mailDelay = 0, int requiresAction = -2, Player player = null, Staff staff = null, Club club = null, int value1 = 0, string fixedString = null, CompetitionID compID = CompetitionID.None, int value2 = 0, int value3 = 0, int value4 = 0, int value5 = 0)
+	{
+		if (_mailBox == null)
+			_mailBox = new System.Collections.Generic.List<Mail>();
+		if (_pendingMail == null)
+			_pendingMail = new System.Collections.Generic.List<Mail>();
+		Mail mail = new Mail(type, sender, mailExpiry, requiresAction, mailDelay, player, staff, club, value1, fixedString, compID, value2, value3, value4, value5);
+		if (mailDelay > 0)
+		{
+			_pendingMail.Add(mail);
+			return;
+		}
+		_mailBox.Insert(0, mail);
+		_unreadMail++;
+		refreshMailList = true;
+		Updated();
+	}
