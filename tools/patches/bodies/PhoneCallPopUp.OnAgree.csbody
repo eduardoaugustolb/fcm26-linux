@@ -1,0 +1,6 @@
+	public void OnAgree()
+	{
+		doDismissAfterText = true;
+		negState = LoanNegotiationState.loanAgreed;
+		OnHangUp();
+	}

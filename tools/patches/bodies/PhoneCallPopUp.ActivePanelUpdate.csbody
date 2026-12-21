@@ -1,0 +1,7 @@
+	public override void ActivePanelUpdate()
+	{
+		if (!inPhoneCall)
+			return;
+		timeOnScreen += UnityEngine.Time.deltaTime;
+		UpdateDisplayedText();
+	}

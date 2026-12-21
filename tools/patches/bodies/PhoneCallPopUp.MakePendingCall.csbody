@@ -1,0 +1,11 @@
+	public static void MakePendingCall()
+	{
+		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+			? DataManager.Instance.CurrentUser.userMessageData : null;
+		if (umd == null || umd.PendingPhoneCall == PhoneCallType.None)
+			return;
+		PhoneCallType callType = umd.PendingPhoneCall;
+		umd.PendingPhoneCall = PhoneCallType.None;
+		if (PanelManager.Instance != null)
+			PanelManager.Instance.StartPhoneCall(callType);
+	}

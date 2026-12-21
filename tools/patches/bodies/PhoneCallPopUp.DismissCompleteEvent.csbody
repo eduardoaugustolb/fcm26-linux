@@ -1,0 +1,6 @@
+	public override void DismissCompleteEvent()
+	{
+		base.DismissCompleteEvent();
+		inPhoneCall = false;
+		doDismissAfterText = false;
+	}
