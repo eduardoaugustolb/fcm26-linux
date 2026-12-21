@@ -1,0 +1,13 @@
+	private void SetAvatar()
+	{
+		if (avatar == null)
+			return;
+		if (staffFromParam != null)
+			avatar.SetFromSeed(staffFromParam._avatarID);
+		else if (playerFromParam != null)
+			avatar.SetFromSeed(playerFromParam._avatarID);
+		else if (clubFromParam != null)
+			avatar.SetFromSeedAndClub(Avatar.GetSeedForBoard(clubFromParam), clubFromParam);
+		else
+			avatar.SetFromSeed(0);
+	}
