@@ -1,0 +1,5 @@
+	private void UpdateHeatMapToggle()
+	{
+		if (heatMapDisplay != null)
+			heatMapDisplay.gameObject.SetActive(heatMapToggleState != HeatMapToggleState.None);
+	}

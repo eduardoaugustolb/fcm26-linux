@@ -1,0 +1,7 @@
+	private void SubMade(Club club, Player on, Player off)
+	{
+		if (_subDisplay != null)
+			_subDisplay.ShowSubDisplay(club, on, off);
+		if (engine != null)
+			BindPlayers();
+	}
