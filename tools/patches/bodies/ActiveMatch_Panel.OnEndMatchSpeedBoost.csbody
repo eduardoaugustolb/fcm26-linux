@@ -1,0 +1,6 @@
+	public void OnEndMatchSpeedBoost()
+	{
+		MatchEngine eng = GetEngine();
+		if (eng != null)
+			eng.EndMatchSpeedBoost();
+	}

@@ -1,0 +1,7 @@
+	public void ResumeOnReturnFromTactics()
+	{
+		MatchEngine eng = GetEngine();
+		if (eng != null)
+			eng.Resume();
+		OnFormationChanged();
+	}

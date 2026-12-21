@@ -1,0 +1,10 @@
+	public void OnFormationChanged()
+	{
+		if (_displayPanels == null)
+			return;
+		for (int i = 0; i < _displayPanels.Length; i++)
+		{
+			if (_displayPanels[i] != null)
+				_displayPanels[i].ChangesMade();
+		}
+	}

@@ -1,11 +1,17 @@
 	private void MatchEnded()
 	{
-		// Shape reconstruction: the binary end-flow shows
-		// the end-game stats panel and returns via
-		// PMResults_Panel.GoGackHome (save + hub scene) -
-		// MatchEnded's own GoGackHome gate only covers
-		// background sims (!liveMatch), so the live panel
-		// performs the return here.
 		_matchActive = false;
+		if (SmokeTrace.Enabled)
+			SmokeTrace.Log("match-end-ui");
+		if (endMatchPanel != null)
+		{
+			endMatchPanel.BringIn(false);
+			return;
+		}
+		if (matchSummaryPanel != null)
+		{
+			matchSummaryPanel.BringIn(false);
+			return;
+		}
 		PMResults_Panel.GoGackHome();
 	}
