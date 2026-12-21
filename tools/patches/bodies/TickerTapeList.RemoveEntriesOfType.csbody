@@ -1,0 +1,10 @@
+	public static void RemoveEntriesOfType(TickerTapeEntry.TickerTapePanelType msgType, int param1 = -1, int param2 = -1, int param3 = -1)
+	{
+		if (tickerMessages == null)
+			return;
+		tickerMessages.RemoveAll(e => e != null
+			&& e.panelType == msgType
+			&& (param1 < 0 || e.param1 == param1)
+			&& (param2 < 0 || e.param2 == param2)
+			&& (param3 < 0 || e.param3 == param3));
+	}

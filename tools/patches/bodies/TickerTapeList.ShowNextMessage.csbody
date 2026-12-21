@@ -1,0 +1,10 @@
+	public static void ShowNextMessage()
+	{
+		TickerTapeEntry next = GetNextEntry();
+		if (next == null)
+			return;
+		if (popUp == null && PanelManager.Instance != null)
+			popUp = PanelManager.Instance.GetTickerTapePopUp();
+		if (popUp != null)
+			popUp.ShowMessage(next);
+	}
