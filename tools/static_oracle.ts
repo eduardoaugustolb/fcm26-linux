@@ -19,8 +19,9 @@ export async function compare(dir: string, armv7: Buffer) {
     const cases = Number(count);
     if (name !== r.name || cases !== r.cases) throw new Error(`Contagem incorreta para ${r.name}: ${lines[i]}`);
     return {
-      name, armv7: { rva: builds.armv7.page + r.armv7[0], bytes: r.armv7[1] },
-      arm64: { rva: builds.arm64.page + r.arm64[0], bytes: r.arm64[1], symbol: `fn0_${r.arm64[0].toString(16)}` },
+      name, armv7: { rva: builds.armv7.image + r.armv7[0], bytes: r.armv7[1] },
+      arm64: { rva: builds.arm64.image + r.arm64[0], bytes: r.arm64[1], symbol: `fn0_${r.arm64[0].toString(16)}` },
+      check: name === "Pause" ? "Pause → IsPaused (4096 bytes)" : "return",
       cases, skipped: r.cases - cases, mismatches: 0,
     };
   });
@@ -39,6 +40,8 @@ async function main() {
     await prepare(dir);
     const translation = await recompile(dir, arm64);
     const methods = await compare(dir, armv7);
+    const cases = methods.reduce((n, r) => n + r.cases, 0);
+    const sequences = methods.find(r => r.name === "Pause")!.cases;
     const library = "libmatchengine.so";
     const data = await Bun.file(join(dir, library)).bytes();
     const report = {
@@ -47,9 +50,9 @@ async function main() {
       compiler: run(dir, "clang", "--version").split("\n")[0],
       target: { arch: "Linux x86-64", library, sha256: Bun.SHA256.hash(data, "hex"), compiled: methods.length },
       oracle: { name: "Unicorn 2.1.4", executed: methods.length, equivalent: methods.length,
-        cases: methods.reduce((n, r) => n + r.cases, 0), skipped: 0, mismatches: 0 },
+        cases, reads: cases - sequences, sequences, skipped: 0, mismatches: 0 },
       methods,
-      limits: "Três rotinas isoladas com objetos sintéticos. IsPaused consulta a pausa. Não cobre uma partida, Unity ou o boot.",
+      limits: "Quatro rotinas com objetos sintéticos. A sequência Pause → IsPaused testa apenas o contador de pausa. Não cobre uma partida, Unity ou o boot.",
     };
     await rename(join(dir, library), join(out, library));
     await writeJson(join(out, "report.json"), report);

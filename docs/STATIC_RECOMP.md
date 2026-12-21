@@ -1,4 +1,4 @@
-# Recompilação estática de três rotinas do MatchEngine
+# Recompilação estática de quatro rotinas do MatchEngine
 
 O [primeiro marco](https://github.com/eduardoaugustolb/fcm26-linux/issues/78) produz uma biblioteca Linux x86-64 a partir de instruções ARM64 do FCM26 1.1.7 (versão 50). Cada função recebe o contexto de registradores `Arm64Ctx` do [AndroidRecomp](https://github.com/sp00nznet/androidrecomp/tree/4a2004953e396fca04e940c300cad7c9f5fa77f3). O Unicorn executa as referências ARM em um processo de teste. A biblioteca gerada pode ser carregada sem o emulador.
 
@@ -32,12 +32,14 @@ Os nomes são associações por comportamento e chamadas. Os endereços e tamanh
 | GetMatchTime | `0xedc848` | `0x1e802f4` | Todos os padrões de 16 bits do contador e os dois estados de acréscimos | 131.072 |
 | CatchupMod | `0xedc918` | `0x1e803c8` | Todos os pares de bytes do placar e os dois lados | 131.072 |
 | IsPaused | `0xedc990` | `0x1e8040c` | Amostra de palavras distintas de 32 bits | 65.536 |
+| Pause → IsPaused | `0xed12a0` | `0x1e7a834` | Escrita seguida de leitura na mesma instância, incluindo 0, 1, −1 e os extremos de 32 bits com sinal | 65.536 |
 
 O [teste histórico](../tools/test_quicksim_oracle.py) usa o rótulo deslocado `QuickSimFixture` para o getter de pausa. A entrada de simulação chamada em `0xfacf50` fica em `0xed9f8c` no ARMv7 e está fora da amostra.
 
-1. A ferramenta confere o hash de cada arquivo e o dos intervalos selecionados na seção executável `il2cpp`. O trecho ARMv7 de `CatchupMod` inclui o literal lido via PC. Os três intervalos ARM64 seguem os limites de `.eh_frame`.
-2. O tradutor procura código em `.text` e `.plt`. A ferramenta cria um ELF temporário com os intervalos em `.text`, preserva as distâncias e confere cada byte. Exige tradução dos 43 endereços de instrução, sem funções substitutas, antes de compilar com Clang.
+1. A ferramenta confere o hash de cada arquivo e o dos intervalos selecionados na seção executável `il2cpp`. O trecho ARMv7 de `CatchupMod` inclui o literal lido via PC. Os quatro intervalos ARM64 seguem os limites de `.eh_frame`.
+2. O tradutor procura código em `.text` e `.plt`. A ferramenta cria um ELF temporário com os intervalos em `.text`, preserva as distâncias e confere cada byte. Exige tradução dos 47 endereços de instrução, sem funções substitutas, antes de compilar com Clang.
 3. O [verificador](../tools/static_oracle.c) preenche os campos nos offsets de cada arquitetura. Compara os 16 bits de `GetMatchTime` entre ARMv7 e ARM64, os bits de ponto flutuante de `CatchupMod` em R0 e S0 e a palavra de `IsPaused`. O x86-64 precisa reproduzir os 32 bits de W0 ou S0 do ARM64.
-4. Uma divergência, um retorno ausente, uma escrita no objeto, um resultado constante ou uma contagem incompleta encerra a execução com erro. O sucesso exige 327.680 comparações e zero casos ignorados.
+4. Na [sequência de estado](https://github.com/eduardoaugustolb/fcm26-linux/issues/80), cada execução usa um objeto de 4 KiB. O teste compara a palavra gravada por `Pause` (ARMv7 em +0xbc e ARM64 em +0x144), confere os bytes vizinhos e chama `IsPaused` sem reinicializar a memória. Cada par de chamadas conta uma vez.
+5. Uma divergência, um retorno ausente, uma alteração inesperada, um resultado constante ou uma contagem incompleta encerra a execução com erro. A aprovação exige 327.680 leituras independentes e 65.536 sequências de estado, com zero casos ignorados.
 
-Este recorte cobre três funções isoladas de leitura. Chamadas entre métodos, estado persistente, cenas, inicialização Android e uma partida completa ficam fora da medição. O fluxo de build do Unity permanece separado.
+O verificador chama as funções em sequência. Ainda falta validar saltos entre métodos. A candidata a `Resume`, por exemplo, transfere controle para outra rotina após escrever no contador. Cenas, inicialização Android, saves e uma partida completa ficam fora da medição. O fluxo de build do Unity permanece separado.
