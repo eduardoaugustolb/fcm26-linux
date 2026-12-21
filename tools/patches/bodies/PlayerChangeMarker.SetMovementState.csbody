@@ -1,0 +1,16 @@
+	public void SetMovementState(int move)
+	{
+		_movementState = move;
+		if (_movementImage != null)
+		{
+			if (_movementIcons != null && move >= 0 && move < _movementIcons.Length && _movementIcons[move] != null)
+			{
+				_movementImage.sprite = _movementIcons[move];
+				_movementImage.gameObject.SetActive(true);
+			}
+			else
+			{
+				_movementImage.gameObject.SetActive(move > 0);
+			}
+		}
+	}

@@ -1,0 +1,11 @@
+	public void OnDrag()
+	{
+		if (!dragging)
+		{
+			dragging = true;
+			prevParent = transform.parent;
+			if (_selectionPanel != null)
+				_selectionPanel.PlayerGrabbed(this);
+		}
+		transform.position = Input.mousePosition;
+	}

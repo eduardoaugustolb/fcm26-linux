@@ -1,0 +1,4 @@
+	public void SetOffFor(PlayerChangeMarker offFor)
+	{
+		_offFor = offFor;
+	}

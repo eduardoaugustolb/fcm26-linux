@@ -1,0 +1,10 @@
+	public void PlayerDropped()
+	{
+		if (!dragging)
+			return;
+		dragging = false;
+		if (_selectionPanel != null)
+			_selectionPanel.PlayerReleased();
+		else if (prevParent != null)
+			transform.SetParent(prevParent, false);
+	}
