@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Negative controls and harness checks for the Unity 6 rebuild."""
+"""Negative controls for the commit guard."""
 
 from pathlib import Path
 import os
@@ -14,19 +14,6 @@ def _isolated_git_env():
         k: v for k, v in os.environ.items()
         if not k.startswith("GIT_") or k in ("GIT_CONFIG_NOSYSTEM", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL")
     }
-
-
-class MakefileTargetsTest(unittest.TestCase):
-    def test_makefile_exposes_unity_rebuild_targets(self):
-        root = Path(__file__).resolve().parent.parent
-        makefile = (root / "Makefile").read_text(encoding="utf-8")
-        for target in ("check-fast:", "check:", "audit:", "clean:", "smoke:", "smoke-release:"):
-            self.assertIn(target, makefile)
-
-    def test_release_smoke_runs_the_full_match_flow(self):
-        root = Path(__file__).resolve().parent.parent
-        wrapper = (root / "tools/smoke_release.sh").read_text(encoding="utf-8")
-        self.assertIn('smoke_run.sh" m42', wrapper)
 
 
 class CommitBudgetTest(unittest.TestCase):

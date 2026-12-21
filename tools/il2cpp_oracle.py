@@ -13,6 +13,7 @@ invalid RVA fails with a diagnostic instead of executing garbage.
 from __future__ import annotations
 
 import argparse
+import os
 import struct
 import sys
 from pathlib import Path
@@ -29,7 +30,7 @@ from unicorn.arm_const import (
     UC_ARM_REG_FPEXC,
 )
 
-DEFAULT_ELF = Path("extracted/native-full/lib/armeabi-v7a/libil2cpp.so")
+DEFAULT_ELF = Path(os.environ.get("FCM26_ARMV7_SO", "extracted/native-full/lib/armeabi-v7a/libil2cpp.so"))
 
 STACK_BASE = 0x7F000000
 STACK_SIZE = 0x100000

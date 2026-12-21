@@ -1,7 +1,7 @@
 import { afterAll, expect, test } from "bun:test";
 import { cp, mkdtemp, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { prepare, run } from "../recomp/toolchain";
 import { compileSmoke } from "../recomp/build";
 import { compare } from "../oracle/compare";
@@ -11,6 +11,18 @@ import { recompile } from "../recomp/translate";
 const dir = await mkdtemp(join(tmpdir(), "fcm26-static-"));
 afterAll(() => rm(dir, { recursive: true, force: true }));
 await prepare(dir);
+
+test("runs the ARMv7 reference suite with the same pinned Unicorn", async () => {
+  const cwd = join(import.meta.dir, "..");
+  const path = resolve(process.env.FCM26_ARMV7_SO ?? join(cwd, "extracted/native-full/lib/armeabi-v7a/libil2cpp.so"));
+  const env = { PATH: process.env.PATH, PYTHONPATH: dir, FCM26_ARMV7_SO: path };
+  if (process.env.FCM26_ARMV7_SO !== undefined || await Bun.file(path).exists())
+    await verifiedInput(path, "armv7", dir);
+  const result = Bun.spawnSync(["python3", "-BS", "-m", "unittest", "discover", "-s", "tools"], {
+    cwd, env, timeout: 150_000, stdout: "inherit", stderr: "inherit",
+  });
+  expect(result.exitCode).toBe(0);
+}, 160_000);
 
 // Independent ELF fixtures. Deliberately different calculations from the game.
 async function assemble(target: string, body: string, flags = "ax") {
