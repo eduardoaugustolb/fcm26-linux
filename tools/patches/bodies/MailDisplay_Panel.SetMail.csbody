@@ -1,0 +1,62 @@
+	public void SetMail(Mail mail, EmailEntry entry)
+	{
+		_mail = mail;
+		_entry = entry;
+		if (_standardBody != null) _standardBody.gameObject.SetActive(false);
+		if (_playerPreviewBody != null) _playerPreviewBody.gameObject.SetActive(false);
+		if (_youthPlayerPreviewBody != null) _youthPlayerPreviewBody.gameObject.SetActive(false);
+		if (_staffPreviewBody != null) _staffPreviewBody.gameObject.SetActive(false);
+		if (_playerComparisonBody != null) _playerComparisonBody.gameObject.SetActive(false);
+		if (_sponsorPreviewBody != null) _sponsorPreviewBody.gameObject.SetActive(false);
+		if (_staffListEmail != null) _staffListEmail.gameObject.SetActive(false);
+		if (playerAndClubPreview != null) playerAndClubPreview.gameObject.SetActive(false);
+		if (_playerListEmail != null) _playerListEmail.gameObject.SetActive(false);
+		if (mailDisplayPanel != null)
+			mailDisplayPanel.SetActive(mail != null);
+		if (mail == null)
+			return;
+		mail.SetRead();
+		MailManager.ReadMail();
+		if (_entry != null)
+			_entry.UpdateMail();
+		if (_senderText != null) _senderText.text = mail._sender ?? string.Empty;
+		if (_headerText != null) _headerText.text = mail.GetHeader();
+		if (_dateText != null) _dateText.text = mail._sendDate ?? string.Empty;
+		if (_toText != null)
+		{
+			Club myClub = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+			_toText.text = Mail.GetManagerAtClubAddressLine(myClub);
+		}
+		if (_recipientText != null)
+		{
+			CSDUser user = DataManager.Instance != null ? DataManager.Instance.CurrentUser : null;
+			_recipientText.text = user != null ? ((user._firstName ?? "") + " " + (user._lastName ?? "")).Trim() : "Manager";
+		}
+		if (_signoffText != null) _signoffText.text = mail._sender ?? string.Empty;
+		if (_avatar != null) mail.SetupAvatar(_avatar);
+		string body = Mail.GetBody(mail._mailType, string.IsNullOrEmpty(mail._fixedString1) ? null : new string[] { mail._fixedString1 });
+		Player p = mail.GetPlayer();
+		Club c = mail.GetClub();
+		if (p != null && c != null && playerAndClubPreview != null)
+		{
+			playerAndClubPreview.gameObject.SetActive(true);
+			playerAndClubPreview.ShowMail(body, p, c);
+			_activeBody = playerAndClubPreview;
+		}
+		else if (p != null && _playerPreviewBody != null)
+		{
+			_playerPreviewBody.gameObject.SetActive(true);
+			_playerPreviewBody.ShowMail(body, p);
+			_activeBody = _playerPreviewBody;
+		}
+		else if (_standardBody != null)
+		{
+			_standardBody.gameObject.SetActive(true);
+			_standardBody.ShowMail(body);
+			_activeBody = _standardBody;
+		}
+		if (mail._requiresAction > 0)
+			SetButtons("Accept", "Dismiss");
+		else
+			SetButtons("Back", null);
+	}
