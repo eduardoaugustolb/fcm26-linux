@@ -1,0 +1,4 @@
+	public static TickerTapeEntry.TickerTapeOverlayType GetTickerTapeOverlayType(TickerTapeEntry.TickerTapePanelType panelType)
+	{
+		return TickerTapeEntry.TickerTapeOverlayType.standard;
+	}

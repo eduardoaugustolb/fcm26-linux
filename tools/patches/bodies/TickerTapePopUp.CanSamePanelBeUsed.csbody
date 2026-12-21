@@ -1,0 +1,6 @@
+	public bool CanSamePanelBeUsed(TickerTapeEntry nextEntry)
+	{
+		if (nextEntry == null || thisEntry == null)
+			return false;
+		return GetTickerTapeOverlayType(nextEntry.panelType) == GetTickerTapeOverlayType(thisEntry.panelType);
+	}

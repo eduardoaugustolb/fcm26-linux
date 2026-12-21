@@ -1,0 +1,5 @@
+	public override void BringInCompleteEvent()
+	{
+		base.BringInCompleteEvent();
+		StartTickerTape();
+	}

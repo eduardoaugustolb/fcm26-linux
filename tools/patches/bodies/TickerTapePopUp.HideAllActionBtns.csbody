@@ -1,0 +1,10 @@
+	private void HideAllActionBtns()
+	{
+		if (actionBtns == null)
+			return;
+		for (int i = 0; i < actionBtns.Length; i++)
+		{
+			if (actionBtns[i] != null)
+				actionBtns[i].SetActive(false);
+		}
+	}
