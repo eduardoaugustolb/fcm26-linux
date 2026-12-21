@@ -93,7 +93,7 @@ async function applyScriptPatches(project: string) {
   const patches = join(import.meta.dir, "patches");
   if (!(await stat(patches).catch(() => null))?.isDirectory()) return;
   const scripts = join(project, "Assets/Scripts/Assembly-CSharp");
-  for await (const name of new Bun.Glob("*.cs").scan({ cwd: patches })) {
+  for await (const name of new Bun.Glob("**/*.cs").scan({ cwd: patches })) {
     const target = join(scripts, name);
     if (!(await Bun.file(target).exists())) {
       throw new Error(`Patch sem destino na exportação: ${name}`);

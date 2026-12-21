@@ -15,6 +15,8 @@ for (const file of ["rebuild.ts", "rebuild_cache.ts", "unity_log_check.py", "Fcm
 // Keep this contract test independent of the growing set of reconstructed game classes.
 const patches = join(tools, "patches");
 await mkdir(join(patches, "bodies"), { recursive: true });
+await mkdir(join(patches, "SSCVIS"), { recursive: true });
+await Bun.write(join(patches, "SSCVIS/Pitch.cs"), "namespace SSCVIS { public class Pitch { public const int Ok = 1; } }\n");
 for (const file of ["Tweener.cs", "bodies/PanelManager.Awake.csbody",
                     "bodies/DataManager.Instance.get.csbody"]) {
   await cp(join(import.meta.dir, "patches", file), join(patches, file));
@@ -94,6 +96,8 @@ const server = Bun.serve({
         await Bun.write(path + "/ExportedProject/Packages/manifest.json", "{\\"dependencies\\":{}}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Plugins/UnityEngine.UI.dll", "synthetic plugin");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/Tweener.cs", "// STUB_TWEENER\\npublic static class Tweener {}\\n");
+        await mkdir(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/SSCVIS", { recursive: true });
+        await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/SSCVIS/Pitch.cs", "namespace SSCVIS { public class Pitch {} }\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/PanelManager.cs",
           "public class PanelManager\\n{\\n\\tprivate void Awake()\\n\\t{\\n\\t}\\n}\\n");
         await Bun.write(path + "/ExportedProject/Assets/Scripts/Assembly-CSharp/DataManager.cs",
@@ -122,6 +126,8 @@ if (Bun.argv.includes("-version")) {
   if (scene.includes("d3e719b59ab71ba3f6b398058c866280") || !scene.includes("fe87c0e1cc204ed48ad3b37840f39efc")) fail("rebind");
   const tweener = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/Tweener.cs").text();
   if (tweener.includes("STUB_TWEENER") || !tweener.includes("Sinusoidal_EaseInOut")) fail("tweener patch: " + tweener.slice(0, 80));
+  const visPitch = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/SSCVIS/Pitch.cs").text();
+  if (!visPitch.includes("Ok = 1")) fail("nested script patch");
   const pm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/PanelManager.cs").text();
   if (pm.includes("SetParentGroup") === Boolean(process.env.EXPECT_STUB)) fail("panelmanager awake patch");
   const dm = await Bun.file(project + "/Assets/Scripts/Assembly-CSharp/DataManager.cs").text();
