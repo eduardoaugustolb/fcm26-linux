@@ -1,0 +1,16 @@
+	private void ApplyTeamTalkChanges()
+	{
+		if (matchEngine == null)
+			return;
+		MatchSquad squad = matchEngine.GetTeam(ourTeamIdx);
+		if (squad == null || squad._activePlayers == null)
+			return;
+		float delta = openingResponseImpact;
+		for (int i = 0; i < squad._activePlayers.Length; i++)
+		{
+			Player p = squad._activePlayers[i];
+			if (p != null && !p.IsInjured())
+				p.AdjustMorale(delta);
+		}
+		onPlayerAttributesChanged?.Invoke();
+	}

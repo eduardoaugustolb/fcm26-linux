@@ -1,0 +1,10 @@
+	private void SetSportsScientistMsg(Fixture fixture, MatchEngine matchEngine, Club myClub)
+	{
+		if (tweet == null)
+			return;
+		MatchSquad squad = matchEngine != null ? matchEngine.GetTeam(fixture != null && myClub != null && fixture._awayTeam == myClub ? 1 : 0) : null;
+		int fit = squad != null ? squad.GetFitnessRating() : 100;
+		tweet.text = "Average squad fitness: " + fit + "%.";
+		if (fromName != null)
+			fromName.text = "Sports Scientist";
+	}

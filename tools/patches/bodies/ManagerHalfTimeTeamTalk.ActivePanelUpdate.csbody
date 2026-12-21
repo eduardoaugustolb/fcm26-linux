@@ -1,0 +1,10 @@
+	public override void ActivePanelUpdate()
+	{
+		if (currentState == TeamTalkState.opening || currentState == TeamTalkState.finish)
+			return;
+		timeInState += Time.deltaTime;
+		if (currentState == TeamTalkState.intoDelay && timeInState >= introDelayTime)
+			SetState(TeamTalkState.opening);
+		else if (timeInState >= postSpeechDelay && (currentState == TeamTalkState.speechIntro || currentState == TeamTalkState.speechAttackDefence || currentState == TeamTalkState.speechIndividual || currentState == TeamTalkState.speechClosing))
+			OnProceed();
+	}

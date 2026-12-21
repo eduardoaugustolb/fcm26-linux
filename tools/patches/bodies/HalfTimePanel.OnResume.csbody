@@ -1,0 +1,10 @@
+	public void OnResume()
+	{
+		if (matchPanel != null && matchPanel.GetParentGroup() == GetParentGroup())
+			matchPanel.BringIn(false);
+		else
+			Dismiss();
+		MatchEngine eng = matchPanel != null ? matchPanel.GetEngine() : Object.FindObjectOfType<MatchEngine>();
+		if (eng != null)
+			eng.Resume();
+	}
