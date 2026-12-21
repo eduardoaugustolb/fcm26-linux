@@ -1,0 +1,4 @@
+	public static bool DoesAdvertisingOfferExistForTypeMailExist(PremiumAdvertisingType premiumAdvertisingType)
+	{
+		return DoesMailWithArgExist(Mail.MailType.PremiumAdvertisingOffer, (int)premiumAdvertisingType);
+	}

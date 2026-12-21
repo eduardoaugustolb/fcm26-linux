@@ -1,0 +1,13 @@
+	public static void ClearMailWithArg(Mail.MailType mailType, int arg1)
+	{
+		if (_mailBox == null)
+			return;
+		int removed = _mailBox.RemoveAll(m => m != null && m._mailType == mailType && m._value1 == arg1);
+		if (_pendingMail != null)
+			_pendingMail.RemoveAll(m => m != null && m._mailType == mailType && m._value1 == arg1);
+		if (removed > 0)
+		{
+			refreshMailList = true;
+			Updated();
+		}
+	}
