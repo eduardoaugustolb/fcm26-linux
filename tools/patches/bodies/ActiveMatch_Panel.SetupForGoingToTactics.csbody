@@ -1,0 +1,6 @@
+	public void SetupForGoingToTactics()
+	{
+		MatchEngine eng = GetEngine();
+		if (eng != null)
+			eng.Pause();
+	}
