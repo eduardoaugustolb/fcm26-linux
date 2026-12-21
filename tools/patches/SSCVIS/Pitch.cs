@@ -17,10 +17,10 @@ namespace SSCVIS
 			float halfZ = 58f * scale * 1.15f;
 			mesh.verts = new Vector3[]
 			{
-				new Vector3(-halfX, -0.02f, -halfZ),
-				new Vector3(-halfX, -0.02f, halfZ),
-				new Vector3(halfX, -0.02f, halfZ),
-				new Vector3(halfX, -0.02f, -halfZ)
+				new Vector3(-halfX, 0.02f, -halfZ),
+				new Vector3(-halfX, 0.02f, halfZ),
+				new Vector3(halfX, 0.02f, halfZ),
+				new Vector3(halfX, 0.02f, -halfZ)
 			};
 			mesh.UV0 = new Vector2[]
 			{
@@ -38,11 +38,15 @@ namespace SSCVIS
 			};
 			mesh.iVertCount = 4;
 			mesh.iFlags = UprMesh.Flags.Vertices | UprMesh.Flags.UV0 | UprMesh.Flags.UV1;
-			mesh.InitMaterial("UPR/UprPitch");
+			mesh.InitMaterial("Standard");
 			string grass = weather == SSCData.EWeather.Snow ? "ssc/Grass_SquarePhotSnow2" : "ssc/Grass_SquarePhotoB44";
 			mesh.SetTexture("_MainTex", grass);
-			mesh.SetTexture("_ColourTex", SSCData.PitchFilename(epitch));
-			mesh.SetColour("_BaseColour", weather == SSCData.EWeather.Rain ? new Color(0.82f, 0.86f, 0.82f, 1f) : new Color(0.95f, 1f, 0.95f, 1f));
+			mesh.SetColour("_Color", weather == SSCData.EWeather.Snow ? new Color(0.92f, 0.95f, 0.98f, 1f) : new Color(0.58f, 0.82f, 0.48f, 1f));
+			if (mesh.mat != null)
+			{
+				mesh.mat.SetFloat("_Glossiness", 0.05f);
+				mesh.mat.SetFloat("_Metallic", 0f);
+			}
 			mesh.Apply();
 
 			CreatePitchLines(go.transform, iLayer, 38f * scale, 58f * scale);
@@ -52,13 +56,13 @@ namespace SSCVIS
 		private static void CreatePitchLines(Transform parent, int layer, float halfX, float halfZ)
 		{
 			Material lineMat = null;
-			Shader sh = Shader.Find("Unlit/Color") ?? Shader.Find("Sprites/Default");
+			Shader sh = Shader.Find("Unlit/Color") ?? Shader.Find("Standard");
 			if (sh != null)
 			{
 				lineMat = new Material(sh);
-				lineMat.color = new Color(0.95f, 0.97f, 0.95f, 0.92f);
+				lineMat.color = new Color(0.96f, 0.97f, 0.96f, 1f);
 			}
-			float y = 0.02f;
+			float y = 0.08f;
 			AddLine(parent, "Touchlines", layer, lineMat, new Vector3[]
 			{
 				new Vector3(-halfX, y, -halfZ),

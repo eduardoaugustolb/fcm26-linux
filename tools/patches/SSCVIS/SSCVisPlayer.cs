@@ -120,7 +120,17 @@ namespace SSCVIS
 			if (SSCData.bPlayerBlobShadows && pSSCVisual != null && pSSCVisual.BlobShadow != null)
 			{
 				shadBlobM = Object.Instantiate(pSSCVisual.BlobShadow, playerObj.transform, false);
-				shadBlobM.transform.localPosition = new Vector3(0f, 0.03f, 0f);
+				shadBlobM.transform.localPosition = new Vector3(0f, 0.05f, 0f);
+				Shader sp = Shader.Find("Sprites/Default");
+				Texture2D shTex = Resources.Load<Texture2D>("3dassets/TEXSHADOW");
+				if (sp != null)
+				{
+					Material bm = new Material(sp);
+					if (shTex != null) bm.SetTexture("_MainTex", shTex);
+					bm.color = new Color(0f, 0f, 0f, 0.35f);
+					foreach (Renderer r in shadBlobM.GetComponentsInChildren<Renderer>(true))
+						if (r != null) r.sharedMaterial = bm;
+				}
 			}
 		}
 	}

@@ -70,8 +70,13 @@ def _u23_evidence(fixtures):
 def load_hub(smoke, restarted=False):
     smoke.loadsave_ready(career=True)
     smoke.shot("10-reload-loadsave.png" if restarted else "01-loadsave.png")
+    time.sleep(0.5)
     start = smoke.click(380, 420)
-    career = smoke.event(CAREER, start, timeout=90)
+    try:
+        career = smoke.event(CAREER, start, timeout=20)
+    except SmokeError:
+        start = smoke.click(380, 420)
+        career = smoke.event(CAREER, start, timeout=90)
     smoke.event(HUB, start, timeout=90)
     smoke.event(r"\[smoke\] panel (?:open|initial) HomeScreen_Panel", start, timeout=25, unlocked=True)
     smoke.stable("Hub renderizado", (230, 920, 350, 1040))
@@ -1022,34 +1027,25 @@ def matchday_3d_flow(smoke, variant):
     try:
         smoke.event(r"\[smoke\] hl3d start .*", start, timeout=90)
         hl_started = True
-        time.sleep(1.2)
+        time.sleep(2.5)
         smoke.shot("03-hl3d-live.png")
-        smoke.event(r"\[smoke\] hl3d end", start, timeout=20)
+        time.sleep(1.0)
+        smoke.shot("03b-hl3d-motion.png")
+        smoke.event(r"\[smoke\] hl3d end", start, timeout=30)
         hl_ended = True
     except SmokeError:
         pass
 
-    # Finish match through half-time or skip
-    try:
-        smoke.event(r"\[smoke\] halftime", start, timeout=180)
-        ht_mark = smoke.mark()
-        smoke.click(*coordinate("M81_HT_CONT_XY", "420,1136"))
-        try:
-            smoke.event(r"\[smoke\] panel open PressAndTeamTalkPanel", ht_mark, timeout=15, unlocked=True)
-            res_mark = smoke.mark()
-            smoke.click(*coordinate("M81_HT_RESUME_XY", "255,1120"))
-            smoke.event(r"\[smoke\] panel open ActiveMatch_Panel", res_mark, timeout=20, unlocked=True)
-        except SmokeError:
-            pass
-    except SmokeError:
-        pass
-
-    for _ in range(4):
+    # Skip straight to full-time so we avoid random half-time talk modal flows
+    for _ in range(8):
         smoke.click(*coordinate("M81_SKIP_XY", "470,1136"))
         try:
-            finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout=60)[1]
+            finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout=20)[1]
             break
         except SmokeError:
+            # Handle optional half-time modals if we hit HT before skip registered
+            smoke.click(*coordinate("M81_HT_CONT_XY", "420,1136"))
+            smoke.click(*coordinate("M81_HT_RESUME_XY", "255,1120"))
             continue
     else:
         finished_line = smoke.event(r"\[smoke\] finished " + MATCH, start, timeout=360)[1]
