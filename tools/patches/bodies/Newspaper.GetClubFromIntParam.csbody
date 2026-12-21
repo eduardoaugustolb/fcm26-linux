@@ -1,0 +1,8 @@
+	private Club GetClubFromIntParam()
+	{
+		if (headlineData == null || headlineData.PendingNewsIntPaperParam1 < 0)
+			return null;
+		if (DataManager.Instance == null || DataManager.Instance.Clubs == null)
+			return null;
+		return DataManager.Instance.Clubs.Find(c => c != null && c._clubID == headlineData.PendingNewsIntPaperParam1);
+	}

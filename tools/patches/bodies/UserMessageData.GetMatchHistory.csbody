@@ -1,0 +1,6 @@
+	public System.Collections.Generic.List<sbyte> GetMatchHistory()
+	{
+		if (matchHistory == null)
+			matchHistory = new System.Collections.Generic.List<sbyte>();
+		return matchHistory;
+	}

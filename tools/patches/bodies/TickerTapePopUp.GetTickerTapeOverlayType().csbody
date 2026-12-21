@@ -1,0 +1,4 @@
+	public TickerTapeEntry.TickerTapeOverlayType GetTickerTapeOverlayType()
+	{
+		return thisEntry != null ? GetTickerTapeOverlayType(thisEntry.panelType) : TickerTapeEntry.TickerTapeOverlayType.standard;
+	}

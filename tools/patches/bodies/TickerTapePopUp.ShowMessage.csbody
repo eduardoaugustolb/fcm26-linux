@@ -1,0 +1,34 @@
+	public bool ShowMessage(TickerTapeEntry entry)
+	{
+		if (entry == null)
+			return false;
+		thisEntry = entry;
+		showingMsg = true;
+		waitingForDismiss = false;
+		speechFinished = false;
+		timeOnScreen = 0f;
+		displayText = TickerTapeEntry.GetMessage(entry);
+		bool isSocial = GetTickerTapeOverlayType(entry.panelType) == TickerTapeEntry.TickerTapeOverlayType.social;
+		if (standardOverlay != null) standardOverlay.SetActive(!isSocial);
+		if (socialOverlay != null) socialOverlay.SetActive(isSocial);
+		string top = entry.GetMsgClub() != null ? entry.GetMsgClub()._clubName : "Club";
+		string bot = entry.GetMsgStaff() != null ? entry.GetMsgStaff()._name : (entry.GetMsgPlayer() != null ? entry.GetMsgPlayer()._playerName : "Update");
+		if (titleTextTop != null) titleTextTop.text = top;
+		if (titleTextBottom != null) titleTextBottom.text = bot;
+		if (socialtitleTextTop != null) socialtitleTextTop.text = top;
+		if (socialtitleTextBottom != null) socialtitleTextBottom.text = bot;
+		if (messageText != null) messageText.text = string.Empty;
+		if (socialMessageText != null) socialMessageText.text = string.Empty;
+		if (avatar != null)
+		{
+			if (entry.GetMsgStaff() != null) avatar.SetFromStaff(entry.GetMsgStaff());
+			else if (entry.GetMsgPlayer() != null) avatar.SetFromSeed(entry.GetMsgPlayer()._avatarID);
+			else if (entry.GetMsgClub() != null) avatar.SetFromSeedAndClub(Avatar.GetSeedForBoard(entry.GetMsgClub()), entry.GetMsgClub());
+		}
+		SetUpActionBtns(entry);
+		if (!IsActive())
+			BringIn();
+		else
+			StartTickerTape();
+		return true;
+	}

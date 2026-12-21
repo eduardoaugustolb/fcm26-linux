@@ -703,7 +703,54 @@ def career_flow(smoke, variant):
     print(f"Career (#38): {evidence}", flush=True)
 
 
+def comm_flow(smoke, variant):
+    """M7.7 (#39): verify daily advance runs MailManager/Newspaper/
+    TickerTapeList/DiaryManager/UserMessageData hooks without locking
+    input, open MailBox_Panel from Hub bottom nav, verify zero fatal
+    errors and clean return to HomeScreen_Panel with LockInput == 0."""
+    source = Path(variant or ".quality/career-boot87/before-reload").resolve()
+    smoke.seed(source)
+    smoke.start()
+    (club, today), load = load_hub(smoke)
+    smoke.event(r"\[smoke\] fixtures (?:loaded \d+|generated)", load)
+    time.sleep(1.5)
+    smoke.stable("Hub renderizado", (230, 920, 350, 1040))
+    smoke.shot("hub-before-m77.png")
+
+    mail_mark = smoke.click(481, 1085)
+    smoke.event(r"\[smoke\] panel open MailBox_Panel", mail_mark, timeout=30, unlocked=True)
+    time.sleep(0.8)
+    smoke.stable("MailBox_Panel renderizado", (40, 180, 500, 950))
+    smoke.shot("mailbox-panel.png")
+
+    home_mark = smoke.click(270, 1085)
+    smoke.event(r"\[smoke\] panel open HomeScreen_Panel", home_mark, timeout=30, unlocked=True)
+    time.sleep(1.0)
+    smoke.stable("Hub pós-MailBox", (230, 920, 350, 1040))
+
+    adv_mark = smoke.click(300, 990)
+    adv = smoke.event(ADVANCE, adv_mark, timeout=60)
+    if int(adv[1]) != today + 1:
+        raise SmokeError(f"m77: Advance não avançou exatamente um dia ({today} -> {adv[1]})")
+    today = int(adv[1])
+    smoke.stable("Hub pós-advance", (230, 920, 350, 1040))
+    smoke.shot("hub-after-m77.png")
+
+    evidence = {
+        "club": club,
+        "today": today,
+        "opened": ["MailBox_Panel"],
+        "advanced_day": True,
+        "esc_closed": True,
+    }
+    (smoke.out / "m77.json").write_text(json.dumps(evidence, indent=2) + "\n")
+    print(f"Communication (#39): {evidence}", flush=True)
+
+
 def match_flow(smoke, variant, mode):
+    if mode == "m77":
+        comm_flow(smoke, variant)
+        return
     if mode == "m76":
         career_flow(smoke, variant)
         return

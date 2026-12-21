@@ -1,0 +1,6 @@
+	public static bool DoesMailExist(Mail.MailType mailType)
+	{
+		if (_mailBox != null && _mailBox.Exists(m => m != null && m._mailType == mailType))
+			return true;
+		return _pendingMail != null && _pendingMail.Exists(m => m != null && m._mailType == mailType);
+	}

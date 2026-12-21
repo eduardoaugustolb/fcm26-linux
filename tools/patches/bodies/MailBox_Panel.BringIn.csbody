@@ -1,6 +1,20 @@
 	public override void BringIn(bool calledByManager)
 	{
-		// Empty exported override makes the Hub MailBox button
-		// dead; forward to BasePanel.BringIn (mail setup in M7.7).
 		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		if (mailEntries == null)
+			mailEntries = new System.Collections.Generic.List<EmailEntry>();
+		PopulateList();
+		if (mailOnLoad != null)
+		{
+			SetMail(mailOnLoad, false);
+			mailOnLoad = null;
+		}
+		else if (mailEntries.Count > 0 && mailEntries[0] != null)
+		{
+			SetMail(mailEntries[0].GetMail(), false);
+		}
+		if (clearMailBtn != null)
+			clearMailBtn.SetActive(MailManager.AreThereEmailsToClear());
 	}

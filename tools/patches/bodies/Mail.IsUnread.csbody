@@ -1,0 +1,5 @@
+	public bool IsUnread()
+	{
+		// Decoded at 0x0158f254 (ldrb r0, [r0, #0x1c]; clz; lsr #5 -> !_read).
+		return !_read;
+	}

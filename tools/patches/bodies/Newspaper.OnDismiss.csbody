@@ -1,0 +1,13 @@
+	public void OnDismiss()
+	{
+		if (headlineData != null)
+		{
+			HeadlineShown(headlineData);
+			headlineData = null;
+		}
+		showingHeadline = false;
+		if (m_parentGroup != null)
+			GoToLastPanel();
+		else
+			Dismiss();
+	}

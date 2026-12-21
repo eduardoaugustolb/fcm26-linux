@@ -1,0 +1,12 @@
+	public static int GetNumMailsForPlayer(Mail.MailType mailType, Player player)
+	{
+		if (_mailBox == null || player == null)
+			return 0;
+		int count = 0;
+		for (int i = 0; i < _mailBox.Count; i++)
+		{
+			if (_mailBox[i] != null && _mailBox[i]._mailType == mailType && _mailBox[i]._playerID == player._pID)
+				count++;
+		}
+		return count;
+	}

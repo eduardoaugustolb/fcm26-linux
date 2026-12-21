@@ -1,0 +1,7 @@
+	public static void DestroyPendingMail(Mail destroyMail)
+	{
+		if (destroyMail == null || _pendingMail == null)
+			return;
+		if (_pendingMail.Remove(destroyMail))
+			OnDestroyMail(destroyMail);
+	}

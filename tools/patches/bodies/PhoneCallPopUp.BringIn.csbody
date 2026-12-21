@@ -1,0 +1,8 @@
+	public override void BringIn(bool calledByManager)
+	{
+		base.BringIn(calledByManager);
+		if (!calledByManager)
+			return;
+		inPhoneCall = true;
+		SetupForCalling();
+	}

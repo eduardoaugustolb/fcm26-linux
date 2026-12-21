@@ -1,0 +1,4 @@
+	public static bool CanShowMessage(TickerTapeEntry.TickerTapePanelType message)
+	{
+		return true;
+	}

@@ -1,0 +1,6 @@
+	public Staff GetStaff()
+	{
+		if (_staff == null && _staffID >= 0 && DataManager.Instance != null && DataManager.Instance.Staffs != null)
+			_staff = DataManager.Instance.Staffs.Find(s => s != null && s._staffID == _staffID);
+		return _staff;
+	}

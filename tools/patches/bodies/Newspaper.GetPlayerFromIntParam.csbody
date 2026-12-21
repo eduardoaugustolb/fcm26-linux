@@ -1,0 +1,8 @@
+	private Player GetPlayerFromIntParam()
+	{
+		if (headlineData == null || headlineData.PendingNewsIntPaperParam1 < 0)
+			return null;
+		if (DataManager.Instance == null || DataManager.Instance.Players == null)
+			return null;
+		return DataManager.Instance.Players.Find(p => p != null && p._pID == headlineData.PendingNewsIntPaperParam1);
+	}

@@ -1,0 +1,12 @@
+	public static void SetPendingNewspaper(NewsPaperHeadline pendingHeadline, CompetitionID compID, int intparam1 = -1, int delay = 1)
+	{
+		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+			? DataManager.Instance.CurrentUser.userMessageData : null;
+		if (umd == null || pendingHeadline == NewsPaperHeadline.None)
+			return;
+		if (umd.newspaperData == null)
+			umd.newspaperData = new System.Collections.Generic.List<NewspaperData>();
+		NewspaperData data = new NewspaperData();
+		data.SetFromData((int)pendingHeadline, intparam1, compID, DateManager.GetDayIndex() + (delay > 0 ? delay : 0));
+		umd.newspaperData.Add(data);
+	}

@@ -1,0 +1,11 @@
+	public static void ShowNextMonthsDiary()
+	{
+		if (PanelManager.Instance == null)
+			return;
+		DiaryPanel panel = PanelManager.Instance.GetDiaryPanel();
+		if (panel != null)
+		{
+			panel.SetDiaryMonth(DiaryView.nextMonth, false);
+			panel.BringIn();
+		}
+	}

@@ -1,0 +1,27 @@
+	public Mail(MailType emailType, string sender, int mailExpiry, int requiresAction = -2, int mailDelay = 0, Player player = null, Staff staff = null, Club club = null, int value1 = 0, string data = null, CompetitionID compID = CompetitionID.None, int value2 = 0, int value3 = 0, int value4 = 0, int value5 = 0)
+	{
+		_mailID = MailManager.GetNewMailID();
+		_mailType = emailType;
+		_sender = sender;
+		_mailExpiry = mailExpiry;
+		_requiresAction = requiresAction;
+		System.DateTime now = DateManager.GetDate();
+		if (now == System.DateTime.MinValue)
+			now = System.DateTime.Now;
+		_sendDate = Utils.ToLongDateString(now);
+		_appearDate = now.AddDays(mailDelay > 0 ? mailDelay : 0);
+		_read = false;
+		_player = player;
+		_staff = staff;
+		_club = club;
+		_playerID = player != null ? player._pID : -1;
+		_staffID = staff != null ? staff._staffID : -1;
+		_clubID = club != null ? club._clubID : -1;
+		_value1 = value1;
+		_value2 = value2;
+		_value3 = value3;
+		_value4 = value4;
+		_value5 = value5;
+		_fixedString1 = data;
+		_compID = compID;
+	}

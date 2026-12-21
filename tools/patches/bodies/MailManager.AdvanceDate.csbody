@@ -1,0 +1,48 @@
+	public static void AdvanceDate(int numDays)
+	{
+		if (_mailBox == null)
+			_mailBox = new System.Collections.Generic.List<Mail>();
+		if (_pendingMail == null)
+			_pendingMail = new System.Collections.Generic.List<Mail>();
+		System.DateTime today = DateManager.GetDate();
+		bool changed = false;
+		for (int i = _pendingMail.Count - 1; i >= 0; i--)
+		{
+			Mail m = _pendingMail[i];
+			if (m == null)
+			{
+				_pendingMail.RemoveAt(i);
+				continue;
+			}
+			if (m._appearDate <= today)
+			{
+				_pendingMail.RemoveAt(i);
+				_mailBox.Insert(0, m);
+				changed = true;
+			}
+		}
+		for (int i = _mailBox.Count - 1; i >= 0; i--)
+		{
+			Mail m = _mailBox[i];
+			if (m == null)
+			{
+				_mailBox.RemoveAt(i);
+				changed = true;
+				continue;
+			}
+			if (m._mailExpiry > 0)
+			{
+				m._mailExpiry -= numDays;
+				if (m._mailExpiry <= 0)
+				{
+					_mailBox.RemoveAt(i);
+					changed = true;
+				}
+			}
+		}
+		if (changed)
+		{
+			refreshMailList = true;
+			Updated();
+		}
+	}

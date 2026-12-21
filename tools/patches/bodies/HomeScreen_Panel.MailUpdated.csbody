@@ -1,0 +1,5 @@
+	public void MailUpdated()
+	{
+		if (_mailCount != null)
+			_mailCount.text = MailManager._unreadMail.ToString();
+	}

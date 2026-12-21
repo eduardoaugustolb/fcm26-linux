@@ -1,0 +1,15 @@
+	private void SetUpForConversation()
+	{
+		if (answer != null) answer.SetActive(false);
+		if (hangUp != null) hangUp.SetActive(true);
+		bool negotiates = phoneCallType == PhoneCallType.NegotateLoan;
+		if (agreeBtn != null) agreeBtn.SetActive(negotiates);
+		if (disagreeBtn != null) disagreeBtn.SetActive(negotiates);
+		string cname = clubCaller != null ? clubCaller._clubName : "Club";
+		string caller = staffCaller != null ? staffCaller._name : "Chairman";
+		if (answeredClubName != null) answeredClubName.text = cname;
+		if (answeredCallerName != null) answeredCallerName.text = caller;
+		if (answeredClubBadge != null && clubCaller != null) answeredClubBadge.SetBadge(clubCaller);
+		if (answeredAvatar != null && staffCaller != null) answeredAvatar.SetFromStaff(staffCaller);
+		SetCallText();
+	}

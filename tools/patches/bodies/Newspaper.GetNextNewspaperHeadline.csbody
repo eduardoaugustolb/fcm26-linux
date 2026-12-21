@@ -1,0 +1,15 @@
+	public static NewspaperData GetNextNewspaperHeadline()
+	{
+		var umd = DataManager.Instance != null && DataManager.Instance.CurrentUser != null
+			? DataManager.Instance.CurrentUser.userMessageData : null;
+		if (umd == null || umd.newspaperData == null)
+			return null;
+		int today = DateManager.GetDayIndex();
+		for (int i = 0; i < umd.newspaperData.Count; i++)
+		{
+			NewspaperData n = umd.newspaperData[i];
+			if (n != null && n.PendingNewsDayIdx <= today)
+				return n;
+		}
+		return null;
+	}

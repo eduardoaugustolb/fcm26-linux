@@ -1,0 +1,11 @@
+	public DiaryEntry GetDaysEvent(System.DateTime date)
+	{
+		System.DateTime today = DateManager.GetDate();
+		int idx = date.Day - 1;
+		if (idx < 0)
+			return null;
+		var list = (date.Year == today.Year && date.Month == today.Month) ? thisMonthsDiary : nextMonthsDiary;
+		if (list == null || idx >= list.Count)
+			return null;
+		return list[idx];
+	}

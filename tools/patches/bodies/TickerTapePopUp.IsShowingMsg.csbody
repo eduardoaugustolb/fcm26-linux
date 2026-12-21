@@ -1,0 +1,4 @@
+	public bool IsShowingMsg()
+	{
+		return showingMsg;
+	}

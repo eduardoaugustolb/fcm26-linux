@@ -1,0 +1,7 @@
+	public float GetTicketSalesBoostMultiplier()
+	{
+		// Decoded at 0x010a8ba0: 0 -> 1f; else 1f + Ceil(days / 7f) * 0.01f.
+		if (ticketDemandBoostDaysRemaining <= 0)
+			return 1f;
+		return 1f + UnityEngine.Mathf.Ceil(ticketDemandBoostDaysRemaining / 7f) * 0.01f;
+	}

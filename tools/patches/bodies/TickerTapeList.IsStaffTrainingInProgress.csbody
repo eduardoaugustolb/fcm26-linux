@@ -1,0 +1,8 @@
+	public static bool IsStaffTrainingInProgress(Staff staff)
+	{
+		if (tickerMessages == null || staff == null)
+			return false;
+		return tickerMessages.Exists(e => e != null
+			&& e.panelType == TickerTapeEntry.TickerTapePanelType.StaffTrainingComplete
+			&& e.staffID == staff._staffID);
+	}

@@ -1,0 +1,19 @@
+	private void UpdateDisplayedText()
+	{
+		if (string.IsNullOrEmpty(displayText))
+		{
+			OnSpeechFinished();
+			return;
+		}
+		int chars = (int)(timeOnScreen / timeToNextLetter);
+		if (chars >= displayText.Length)
+		{
+			if (messageText != null) messageText.text = displayText;
+			if (socialMessageText != null) socialMessageText.text = displayText;
+			OnSpeechFinished();
+			return;
+		}
+		string sub = displayText.Substring(0, chars);
+		if (messageText != null) messageText.text = sub;
+		if (socialMessageText != null) socialMessageText.text = sub;
+	}

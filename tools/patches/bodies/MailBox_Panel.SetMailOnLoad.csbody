@@ -1,0 +1,4 @@
+	public void SetMailOnLoad(Mail mail)
+	{
+		mailOnLoad = mail;
+	}

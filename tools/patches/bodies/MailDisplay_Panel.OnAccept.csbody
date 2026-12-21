@@ -1,0 +1,14 @@
+	public void OnAccept()
+	{
+		if (_mail != null)
+		{
+			_mail._requiresAction = 0;
+			_mail.SetRead();
+			MailManager.ReadMail();
+			if (_entry != null)
+				_entry.UpdateMail();
+			if (_mailBoxPanel != null)
+				_mailBoxPanel.UpdateSelected();
+		}
+		DoGoToLastPanel();
+	}

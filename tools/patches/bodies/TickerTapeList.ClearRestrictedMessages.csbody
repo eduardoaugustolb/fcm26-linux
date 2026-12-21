@@ -1,0 +1,8 @@
+	public static void ClearRestrictedMessages()
+	{
+		if (lastRestrictedWeekShown != null)
+		{
+			for (int i = 0; i < lastRestrictedWeekShown.Length; i++)
+				lastRestrictedWeekShown[i] = 0;
+		}
+	}

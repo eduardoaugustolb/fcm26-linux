@@ -419,8 +419,19 @@
 				// M7.3 (#35) daily update: expiring sponsorship offers.
 				if (SponsorshipManager.Instance != null)
 					SponsorshipManager.Instance.UpdateSponsorshipOffers();
+				// M7.7 (#39) daily communication updates: mail queue, newspaper expiry, ticker delay, diary & user cooldowns.
+				MailManager.AdvanceDate(1);
+				Newspaper.AdvanceDay();
+				TickerTapeList.AdvanceDay();
 				if (DataManager.Instance != null && DataManager.Instance.CurrentUser != null)
 				{
+					if (DataManager.Instance.CurrentUser.userMessageData != null)
+						DataManager.Instance.CurrentUser.userMessageData.DailyUpdate();
+					if (DataManager.Instance.CurrentUser.diary != null)
+					{
+						System.DateTime curDate = DateManager.GetDate();
+						DataManager.Instance.CurrentUser.diary.Advance(curDate.Day, curDate.Day == System.DateTime.DaysInMonth(curDate.Year, curDate.Month));
+					}
 					DataManager.Instance.CurrentUser.AdvanceLoanOffers(1);
 					if (date.Month == 6 && date.Day == 1)
 					{

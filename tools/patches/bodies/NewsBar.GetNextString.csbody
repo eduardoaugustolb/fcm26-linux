@@ -1,0 +1,8 @@
+	private string GetNextString()
+	{
+		if (newsText == null || newsText.Count == 0)
+			return string.Empty;
+		string s = newsText[stringsShown % newsText.Count];
+		stringsShown++;
+		return s ?? string.Empty;
+	}

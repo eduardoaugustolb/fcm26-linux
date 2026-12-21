@@ -1,0 +1,5 @@
+	public void SetEvent(DiaryEvent activity, int param = -1)
+	{
+		todaysEvent = activity;
+		eventParam = param;
+	}

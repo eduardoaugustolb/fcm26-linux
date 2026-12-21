@@ -1,0 +1,5 @@
+	public void SetDate(System.DateTime newDate)
+	{
+		if (_dateText != null)
+			_dateText.text = newDate.ToString("ddd dd");
+	}

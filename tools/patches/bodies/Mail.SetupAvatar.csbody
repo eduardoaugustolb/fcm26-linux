@@ -1,0 +1,22 @@
+	public void SetupAvatar(Avatar avatar)
+	{
+		if (avatar == null)
+			return;
+		Staff s = GetStaff();
+		if (s != null)
+		{
+			avatar.SetFromSeed(s._avatarID);
+			return;
+		}
+		Player p = GetPlayer();
+		if (p != null)
+		{
+			avatar.SetFromSeed(p._avatarID);
+			return;
+		}
+		Club c = GetClub();
+		if (c != null)
+			avatar.SetFromSeedAndClub(Avatar.GetSeedForBoard(c), c);
+		else
+			avatar.SetFromSeed(0);
+	}

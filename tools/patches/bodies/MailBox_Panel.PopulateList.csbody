@@ -1,0 +1,25 @@
+	public void PopulateList()
+	{
+		if (mailEntries == null)
+			mailEntries = new System.Collections.Generic.List<EmailEntry>();
+		if (_mailList != null)
+			_mailList.ClearList(true);
+		mailEntries.Clear();
+		var mails = MailManager.GetMail(false);
+		if (_mailList == null || _mailEntry == null || mails == null)
+			return;
+		for (int i = 0; i < mails.Count; i++)
+		{
+			Mail m = mails[i];
+			if (m == null)
+				continue;
+			EmailEntry entry = UnityEngine.Object.Instantiate(_mailEntry);
+			entry.gameObject.SetActive(true);
+			entry.SetMail(m);
+			_mailList.AddItem(entry.gameObject);
+			mailEntries.Add(entry);
+		}
+		MailManager.ListRefreshed();
+		if (clearMailBtn != null)
+			clearMailBtn.SetActive(MailManager.AreThereEmailsToClear());
+	}

@@ -1,0 +1,9 @@
+	private void SetButtons(string button1Text = null, string button2Text = null)
+	{
+		bool show1 = !string.IsNullOrEmpty(button1Text);
+		bool show2 = !string.IsNullOrEmpty(button2Text);
+		if (_button1 != null) _button1.SetActive(show1);
+		if (_button2 != null) _button2.SetActive(show2);
+		if (_leftBtnText != null && show1) _leftBtnText.text = button1Text;
+		if (_rightBtnText != null && show2) _rightBtnText.text = button2Text;
+	}

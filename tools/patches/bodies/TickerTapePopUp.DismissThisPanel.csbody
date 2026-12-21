@@ -1,0 +1,9 @@
+	public void DismissThisPanel()
+	{
+		showingMsg = false;
+		waitingForDismiss = false;
+		if (m_parentGroup != null)
+			GoToLastPanel();
+		else
+			Dismiss();
+	}

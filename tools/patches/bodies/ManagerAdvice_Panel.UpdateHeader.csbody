@@ -1,0 +1,17 @@
+	private void UpdateHeader()
+	{
+		Club club = showClub != null ? showClub : (GameController.Instance != null ? GameController.Instance.GetMyClub() : null);
+		if (club == null)
+			return;
+		if (_Teamname != null) _Teamname.text = club._clubName;
+		if (clubBadge != null) clubBadge.SetBadge(club);
+		if (_managersName != null)
+		{
+			Staff mgr = club._staffController != null ? club._staffController.GetStaffMember(StaffType.Manager) : null;
+			_managersName.text = mgr != null ? mgr._name : "Manager";
+		}
+		int rating = club.GetClubRating();
+		if (squadRating != null) squadRating.SetRating(rating);
+		if (teamRating != null) teamRating.SetRating(rating);
+		if (depthRating != null) depthRating.SetRating(rating);
+	}

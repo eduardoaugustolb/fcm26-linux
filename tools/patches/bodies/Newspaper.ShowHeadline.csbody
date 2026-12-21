@@ -1,0 +1,12 @@
+	public static void ShowHeadline(bool firstHeadline = true)
+	{
+		if (PanelManager.Instance == null)
+			return;
+		Newspaper[] papers = PanelManager.Instance.GetNewsPapers();
+		if (papers == null || papers.Length == 0 || papers[0] == null)
+			return;
+		if (GetNextNewspaperHeadline() == null)
+			return;
+		showingHeadline = true;
+		papers[0].BringIn();
+	}

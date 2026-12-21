@@ -1,0 +1,4 @@
+	public void SetRead()
+	{
+		_read = true;
+	}

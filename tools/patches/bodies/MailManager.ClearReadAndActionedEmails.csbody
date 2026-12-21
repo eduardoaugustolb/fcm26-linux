@@ -1,0 +1,11 @@
+	public static void ClearReadAndActionedEmails()
+	{
+		if (_mailBox == null)
+			return;
+		int removed = _mailBox.RemoveAll(m => m != null && !m.IsUnread() && m._requiresAction <= 0);
+		if (removed > 0)
+		{
+			refreshMailList = true;
+			Updated();
+		}
+	}

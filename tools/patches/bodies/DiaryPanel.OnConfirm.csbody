@@ -1,0 +1,7 @@
+	public void OnConfirm()
+	{
+		if (m_parentGroup != null)
+			GoToLastPanel();
+		else
+			Dismiss();
+	}

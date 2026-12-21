@@ -1,0 +1,11 @@
+	public void Startup()
+	{
+		Initialise();
+		if (newsType == NewsType.results)
+			SetupTodaysFixtureMessages();
+		else
+			SetupTodaysTransferMessages();
+		stringsShown = 0;
+		lastUsedSlot = -1;
+		SetupNextString();
+	}

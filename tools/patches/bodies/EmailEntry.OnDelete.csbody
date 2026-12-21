@@ -1,0 +1,9 @@
+	public void OnDelete()
+	{
+		if (_mail == null || _mail._requiresAction > 0)
+			return;
+		MailManager.DestroyMail(_mail);
+		MailBox_Panel box = GetComponentInParent<MailBox_Panel>();
+		if (box != null)
+			box.RefreshMailbox();
+	}

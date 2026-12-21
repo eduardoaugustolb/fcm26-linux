@@ -1,0 +1,6 @@
+	public static string GetManagerAtClubAddressLine(Club managersClub)
+	{
+		if (managersClub == null || string.IsNullOrEmpty(managersClub._clubName))
+			return "club@fcm26.local";
+		return managersClub._clubName.Replace(" ", "").ToLowerInvariant() + "@fcm26.local";
+	}

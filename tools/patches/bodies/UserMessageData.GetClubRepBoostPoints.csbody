@@ -1,0 +1,7 @@
+	public float GetClubRepBoostPoints()
+	{
+		// Decoded at 0x010a8ad8: 0 -> 0f; else Ceil(days / 7f) * 0.5f.
+		if (clubRepBoostDaysRemaining <= 0)
+			return 0f;
+		return UnityEngine.Mathf.Ceil(clubRepBoostDaysRemaining / 7f) * 0.5f;
+	}

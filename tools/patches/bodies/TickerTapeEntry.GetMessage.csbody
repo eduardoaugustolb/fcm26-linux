@@ -1,0 +1,26 @@
+	public static string GetMessage(TickerTapeEntry entry)
+	{
+		if (entry == null)
+			return string.Empty;
+		if (!string.IsNullOrEmpty(entry.stringParam))
+			return entry.stringParam;
+		string raw = entry.panelType.ToString();
+		System.Text.StringBuilder sb = new System.Text.StringBuilder(raw.Length + 24);
+		for (int i = 0; i < raw.Length; i++)
+		{
+			char ch = raw[i];
+			if (i > 0 && ch >= 'A' && ch <= 'Z' && raw[i - 1] >= 'a' && raw[i - 1] <= 'z')
+				sb.Append(' ');
+			sb.Append(ch == '_' ? ' ' : ch);
+		}
+		Player p = entry.GetMsgPlayer();
+		Staff s = entry.GetMsgStaff();
+		Club c = entry.GetMsgClub();
+		if (p != null)
+			sb.Append(" (").Append(p._playerName).Append(")");
+		else if (s != null)
+			sb.Append(" (").Append(s._name).Append(")");
+		else if (c != null)
+			sb.Append(" (").Append(c._clubName).Append(")");
+		return sb.ToString();
+	}

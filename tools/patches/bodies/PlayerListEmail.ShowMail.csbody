@@ -1,0 +1,8 @@
+	public void ShowMail(string body, string commaSeperatedPlayerList, PlayerInfo_Panel playerTransferInfoPanel, bool ignoreOurPlayers)
+	{
+		if (_body != null)
+		{
+			string names = GetPlayersNamesFromPlayerList(commaSeperatedPlayerList);
+			_body.text = string.IsNullOrEmpty(names) ? (body ?? string.Empty) : ((body ?? string.Empty) + "\n" + names);
+		}
+	}

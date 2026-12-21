@@ -1,0 +1,6 @@
+	public static Player GetPlayer(int playerID)
+	{
+		if (playerID < 0 || DataManager.Instance == null || DataManager.Instance.Players == null)
+			return null;
+		return DataManager.Instance.Players.Find(p => p != null && p._pID == playerID);
+	}

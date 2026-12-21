@@ -1,0 +1,7 @@
+	public override void DismissCompleteEvent()
+	{
+		base.DismissCompleteEvent();
+		showingMsg = false;
+		waitingForDismiss = false;
+		speechFinished = false;
+	}

@@ -1,0 +1,6 @@
+	public static bool AreThereEmailsToClear()
+	{
+		if (_mailBox == null)
+			return false;
+		return _mailBox.Exists(m => m != null && !m.IsUnread() && m._requiresAction <= 0);
+	}

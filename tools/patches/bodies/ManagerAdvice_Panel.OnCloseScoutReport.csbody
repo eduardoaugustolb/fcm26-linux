@@ -1,0 +1,5 @@
+	public void OnCloseScoutReport()
+	{
+		if (scoutReportObj != null)
+			scoutReportObj.gameObject.SetActive(false);
+	}

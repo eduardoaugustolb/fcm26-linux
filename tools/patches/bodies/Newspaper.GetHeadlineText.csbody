@@ -1,0 +1,22 @@
+	private string GetHeadlineText()
+	{
+		if (headlineData == null)
+			return "Latest Football News";
+		NewsPaperHeadline h = (NewsPaperHeadline)headlineData.PendingNewsPaperHeadline;
+		string raw = h.ToString();
+		System.Text.StringBuilder sb = new System.Text.StringBuilder(raw.Length + 16);
+		for (int i = 0; i < raw.Length; i++)
+		{
+			char ch = raw[i];
+			if (i > 0 && ch >= 'A' && ch <= 'Z' && raw[i - 1] >= 'a' && raw[i - 1] <= 'z')
+				sb.Append(' ');
+			sb.Append(ch == '_' ? ' ' : ch);
+		}
+		if (clubFromParam != null)
+			sb.Append(" - ").Append(clubFromParam._clubName);
+		else if (playerFromParam != null)
+			sb.Append(" - ").Append(playerFromParam._playerName);
+		else if (staffFromParam != null)
+			sb.Append(" - ").Append(staffFromParam._name);
+		return sb.ToString();
+	}

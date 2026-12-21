@@ -1,0 +1,7 @@
+	private void ResetThoughts()
+	{
+		_managersThoughts1 = string.Empty;
+		_managersThoughts2 = string.Empty;
+		if (_managersThoughts1Text != null) _managersThoughts1Text.text = string.Empty;
+		if (_managersThoughts2Text != null) _managersThoughts2Text.text = string.Empty;
+	}

@@ -1,0 +1,7 @@
+	public void StartPhoneCall(PhoneCallType callType)
+	{
+		staffCaller = null;
+		clubCaller = GameController.Instance != null ? GameController.Instance.GetMyClub() : null;
+		player = null;
+		CallInit(callType);
+	}
