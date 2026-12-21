@@ -1,18 +1,9 @@
 	private void PenaltyShootout()
 	{
-		// Decoded from the inlined loop in QuickSimFixture
-		// (@0xedaa90) and the MatchUpdate shootout branch
-		// (@0xedcabc): PenaltyShootout_Event fires, then
-		// _isShootOut = true, _stateIndex = 1, _teamOnBall = 1,
-		// forceEndShootout = -1; each step sets
-		// _teamOnBall = (_stateIndex + 1) % 2 (randomising
-		// forceEndShootout at _stateIndex >= 19) and runs
-		// ShootoutPenalty; early decisions fold the penalty
-		// scores into the fixture scores and set
-		// shootoutOver, after which MatchUpdate/MatchEnded
-		// closes the fixture. DEVIATION: the early-decision
-		// curve (log-based at 0xedce10) is approximated by
-		// linear remaining penalties, mirroring MatchUpdate.
+		// Decoded from QuickSimFixture (@0xedaa90) and the MatchUpdate
+		// early-decision floorf curve (@0xedce10):
+		// remA = 5 - floor(_stateIndex * 0.5f) - (_teamOnBall == 0 ? 1 : 0)
+		// remB = 6 - floor((_stateIndex + 1) * 0.5f) - (_teamOnBall != 0 ? 1 : 0)
 		if (PenaltyShootout_Event != null)
 			PenaltyShootout_Event();
 		_isShootOut = true;
@@ -30,10 +21,13 @@
 			{
 				byte homePens = _activeFixture._homePenalties;
 				byte awayPens = _activeFixture._awayPenalties;
-				int remaining = 5 - _stateIndex / 2;
-				if (remaining < 0)
-					remaining = 0;
-				if (homePens - awayPens > remaining || awayPens - homePens > remaining)
+				int remA = (int)(5f - UnityEngine.Mathf.Floor(_stateIndex * 0.5f));
+				int remB = (int)(6f - UnityEngine.Mathf.Floor((_stateIndex + 1) * 0.5f));
+				if (_teamOnBall == 0)
+					remA--;
+				else
+					remB--;
+				if (homePens != awayPens && (homePens - awayPens > remB || awayPens - homePens > remA))
 				{
 					shootoutOver = true;
 					break;

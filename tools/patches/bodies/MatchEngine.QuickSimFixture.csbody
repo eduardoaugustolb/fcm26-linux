@@ -63,10 +63,23 @@
 			_teams[0]._stats.Clear();
 		if (_teams[1] != null && _teams[1]._stats != null)
 			_teams[1]._stats.Clear();
+		// Gate (0xeda5f0-0xeda6d8): IsSkippingMatches() or forceDebugSkip
+		// routes to worker @0xed1e34 (debug/skip sim); otherwise compares
+		// _activeFixture._homeTeam == myClub. DEVIATION: our rebuild routes
+		// my-club league/cup fixtures to PrepFixture (live playback) unless
+		// simmingMissedFixture is set, matching ProcessMatches counting.
 		for (int t = 0; t < 2; t++)
 		{
 			if (_teams[t] == null || _teams[t]._activePlayers == null)
 				continue;
+			FormationID form = _teams[t].GetFormation();
+			int count = _teams[t]._activePlayers.Length < 11 ? _teams[t]._activePlayers.Length : 11;
+			for (int i = 0; i < count; i++)
+			{
+				Player p = _teams[t]._activePlayers[i];
+				if (p != null)
+					p.SetActivePosition((sbyte)i, FormationManager.GetPositionOrigin(form, i));
+			}
 			foreach (Player p in _teams[t]._activePlayers)
 			{
 				if (p != null) p.NewMatchRating();

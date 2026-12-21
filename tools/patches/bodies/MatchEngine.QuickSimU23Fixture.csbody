@@ -43,6 +43,14 @@
 		{
 			if (_teams[t] == null || _teams[t]._activePlayers == null)
 				continue;
+			FormationID form = _teams[t].GetFormation();
+			int count = _teams[t]._activePlayers.Length < 11 ? _teams[t]._activePlayers.Length : 11;
+			for (int i = 0; i < count; i++)
+			{
+				Player p = _teams[t]._activePlayers[i];
+				if (p != null)
+					p.SetActivePosition((sbyte)i, FormationManager.GetPositionOrigin(form, i));
+			}
 			foreach (Player p in _teams[t]._activePlayers)
 			{
 				if (p != null) p.NewMatchRating();
