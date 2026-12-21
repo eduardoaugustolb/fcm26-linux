@@ -1,0 +1,15 @@
+	public static void HardReset()
+	{
+		if (tickerMessages == null)
+			tickerMessages = new System.Collections.Generic.List<TickerTapeEntry>();
+		else
+			tickerMessages.Clear();
+		popUp = null;
+		initialised = false;
+		loadComplete = false;
+		if (lastRestrictedWeekShown != null)
+		{
+			for (int i = 0; i < lastRestrictedWeekShown.Length; i++)
+				lastRestrictedWeekShown[i] = 0;
+		}
+	}

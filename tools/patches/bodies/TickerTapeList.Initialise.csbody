@@ -1,0 +1,10 @@
+	public static void Initialise()
+	{
+		if (tickerMessages == null)
+			tickerMessages = new System.Collections.Generic.List<TickerTapeEntry>();
+		if (restrictedTickerTapes == null)
+			restrictedTickerTapes = new TickerTapeEntry.TickerTapePanelType[0];
+		if (lastRestrictedWeekShown == null)
+			lastRestrictedWeekShown = new sbyte[0];
+		initialised = true;
+	}

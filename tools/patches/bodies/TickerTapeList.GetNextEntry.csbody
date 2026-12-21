@@ -1,0 +1,11 @@
+	public static TickerTapeEntry GetNextEntry()
+	{
+		if (tickerMessages == null)
+			return null;
+		for (int i = 0; i < tickerMessages.Count; i++)
+		{
+			if (tickerMessages[i] != null && tickerMessages[i].delay <= 0)
+				return tickerMessages[i];
+		}
+		return null;
+	}
