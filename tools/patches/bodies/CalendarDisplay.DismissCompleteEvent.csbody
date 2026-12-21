@@ -1,0 +1,6 @@
+	public override void DismissCompleteEvent()
+	{
+		base.DismissCompleteEvent();
+		_isActive = false;
+		_exiting = false;
+	}
