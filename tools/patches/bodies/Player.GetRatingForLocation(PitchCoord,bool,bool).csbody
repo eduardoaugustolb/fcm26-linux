@@ -1,0 +1,31 @@
+	public float GetRatingForLocation(PitchCoord loc, bool withMods, bool usePositionalModifier)
+	{
+		// Decoded from Player::GetRatingForLocation @ 0x01074b50:
+		// transforms each byte stat by (7 + 0.35*stat) * (growth/100),
+		// delegates weighted sum + crossing x1.01 rule to
+		// GetRatingForLocationFromStats, then applies PositionalModifier
+		// (when usePositionalModifier) and _statModifier (when withMods).
+		PlayingPosition pos = FormationManager.GetPosForPitchCoord(loc);
+		if (pos == PlayingPosition.GK)
+		{
+			float gkGrowth = (_baseLevel + _cumulativeGrowth * (100 - _baseLevel)) / 100f;
+			float gkRating = (7f + m_goalkeeping * 0.35f) * gkGrowth;
+			if (usePositionalModifier)
+				gkRating += PositionalModifier(pos);
+			if (withMods)
+				gkRating *= _statModifier;
+			return gkRating;
+		}
+		float growth = (_baseLevel + _cumulativeGrowth * (100 - _baseLevel)) / 100f;
+		float def = (7f + m_defending * 0.35f) * growth;
+		float mid = (7f + m_midfielding * 0.35f) * growth;
+		float atk = (7f + m_attacking * 0.35f) * growth;
+		float fin = (7f + m_finishing * 0.35f) * growth;
+		float pace = (7f + m_pace * 0.35f) * growth;
+		float rating = GetRatingForLocationFromStats(loc, def, mid, atk, fin, _crossing, pace);
+		if (usePositionalModifier)
+			rating += PositionalModifier(pos);
+		if (withMods)
+			rating *= _statModifier;
+		return rating;
+	}

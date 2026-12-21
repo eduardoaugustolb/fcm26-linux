@@ -1,0 +1,11 @@
+	public void SetActivePosition(sbyte index, PitchCoord pos)
+	{
+		// Decoded from Player::SetActivePosition @ 0x01072cb4:
+		// stores _lastActiveIndex (+0x94), _lastActivePos (+0x95),
+		// _lastActiveRole (+0x98 via GetRoleForPitchCoord), and tail-calls
+		// UpdateActiveRating(pos) (@0x01072d24).
+		_lastActiveIndex = index;
+		_lastActivePos = pos;
+		_lastActiveRole = FormationManager.GetRoleForPitchCoord(pos);
+		UpdateActiveRating(pos);
+	}

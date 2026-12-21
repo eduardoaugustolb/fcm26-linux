@@ -1,0 +1,4 @@
+	public float PositionalModifier(PitchCoord loc)
+	{
+		return PositionalModifier(FormationManager.GetPosForPitchCoord(loc));
+	}
