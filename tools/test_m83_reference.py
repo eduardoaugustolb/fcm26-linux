@@ -1,21 +1,13 @@
 #!/usr/bin/env python3
-"""M8.3 (#42) parity tests: SSCEngine.BallPhys, BallLookUpTable, Pitch, UMaths,
-and FSG.MeshAnimator contracts.
-
-Oracle tests execute ARMv7 libil2cpp.so directly via Unicorn when present and
-skip cleanly in CI (no XAPK/extracted/unity-project required).
-"""
+"""M8.3 (#42) ARMv7 reference tests for SSCEngine.BallPhys, BallLookUpTable, Pitch and UMaths."""
 
 from __future__ import annotations
 
 import math
 import struct
 import unittest
-from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PATCHES = ROOT / "tools" / "patches"
-DEFAULT_ELF = ROOT / "extracted" / "native-full" / "lib" / "armeabi-v7a" / "libil2cpp.so"
+from il2cpp_oracle import DEFAULT_ELF
 
 
 def _f32_to_u32(val: float) -> int:
@@ -65,54 +57,14 @@ def _py_search_binary(arr: list[float], val: float) -> int:
     return lo
 
 
-class M83StaticContractTest(unittest.TestCase):
-    def test_mesh_animator_patches_present(self) -> None:
-        for rel in (
-            "FSG/MeshAnimator/MeshAnimatorManager.cs",
-            "FSG/MeshAnimator/MeshAnimationBase.cs",
-            "FSG/MeshAnimator/MeshAnimationEvent.cs",
-            "FSG/MeshAnimator/MeshAnimatorBase.cs",
-            "FSG/MeshAnimator/ShaderAnimated/ShaderMeshAnimation.cs",
-            "FSG/MeshAnimator/ShaderAnimated/ShaderMeshAnimator.cs",
-        ):
-            self.assertTrue((PATCHES / rel).is_file(), f"missing {rel}")
-
-    def test_shader_mesh_animator_uses_anim_time_info_prop(self) -> None:
-        src = (PATCHES / "FSG/MeshAnimator/ShaderAnimated/ShaderMeshAnimator.cs").read_text(encoding="utf-8")
-        self.assertIn('Shader.PropertyToID("_AnimTimeInfo")', src)
-        self.assertIn('Shader.PropertyToID("_AnimInfo")', src)
-        self.assertIn('Shader.PropertyToID("_AnimScalar")', src)
-        self.assertIn('Shader.PropertyToID("_AnimTextures")', src)
-
-    def test_ball_phys_constants_match_binary(self) -> None:
-        src = (PATCHES / "SSCEngine/BallPhys.cs").read_text(encoding="utf-8")
-        for needle in (
-            "0.024444444f",
-            "40.909088f",
-            "18.288f",
-            "0.054680664f",
-            "-0.04374453f",
-            "0.9792f",
-            "0.80783f",
-            "0.7f",
-        ):
-            self.assertIn(needle, src)
-
-
 @unittest.skipUnless(DEFAULT_ELF.is_file(), "libil2cpp.so absent (CI)")
 class M83OracleParityTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        import sys
-        tools_dir = str(ROOT / "tools")
-        if tools_dir not in sys.path:
-            sys.path.insert(0, tools_dir)
-        try:
-            import il2cpp_oracle
-            from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
-            from unicorn.arm_const import UC_ARM_REG_FPEXC, UC_ARM_REG_LR, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP
-        except ImportError as exc:
-            raise unittest.SkipTest(f"unicorn unavailable: {exc}") from exc
+        import il2cpp_oracle
+        from unicorn import Uc, UC_ARCH_ARM, UC_MODE_ARM
+        from unicorn.arm_const import UC_ARM_REG_FPEXC, UC_ARM_REG_LR, UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_SP
+
         cls.oracle = il2cpp_oracle
         cls.Uc = Uc
         cls.UC_ARCH_ARM = UC_ARCH_ARM

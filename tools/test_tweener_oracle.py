@@ -1,4 +1,4 @@
-"""Differential oracle check: Tweener.Tween (tools/patches/Tweener.cs formulas)
+"""Differential oracle check: Tweener.Tween
 against libil2cpp.so dispatcher at RVA 0x13b68dc.
 
 Polynomial easing families only. Transcendental families (Circ, Elastic, Expo,
