@@ -4,7 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { prepare, run } from "../recomp/toolchain";
 import { compare } from "../oracle/compare";
-import { codeImage, recompile, verifiedInput } from "../recomp/translate";
+import { codeImage, verifiedInput } from "../recomp/inputs";
+import { recompile } from "../recomp/translate";
 
 const dir = await mkdtemp(join(tmpdir(), "fcm26-static-"));
 afterAll(() => rm(dir, { recursive: true, force: true }));
@@ -74,7 +75,7 @@ async function image7(body = armv7) {
 }
 
 test("rejects unknown builds, wrong ABIs and missing, non-executable or short sections", async () => {
-  await expect(verifiedInput(join(dir, "fixture.o"), "arm64")).rejects.toThrow("SHA-256");
+  await expect(verifiedInput(join(dir, "fixture.o"), "arm64", dir)).rejects.toThrow("SHA-256");
   expect(() => codeImage(elf64, "armv7", 0)).toThrow("ELF inválido");
   const missing = Buffer.from(elf64);
   missing[missing.indexOf("il2cpp\0")] = 0;

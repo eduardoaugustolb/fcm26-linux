@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { run } from "../recomp/toolchain";
-import { builds, routines } from "../recomp/translate";
+import { builds, routines } from "../recomp/target";
 
 export async function compare(dir: string, armv7: Buffer) {
   await Bun.write(join(dir, "armv7.bin"), armv7);

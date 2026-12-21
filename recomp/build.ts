@@ -2,21 +2,23 @@ import { mkdir, mkdtemp, rename, rm } from "node:fs/promises";
 import { basename, join } from "node:path";
 import { compare } from "../oracle/compare";
 import { prepare, revision, run } from "./toolchain";
-import { builds, recompile, verifiedInput } from "./translate";
+import { builds } from "./target";
+import { verifiedInput } from "./inputs";
+import { recompile } from "./translate";
 
 async function main() {
   const paths = Bun.argv.slice(2);
   if (!paths.length) paths.push(Bun.env.FCM26_ARMV7_SO ?? "", Bun.env.FCM26_ARM64_SO ?? "");
   if (paths.length !== 2 || !paths[0] || !paths[1])
-    throw new Error("Uso: bun run build <libil2cpp-armv7.so> <libil2cpp-arm64.so>");
+    throw new Error("Uso: bun run build <XAPK ou .so ARMv7> <APK ou .so ARM64>");
 
   const root = join(import.meta.dir, "../build");
   await mkdir(root, { recursive: true });
   const dir = await mkdtemp(join(root, ".recomp-"));
   const out = join(dir, "result");
   try {
-    const armv7 = await verifiedInput(paths[0], "armv7");
-    const arm64 = await verifiedInput(paths[1], "arm64");
+    const armv7 = await verifiedInput(paths[0], "armv7", dir);
+    const arm64 = await verifiedInput(paths[1], "arm64", dir);
     await prepare(dir);
     const translation = await recompile(dir, arm64);
     const methods = await compare(dir, armv7);

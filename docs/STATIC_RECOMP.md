@@ -13,7 +13,13 @@ bun test tests/recomp.test.ts
 
 O primeiro comando baixa o tradutor e seu cabeçalho, Capstone 5.0.9, pyelftools 0.32 e Unicorn 2.1.4 em `.tools/static-oracle/`. Os hashes estão fixados em [toolchain.ts](../recomp/toolchain.ts) e são conferidos a cada uso. Os demais comandos funcionam offline.
 
-Para a comparação real, aponte as variáveis para duas cópias locais de `libil2cpp.so`. O XAPK testado forneceu apenas `armeabi-v7a`. A segunda veio de `lib/arm64-v8a/` do APK de arquitetura da mesma versão instalada. O comando rejeita outras versões e arquiteturas antes de gerar código.
+Para a comparação real, use os dois pacotes locais da versão 1.1.7 (50). O XAPK testado forneceu apenas `armeabi-v7a`. A segunda biblioteca veio de `lib/arm64-v8a/` do APK de arquitetura da instalação local.
+
+```bash
+bun run build "$FCM26_XAPK" "$FCM26_ARM64_APK"
+```
+
+O build lê o split `config.armeabi_v7a.apk` do XAPK e a biblioteca de cada ABI nos APKs. A leitura tem limite de 80 MiB por entrada. O comando rejeita entradas ausentes, duplicadas e hashes desconhecidos antes da tradução. Também aceita os dois arquivos `libil2cpp.so` extraídos localmente.
 
 ```bash
 export FCM26_ARMV7_SO="$PWD/extracted/native-full/lib/armeabi-v7a/libil2cpp.so"
@@ -25,7 +31,7 @@ Em caso de sucesso, o comando imprime o diretório privado `build/linux-x86_64-*
 
 ## O que a comparação prova
 
-Os nomes são associações por comportamento e chamadas. Os endereços e tamanhos em [translate.ts](../recomp/translate.ts) valem somente para os dois binários identificados por SHA-256.
+Os nomes são associações por comportamento e chamadas. Os endereços e tamanhos em [target.ts](../recomp/target.ts) valem somente para os dois binários identificados por SHA-256.
 
 | Rotina | RVA ARMv7 | RVA ARM64 | Entradas sintéticas | Casos |
 | --- | --- | --- | --- | ---: |
