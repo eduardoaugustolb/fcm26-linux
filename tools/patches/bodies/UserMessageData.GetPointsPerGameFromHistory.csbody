@@ -1,0 +1,18 @@
+	public float GetPointsPerGameFromHistory(int fromMatches = 10)
+	{
+		// Decoded at 0x010a9440: <1 or empty -> 0f; clamp window to Count;
+		// sum last `count` results (1 -> +3f, 0 -> +1f), divide by count.
+		if (fromMatches < 1 || matchHistory == null || matchHistory.Count < 1)
+			return 0f;
+		int count = fromMatches < matchHistory.Count ? fromMatches : matchHistory.Count;
+		float points = 0f;
+		for (int i = 0; i < count; i++)
+		{
+			sbyte r = matchHistory[matchHistory.Count - 1 - i];
+			if (r == 1)
+				points += 3f;
+			else if (r == 0)
+				points += 1f;
+		}
+		return points / count;
+	}
