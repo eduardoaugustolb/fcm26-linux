@@ -10,6 +10,16 @@ As duas próximas frentes independentes são medir a cobertura do tradutor ([#87
 
 Os comandos futuros nos corpos das issues são critérios de entrega. Consulte o [README](../README.md) para os comandos disponíveis hoje.
 
+## O que significa 100% da recompilação
+
+O alvo é o **código nativo ARM64 dos pacotes da versão 1.1.7 (50)**. O percentual ainda é indeterminado. Os 261.229 intervalos de desenrolamento de pilha medidos em duas seções de uma biblioteca não representam todas as instruções dos pacotes.
+
+A [auditoria final](https://github.com/eduardoaugustolb/fcm26-linux/issues/121) exige três verificações independentes.
+
+1. **Cobertura estática.** Identificar cada instrução pelo módulo e pelo endereço relativo (RVA). Comparar o conjunto completo com o das instruções traduzidas, compiladas e vinculadas, incluindo os módulos de carga tardia. Só declarar 100% se os conjuntos forem idênticos e não vazios, sem faixas desconhecidas, substitutos ou emulação em produção.
+2. **Paridade.** Registrar por rotina os casos comparados em ARMv7, ARM64 e x86-64. Uma referência ausente continua pendente. A validação integral exige zero divergências e zero casos ignorados.
+3. **Funcionamento.** Testar os fluxos de jogo, a temporada completa e a instalação limpa. Relatar recursos, Java/DEX e serviços externos separadamente da cobertura ARM64.
+
 ## M11 — Build local
 
 | Etapa | Entrega | Depende de | Cenários herdados |
@@ -26,6 +36,8 @@ Os comandos futuros nos corpos das issues são critérios de entrega. Consulte o
 | M12.2 [#87](https://github.com/eduardoaugustolb/fcm26-linux/issues/87) | Medir a cobertura do decodificador e do emissor por intervalo | M12.1 | — |
 | M12.3 [#88](https://github.com/eduardoaugustolb/fcm26-linux/issues/88) | Preservar chamadas diretas e saltos finais entre funções ARM64 | M12.2, M11.3 | — |
 | M12.4 [#89](https://github.com/eduardoaugustolb/fcm26-linux/issues/89) | Resolver chamadas indiretas e callbacks por endereço da imagem | M12.3 | — |
+| M12.5 [#117](https://github.com/eduardoaugustolb/fcm26-linux/issues/117) | Delimitar todo o código ARM64 da versão alvo | M12.2, M13.1 | — |
+| M12.6 [#118](https://github.com/eduardoaugustolb/fcm26-linux/issues/118) | Compilar todas as instruções do inventário ARM64 para x86-64 | M12.3, M12.4, M12.5 | — |
 
 ## M13 — Carregamento e execução
 
@@ -36,6 +48,7 @@ Os comandos futuros nos corpos das issues são critérios de entrega. Consulte o
 | M13.3 [#92](https://github.com/eduardoaugustolb/fcm26-linux/issues/92) | Seguir o salto de Resume até o retorno ao chamador | M12.3, M13.1 | [#81](https://github.com/eduardoaugustolb/fcm26-linux/issues/81) |
 | M13.4 [#93](https://github.com/eduardoaugustolb/fcm26-linux/issues/93) | Recompilar o conjunto de módulos necessário à inicialização | M12.2, M12.4, M13.1 | — |
 | M13.5 [#94](https://github.com/eduardoaugustolb/fcm26-linux/issues/94) | Conectar JNI e o ciclo de vida do aplicativo ao host Linux | M13.2, M13.4 | — |
+| M13.6 [#119](https://github.com/eduardoaugustolb/fcm26-linux/issues/119) | Vincular todos os módulos nativos e os caminhos de carga tardia | M13.4, M13.5, M12.6 | — |
 
 ## M14 — Integração com Linux
 
@@ -66,12 +79,14 @@ Os comandos futuros nos corpos das issues são critérios de entrega. Consulte o
 | M15.11 [#112](https://github.com/eduardoaugustolb/fcm26-linux/issues/112) | Percorrer o modo First Team Manager no binário traduzido | M15.7 | [#50](https://github.com/eduardoaugustolb/fcm26-linux/issues/50) |
 | M15.12 [#113](https://github.com/eduardoaugustolb/fcm26-linux/issues/113) | Validar edição e intercâmbio de dados no fluxo original | M15.1, M14.4 | [#49](https://github.com/eduardoaugustolb/fcm26-linux/issues/49) |
 
-## M16 — Temporada e distribuição
+## M16 — Temporada, distribuição e auditoria
 
 | Etapa | Entrega | Depende de | Cenários herdados |
 | --- | --- | --- | --- |
 | M16.1 [#114](https://github.com/eduardoaugustolb/fcm26-linux/issues/114) | Completar uma temporada em um perfil novo no Linux | M14.7, M15.3, M15.4, M15.5, M15.6, M15.10 | [#52](https://github.com/eduardoaugustolb/fcm26-linux/issues/52) |
 | M16.2 [#115](https://github.com/eduardoaugustolb/fcm26-linux/issues/115) | Reproduzir a instalação local sem distribuir conteúdo do jogo | M16.1, M14.5, M14.6, M15.8, M15.9, M15.11, M15.12 | — |
+| M16.3 [#120](https://github.com/eduardoaugustolb/fcm26-linux/issues/120) | Verificar a paridade das rotinas de todos os módulos recompilados | M13.3, M13.6 | — |
+| M16.4 [#121](https://github.com/eduardoaugustolb/fcm26-linux/issues/121) | Auditar 100% da recompilação estática ARM64 e publicar os limites | M16.2, M12.5, M12.6, M13.6, M16.3 | — |
 
 ## Histórico
 
